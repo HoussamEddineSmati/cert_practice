@@ -8,6 +8,7 @@ import { start } from './harness.mjs';
 import admin from './admin.e2e.mjs';
 import answering from './answering.e2e.mjs';
 import auth from './auth.e2e.mjs';
+import csp from './csp.e2e.mjs';
 import landing from './landing.e2e.mjs';
 import layout from './layout.e2e.mjs';
 import reliability from './reliability.e2e.mjs';
@@ -36,4 +37,4 @@ function scenario(name, run, { timeout = 120_000 } = {}) {
   });
 }
 
-for (const suite of [setup, answering, results, reliability, admin, layout, landing, auth]) suite(scenario, env);
+for (const suite of [setup, answering, results, reliability, admin, layout, landing, auth, csp]) suite(scenario, env);

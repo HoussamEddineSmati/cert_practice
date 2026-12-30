@@ -1,3 +1,4 @@
+import './monitoring/boot.ts';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/piazzolla';
 import '@fontsource/ibm-plex-sans/400.css';

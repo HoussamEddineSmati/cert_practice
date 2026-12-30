@@ -2,10 +2,12 @@
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import type { FastifyInstance } from 'fastify';
-import { afterAll, afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import type { AuthState } from '../../shared/contract.js';
 import { buildApp, type AppOptions } from '../src/app.js';
+import { Database } from '../src/db/database.js';
 import { safeNext } from '../src/domain/account.js';
+import { AccountRepository } from '../src/repo/accounts.js';
 import { databaseFor, query } from './driver.js';
 import { cookieFrom, FakeClock, PASSWORD, removeTempDirs, signUp, tempDir, writeContent } from './helpers.js';
 
@@ -15,6 +17,7 @@ const LOCAL = { host: '127.0.0.1:4310' };
 
 const open: FastifyInstance[] = [];
 afterEach(async () => {
+  vi.restoreAllMocks();
   for (const app of open.splice(0)) await app.close();
 });
 afterAll(removeTempDirs);
@@ -418,5 +421,81 @@ describe('without Google settings', () => {
         expect(response.json().error.code).toBe('NOT_FOUND');
       }
     }
+  });
+});
+
+describe('new accounts through Google when hosted', () => {
+  const password = 'correct horse: battery';
+  const headers = {
+    host: 'trial.example',
+    authorization: `Basic ${Buffer.from(`me:${password}`).toString('base64')}`,
+    'x-vercel-forwarded-for': '203.0.113.1',
+  };
+
+  async function hostedSetup() {
+    const g = await setup({
+      password,
+      config: { publicUrl: 'https://trial.example' } as AppOptions['config'],
+      limits: { signups: [{ limit: 2, seconds: 3600 }] },
+    });
+    const join = async (person: Person, address = headers['x-vercel-forwarded-for']) => {
+      const from = { ...headers, 'x-vercel-forwarded-for': address };
+      const start = await g.get('/auth/google/start', '', from);
+      const location = new URL(start.headers.location as string);
+      const flow = {
+        cookie: cookieFrom(start, 'azp_oauth'),
+        state: location.searchParams.get('state')!,
+        nonce: location.searchParams.get('nonce')!,
+        challenge: location.searchParams.get('code_challenge')!,
+        location,
+      };
+      g.google(flow, person);
+      return g.get(`/auth/google/callback?code=c&state=${flow.state}`, flow.cookie, from);
+    };
+    return { ...g, join };
+  }
+  const person = (n: number): Person => ({ sub: `s${n}`, email: `g${n}@example.com`, email_verified: true });
+
+  it('count toward the sign-up limit and are turned back past it', async () => {
+    const g = await hostedSetup();
+    // One password sign-up and one Google account use up the two.
+    await signUp(g.app, 'first@example.com', headers);
+    expect((await g.join(person(1))).headers.location).toBe('/dashboard');
+    const blocked = await g.join(person(2));
+    expect(blocked.headers.location).toBe(failure('google_too_many'));
+    expect(String(blocked.headers['set-cookie'])).not.toContain('azp_session=');
+    expect(await g.rows('SELECT * FROM users')).toHaveLength(2);
+    // Someone who already has an account still gets in, and another address still signs up.
+    expect((await g.join(person(1))).headers.location).toBe('/dashboard');
+    expect((await g.join(person(3), '198.51.100.2')).headers.location).toBe('/dashboard');
+  });
+
+  it('counts nothing when no account is created', async () => {
+    const g = await hostedSetup();
+    await signUp(g.app, 'g7@example.com', headers);
+    for (let i = 0; i < 3; i++) expect((await g.join(person(7))).headers.location).toBe(failure('google_link_required'));
+    expect((await g.join(person(8))).headers.location).toBe('/dashboard');
+    expect((await g.join(person(9))).headers.location).toBe(failure('google_too_many'));
+  });
+
+  it('still signs in when a sign-up that made no account cannot be given back', async () => {
+    const g = await hostedSetup();
+    expect((await g.join(person(1))).headers.location).toBe('/dashboard');
+    // As when the same person signs in twice at once: not there at first look, there under the lock.
+    vi.spyOn(AccountRepository.prototype, 'findByGoogleSub').mockResolvedValueOnce(null);
+    const batch = Database.prototype.batch;
+    let refused = 0;
+    vi.spyOn(Database.prototype, 'batch').mockImplementation(async function (this: Database, statements) {
+      if (statements[0]!.sql.startsWith('UPDATE rate_limits')) {
+        refused += 1;
+        throw new Error('Database: gone');
+      }
+      return batch.call(this, statements);
+    });
+    const response = await g.join({ ...person(1), email: 'renamed@example.com' });
+    expect(response.headers.location).toBe('/dashboard');
+    expect(String(response.headers['set-cookie'])).toContain('azp_session=');
+    expect(refused).toBe(1);
+    expect(await g.rows('SELECT * FROM users')).toHaveLength(1);
   });
 });

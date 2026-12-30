@@ -131,7 +131,8 @@ export interface AuthUser { id: string; email: string; name: string; isAdmin: bo
 export interface AuthState { user: AuthUser | null; googleEnabled: boolean }
 export interface SignupRequest { name: string; email: string; password: string }
 export interface LoginRequest { email: string; password: string }
-export type AuthErrorCode = 'google_failed' | 'google_cancelled' | 'google_unverified' | 'google_link_required';
+export type AuthErrorCode = 'google_failed' | 'google_cancelled' | 'google_unverified' | 'google_link_required'
+  | 'google_too_many';   // too many new accounts from this network
 
 // ---- admin
 export interface AdminQuestionRow {
@@ -142,3 +143,8 @@ export interface Page<T> { items: T[]; page: number; pageSize: number; total: nu
 export interface AdminSummary { examCode: string; total: number; byStatus: Record<ValidationStatus, number>; byOrigin: Record<Origin, number>; byType: Partial<Record<QuestionType, number>> }
 export interface ImportReport { ok: boolean; added: number; updated: number; unchanged: number; errors: { path: string; message: string }[] }
 export interface ApiError { error: { code: string; message: string; details?: unknown } }
+/** `details` of a refusal that says when to come back; the Retry-After header carries the same number. */
+export interface RetryDetails { retryAfterSeconds: number }
+/** `details` of 429 EXAM_LIMIT: the day's starts are used up, or too many exams are unfinished. */
+export interface ExamLimitDetails extends RetryDetails { reason: 'daily' | 'unfinished' }
+export interface Health { ok: boolean }

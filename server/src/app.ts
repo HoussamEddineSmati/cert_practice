@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import type { Socket } from 'node:net';
 import path from 'node:path';
 import fastifyStatic from '@fastify/static';
@@ -8,12 +8,16 @@ import { hasPassword } from './access.js';
 import { DEFAULT_PORT, type Config } from './config.js';
 import { formatIssue, loadContent } from './content/loader.js';
 import { openDatabase, type Database } from './db/database.js';
+import { CLIENT_ADDRESS_HEADER, networkOf } from './domain/address.js';
+import { DEFAULT_LIMITS, EXAM_CAPS, type Limits } from './domain/limits.js';
 import { systemRng, type Rng } from './domain/random.js';
 import { systemClock, type Clock } from './domain/timer.js';
-import { AppError } from './errors.js';
+import { AppError, RetryLater } from './errors.js';
+import type { Monitor } from './monitoring.js';
 import { AccountRepository, type UserRecord } from './repo/accounts.js';
 import { AttemptRepository } from './repo/attempts.js';
 import { BankRepository } from './repo/bank.js';
+import { LimitRepository } from './repo/limits.js';
 import { apiRoutes } from './routes/api.js';
 import { authRoutes } from './routes/auth.js';
 import { readCookie, SESSION_COOKIE } from './routes/cookies.js';
@@ -21,8 +25,10 @@ import { AdminService } from './services/admin.js';
 import { AuthService } from './services/auth.js';
 import type { Services } from './services/context.js';
 import { GoogleClient } from './services/google.js';
+import { healthCheck, type HealthTiming } from './services/health.js';
 import { ProgressService } from './services/progress.js';
 import { SessionService } from './services/sessions.js';
+import { securityHeaders } from './security.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -35,10 +41,10 @@ declare module 'fastify' {
   }
 }
 
-type AccountConfig = Pick<Config, 'port' | 'publicUrl' | 'googleClientId' | 'googleClientSecret' | 'adminEmails'>;
+type OptionalConfig = Pick<Config, 'port' | 'publicUrl' | 'googleClientId' | 'googleClientSecret' | 'adminEmails' | 'sentryDsn'>;
 
 export interface AppOptions {
-  config: Pick<Config, 'contentDir' | 'dbPath' | 'webDist'> & Partial<AccountConfig>;
+  config: Pick<Config, 'contentDir' | 'dbPath' | 'webDist'> & Partial<OptionalConfig>;
   clock?: Clock;
   rng?: Rng;
   /** `true` logs to standard output; an object receives the log lines instead. */
@@ -49,6 +55,11 @@ export interface AppOptions {
   database?: () => Promise<Database>;
   /** Used to reach Google; tests replace it. */
   fetch?: typeof fetch;
+  /** Replaces the default limits, or some of them; tests use it. */
+  limits?: Partial<Limits>;
+  /** Told about unexpected errors. */
+  monitor?: Monitor | undefined;
+  health?: Partial<HealthTiming>;
 }
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -98,27 +109,43 @@ function loggerOptions(logger: AppOptions['logger']) {
 }
 
 /** Answers requests too broken for Node to parse, which never reach Fastify. */
-function clientError(error: NodeJS.ErrnoException, socket: Socket): void {
+const clientError = (security: Record<string, string>) => (error: NodeJS.ErrnoException, socket: Socket): void => {
   if (error.code === 'ECONNRESET' || !socket.writable) return void socket.destroy();
   const status =
     error.code === 'HPE_HEADER_OVERFLOW' ? '431 Request Header Fields Too Large'
     : error.code === 'ERR_HTTP_REQUEST_TIMEOUT' ? '408 Request Timeout'
     : '400 Bad Request';
   const body = JSON.stringify(apiError('VALIDATION', 'The request is not valid'));
-  const headers = `Content-Type: application/json; charset=utf-8\r\nContent-Length: ${Buffer.byteLength(body)}\r\nConnection: close`;
+  const headers = [
+    'Content-Type: application/json; charset=utf-8',
+    `Content-Length: ${Buffer.byteLength(body)}`,
+    'Connection: close',
+    ...Object.entries(security).map(([name, value]) => `${name}: ${value}`),
+  ].join('\r\n');
   socket.end(`HTTP/1.1 ${status}\r\n${headers}\r\n\r\n${body}`);
-}
+};
 
 export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
+  const { password } = options;
+  const hosted = password !== undefined;
+  const index = path.join(options.config.webDist, 'index.html');
+  const serveWeb = existsSync(index);
+  const security = securityHeaders({
+    html: serveWeb ? readFileSync(index, 'utf8') : undefined,
+    sentryDsn: options.config.sentryDsn,
+    hosted,
+  });
+
   const app = Fastify({
     logger: loggerOptions(options.logger),
     bodyLimit: BODY_LIMIT,
-    clientErrorHandler: clientError,
+    clientErrorHandler: clientError(security),
     // Errors raised before a route is reached, such as an undecodable URL, bypass the error handler.
-    frameworkErrors: (error, _request, reply: FastifyReply) => {
+    frameworkErrors: (error, request, reply: FastifyReply) => {
       const status = error.statusCode ?? 500;
       const body = status < 500 ? apiError('VALIDATION', 'The request address is not valid') : apiError('INTERNAL', INTERNAL_MESSAGE);
-      return reply.code(status).header('x-content-type-options', 'nosniff').send(body);
+      if (status >= 500) void options.monitor?.report(error, { kind: 'request', method: request.method });
+      return reply.code(status).headers(security).send(body);
     },
   });
 
@@ -149,11 +176,12 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     certifications: new Map(content.certifications.map((c) => [c.examCode, c])),
     clock: options.clock ?? systemClock,
     rng: options.rng ?? systemRng,
+    examCaps: null,
   };
+  const limits: Limits = { ...DEFAULT_LIMITS, exams: hosted ? EXAM_CAPS : null, ...options.limits };
+  services.examCaps = limits.exams;
   const sessions = new SessionService(services);
 
-  const { password } = options;
-  const hosted = password !== undefined;
   const { googleClientId: clientId, googleClientSecret: clientSecret } = options.config;
   const publicUrl = options.config.publicUrl ?? (hosted ? null : `http://127.0.0.1:${options.config.port ?? DEFAULT_PORT}`);
   const accounts = new AccountRepository(db);
@@ -162,6 +190,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     accounts,
     attempts: services.attempts,
     clock: services.clock,
+    counters: new LimitRepository(db, services.clock),
+    limits,
     adminEmails: new Set(options.config.adminEmails),
     firstUserIsOwner: !hosted,
   });
@@ -181,8 +211,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     // The matched route counts as well as the address, which can spell /api in escapes.
     const route = request.routeOptions.url ?? '';
     const api = route.startsWith('/api/') || isApi(request.url);
-    reply.header('x-content-type-options', 'nosniff');
-    reply.header('x-frame-options', 'DENY');
+    reply.headers(security);
     if (api) reply.header('cache-control', 'no-store');
     if (password !== undefined) {
       if (!hasPassword(request.headers.authorization, password)) {
@@ -198,7 +227,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     if (!SAFE_METHODS.has(request.method) && origin !== undefined && !sameSite(origin)) {
       return reply.code(403).send(apiError('FORBIDDEN', 'Cross-origin requests are not allowed'));
     }
-    if (!api) return;
+    // The health check looks nobody up: it has to answer when the database does not.
+    if (!api || route === '/api/health') return;
     request.user = await auth.userFor(readCookie(request, SESSION_COOKIE));
     if (request.routeOptions.config?.public) return;
     if (!request.user) return reply.code(401).send(apiError('UNAUTHENTICATED', 'Sign in to continue'));
@@ -215,22 +245,27 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     else parseJson(request, body as string, done);
   });
 
-  app.setErrorHandler((error: FastifyError, request, reply) => {
+  app.setErrorHandler(async (error: FastifyError, request, reply) => {
     if (error instanceof AppError) {
+      if (error instanceof RetryLater) reply.header('retry-after', error.retryAfterSeconds);
       return reply.code(error.statusCode).send(apiError(error.code, error.message, error.details));
     }
     const status = error.statusCode ?? 500;
     if (status >= 400 && status < 500) return reply.code(status).send(apiError('VALIDATION', error.message));
     request.log.error(error);
+    await options.monitor?.report(error, { kind: 'request', method: request.method, route: request.routeOptions.url });
     return reply.code(500).send(apiError('INTERNAL', INTERNAL_MESSAGE));
   });
 
-  await app.register(apiRoutes(sessions, new ProgressService(services, sessions), new AdminService(services)), {
+  const healthy = healthCheck(() => db.get('SELECT 1 AS ok'), services.clock, options.health);
+  await app.register(apiRoutes(sessions, new ProgressService(services, sessions), new AdminService(services), healthy), {
     prefix: '/api',
   });
-  await app.register(authRoutes(auth, google, hosted || publicUrl?.startsWith('https:') === true), { prefix: '/api/auth' });
+  // Only behind Vercel is there a header to believe; a local server is reached directly.
+  const addressOf = (request: FastifyRequest) => (hosted ? networkOf(request.headers[CLIENT_ADDRESS_HEADER]) : null);
+  const secureCookies = hosted || publicUrl?.startsWith('https:') === true;
+  await app.register(authRoutes(auth, google, secureCookies, addressOf), { prefix: '/api/auth' });
 
-  const serveWeb = existsSync(path.join(options.config.webDist, 'index.html'));
   if (serveWeb) await app.register(fastifyStatic, { root: options.config.webDist });
 
   app.setNotFoundHandler((request, reply) => {

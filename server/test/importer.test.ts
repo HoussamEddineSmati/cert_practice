@@ -1,21 +1,30 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Block } from '../src/importer/docx.js';
-import { importDocx } from '../src/importer/import.js';
+import { importDocx, SOURCES } from '../src/importer/import.js';
 import { buildImport } from '../src/importer/parse.js';
 import { removeTempDirs, tempDir } from './helpers.js';
 
 afterAll(removeTempDirs);
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+// The source documents are not in git, so a fresh checkout, CI included, has none.
+const missing = SOURCES.flatMap((s) => [s.questionsFile, s.answersFile]).filter((name) => !existsSync(path.join(root, name)));
+const skipped = missing.length > 0 ? ` - SKIPPED, not in the project root: ${missing.join(', ')}` : '';
+if (skipped) console.warn(`Import test skipped, missing source documents: ${missing.join(', ')}`);
 
-describe('import of the supplied documents (read only, output to a temp directory)', () => {
-  const out = tempDir();
-  const { files, errors } = importDocx(root, out);
+describe.skipIf(skipped)(`import of the supplied documents (read only, output to a temp directory)${skipped}`, () => {
+  let out: string;
+  let imported: ReturnType<typeof importDocx>;
+  beforeAll(() => {
+    out = tempDir();
+    imported = importDocx(root, out);
+  });
 
   it('yields 150 + 160 cross-checked questions', () => {
+    const { files, errors } = imported;
     expect(errors).toEqual([]);
     expect(files.map((f) => f.questions.length)).toEqual([150, 160]);
     for (const file of files) {

@@ -17,6 +17,8 @@ export interface Config {
   googleClientSecret: string | null;
   /** Lower-cased. */
   adminEmails: string[];
+  /** Turns on error reports; see monitoring.ts. */
+  sentryDsn: string | null;
 }
 
 /** The project root is found by marker so it works from both src/ and dist/. */
@@ -66,5 +68,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .split(',')
       .map((email) => email.trim().toLowerCase())
       .filter((email) => email !== ''),
+    sentryDsn: env.SENTRY_DSN?.trim() || null,
   };
 }

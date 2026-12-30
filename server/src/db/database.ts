@@ -224,6 +224,11 @@ export const MIGRATIONS: readonly (string | Conversion)[] = [
   `
   CREATE TABLE bank_state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   `,
+  // Counters for the limits on sign-in, sign-up and starting exams (repo/limits.ts).
+  `
+  CREATE TABLE rate_limits (key TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires_at INTEGER NOT NULL);
+  CREATE INDEX rate_limits_expiry ON rate_limits (expires_at);
+  `,
 ];
 
 /**

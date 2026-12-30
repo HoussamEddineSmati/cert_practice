@@ -105,7 +105,12 @@ export default function landing(scenario, env) {
         // Away first: an address that differs only by its hash would not load the page again.
         await page.goto('about:blank');
         await page.goto(from);
-        await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+        // Not addStyleTag: the Content-Security-Policy refuses a style element.
+        await page.evaluate(() => {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync('* { overflow-anchor: none !important; }');
+          document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+        });
         if (from === '/') await page.locator('.hero-chips a').first().waitFor();
         await page.evaluate(() => document.fonts.ready);
         await menu.click();

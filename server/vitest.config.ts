@@ -3,7 +3,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     environment: 'node',
-    testTimeout: 20000,
+    // Password hashes are deliberately slow, and several times slower on a small CI runner with every file at once.
+    testTimeout: 90_000,
+    hookTimeout: 30_000,
     globalSetup: ['test/global-setup.ts'],
     projects: [
       { extends: true, test: { name: 'sqlite', include: ['test/**/*.test.ts'] } },
@@ -12,7 +14,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'libsql',
-          include: ['test/{accounts,api,bank,concurrency,exam-rules,google}.test.ts'],
+          include: ['test/{accounts,api,bank,concurrency,exam-rules,google,limits,security}.test.ts'],
           env: { TEST_DRIVER: 'libsql' },
         },
       },

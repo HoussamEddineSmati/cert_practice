@@ -159,7 +159,7 @@ describe('sign-in and sign-up forms', () => {
 
   it.each([
     [401, 'INVALID_CREDENTIALS', 'That email and password do not match.'],
-    [429, 'TOO_MANY_ATTEMPTS', 'Too many attempts. Wait a few minutes, then try again.'],
+    [429, 'TOO_MANY_ATTEMPTS', 'Too many sign-in attempts. Try again in a few minutes.'],
   ])('explains a %s %s and stays on the page', async (status, code, message) => {
     server(null, { 'POST /auth/login': fail(status, code) });
     renderApp('/login');
@@ -242,6 +242,10 @@ describe('Google', () => {
     ['google_cancelled', /was cancelled/],
     ['google_unverified', /has not verified that email address/],
     ['google_link_required', /Sign in with your password once to connect Google/],
+    [
+      'google_too_many',
+      /Too many sign-ups from your network\. Try again later\. If you already have an account, you can still sign in\./,
+    ],
   ])('explains %s', async (code, message) => {
     server(null);
     renderApp(`/login?error=${code}`);

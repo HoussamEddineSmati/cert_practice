@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import type { AttemptConfig } from '../../../shared/contract.ts';
 import { api } from '../api/index.ts';
 import { ApiRequestError, isApiError } from '../api/client.ts';
-import { errorMessage } from '../components/States.tsx';
 import { attemptsChanged } from './attemptEvents.ts';
 
 /** What a start asks for. A retake takes its source's settings, so `config` is that attempt's. */
@@ -43,6 +42,7 @@ const settings = (c: AttemptConfig) =>
 const requestKey = ({ config, retake }: StartRequest) =>
   JSON.stringify([settings(config), retake?.of, retake?.sameQuestions]);
 
+/** A refusal such as 429 is a reply: nothing was made, and there is nothing to look up. */
 const mayHaveArrived = (failure: unknown) =>
   isApiError(failure) &&
   (failure.status === 0 ||
@@ -83,7 +83,7 @@ export function useStartAttempt() {
   const inFlight = useRef(false);
   const mounted = useRef(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [failure, setFailure] = useState<unknown>(undefined);
 
   useEffect(() => {
     mounted.current = true;
@@ -98,7 +98,7 @@ export function useStartAttempt() {
       if (inFlight.current) return;
       inFlight.current = true;
       setBusy(true);
-      setError('');
+      setFailure(undefined);
 
       const { config, retake } = wanted;
       const { examCode } = config;
@@ -108,8 +108,8 @@ export function useStartAttempt() {
         attemptsChanged();
         if (mounted.current) navigate(`/exam/${encodeURIComponent(attemptId)}`);
       };
-      const fail = (failure: unknown) => {
-        setError(errorMessage(failure));
+      const fail = (reason: unknown) => {
+        setFailure(reason);
         inFlight.current = false;
         setBusy(false);
       };
@@ -145,5 +145,5 @@ export function useStartAttempt() {
     [navigate],
   );
 
-  return { start, busy, error };
+  return { start, busy, failure };
 }

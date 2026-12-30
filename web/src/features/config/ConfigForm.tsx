@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { AttemptMode, CertificationDetail, Domain } from '../../../../shared/contract.ts';
+import { StartFailure } from '../../components/StartFailure.tsx';
 import { Notice } from '../../components/States.tsx';
 import { capitalize, MODE_LABELS, plural } from '../../lib/format.ts';
 import { useStartAttempt } from '../../lib/useStartAttempt.ts';
@@ -10,7 +11,7 @@ import { checkConfig, DIFFICULTIES, initialDraft, MAX_MINUTES, MAX_QUESTIONS, po
 export function ConfigForm({ detail }: { detail: CertificationDetail }) {
   const [params] = useSearchParams();
   const [draft, setDraft] = useState(() => initialDraft(detail, params));
-  const { start, busy, error } = useStartAttempt();
+  const { start, busy, failure } = useStartAttempt();
   const check = checkConfig(draft, detail);
   const empty = detail.eligibleQuestions === 0;
 
@@ -198,11 +199,7 @@ export function ConfigForm({ detail }: { detail: CertificationDetail }) {
       {draft.timed && (
         <p className="fine">The clock starts now and keeps running if you close the page, as it would in a real exam.</p>
       )}
-      {error && (
-        <div role="alert">
-          <Notice tone="error">{error}</Notice>
-        </div>
-      )}
+      <StartFailure failure={failure} />
       <button type="submit" className="button button-primary button-large" disabled={busy || !check.config}>
         {busy ? 'Starting' : 'Start exam'}
       </button>

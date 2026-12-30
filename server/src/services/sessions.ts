@@ -13,7 +13,15 @@ import type {
   ReviewItem,
   SessionQuestion,
 } from '../../../shared/contract.js';
-import { attemptFinished, attemptInProgress, invalid, noQuestions, notFound } from '../errors.js';
+import {
+  attemptFinished,
+  attemptInProgress,
+  dailyExamLimit,
+  invalid,
+  noQuestions,
+  notFound,
+  openExamLimit,
+} from '../errors.js';
 import { practicePools, timeSpentSeconds } from '../domain/analytics.js';
 import { BENCHMARK_PERCENT, gradeItem, scoreAreas, scoreOutcomes } from '../domain/scoring.js';
 import {
@@ -29,6 +37,7 @@ import {
 import { deadlineFor, isOverdue, submissionTime } from '../domain/timer.js';
 import { typeModule } from '../questions/registry.js';
 import { toSummary, type AttemptRecord, type AttemptStatus, type ItemRecord, type ItemSnapshot } from '../repo/attempts.js';
+import { rule, secondsUntil } from '../repo/limits.js';
 import type { Services } from './context.js';
 
 const UNCLASSIFIED = 'Unclassified';
@@ -72,6 +81,8 @@ export class SessionService {
     const { attempt: original, items } = await this.withItems(userId, id);
     if (original.status === 'in-progress') throw attemptInProgress();
     if (!sameQuestions) return this.create(userId, original.config);
+    // An exam whose time is up must not count as unfinished.
+    if (this.services.examCaps) await this.finalizeOverdue(userId);
 
     const certification = this.certification(original.examCode);
     const wanted = new Set(items.map((i) => i.questionId));
@@ -87,7 +98,7 @@ export class SessionService {
     units: Candidate[][],
   ): Promise<AttemptSession> {
     if (units.length === 0) throw noQuestions();
-    const { bank, rng, clock, attempts } = this.services;
+    const { bank, rng, clock } = this.services;
 
     const arranged = arrange(units, config.shuffleQuestions, rng);
     const stored = await bank.findMany(arranged.map((c) => c.id));
@@ -129,9 +140,23 @@ export class SessionService {
       scorePercent: null,
       groups: [...groups.values()],
     };
-    await attempts.insert(userId, record, items);
+    await this.store(userId, record, items);
     const unanswered = items.map((item) => ({ ...item, questionId: item.question.id, answer: null, flagged: false, outcome: null }));
     return this.toSession(record, unanswered);
+  }
+
+  /** Inserts the attempt, unless the user has started or left open too many. */
+  private async store(userId: string, record: AttemptRecord, items: ItemSnapshot[]): Promise<void> {
+    const { attempts, examCaps, clock } = this.services;
+    if (!examCaps) {
+      await attempts.insert(userId, record, items);
+      return;
+    }
+    const now = clock().getTime();
+    const daily = rule(examCaps.perDay, 'exam', userId);
+    const refusal = await attempts.insert(userId, record, items, { daily, inProgress: examCaps.inProgress, now });
+    if (refusal === 'in-progress') throw openExamLimit(examCaps.inProgress);
+    if (refusal) throw dailyExamLimit(daily.limit, secondsUntil(refusal.fullUntil, now));
   }
 
   private certification(examCode: string): Certification {

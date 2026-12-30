@@ -2,12 +2,13 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { AuthUser, LoginRequest, SignupRequest } from '../../../shared/contract.js';
 import { isUniqueViolation, type Database } from '../db/database.js';
+import type { Limits } from '../domain/limits.js';
 import { hashPassword, verifyPassword } from '../domain/password.js';
-import { LoginThrottle } from '../domain/throttle.js';
 import type { Clock } from '../domain/timer.js';
-import { emailTaken, invalidCredentials, tooManyAttempts } from '../errors.js';
+import { emailTaken, invalidCredentials, tooManyAttempts, tooManySignups, type RetryLater } from '../errors.js';
 import type { AccountRepository, UserRecord } from '../repo/accounts.js';
 import type { AttemptRepository } from '../repo/attempts.js';
+import { rule, type Held, type LimitRepository, type Rule } from '../repo/limits.js';
 
 export const SESSION_SECONDS = 30 * 24 * 60 * 60;
 /** How long a Google sign-in, or a link waiting for a password, stays good. */
@@ -44,6 +45,8 @@ export interface AuthOptions {
   accounts: AccountRepository;
   attempts: AttemptRepository;
   clock: Clock;
+  counters: LimitRepository;
+  limits: Limits;
   /** Granted admin when Google vouches for the address, never on a password signup. */
   adminEmails: ReadonlySet<string>;
   /** Only for a local server: the first account is the owner of the machine. */
@@ -51,11 +54,7 @@ export interface AuthOptions {
 }
 
 export class AuthService {
-  private readonly throttle: LoginThrottle;
-
-  constructor(private readonly options: AuthOptions) {
-    this.throttle = new LoginThrottle(options.clock);
-  }
+  constructor(private readonly options: AuthOptions) {}
 
   // ---- sessions
 
@@ -78,10 +77,36 @@ export class AuthService {
     if (token) await this.options.accounts.deleteSession(hashToken(token));
   }
 
+  // ---- limits
+
+  /** Counted before the work it limits, so that requests arriving together cannot pass it between them. */
+  private async take(rules: Rule[], refusal: (seconds: number) => RetryLater): Promise<Held> {
+    const taken = await this.options.counters.take(rules);
+    if ('held' in taken) return taken.held;
+    throw refusal(taken.retryAfterSeconds);
+  }
+
+  /** `address` is null where none is known, and then nothing limits sign-ups. */
+  private async takeSignup(address: string | null): Promise<Held> {
+    if (address === null) return [];
+    const rules = this.options.limits.signups.map((a) => rule(a, 'signup', String(a.seconds), address));
+    return this.take(rules, tooManySignups);
+  }
+
+  /** For where the outcome is already settled, which a failure to give back must not replace. */
+  private async giveBackQuietly(held: Held): Promise<void> {
+    if (held.length > 0) await this.options.counters.giveBack(held).catch(() => undefined);
+  }
+
   // ---- password
 
-  async signup({ name, email, password }: SignupRequest): Promise<UserRecord> {
-    const passwordHash = await hashPassword(password);
+  async signup({ name, email, password }: SignupRequest, address: string | null): Promise<UserRecord> {
+    const held = await this.takeSignup(address);
+    // A server too busy to hash has not done the thing that is limited.
+    const passwordHash = await hashPassword(password).catch(async (error: unknown) => {
+      await this.giveBackQuietly(held);
+      throw error;
+    });
     try {
       return await this.create({ email, name, passwordHash, googleSub: null, isAdmin: false });
     } catch (error) {
@@ -92,13 +117,29 @@ export class AuthService {
   }
 
   /** `linkToken` completes a Google link that was waiting for this account's password. */
-  async login({ email, password }: LoginRequest, linkToken: string | undefined): Promise<{ user: UserRecord; linked: boolean }> {
-    const succeeded = this.throttle.take(email);
-    if (!succeeded) throw tooManyAttempts();
-    const user = await this.options.accounts.findByEmail(email);
-    const matches = await verifyPassword(password, user?.passwordHash ?? null);
+  async login(
+    { email, password }: LoginRequest,
+    linkToken: string | undefined,
+    address: string | null,
+  ): Promise<{ user: UserRecord; linked: boolean }> {
+    const { limits, accounts } = this.options;
+    // Counted as a failure until the password turns out to be right.
+    const rules = [rule(limits.loginPerEmail, 'login', email, address ?? '')];
+    if (address !== null) rules.push(rule(limits.loginPerAddress, 'login-address', address));
+    const held = await this.take(rules, tooManyAttempts);
+    let user: UserRecord | null;
+    let matches: boolean;
+    try {
+      user = await accounts.findByEmail(email);
+      matches = await verifyPassword(password, user?.passwordHash ?? null);
+    } catch (error) {
+      // Nothing was checked.
+      await this.giveBackQuietly(held);
+      throw error;
+    }
     if (!user || !matches) throw invalidCredentials();
-    succeeded();
+    // The password was right: an attempt left counted is a smaller harm than a failed sign-in.
+    await this.giveBackQuietly(held);
     const linked = linkToken !== undefined && (await this.completeLink(user, linkToken));
     return { user: linked ? (await this.options.accounts.findByEmail(email))! : user, linked };
   }
@@ -118,7 +159,7 @@ export class AuthService {
 
   // ---- Google
 
-  async signInWithGoogle({ sub, email, name }: GoogleProfile): Promise<GoogleSignIn> {
+  async signInWithGoogle({ sub, email, name }: GoogleProfile, address: string | null): Promise<GoogleSignIn> {
     const { db, accounts, clock, adminEmails } = this.options;
     const isAdmin = adminEmails.has(email);
     const signedIn = async (user: UserRecord): Promise<GoogleSignIn> => {
@@ -128,13 +169,17 @@ export class AuthService {
     const returning = await accounts.findByGoogleSub(sub);
     if (returning) return signedIn(returning);
 
-    return db.transaction(async (): Promise<GoogleSignIn> => {
+    // A new account counts as a sign-up. It is counted here, since no transaction may hold the counting.
+    const held = address === null || (await accounts.findByEmail(email)) ? [] : await this.takeSignup(address);
+    let created = false;
+    const work = async (): Promise<GoogleSignIn> => {
       // Looked up again under the write lock: the same person may be signing in twice at once.
       const known = await accounts.findByGoogleSub(sub);
       if (known) return signedIn(known);
       const holder = await accounts.findByEmail(email);
       if (!holder) {
         const user = await this.create({ email, name, passwordHash: null, googleSub: sub, isAdmin });
+        created = true;
         return { kind: 'signed-in', userId: user.id };
       }
       if (holder.googleSub !== null) return { kind: 'conflict' };
@@ -144,7 +189,20 @@ export class AuthService {
       const expiresAt = secondsFrom(now, PENDING_SECONDS);
       await accounts.insertPendingLink(hashToken(linkToken), { email, googleSub: sub }, now.toISOString(), expiresAt);
       return { kind: 'link-required', linkToken };
-    });
+    };
+    const outcome = await db
+      .transaction(() => {
+        // A transaction may be run again.
+        created = false;
+        return work();
+      })
+      .catch(async (error: unknown) => {
+        await this.giveBackQuietly(held);
+        throw error;
+      });
+    // The same person signing in twice at once made only one account.
+    if (!created) await this.giveBackQuietly(held);
+    return outcome;
   }
 
   private async create(fields: Pick<UserRecord, 'email' | 'name' | 'passwordHash' | 'googleSub' | 'isAdmin'>): Promise<UserRecord> {

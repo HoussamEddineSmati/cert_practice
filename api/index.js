@@ -1,10 +1,10 @@
 /**
- * Vercel entry point. It refuses to start without APP_PASSWORD, TURSO_DATABASE_URL and
- * TURSO_AUTH_TOKEN; see "Hosting on Vercel" in the README.
+ * Vercel entry point. Without APP_PASSWORD, TURSO_DATABASE_URL and TURSO_AUTH_TOKEN it serves nothing
+ * but 503; see "Hosting on Vercel" in the README.
  */
-import { hostedHandler } from '../server/dist/server/src/hosted.js';
+import { vercelHandler } from '../server/dist/server/src/hosted.js';
 
-const handle = hostedHandler();
+const handle = vercelHandler();
 
 export default function handler(request, response) {
   return handle(request, response);

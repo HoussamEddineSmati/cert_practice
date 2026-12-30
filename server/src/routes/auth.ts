@@ -3,7 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { AuthState } from '../../../shared/contract.js';
 import { emailSchema, nameSchema, passwordSchema, safeNext } from '../domain/account.js';
-import { notFound } from '../errors.js';
+import { notFound, RetryLater } from '../errors.js';
 import type { UserRecord } from '../repo/accounts.js';
 import { PENDING_SECONDS, SESSION_SECONDS, toAuthUser, type AuthService } from '../services/auth.js';
 import type { GoogleClient } from '../services/google.js';
@@ -20,7 +20,13 @@ const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).m
 const single = z.string().max(4000).optional().catch(undefined);
 const callbackSchema = z.object({ state: single, code: single, error: single });
 
-export function authRoutes(auth: AuthService, google: GoogleClient | null, secure: boolean) {
+export function authRoutes(
+  auth: AuthService,
+  google: GoogleClient | null,
+  secure: boolean,
+  /** The client's network where it can be trusted, for the limits; null otherwise. */
+  addressOf: (request: FastifyRequest) => string | null,
+) {
   const state = (user: UserRecord | null): AuthState => ({
     user: user ? toAuthUser(user) : null,
     googleEnabled: google !== null,
@@ -47,14 +53,15 @@ export function authRoutes(auth: AuthService, google: GoogleClient | null, secur
     app.get('/session', open, async (request) => state(request.user));
 
     app.post('/signup', open, async (request, reply) => {
-      const user = await auth.signup(parse(signupSchema, request.body));
+      const user = await auth.signup(parse(signupSchema, request.body), addressOf(request));
       await signIn(request, reply, user.id);
       reply.code(201);
       return state(user);
     });
 
     app.post('/login', open, async (request, reply) => {
-      const { user, linked } = await auth.login(parse(loginSchema, request.body), readCookie(request, LINK_COOKIE));
+      const body = parse(loginSchema, request.body);
+      const { user, linked } = await auth.login(body, readCookie(request, LINK_COOKIE), addressOf(request));
       await signIn(request, reply, user.id);
       if (linked) shortLived(reply, LINK_COOKIE, '');
       return state(user);
@@ -89,7 +96,14 @@ export function authRoutes(auth: AuthService, google: GoogleClient | null, secur
         request.log.warn(`Google sign-in failed: ${result.reason}`);
         return back(result.error);
       }
-      const outcome = await auth.signInWithGoogle(result.profile);
+      const outcome = await auth.signInWithGoogle(result.profile, addressOf(request)).catch((error: unknown) => {
+        if (error instanceof RetryLater && error.code === 'TOO_MANY_REQUESTS') return null;
+        throw error;
+      });
+      if (outcome === null) {
+        request.log.warn('Google sign-in failed: too many new accounts from this address');
+        return back('google_too_many');
+      }
       if (outcome.kind === 'conflict') {
         request.log.warn('Google sign-in failed: the email address belongs to an account linked to another Google account');
         return back('google_failed');

@@ -225,7 +225,7 @@ describe('starting an attempt', () => {
     });
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1);
     expect(calls.at(-1)?.path).toBe('/attempts/open-1');
-    expect(hook.current.error).toBe('');
+    expect(hook.current.failure).toBeUndefined();
   });
 
   it('looks for it before sending again when the server could not be asked', async () => {
@@ -238,7 +238,7 @@ describe('starting an attempt', () => {
     const { result: hook } = renderHook(() => useStartAttempt(), { wrapper });
     const create = () => hook.current.start({ config: session().config });
     await act(create);
-    expect(hook.current.error).toContain('could not be reached');
+    expect((hook.current.failure as Error).message).toContain('could not be reached');
     await act(create);
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1);
     up = true;

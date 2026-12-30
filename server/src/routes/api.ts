@@ -59,10 +59,19 @@ function userId(request: FastifyRequest): string {
   return request.user.id;
 }
 
-export function apiRoutes(sessions: SessionService, progress: ProgressService, admin: AdminService) {
+export function apiRoutes(
+  sessions: SessionService,
+  progress: ProgressService,
+  admin: AdminService,
+  healthy: () => Promise<boolean>,
+) {
   return async (app: FastifyInstance): Promise<void> => {
     const open = { config: { public: true } };
-    app.get('/health', open, async () => ({ ok: true }));
+    app.get('/health', open, async (_request, reply) => {
+      const ok = await healthy();
+      reply.code(ok ? 200 : 503);
+      return { ok };
+    });
 
     app.get('/certifications', open, async () => progress.certifications());
     app.get<{ Params: { examCode: string } }>('/certifications/:examCode', async (request) =>

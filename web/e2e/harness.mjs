@@ -67,6 +67,7 @@ export async function start() {
       GOOGLE_CLIENT_SECRET: '',
       ADMIN_EMAILS: '',
       PUBLIC_URL: '',
+      SENTRY_DSN: '',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });

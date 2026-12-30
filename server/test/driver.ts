@@ -62,7 +62,8 @@ function queuingWriters(file: string, client: Client): Client {
   return client;
 }
 
-async function connect(dbPath: string): Promise<Client> {
+/** A bare client of the database a test path stands for, to prepare one as something else left it. */
+export async function connect(dbPath: string): Promise<Client> {
   if (!SERVER) {
     const file = dbPath.replaceAll('\\', '/');
     return queuingWriters(file, createFileClient({ url: `file:${file}` }));

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { AttemptResult } from '../../../../shared/contract.ts';
 import { Icon } from '../../components/Icon.tsx';
+import { StartFailure } from '../../components/StartFailure.tsx';
 import { ErrorState, Notice, Skeleton } from '../../components/States.tsx';
 import { formatDateTime, formatDuration, formatPercent, MODE_LABELS, plural } from '../../lib/format.ts';
 import { useStartAttempt } from '../../lib/useStartAttempt.ts';
@@ -22,7 +23,7 @@ export function ResultPage() {
 
 function Result({ result }: { result: AttemptResult }) {
   const { summary } = result;
-  const { start, busy, error } = useStartAttempt();
+  const { start, busy, failure } = useStartAttempt();
   const lost = useLostChanges(result);
   const review = `/exam/${encodeURIComponent(summary.id)}/review`;
   const missed = result.incorrect + result.unanswered;
@@ -126,11 +127,7 @@ function Result({ result }: { result: AttemptResult }) {
           </button>
         )}
       </div>
-      {error && (
-        <div role="alert">
-          <Notice tone="error">{error}</Notice>
-        </div>
-      )}
+      <StartFailure failure={failure} />
 
       <section aria-label="Breakdown" className="breakdown">
         <AreaTable caption="Score by domain" areas={result.byDomain} />

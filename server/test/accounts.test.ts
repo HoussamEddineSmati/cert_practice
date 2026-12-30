@@ -8,7 +8,7 @@ import { buildApp, type AppOptions } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
 import { MIGRATIONS } from '../src/db/database.js';
 import { hashPassword, verifyPassword } from '../src/domain/password.js';
-import { LoginThrottle } from '../src/domain/throttle.js';
+import { LimitRepository, rule } from '../src/repo/limits.js';
 import {
   choose,
   client,
@@ -27,7 +27,7 @@ import {
   type Fixture,
   type Harness,
 } from './helpers.js';
-import { databaseFor, hosted, query } from './driver.js';
+import { databaseFor, hosted, openTestDatabase, query } from './driver.js';
 
 const plain: Fixture = { questions: many(1, 10) };
 const DAY = 24 * 60 * 60;
@@ -200,19 +200,24 @@ describe('sign-up, sign-in and sign-out', () => {
     expect((await login(h.app, OWNER)).statusCode).toBe(429);
   });
 
-  it('keeps the failures when overlapping attempts succeed, in any order', () => {
+  it('keeps the failures when overlapping attempts succeed, in any order', async () => {
     const clock = new FakeClock();
-    const throttle = new LoginThrottle(clock.now);
-    const take = () => throttle.take(OWNER);
-    const first = take()!;
-    take(); // a failure, at the same instant as the first success
+    const db = await openTestDatabase(path.join(tempDir(), 'limits.db'));
+    open.push(db);
+    const limits = new LimitRepository(db, clock.now);
+    const take = async () => {
+      const taken = await limits.take([rule({ limit: 10, seconds: 900 }, OWNER)]);
+      return 'held' in taken ? taken.held : null;
+    };
+    const first = (await take())!;
+    await take(); // a failure, at the same instant as the first success
     clock.advance(1);
-    const second = take()!;
-    take(); // another failure
-    first();
-    second();
-    for (let i = 0; i < 8; i++) expect(take()).not.toBeNull();
-    expect(take()).toBeNull();
+    const second = (await take())!;
+    await take(); // another failure
+    await limits.giveBack(first);
+    await limits.giveBack(second);
+    for (let i = 0; i < 8; i++) expect(await take()).not.toBeNull();
+    expect(await take()).toBeNull();
   });
 
   it('counts guesses that arrive together, for unknown addresses too', async () => {

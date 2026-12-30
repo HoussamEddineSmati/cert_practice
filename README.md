@@ -53,7 +53,7 @@ Everything except the list of certifications needs a signed-in user. Sign up wit
 - **Administrators** can use the admin screens. Besides the first local account, an address listed in `ADMIN_EMAILS` becomes an administrator when it signs in with Google. A password sign-up does not prove who owns an address, so it grants nothing. Removing an address from the list does not take the role away.
 - **A Google address that already has a password account** is not linked automatically, since anyone could have registered it. The login page asks for the password; signing in with it within 10 minutes, in the same browser, links the two.
 - There is **no password reset and no email verification**. A forgotten password cannot be recovered in the app.
-- Ten failed logins for one address within 15 minutes block it until they age out. The count is kept in memory.
+- Ten failed logins for one address within 15 minutes block it until the 15 minutes are over. See [Limits](#limits).
 
 ### Sign in with Google
 
@@ -98,6 +98,15 @@ In a POSIX shell the middle line is enough, as `LIBSQL_TEST_URL=http://127.0.0.1
 
 It uses `playwright-core` with an installed Google Chrome or Microsoft Edge; no browser is downloaded. `E2E_CHANNEL` picks one (for example `msedge`), and `E2E_HEADED=1` shows the window.
 
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request, on Ubuntu with Node 24: `npm ci` in `server/` and `web/`, the server type check, all unit tests, the build, then the browser suite in the runner's Chrome. It needs no secrets and can only read the repository. The importer test is skipped there, since the source `.docx` files are not in git; it runs in full where they are in the project root.
+
+**CI does not stop Vercel from deploying.** Vercel builds and deploys a push on its own, without waiting for the checks, so a commit that fails them can still reach production. To gate it, use one of these:
+
+- In the Vercel project, add the GitHub Actions check `test` under **Settings → Build and Deployment → Deployment Checks**. Production deployments are then built but not given the production domain until the check passes.
+- In GitHub, protect `main`: require a pull request and the `test` status check, so that only tested commits reach the branch Vercel deploys. For a private repository this needs a paid GitHub plan.
+
 ### Environment variables
 
 The server also reads a `.env` file in the project root, if there is one (see `.env.example`). Variables already set in the environment win, even when empty.
@@ -111,6 +120,7 @@ The server also reads a `.env` file in the project root, if there is one (see `.
 | `GOOGLE_CLIENT_SECRET` | | OAuth client secret |
 | `PUBLIC_URL` | `http://127.0.0.1:<PORT>` | The address browsers use, without a path. `npm run dev` uses `http://127.0.0.1:5310` whatever `.env` says. Required for Google sign-in when hosted; an `https` address makes cookies `Secure` |
 | `ADMIN_EMAILS` | | Comma-separated addresses that become administrators when they sign in with Google |
+| `SENTRY_DSN` | | Turns on error reports to Sentry (see [Monitoring](#monitoring)). Read at run time and, for the browser half, at build time |
 | `APP_PASSWORD` | | Vercel only, required: the shared password in front of the hosted app, 12 characters or more |
 | `TURSO_DATABASE_URL` | | Vercel and `check:database` only; required there. The database's `libsql://` address. The local server ignores it |
 | `TURSO_AUTH_TOKEN` | | Vercel and `check:database` only; required there. A token with read and write access. Keep it secret. The local server ignores it |
@@ -179,6 +189,36 @@ The server binds to `127.0.0.1` only, answers only requests addressed to localho
 
 Passwords are stored as salted scrypt hashes and session tokens as SHA-256 hashes. The session cookie is `HttpOnly` and `SameSite=Lax`.
 
+## Limits
+
+Failed sign-ins are limited everywhere; the other limits apply only to the hosted app, so local use is unaffected. The counts are kept in the database and shared by all instances. A refusal says how long to wait in `details.retryAfterSeconds` and in a `Retry-After` header; the web app puts it into words. For an exam limit, `details.reason` says which one: `daily` or `unfinished`.
+
+| What | Limit |
+|---|---|
+| Failed sign-ins for one email from one network | 10 per 15 minutes (locally: per email) |
+| Failed sign-ins from one network, all emails | 50 per 15 minutes |
+| Sign-ups from one network, Google's included | 10 per hour, 30 per 24 hours |
+| Exams one user starts, retakes included | 30 per 24 hours; discarding gives none back |
+| Exams one user has in progress | 20 |
+| Password hashes at once, per instance | 2 running and 8 waiting, then `503` |
+
+A "network" is an IPv4 address or an IPv6 /64, as reported by Vercel. Schools and offices share one, which is why the sign-up limits are not tighter. Each window starts with the first thing counted in it. The numbers are in `server/src/domain/limits.ts`; to lift a block by hand, run `DELETE FROM rate_limits;` on the database.
+
+## Monitoring
+
+### Uptime
+
+`GET /api/health` answers `200 {"ok":true}` when the database answers and `503 {"ok":false}` when it does not, after about 3 seconds at most, also while the server is still starting. Point an uptime monitor (UptimeRobot, Better Stack and the like) at `https://<your-host>/api/health` and alert on anything but 200. While `APP_PASSWORD` is on, the monitor has to send it as **HTTP Basic auth** (any user name, the shared password); without it the answer is `401`. That hands the shared password to the monitoring service, so change the monitor too whenever you change the password. The answer is cached for 5 seconds, so frequent checks cost next to nothing.
+
+### Errors (Sentry, optional)
+
+1. Create a project at [sentry.io](https://sentry.io) and copy its DSN.
+2. In the Vercel project add `SENTRY_DSN` under **Settings → Environment Variables**, for **both the build and the runtime** (a variable added there normally covers both): the browser half is compiled into the pages at build time.
+3. Redeploy.
+4. In Sentry, under the project's **Security & Privacy** settings, turn on **Prevent Storing of IP Addresses**: reports from browsers reach Sentry straight from the visitor.
+
+The server reports unexpected errors (5xx) and failed starts, at most 10 a minute per instance, and nothing about who was asking: no headers, cookies, bodies, query strings or addresses. There is no tracing or profiling. Without `SENTRY_DSN` nothing is loaded or sent, and the local server never reports. The DSN is visible in the built pages, which is how Sentry is meant to work.
+
 ## Hosting on Vercel with a Turso database
 
 `api/index.js` and `vercel.json` run the same server as one Vercel function. A function has no disk that lasts, so accounts, sessions, attempts, reviews and imports are kept in [Turso](https://turso.tech), a hosted libSQL (SQLite) database with a free plan. At the time of writing the free plan allows 5 GB of storage, 500 million rows read and 10 million rows written a month, and restoring to any moment of the last day; check the [pricing page](https://turso.tech/pricing) for current limits. When a limit is reached, queries fail until the month ends or the plan is upgraded.
@@ -225,13 +265,26 @@ In the Vercel project, under **Settings → Environment Variables**, add these f
 | `TURSO_DATABASE_URL` | The `libsql://` address |
 | `TURSO_AUTH_TOKEN` | The token |
 
-Under **Settings → Functions**, set the function region to match the database. Then deploy (or redeploy: variables apply to new deployments only). Without any of the three, the function refuses to start; it never falls back to a temporary database.
+Under **Settings → Functions**, set the function region to match the database. Then deploy (or redeploy: variables apply to new deployments only). Without any of the three, the function answers everything with `503`; it never falls back to a temporary database.
 
 Do not give preview deployments the same database: a preview with different content would rewrite the question bank that production uses, and one with a newer schema would upgrade it. Create a second database for previews if you need them.
 
 The shared password comes before the accounts: visitors enter it (any user name works), then sign up or sign in. No account becomes administrator by being first. To have an administrator, set up Google sign-in (with `PUBLIC_URL` set to the deployment's `https` address) and list your address in `ADMIN_EMAILS`.
 
-Failed sign-ins are counted in the memory of each instance, so the limit of ten is per instance, not for the deployment.
+A new version may upgrade the database's schema at its first start, after which an older deployment refuses to start on it.
+
+**Rolling back from schema version 5 to 4** (the version that added the [limits](#limits)) loses nothing: version 5 only adds the table of counters. Do these two together:
+
+1. Roll back in Vercel (**Instant Rollback** on the earlier deployment).
+2. Right afterwards, run this on the database, for example in `turso db shell <name>`:
+
+   ```sql
+   BEGIN; DROP TABLE rate_limits; UPDATE schema_version SET version = 4; COMMIT;
+   ```
+
+Any cold start of the new version upgrades the database again, so it must be getting no more requests, including on its own deployment address. Check with `SELECT version FROM schema_version;`, which should say `4`; if it says `5`, run the statement again. The counts are lost, so limits in force are lifted. Deploying the new version again upgrades the database again.
+
+This statement is for that step only. Do not restore a backup to roll back: everything written after the moment you restore to would be lost.
 
 ### Backups
 

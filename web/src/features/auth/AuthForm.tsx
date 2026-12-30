@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes, 
 import { useSearchParams } from 'react-router-dom';
 import { isApiError } from '../../api/client.ts';
 import { errorMessage, Notice } from '../../components/States.tsx';
+import { limitMessage } from '../../lib/limits.ts';
 import { CookiesBlockedError, useAuth } from './AuthProvider.tsx';
 import { safeNext } from './paths.ts';
 
@@ -79,9 +80,8 @@ export function useAuthForm<F extends string>(options: {
       if (isApiError(failure, 'EMAIL_TAKEN')) {
         refuse({ email: 'An account with this email already exists. Sign in instead.' } as Errors<F>);
       } else if (isApiError(failure, 'INVALID_CREDENTIALS')) refuse({}, 'That email and password do not match.');
-      else if (isApiError(failure, 'TOO_MANY_ATTEMPTS')) refuse({}, 'Too many attempts. Wait a few minutes, then try again.');
       else if (Object.keys(named).length) refuse(named);
-      else refuse({}, failure instanceof CookiesBlockedError ? failure.message : errorMessage(failure));
+      else refuse({}, failure instanceof CookiesBlockedError ? failure.message : (limitMessage(failure) ?? errorMessage(failure)));
     }
     inFlight.current = false;
     setBusy(false);

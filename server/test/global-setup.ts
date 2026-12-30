@@ -16,5 +16,12 @@ declare module 'vitest' {
 export default function setup(project: TestProject) {
   const root = mkdtempSync(path.join(tmpdir(), 'azure-practice-tests-'));
   project.provide('tempRoot', root);
-  return () => rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+  return () => {
+    try {
+      rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    } catch (error) {
+      // On Windows a worker may not have exited yet. Leftover temporary files must not fail a passing run.
+      console.warn(`Could not remove ${root}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  };
 }

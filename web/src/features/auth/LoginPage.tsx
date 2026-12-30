@@ -13,6 +13,8 @@ const GOOGLE_ERRORS: Record<AuthErrorCode, string> = {
   google_unverified:
     'Google has not verified that email address, so it cannot be used to sign in. Verify it with Google, or use your email and password.',
   google_link_required: 'An account with this email already exists. Sign in with your password once to connect Google.',
+  google_too_many:
+    'Too many sign-ups from your network. Try again later. If you already have an account, you can still sign in.',
 };
 
 export function LoginPage() {

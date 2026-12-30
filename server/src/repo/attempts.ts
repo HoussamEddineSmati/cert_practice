@@ -7,8 +7,9 @@ import type {
   Outcome,
   QuestionGroup,
 } from '../../../shared/contract.js';
-import { sql, type Database, type Row, type Statement } from '../db/database.js';
+import { sql, type Database, type Row, type Statement, type Value } from '../db/database.js';
 import { BENCHMARK_PERCENT } from '../domain/scoring.js';
+import { purgeLimits, type Rule } from './limits.js';
 
 export type AttemptStatus = 'in-progress' | 'submitted';
 
@@ -118,6 +119,25 @@ export const toSummary = (attempt: AttemptRecord, answered: number, flagged: num
 const attemptStatement = (userId: string, id: string): Statement =>
   sql('SELECT * FROM attempts WHERE id = ? AND user_id = ?', id, userId);
 
+/** What stands in the way of another exam. */
+export interface ExamCaps {
+  /** Counts the exams started; it is kept apart from them, so discarding one gives nothing back. */
+  daily: Rule;
+  inProgress: number;
+  now: number;
+}
+
+/** Why an exam was not stored: the day's count, until it opens again, or too many unfinished ones. */
+export type Refusal = { fullUntil: number } | 'in-progress';
+
+/** `INSERT ... VALUES`, or the same row only when `condition` holds. */
+const insertStatement = (into: string, values: Value[], condition?: Statement): Statement => {
+  const marks = values.map(() => '?').join(', ');
+  return condition
+    ? sql(`INSERT INTO ${into} SELECT ${marks} WHERE ${condition.sql}`, ...values, ...condition.args)
+    : sql(`INSERT INTO ${into} VALUES (${marks})`, ...values);
+};
+
 /** Items are deleted explicitly: a hosted database is not relied on to cascade. */
 const deleteStatements = (where: string, ...args: string[]): Statement[] => [
   sql(`DELETE FROM attempt_items WHERE attempt_id IN (SELECT id FROM attempts WHERE ${where})`, ...args),
@@ -127,39 +147,82 @@ const deleteStatements = (where: string, ...args: string[]): Statement[] => [
 export class AttemptRepository {
   constructor(private readonly db: Database) {}
 
-  async insert(userId: string, attempt: AttemptRecord, items: ItemSnapshot[]): Promise<void> {
-    await this.db.batch([
+  /**
+   * Stores a new attempt. With `caps` it is stored and counted only if both have room, all in the one
+   * batch, so that exams started together cannot pass a cap between them.
+   */
+  async insert(userId: string, attempt: AttemptRecord, items: ItemSnapshot[], caps?: ExamCaps): Promise<Refusal | null> {
+    const room =
+      caps &&
       sql(
-        `INSERT INTO attempts (id, user_id, exam_code, certification_title, mode, config, status, started_at, deadline_at, total, groups)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        attempt.id,
+        `(SELECT COUNT(*) FROM attempts WHERE user_id = ? AND status = 'in-progress') < ?
+         AND NOT EXISTS (SELECT 1 FROM rate_limits WHERE key = ? AND hits >= ?)`,
         userId,
-        attempt.examCode,
-        attempt.certificationTitle,
-        attempt.mode,
-        JSON.stringify(attempt.config),
-        attempt.status,
-        attempt.startedAt,
-        attempt.deadlineAt,
-        attempt.total,
-        JSON.stringify(attempt.groups),
+        caps.inProgress,
+        caps.daily.key,
+        caps.daily.limit,
+      );
+    const stored = caps && sql('EXISTS (SELECT 1 FROM attempts WHERE id = ?)', attempt.id);
+    const statements = [
+      insertStatement(
+        `attempts (id, user_id, exam_code, certification_title, mode, config, status, started_at, deadline_at, total, groups)`,
+        [
+          attempt.id,
+          userId,
+          attempt.examCode,
+          attempt.certificationTitle,
+          attempt.mode,
+          JSON.stringify(attempt.config),
+          attempt.status,
+          attempt.startedAt,
+          attempt.deadlineAt,
+          attempt.total,
+          JSON.stringify(attempt.groups),
+        ],
+        room,
       ),
       ...items.map((item, position) =>
-        sql(
-          `INSERT INTO attempt_items
-             (attempt_id, position, question_id, domain_id, domain_name, objective_id, objective_name, snapshot)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-          attempt.id,
-          position,
-          item.question.id,
-          item.question.domainId,
-          item.domainName,
-          item.question.objectiveId,
-          item.objectiveName,
-          JSON.stringify(item.question),
+        insertStatement(
+          `attempt_items (attempt_id, position, question_id, domain_id, domain_name, objective_id, objective_name, snapshot)`,
+          [
+            attempt.id,
+            position,
+            item.question.id,
+            item.question.domainId,
+            item.domainName,
+            item.question.objectiveId,
+            item.objectiveName,
+            JSON.stringify(item.question),
+          ],
+          stored,
         ),
       ),
+    ];
+    if (!caps) {
+      await this.db.batch(statements);
+      return null;
+    }
+    const results = await this.db.batch([
+      ...purgeLimits(caps.now),
+      ...statements,
+      sql(
+        `INSERT INTO rate_limits (key, hits, expires_at) SELECT ?, 1, ? WHERE EXISTS (SELECT 1 FROM attempts WHERE id = ?)
+         ON CONFLICT (key) DO UPDATE SET hits = hits + 1`,
+        caps.daily.key,
+        caps.now + caps.daily.seconds * 1000,
+        attempt.id,
+      ),
+      sql(
+        `SELECT EXISTS (SELECT 1 FROM attempts WHERE id = ?) AS stored,
+                (SELECT expires_at FROM rate_limits WHERE key = ? AND hits >= ?) AS full_until`,
+        attempt.id,
+        caps.daily.key,
+        caps.daily.limit,
+      ),
     ]);
+    const outcome = results.at(-1)!.rows[0]!;
+    if (Number(outcome.stored) === 1) return null;
+    return outcome.full_until === null ? 'in-progress' : { fullUntil: Number(outcome.full_until) };
   }
 
   /** Null when the attempt is another user's, exactly as when there is none. */

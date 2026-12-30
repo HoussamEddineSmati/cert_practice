@@ -30,7 +30,7 @@ export function CertificationPage() {
             title="No such certification"
             action={
               <Link to="/certifications" className="button button-primary">
-                Browse certifications
+                Browse exams
               </Link>
             }
           >

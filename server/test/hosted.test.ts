@@ -1,12 +1,12 @@
 /** Starting on Vercel: what is required, and that the database token stays out of answers and logs. */
-import { createServer, type Server } from 'node:http';
+import { createServer, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { LibsqlError, type Client, type ResultSet } from '@libsql/client/http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MIGRATIONS } from '../src/db/database.js';
 import { loadConfig } from '../src/config.js';
 import { libsqlDatabase, openHostedDatabase, tursoSettings } from '../src/db/hosted.js';
-import { hostedHandler } from '../src/hosted.js';
+import { hostedHandler, vercelHandler } from '../src/hosted.js';
 
 const TOKEN = 'secret-turso-token-value';
 const env = {
@@ -46,6 +46,18 @@ describe('hosted settings', () => {
       }
     }
     expect(tursoSettings(env)).toEqual({ url: env.TURSO_DATABASE_URL, authToken: TOKEN });
+  });
+
+  it('answers 503 instead of crashing when the Vercel function is missing a setting', async () => {
+    const logged: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...args) => void logged.push(args.join(' ')));
+    const address = await listen(createServer(vercelHandler({ ...env, APP_PASSWORD: undefined })));
+    const response = await fetch(`${address}/api/certifications`);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: { code: 'INTERNAL', message: 'The server is temporarily unavailable' } });
+    expect(response.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+    expect(await (await fetch(`${address}/api/health`)).json()).toEqual({ ok: false });
+    expect(logged.join()).toContain('APP_PASSWORD');
   });
 
   it('leaves the local server on its own file', () => {
@@ -107,14 +119,49 @@ describe('a database that cannot be reached', () => {
     const address = await listen(createServer(hostedHandler({ ...env, TURSO_DATABASE_URL: url })));
 
     for (let attempt = 1; attempt <= 2; attempt++) {
-      const response = await fetch(`${address}/api/health`);
+      const response = await fetch(`${address}/api/dashboard`);
       expect(response.status).toBe(503);
       expect(await response.json()).toEqual({ error: { code: 'INTERNAL', message: 'The server is temporarily unavailable' } });
+      expect(response.headers.get('content-security-policy')).toContain("default-src 'self'");
+      expect(response.headers.get('strict-transport-security')).toBe('max-age=15552000');
+      expect(response.headers.get('x-content-type-options')).toBe('nosniff');
       expect(requests).toBe(attempt);
     }
-    expect(logged).toHaveLength(2);
+    // The health check says only that it is not well.
+    const health = await fetch(`${address}/api/health`);
+    expect([health.status, await health.json()]).toEqual([503, { ok: false }]);
+    expect(logged).toHaveLength(3);
     expect(logged.join('\n')).toContain('could not start: Database: ');
     expect(logged.join('\n')).not.toContain(TOKEN);
+  });
+});
+
+describe('a database that does not answer', () => {
+  it('lets the health check hear of it in about 3 seconds, and goes on starting', async () => {
+    const held: ServerResponse[] = [];
+    const url = await listen(createServer((_request, response) => void held.push(response)));
+    const logged: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...args) => void logged.push(args.join(' ')));
+    const address = await listen(createServer(hostedHandler({ ...env, TURSO_DATABASE_URL: url })));
+
+    const before = performance.now();
+    const health = await fetch(`${address}/api/health`);
+    const took = performance.now() - before;
+    expect([health.status, await health.json()]).toEqual([503, { ok: false }]);
+    expect(took).toBeGreaterThan(2500);
+    expect(took).toBeLessThan(10_000);
+
+    // Anything else waits for the very same start, which the health check did not give up.
+    let answered = false;
+    const other = fetch(`${address}/api/dashboard`).finally(() => (answered = true));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect([held.length, held[0]!.destroyed, answered, logged.length]).toEqual([1, false, false, 0]);
+
+    held[0]!.writeHead(401).end();
+    expect((await other).status).toBe(503);
+    // Once for the request that waited and once for the health check that did not.
+    expect(logged).toHaveLength(2);
+    expect(logged.join('\n')).toContain('could not start: Database: ');
   });
 });
 

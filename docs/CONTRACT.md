@@ -176,28 +176,34 @@ export interface AuthUser { id: string; email: string; name: string; isAdmin: bo
 export interface AuthState { user: AuthUser | null; googleEnabled: boolean }
 export interface SignupRequest { name: string; email: string; password: string }
 export interface LoginRequest { email: string; password: string }
-export type AuthErrorCode = 'google_failed' | 'google_cancelled' | 'google_unverified' | 'google_link_required';
+export type AuthErrorCode = 'google_failed' | 'google_cancelled' | 'google_unverified' | 'google_link_required'
+  | 'google_too_many';   // too many new accounts from this network
 
 export interface Page<T> { items: T[]; page: number; pageSize: number; total: number }
 export interface AdminSummary { examCode: string; total: number; byStatus: Record<ValidationStatus, number>; byOrigin: Record<Origin, number>; byType: Partial<Record<QuestionType, number>> }
 export interface ImportReport { ok: boolean; added: number; updated: number; unchanged: number; errors: { path: string; message: string }[] }
 export interface ApiError { error: { code: string; message: string; details?: unknown } }
+/** `details` of a refusal that says when to come back; the Retry-After header carries the same number. */
+export interface RetryDetails { retryAfterSeconds: number }
+/** `details` of 429 EXAM_LIMIT: the day's starts are used up, or too many exams are unfinished. */
+export interface ExamLimitDetails extends RetryDetails { reason: 'daily' | 'unfinished' }
+export interface Health { ok: boolean }
 ```
 
 ## Routes (JSON, prefix `/api`)
 
 | Route | Body | Response |
 |---|---|---|
-| GET /health | | `{ ok: true }` |
+| GET /health | | 200 `Health` `{ ok: true }` only if the database answers; otherwise 503 `{ ok: false }`, with no detail. A hosted server still starting answers 503 after about 3 seconds and goes on starting |
 | GET /certifications | | `CertificationSummary[]` |
 | GET /certifications/:examCode | | `CertificationDetail` |
-| POST /attempts | `AttemptConfig` | 201 `AttemptSession` |
+| POST /attempts | `AttemptConfig` | 201 `AttemptSession`; 429 `EXAM_LIMIT` |
 | GET /attempts?examCode=&status= | | `AttemptSummary[]`, newest first |
 | GET /attempts/:id | | `AttemptSession`; 409 `ATTEMPT_FINISHED` when submitted or overdue |
 | PUT /attempts/:id/items/:questionId | `{ answer: Answer or null, flagged: boolean }` | `ItemState`; 409 `ATTEMPT_FINISHED` |
 | POST /attempts/:id/submit | `{}` | `AttemptResult`, idempotent |
 | GET /attempts/:id/result | | `AttemptResult`; 409 `ATTEMPT_IN_PROGRESS` |
-| POST /attempts/:id/retake | `{ sameQuestions: boolean }` | 201 `AttemptSession` |
+| POST /attempts/:id/retake | `{ sameQuestions: boolean }` | 201 `AttemptSession`; 429 `EXAM_LIMIT` |
 | DELETE /attempts/:id | | 204, in-progress only (discard) |
 | GET /dashboard | | `Dashboard` |
 | POST /progress/reset | `{ examCode: string or null, confirm: 'RESET' }` | `{ deletedAttempts: number }` |
@@ -214,8 +220,8 @@ Errors: `ApiError` with 400 `VALIDATION`, 404 `NOT_FOUND`, 409, 422, 500 `INTERN
 | Route | Body | Response |
 |---|---|---|
 | GET /auth/session | | 200 `AuthState`, `user` null when signed out |
-| POST /auth/signup | `SignupRequest` | 201 `AuthState`, sets the session cookie; 409 `EMAIL_TAKEN`; 400 `VALIDATION` with `details: [{ path, message }]` |
-| POST /auth/login | `LoginRequest` | 200 `AuthState`, sets the cookie; 401 `INVALID_CREDENTIALS`, the same for an unknown address, a wrong password and a Google-only account; 429 `TOO_MANY_ATTEMPTS` |
+| POST /auth/signup | `SignupRequest` | 201 `AuthState`, sets the session cookie; 409 `EMAIL_TAKEN`; 400 `VALIDATION` with `details: [{ path, message }]`; 429 `TOO_MANY_REQUESTS`; 503 `BUSY` |
+| POST /auth/login | `LoginRequest` | 200 `AuthState`, sets the cookie; 401 `INVALID_CREDENTIALS`, the same for an unknown address, a wrong password and a Google-only account; 429 `TOO_MANY_ATTEMPTS`; 503 `BUSY` |
 | POST /auth/logout | | 204, deletes the session and clears the cookie; also when signed out |
 | GET /auth/google/start?next=/path | | 302 to Google; 404 when Google is not configured |
 | GET /auth/google/callback | | 302 to `next` (default `/dashboard`) signed in, or to `/login?error=<AuthErrorCode>&next=...`; 404 when not configured |
@@ -224,14 +230,39 @@ Errors: `ApiError` with 400 `VALIDATION`, 404 `NOT_FOUND`, 409, 422, 500 `INTERN
 - Another user's attempt behaves exactly like a missing one: 404 on every attempt route. Lists, dashboard, practice pools and reset cover the signed-in user only. The question bank and admin reviews are shared.
 - `name` is trimmed, 1 to 80 characters. `email` is trimmed, lower-cased, valid, at most 254. `password` is 10 to 200 characters and is not trimmed. Login does not apply the minimum: a short password is just a wrong one.
 - Session: 32 random bytes, only the SHA-256 stored, fixed 30 day expiry, a new token at every sign-in. Cookie `azp_session`: HttpOnly, SameSite=Lax, Path=/, Secure when hosted or `PUBLIC_URL` is https.
-- Passwords: scrypt, N=2^17 r=8 p=1, random salt, parameters stored with the hash. 10 failed logins per address per 15 minutes, counted in memory.
+- Passwords: scrypt, N=2^17 r=8 p=1, random salt, parameters stored with the hash. At most 2 hashes run at once in a process and 8 wait; beyond that the request gets 503 `BUSY`.
 - Google: authorization code flow with PKCE (S256), state and nonce, scope `openid email profile`. The flow is bound to the browser by a cookie, works once and expires after 10 minutes. `iss`, `aud`, `exp`, `nonce` and `email_verified` are checked. Users are identified by `sub`.
 - A Google address that equals an account not linked to Google is not linked automatically: `google_link_required`, and the next successful password login to that account, in the same browser within 10 minutes, links it. An address whose account is linked to a different Google id gives `google_failed`.
 - `next` must be a path on this site; `//`, backslashes, control characters, absolute URLs and dot segments that resolve to a path starting with `//` fall back to `/dashboard`.
 - Local server (no `APP_PASSWORD`): the first account becomes administrator and owns the attempts that had no owner. Hosted: never. `ADMIN_EMAILS` grants administrator only through a Google sign-in.
 - Configuration: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `PUBLIC_URL`, `ADMIN_EMAILS`. Google is on when id and secret are set and, when hosted, `PUBLIC_URL` too. The redirect URI is `PUBLIC_URL` + `/api/auth/google/callback`; a start request on another host is redirected to `PUBLIC_URL` first.
-- Database version 3 adds `users`, `user_sessions`, `oauth_flows`, `pending_links` and `attempts.user_id`. Version 4 adds `bank_state`.
-- There is no password reset or email verification. On Vercel accounts and sessions are kept in Turso and shared by all instances; the count of failed logins is per instance.
+- Database version 3 adds `users`, `user_sessions`, `oauth_flows`, `pending_links` and `attempts.user_id`. Version 4 adds `bank_state`. Version 5 adds `rate_limits` and nothing else, so a hosted database can be rolled back to version 4 without loss (see the README).
+- There is no password reset or email verification. On Vercel accounts, sessions and the counts behind the limits are kept in Turso and shared by all instances.
+
+## Limits
+
+A refusal carries `details: RetryDetails`, the same number of seconds in a `Retry-After` header, and a message fit to show. The message of `EXAM_LIMIT` does not state the wait; the client words it from `details`. `EXAM_LIMIT` carries `details: ExamLimitDetails`, whose `reason` is `daily` or `unfinished`.
+
+| Status and code | When | Limit | Applies |
+|---|---|---|---|
+| 429 `TOO_MANY_ATTEMPTS` | POST /auth/login | 10 failures per 15 minutes per email and client address; per email where no address is known | Always |
+| 429 `TOO_MANY_ATTEMPTS` | POST /auth/login | 50 failures per 15 minutes per client address, over all emails | Hosted |
+| 429 `TOO_MANY_REQUESTS` | POST /auth/signup | 10 per hour and 30 per 24 hours per client address, counted before hashing | Hosted |
+| 429 `EXAM_LIMIT` | POST /attempts, retake | 30 started in 24 hours per user; discarding and resetting give nothing back | Hosted |
+| 429 `EXAM_LIMIT` | POST /attempts, retake | 20 in progress per user (`Retry-After: 60`; only submitting or discarding makes room) | Hosted |
+| 503 `BUSY` | sign-up, login | The password-hash queue is full (`Retry-After: 2`); counts against no limit | Always |
+
+- A window opens with the first thing counted in it and lasts its full length; the count starts again after it. So up to twice a limit can fall close together across the end of one window.
+- A right password is not a failure. There is no lockout of an email from everywhere: a stranger elsewhere cannot lock out its owner.
+- A new account through Google sign-in counts as a sign-up; past the limit the callback redirects to `/login?error=google_too_many`.
+- The client address comes from `x-vercel-forwarded-for`, which Vercel sets, and only when hosted. IPv6 addresses are grouped by /64. Without a usable address the per-address limits are skipped.
+- Counts are rows in `rate_limits`, keyed by a SHA-256 of what is counted, shared by all instances, purged once expired and at most 50,000. If something cannot be counted the request fails with 500. If a count cannot be given back afterwards (a right password, a Google sign-in that made no account), the request succeeds and the count stays until its window ends.
+
+## Security headers and monitoring
+
+- Every response of the server carries `Content-Security-Policy` (`default-src 'self'`; `script-src 'self'` plus the hashes of the inline scripts in the built `index.html`, computed at startup; `style-src 'self'`; `img-src 'self' data:`; `font-src 'self'`; `connect-src 'self'` plus the origin of `SENTRY_DSN` when set; `object-src 'none'`; `base-uri 'none'`; `frame-ancestors 'none'`; `form-action 'self'`), `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`. When hosted also `Strict-Transport-Security: max-age=15552000`.
+- The health check asks the database at most once every 5 seconds per instance and gives up after 3.
+- With `SENTRY_DSN` set, a hosted server reports unexpected 5xx errors and failed starts, never 4xx or refusals. A report holds the error type, the scrubbed message, the stack, and the request's method and route pattern. Scrubbing reads the first 2000 characters of a message, drops the word that cut falls in, and keeps at most 500 characters of the result.
 
 ## Content files
 
