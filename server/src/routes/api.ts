@@ -5,8 +5,9 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { difficultySchema, statusSchema, typeSchema } from '../content/schema.js';
-import { unauthenticated } from '../errors.js';
+import { notFound, unauthenticated } from '../errors.js';
 import type { AdminService } from '../services/admin.js';
+import type { CatalogService } from '../services/catalog.js';
 import type { ProgressService } from '../services/progress.js';
 import type { SessionService } from '../services/sessions.js';
 import { optional, parse } from './validate.js';
@@ -52,6 +53,7 @@ const resetSchema = z.object({ examCode: shortText.nullable(), confirm: z.litera
 const importQuerySchema = z.object({ dryRun: optional(z.enum(['true', 'false'])) });
 
 type ById = { Params: { id: string } };
+type ByExam = { Params: { examCode: string } };
 
 /** The hook in app.ts has already turned away requests without a user; this keeps the type honest. */
 function userId(request: FastifyRequest): string {
@@ -62,6 +64,7 @@ function userId(request: FastifyRequest): string {
 export function apiRoutes(
   sessions: SessionService,
   progress: ProgressService,
+  catalog: CatalogService,
   admin: AdminService,
   healthy: () => Promise<boolean>,
 ) {
@@ -73,10 +76,16 @@ export function apiRoutes(
       return { ok };
     });
 
-    app.get('/certifications', open, async () => progress.certifications());
-    app.get<{ Params: { examCode: string } }>('/certifications/:examCode', async (request) =>
-      progress.certification(userId(request), request.params.examCode),
-    );
+    app.get('/certifications', open, async () => catalog.summaries());
+    app.get<ByExam>('/certifications/:examCode', open, async (request) => {
+      const examCode = request.params.examCode.toUpperCase();
+      return request.user ? progress.certification(request.user.id, examCode) : catalog.publicDetail(examCode);
+    });
+    app.get<ByExam>('/sample/:examCode', open, async (request) => {
+      const quiz = await catalog.sample(request.params.examCode.toUpperCase());
+      if (!quiz) throw notFound('Sample');
+      return quiz;
+    });
 
     app.post('/attempts', async (request, reply) => {
       reply.code(201);

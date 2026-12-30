@@ -14,7 +14,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'libsql',
-          include: ['test/{accounts,api,bank,concurrency,exam-rules,google,limits,security}.test.ts'],
+          include: ['test/{accounts,api,bank,concurrency,exam-rules,google,limits,public,security}.test.ts'],
           env: { TEST_DRIVER: 'libsql' },
         },
       },

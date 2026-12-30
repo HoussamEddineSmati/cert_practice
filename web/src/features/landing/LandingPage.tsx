@@ -14,7 +14,7 @@ import { Features } from './Features.tsx';
 const examPath = (c: CertificationSummary) => `/certifications/${encodeURIComponent(c.examCode)}`;
 
 export function LandingPage() {
-  useTitle('');
+  useTitle('', { path: '/' });
   const { user } = useAuth();
   const { data, error, loading, reload } = useAsync(api.certifications, 'certifications');
   const ready = data?.filter((c) => c.eligibleQuestions > 0) ?? [];
@@ -42,7 +42,7 @@ export function LandingPage() {
             Built for Microsoft Azure certifications.
           </p>
           <div className="hero-actions">
-            <Link to={user ? '/certifications' : '/signup'} className="cta button-rose">
+            <Link to={user ? '/certifications' : '/sample'} className="cta button-rose">
               Start Free Practice Test
               <Icon name="arrow" size={20} />
             </Link>

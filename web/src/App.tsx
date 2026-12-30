@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout.tsx';
+import { PageViews } from './monitoring/analytics.tsx';
 import { AdminPage } from './features/admin/AdminPage.tsx';
 import { AuthProvider, useAuth } from './features/auth/AuthProvider.tsx';
 import { GuestOnly, RequireAdmin, RequireAuth } from './features/auth/guards.tsx';
@@ -14,10 +15,14 @@ import { LandingPage } from './features/landing/LandingPage.tsx';
 import { NotFoundPage } from './features/NotFoundPage.tsx';
 import { ResultPage } from './features/result/ResultPage.tsx';
 import { ReviewPage } from './features/result/ReviewPage.tsx';
+import { SampleIndexPage } from './features/sample/SampleIndexPage.tsx';
+import { SamplePage } from './features/sample/SamplePage.tsx';
 
 export function App() {
   return (
     <AuthProvider>
+      {/* Left out of every build but the hosted production one. */}
+      {__ANALYTICS__ && <PageViews />}
       <Screens />
     </AuthProvider>
   );
@@ -35,12 +40,14 @@ function Screens() {
       <Route element={<Layout />}>
         <Route index element={<LandingPage />} />
         <Route path="/certifications" element={<CatalogPage />} />
+        <Route path="/certifications/:code" element={<CertificationPage />} />
+        <Route path="/sample" element={<SampleIndexPage />} />
+        <Route path="/sample/:code" element={<SamplePage />} />
         <Route element={<GuestOnly />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
         </Route>
         <Route element={<RequireAuth />}>
-          <Route path="/certifications/:code" element={<CertificationPage />} />
           <Route path="/exam/:id/result" element={<ResultPage />} />
           <Route path="/exam/:id/review" element={<ReviewPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />

@@ -159,6 +159,7 @@ export const detail: CertificationDetail = {
     },
   ],
   eligibleQuestions: 12,
+  sampleQuestions: 0,
   pool: [
     { domainId: 'ai-200-d1', objectiveId: 'ai-200-d1-o1', difficulty: 'easy', count: 5 },
     { domainId: 'ai-200-d1', objectiveId: 'ai-200-d1-o1', difficulty: 'hard', count: 4 },

@@ -1,0 +1,1 @@
+This file keeps the Vercel output directory from being empty. The application is served by a function.

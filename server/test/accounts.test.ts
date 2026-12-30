@@ -265,7 +265,6 @@ describe('the session cookie', () => {
 describe('who may call what', () => {
   type Route = [NonNullable<InjectOptions['method']>, string, object?];
   const user: Route[] = [
-    ['GET', `/certifications/${EXAM}`],
     ['POST', '/attempts', config()],
     ['GET', '/attempts'],
     ['HEAD', '/attempts'],
@@ -298,7 +297,7 @@ describe('who may call what', () => {
         expect(response.headers['cache-control']).toBe('no-store');
       }
     }
-    for (const url of ['/health', '/certifications', '/auth/session']) {
+    for (const url of ['/health', '/certifications', `/certifications/${EXAM}`, '/auth/session']) {
       expect((await h.app.inject({ url: `/api${url}` })).statusCode, url).toBe(200);
     }
   });

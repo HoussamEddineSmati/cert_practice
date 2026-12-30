@@ -171,6 +171,8 @@ export interface Fixture {
   imported?: unknown[];
   overlay?: unknown[];
   certifications?: unknown[];
+  /** content/samples.json */
+  samples?: unknown;
 }
 
 const tempDirs: string[] = [];
@@ -209,6 +211,7 @@ export function writeContent(fixture: Fixture): string {
   }
   if (fixture.overlay) writeJson(root, 'validation/ai-200-001.json', { examCode: EXAM, entries: fixture.overlay });
   writeJson(root, 'generated/ai-200-a.json', { examCode: EXAM, groups: fixture.groups ?? [], questions: fixture.questions ?? [] });
+  if (fixture.samples !== undefined) writeJson(root, 'samples.json', fixture.samples);
   return root;
 }
 

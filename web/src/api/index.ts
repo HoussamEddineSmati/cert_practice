@@ -15,6 +15,7 @@ import type {
   LoginRequest,
   Page,
   QuestionGroup,
+  SampleQuiz,
   SignupRequest,
   ValidationStatus,
 } from '../../../shared/contract.ts';
@@ -40,6 +41,7 @@ export const api = {
   certifications: (signal?: AbortSignal) => request<CertificationSummary[]>('/certifications', { signal }),
   certification: (examCode: string, signal?: AbortSignal) =>
     request<CertificationDetail>(`/certifications/${id(examCode)}`, { signal }),
+  sample: (examCode: string, signal?: AbortSignal) => request<SampleQuiz>(`/sample/${id(examCode)}`, { signal }),
 
   createAttempt: (config: AttemptConfig) => request<AttemptSession>('/attempts', { method: 'POST', body: config }),
   attempts: (filters: { examCode?: string; status?: string } = {}, signal?: AbortSignal) =>

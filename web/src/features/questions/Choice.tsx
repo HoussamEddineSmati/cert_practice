@@ -1,9 +1,15 @@
+import type { SessionQuestion } from '../../../../shared/contract.ts';
 import { Icon } from '../../components/Icon.tsx';
 import { RichText } from '../../components/RichText.tsx';
 import { plural } from '../../lib/format.ts';
 import type { QuestionProps } from './types.ts';
 
-export function ChoiceQuestion({ question, answer, onChange, disabled, review }: QuestionProps) {
+/** All this component reads of a question, so that a sample question will do as well. */
+type ChoiceProps = Omit<QuestionProps, 'question'> & {
+  question: Pick<SessionQuestion, 'id' | 'type' | 'options' | 'selectCount'>;
+};
+
+export function ChoiceQuestion({ question, answer, onChange, disabled, review }: ChoiceProps) {
   const selected = answer?.type === 'choice' ? answer.optionIds : [];
   const multiple = question.type === 'multiple';
   const limit = multiple ? question.selectCount : null;

@@ -6,7 +6,9 @@ import { EmptyState, ErrorState, Skeleton } from '../../components/States.tsx';
 import { WeightBar } from '../../components/WeightBar.tsx';
 import { formatDate, plural } from '../../lib/format.ts';
 import { useAsync } from '../../lib/useAsync.ts';
-import { useTitle } from '../../lib/useTitle.ts';
+import { INDEPENDENT, useTitle } from '../../lib/useTitle.ts';
+import { useAuth } from '../auth/AuthProvider.tsx';
+import { samplePath } from '../sample/paths.ts';
 
 export const LEVELS: Level[] = ['Fundamentals', 'Associate', 'Expert', 'Specialty'];
 
@@ -21,7 +23,11 @@ export function filterCertifications(list: CertificationSummary[], search: strin
 }
 
 export function CatalogPage() {
-  useTitle('Exams Library');
+  useTitle('Exams Library', {
+    description: `Browse Microsoft Azure certifications and their practice exams. ${INDEPENDENT}`,
+    path: '/certifications',
+  });
+  const { user } = useAuth();
   const { data, error, loading, reload } = useAsync(api.certifications, 'certifications');
   const [params, setParams] = useSearchParams();
   const search = params.get('q') ?? '';
@@ -101,7 +107,7 @@ export function CatalogPage() {
                 <h2 id={`level-${group}`}>{group}</h2>
                 <ul className="cert-list">
                   {items.map((certification) => (
-                    <CertificationCard key={certification.examCode} certification={certification} />
+                    <CertificationCard key={certification.examCode} certification={certification} sample={!user} />
                   ))}
                 </ul>
               </section>
@@ -142,7 +148,7 @@ export function ChangeNotices({ certification }: {
   );
 }
 
-function CertificationCard({ certification: c }: { certification: CertificationSummary }) {
+function CertificationCard({ certification: c, sample }: { certification: CertificationSummary; sample: boolean }) {
   const ready = c.eligibleQuestions > 0;
   const path = `/certifications/${encodeURIComponent(c.examCode)}`;
   return (
@@ -171,6 +177,12 @@ function CertificationCard({ certification: c }: { certification: CertificationS
           {ready ? 'Set up practice' : 'View skills measured'}
           <span className="sr-only"> for {c.examCode}</span>
         </Link>
+        {sample && c.sampleQuestions > 0 && (
+          <Link to={samplePath(c.examCode)} className="sample-link">
+            Try {plural(c.sampleQuestions, 'free question')}
+            <span className="sr-only"> for {c.examCode}</span>
+          </Link>
+        )}
       </div>
     </li>
   );

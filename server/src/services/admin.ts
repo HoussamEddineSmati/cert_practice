@@ -16,7 +16,11 @@ import type { QuestionFilter } from '../repo/bank.js';
 import type { Services } from './context.js';
 
 export class AdminService {
-  constructor(private readonly services: Services) {}
+  constructor(
+    private readonly services: Services,
+    /** Called after a change to the bank. */
+    private readonly changed: () => void,
+  ) {}
 
   summary(): Promise<AdminSummary[]> {
     return this.services.bank.summary();
@@ -45,6 +49,7 @@ export class AdminService {
       );
     }
     await this.services.bank.addReview(id, status, note, this.services.clock().toISOString());
+    this.changed();
     return (await this.services.bank.find(id))!.question;
   }
 
@@ -52,9 +57,12 @@ export class AdminService {
    * Validates the whole bundle first; nothing is written when there is any error. A real import checks
    * and writes in one transaction, so that two of them cannot both pass against the same bank.
    */
-  import(raw: unknown, dryRun: boolean): Promise<ImportReport> {
+  async import(raw: unknown, dryRun: boolean): Promise<ImportReport> {
     const check = () => this.checkAndSave(raw, dryRun);
-    return dryRun ? check() : this.services.db.transaction(check);
+    if (dryRun) return check();
+    const report = await this.services.db.transaction(check);
+    this.changed();
+    return report;
   }
 
   private async checkAndSave(raw: unknown, dryRun: boolean): Promise<ImportReport> {

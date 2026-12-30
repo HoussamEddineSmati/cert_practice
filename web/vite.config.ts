@@ -13,7 +13,10 @@ const lfHtml = {
 export default defineConfig({
   plugins: [react(), lfHtml],
   // From the build's own environment only, never from a .env file. Nothing else of it reaches the page.
-  define: { __SENTRY_DSN__: JSON.stringify(process.env.SENTRY_DSN?.trim() ?? '') },
+  define: {
+    __SENTRY_DSN__: JSON.stringify(process.env.SENTRY_DSN?.trim() ?? ''),
+    __ANALYTICS__: JSON.stringify(process.env.VERCEL_ENV === 'production'),
+  },
   // Nothing becomes a data: URL, which the Content-Security-Policy would refuse for fonts.
   build: { assetsInlineLimit: 0 },
   server: { host: '127.0.0.1', port: 5310, strictPort: true, proxy },

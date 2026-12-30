@@ -27,6 +27,7 @@ const exam = (examCode: string, eligibleQuestions: number): CertificationSummary
   lastVerified: '2026-12-01',
   domains: [{ id: `${examCode}-d1`, name: 'Storage', weightMin: 40, weightMax: 45 }],
   eligibleQuestions,
+  sampleQuestions: 0,
 });
 
 const CATALOG = [exam('AI-200', 174), exam('AZ-900', 0), exam('AI-901', 161)];
@@ -67,26 +68,28 @@ describe('signed out', () => {
       ['Practice Tests', '/#practice-tests'],
       ['Performance Analytics', '/#features'],
       ['Sign In', '/login'],
-      ['Start Free Practice', '/signup'],
+      ['Start Free Practice', '/sample'],
     ]);
     expect(header().queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'ChampionCert, home' })).toHaveAttribute('href', '/');
   });
 
-  it('sends the hero buttons to sign up and to the exams', async () => {
+  it('sends the hero buttons to the free sample and to the exams', async () => {
     server(null);
     await open();
     expect(main().getByRole('heading', { level: 1 })).toHaveTextContent('Practice Smarter. Pass Your Certification on Day One.');
-    expect(main().getByRole('link', { name: 'Start Free Practice Test' })).toHaveAttribute('href', '/signup');
+    expect(main().getByRole('link', { name: 'Start Free Practice Test' })).toHaveAttribute('href', '/sample');
     expect(main().getByRole('link', { name: 'Explore Exams' })).toHaveAttribute('href', '/certifications');
-    expect(document.title).toBe('ChampionCert');
+    await waitFor(() => expect(document.title).toBe('ChampionCert | Azure certification practice exams'));
   });
 
   it('keeps where the person was heading when moving from sign in to sign up', async () => {
     server(null);
     await open('/login?next=%2Fhistory');
     expect(header().getByRole('link', { name: 'Sign In' })).toHaveAttribute('href', '/login?next=%2Fhistory');
-    expect(header().getByRole('link', { name: 'Start Free Practice' })).toHaveAttribute('href', '/signup?next=%2Fhistory');
+    expect(main().getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/signup?next=%2Fhistory');
+    // Free practice is the sample, which needs no account and so no way back.
+    expect(header().getByRole('link', { name: 'Start Free Practice' })).toHaveAttribute('href', '/sample');
   });
 
   it.each([

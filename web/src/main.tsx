@@ -11,6 +11,7 @@ import './styles/components.css';
 import './styles/pages.css';
 import './styles/landing.css';
 import './styles/exam.css';
+import './styles/sample.css';
 import './vendor/liquid-glass-refraction.js';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

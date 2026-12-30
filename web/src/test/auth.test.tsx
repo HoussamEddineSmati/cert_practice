@@ -262,7 +262,7 @@ describe('Google', () => {
 });
 
 describe('guards', () => {
-  it.each(['/dashboard', '/history?exam=AI-200', '/admin', '/certifications/AI-200?mode=custom', `/exam/${ATTEMPT}`, `/exam/${ATTEMPT}/result`, `/exam/${ATTEMPT}/review`])(
+  it.each(['/dashboard', '/history?exam=AI-200', '/admin', `/exam/${ATTEMPT}`, `/exam/${ATTEMPT}/result`, `/exam/${ATTEMPT}/review`])(
     'sends a signed-out visitor from %s to sign in, and asks for nothing else',
     async (path) => {
       const { calls } = server(null);
@@ -273,7 +273,7 @@ describe('guards', () => {
     },
   );
 
-  it.each(['/', '/certifications', '/login', '/signup', '/nothing-here'])('leaves %s open to anyone', async (path) => {
+  it.each(['/', '/certifications', '/certifications/AI-200?mode=custom', '/sample', '/login', '/signup', '/nothing-here'])('leaves %s open to anyone', async (path) => {
     server(null);
     renderApp(path);
     await screen.findByRole('navigation', { name: 'Main' });

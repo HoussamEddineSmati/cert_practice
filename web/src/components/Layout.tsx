@@ -120,7 +120,7 @@ export function Layout() {
                   <NavLink to={authPath('/login', next)} className="nav-signin">
                     Sign In
                   </NavLink>
-                  <NavLink to={authPath('/signup', next)} className="nav-cta button-rose">
+                  <NavLink to="/sample" className="nav-cta button-rose">
                     Start Free Practice
                   </NavLink>
                 </>

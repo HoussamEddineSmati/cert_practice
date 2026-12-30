@@ -32,12 +32,14 @@ export interface PoolCell { domainId: string; objectiveId: string; difficulty: D
 export interface CertificationSummary extends Omit<Certification, 'domains'> {
   domains: Pick<Domain, 'id' | 'name' | 'weightMin' | 'weightMax'>[];
   eligibleQuestions: number;          // 0 = no question bank yet
+  sampleQuestions: number;            // 0 = no free sample
 }
 export interface CertificationDetail extends Certification {
   eligibleQuestions: number;
+  sampleQuestions: number;            // 0 = no free sample
   pool: PoolCell[];                   // eligible only
   typeCounts: Partial<Record<QuestionType, number>>;
-  incorrectCount: number; flaggedCount: number;  // available to practise
+  incorrectCount: number; flaggedCount: number;  // available to practise; 0 when signed out
   defaults: { questionCount: number; timeLimitMinutes: number };
 }
 
@@ -75,6 +77,11 @@ export interface Validation {
   // admin decisions; superseded: an approval of an earlier version of the question, no longer applied
   history: { at: string; status: ValidationStatus; note: string; superseded?: true }[];
 }
+
+// ---- free sample: public by design, so it carries its answers
+export type SampleQuestion = Pick<BankQuestion, 'id' | 'type' | 'stem' | 'options' | 'selectCount' | 'groupId' | 'topic' | 'explanation' | 'optionNotes' | 'references'>
+  & { key: Extract<Answer, { type: 'choice' }>; domainName: string };
+export interface SampleQuiz { examCode: string; title: string; groups: QuestionGroup[]; questions: SampleQuestion[] }
 
 // ---- attempts
 export type AttemptMode = 'full' | 'custom' | 'incorrect' | 'flagged';

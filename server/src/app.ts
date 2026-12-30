@@ -11,6 +11,7 @@ import { openDatabase, type Database } from './db/database.js';
 import { CLIENT_ADDRESS_HEADER, networkOf } from './domain/address.js';
 import { DEFAULT_LIMITS, EXAM_CAPS, type Limits } from './domain/limits.js';
 import { systemRng, type Rng } from './domain/random.js';
+import { hasMetaRegion, indexingAllowed } from './domain/seo.js';
 import { systemClock, type Clock } from './domain/timer.js';
 import { AppError, RetryLater } from './errors.js';
 import type { Monitor } from './monitoring.js';
@@ -20,9 +21,11 @@ import { BankRepository } from './repo/bank.js';
 import { LimitRepository } from './repo/limits.js';
 import { apiRoutes } from './routes/api.js';
 import { authRoutes } from './routes/auth.js';
+import { pages } from './routes/pages.js';
 import { readCookie, SESSION_COOKIE } from './routes/cookies.js';
 import { AdminService } from './services/admin.js';
 import { AuthService } from './services/auth.js';
+import { CatalogService } from './services/catalog.js';
 import type { Services } from './services/context.js';
 import { GoogleClient } from './services/google.js';
 import { healthCheck, type HealthTiming } from './services/health.js';
@@ -41,7 +44,10 @@ declare module 'fastify' {
   }
 }
 
-type OptionalConfig = Pick<Config, 'port' | 'publicUrl' | 'googleClientId' | 'googleClientSecret' | 'adminEmails' | 'sentryDsn'>;
+type OptionalConfig = Pick<
+  Config,
+  'port' | 'publicUrl' | 'googleClientId' | 'googleClientSecret' | 'adminEmails' | 'sentryDsn' | 'searchIndexing'
+>;
 
 export interface AppOptions {
   config: Pick<Config, 'contentDir' | 'dbPath' | 'webDist'> & Partial<OptionalConfig>;
@@ -51,6 +57,8 @@ export interface AppOptions {
   logger?: boolean | { write(line: string): void };
   /** Set only when hosted: every request then needs this password, and any host name is accepted. */
   password?: string;
+  /** Says that this is the hosted server, which a password also implies. Only such a server can be indexed. */
+  hosted?: boolean;
   /** Opens a hosted database, which is then used instead of the SQLite file at `config.dbPath`. */
   database?: () => Promise<Database>;
   /** Used to reach Google; tests replace it. */
@@ -127,14 +135,21 @@ const clientError = (security: Record<string, string>) => (error: NodeJS.ErrnoEx
 
 export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const { password } = options;
-  const hosted = password !== undefined;
+  const hosted = options.hosted ?? password !== undefined;
   const index = path.join(options.config.webDist, 'index.html');
   const serveWeb = existsSync(index);
-  const security = securityHeaders({
-    html: serveWeb ? readFileSync(index, 'utf8') : undefined,
-    sentryDsn: options.config.sentryDsn,
+  const html = serveWeb ? readFileSync(index, 'utf8') : undefined;
+  const indexing = indexingAllowed(
+    options.config.searchIndexing === true,
     hosted,
-  });
+    password !== undefined,
+    options.config.publicUrl ?? null,
+  );
+  // While search engines are to stay out, every answer says so.
+  const security: Record<string, string> = {
+    ...securityHeaders({ html, sentryDsn: options.config.sentryDsn, hosted }),
+    ...(indexing ? {} : { 'x-robots-tag': 'noindex' }),
+  };
 
   const app = Fastify({
     logger: loggerOptions(options.logger),
@@ -181,6 +196,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const limits: Limits = { ...DEFAULT_LIMITS, exams: hosted ? EXAM_CAPS : null, ...options.limits };
   services.examCaps = limits.exams;
   const sessions = new SessionService(services);
+  const catalog = new CatalogService(services, content.samples);
+  const admin = new AdminService(services, () => catalog.clear());
 
   const { googleClientId: clientId, googleClientSecret: clientSecret } = options.config;
   const publicUrl = options.config.publicUrl ?? (hosted ? null : `http://127.0.0.1:${options.config.port ?? DEFAULT_PORT}`);
@@ -212,9 +229,11 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     const route = request.routeOptions.url ?? '';
     const api = route.startsWith('/api/') || isApi(request.url);
     reply.headers(security);
-    if (api) reply.header('cache-control', 'no-store');
+    // Crawlers may fetch some of the API to draw a page, but none of it is a page to list.
+    if (api) reply.header('cache-control', 'no-store').header('x-robots-tag', 'noindex');
     if (password !== undefined) {
-      if (!hasPassword(request.headers.authorization, password)) {
+      // Crawlers have no password, and have to be able to read that they are not wanted.
+      if (route !== '/robots.txt' && !hasPassword(request.headers.authorization, password)) {
         reply.header('www-authenticate', 'Basic realm="ChampionCert", charset="UTF-8"');
         return reply.code(401).send(apiError('UNAUTHORIZED', 'A password is required'));
       }
@@ -227,8 +246,9 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     if (!SAFE_METHODS.has(request.method) && origin !== undefined && !sameSite(origin)) {
       return reply.code(403).send(apiError('FORBIDDEN', 'Cross-origin requests are not allowed'));
     }
-    // The health check looks nobody up: it has to answer when the database does not.
-    if (!api || route === '/api/health') return;
+    // The health check looks nobody up: it has to answer when the database does not. Nor does the free
+    // sample, which is the same for everyone.
+    if (!api || route === '/api/health' || route === '/api/sample/:examCode') return;
     request.user = await auth.userFor(readCookie(request, SESSION_COOKIE));
     if (request.routeOptions.config?.public) return;
     if (!request.user) return reply.code(401).send(apiError('UNAUTHENTICATED', 'Sign in to continue'));
@@ -258,7 +278,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   });
 
   const healthy = healthCheck(() => db.get('SELECT 1 AS ok'), services.clock, options.health);
-  await app.register(apiRoutes(sessions, new ProgressService(services, sessions), new AdminService(services), healthy), {
+  await app.register(apiRoutes(sessions, new ProgressService(services, sessions, catalog), catalog, admin, healthy), {
     prefix: '/api',
   });
   // Only behind Vercel is there a header to believe; a local server is reached directly.
@@ -266,13 +286,29 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const secureCookies = hosted || publicUrl?.startsWith('https:') === true;
   await app.register(authRoutes(auth, google, secureCookies, addressOf), { prefix: '/api/auth' });
 
-  if (serveWeb) await app.register(fastifyStatic, { root: options.config.webDist });
+  if (html !== undefined && !hasMetaRegion(html)) {
+    app.log.warn('index.html has no <!--meta--> region; every page is sent with its default tags');
+  }
+  const web = pages({
+    catalog,
+    html,
+    publicUrl: options.config.publicUrl ?? null,
+    indexing,
+    failed: async (error, request) => {
+      request.log.error(error);
+      await options.monitor?.report(error, { kind: 'request', method: request.method });
+    },
+  });
+  await app.register(web.routes);
+  // `index: false` leaves "/" to the page routes.
+  if (serveWeb) await app.register(fastifyStatic, { root: options.config.webDist, index: false });
 
   app.setNotFoundHandler((request, reply) => {
     const pathname = request.url.split('?')[0]!;
     // Client-side routes get the app shell; API calls and missing files get a real 404.
-    if (serveWeb && request.method === 'GET' && !isApi(pathname) && path.extname(pathname) === '') {
-      return reply.sendFile('index.html');
+    const read = request.method === 'GET' || request.method === 'HEAD';
+    if (serveWeb && read && !isApi(pathname) && path.extname(pathname) === '') {
+      return web.send(request, reply, pathname);
     }
     return reply.code(404).send(apiError('NOT_FOUND', 'Not found'));
   });

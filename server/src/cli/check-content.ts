@@ -11,7 +11,7 @@ if (unknown.length > 0) {
 }
 
 const config = loadConfig();
-const { certifications, questions, groups, issues } = loadContent(config.contentDir);
+const { certifications, questions, groups, samples, issues } = loadContent(config.contentDir);
 
 console.log(`Content directory: ${config.contentDir}`);
 console.log(`${certifications.length} certification(s), ${questions.length} question(s), ${groups.length} group(s)\n`);
@@ -32,6 +32,7 @@ for (const examCode of [...new Set(questions.map((q) => q.question.examCode))].s
   if (eligible.length > 0) console.log(`  eligible by domain: ${count(eligible, (q) => q.domainId)}`);
   const unreviewed = bank.filter((q) => q.origin === 'imported' && q.validation.note === 'Not yet reviewed').length;
   if (unreviewed > 0) console.log(`  imported without a validation entry: ${unreviewed}`);
+  console.log(`  free sample: ${samples.get(examCode)?.length ?? 0} question(s)`);
 }
 
 const errors = issues.filter((i) => i.level === 'error');

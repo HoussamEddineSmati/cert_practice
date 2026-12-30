@@ -39,10 +39,20 @@ export default function csp(scenario, env) {
     const everyone = [
       ['/', titled(/Practice Smarter/)],
       ['/certifications', titled('Exams Library')],
+      ['/sample', titled('Free sample questions')],
+      ['/sample/AI-200', titled(/^Question 1 of /)],
       ['/no-such-page', titled('Page not found')],
     ];
     const profiles = [
-      { account: null, pages: [...everyone, ['/login', titled('Sign in')], ['/signup', titled('Create an account')]] },
+      {
+        account: null,
+        pages: [
+          ...everyone,
+          ['/certifications/AI-200', titled('Practice AI-200')],
+          ['/login', titled('Sign in')],
+          ['/signup', titled('Create an account')],
+        ],
+      },
       {
         account: visitor,
         pages: [

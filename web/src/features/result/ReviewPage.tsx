@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, Skeleton } from '../../components/States.tsx';
 import { capitalize, TYPE_LABELS } from '../../lib/format.ts';
 import { useTitle } from '../../lib/useTitle.ts';
 import { QuestionView } from '../questions/registry.tsx';
+import { Explanation } from './Explanation.tsx';
 import { useResult } from './useResult.ts';
 
 const FILTERS = [
@@ -150,27 +151,7 @@ export function ReviewCard({ item, number, group, objective }: {
         review={{ key: question.key, optionNotes: question.optionNotes }}
       />
 
-      <section className="explanation">
-        <h3>Explanation</h3>
-        {question.explanation ? <SectionBody body={question.explanation} /> : <p>No explanation is recorded.</p>}
-      </section>
-
-      {question.references.length > 0 && (
-        <section className="references">
-          <h3>Documentation</h3>
-          <ul>
-            {question.references.map((reference) => (
-              <li key={reference.url}>
-                <a href={reference.url} target="_blank" rel="noreferrer">
-                  {reference.title || reference.url}
-                  <Icon name="external" size={14} />
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <Explanation explanation={question.explanation} references={question.references} />
 
       {question.corrections.length > 0 && (
         <section className="corrections">

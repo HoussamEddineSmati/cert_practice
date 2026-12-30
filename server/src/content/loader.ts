@@ -1,5 +1,5 @@
 /**
- * Merges catalog + imported questions + validation overlays + generated bundles.
+ * Merges catalog + imported questions + validation overlays + generated bundles, and reads the free samples.
  * A broken file or entry is reported and held back; it never stops the load.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -9,6 +9,7 @@ import { accept, emptyRegistry, readBundle } from './bundle.js';
 import { questionProblems, type IntegrityContext } from './integrity.js';
 import type { Issue, LoadedContent } from './model.js';
 import { applyOverlay, baseQuestion } from './overlay.js';
+import { readSamples, SAMPLE_FILE } from './samples.js';
 import {
   catalogFileSchema,
   certificationSchema,
@@ -109,7 +110,7 @@ export function loadContent(contentDir: string): LoadedContent {
   const certifications = loadCatalog(contentDir, issues);
   const registry = emptyRegistry();
   const context: IntegrityContext = { certifications, groups: registry.groups };
-  const content: LoadedContent = { certifications: [...certifications.values()], questions: [], groups: [], issues };
+  const content: LoadedContent = { certifications: [...certifications.values()], questions: [], groups: [], samples: new Map(), issues };
   const overlays = loadOverlays(contentDir, issues);
 
   for (const { name, data } of readDirectory(contentDir, 'questions', '.imported.json', issues)) {
@@ -160,6 +161,11 @@ export function loadContent(contentDir: string): LoadedContent {
     issues.push(...bundle.issues);
   }
   content.groups = [...registry.groups.values()];
+
+  const sampleFile = existsSync(path.join(contentDir, SAMPLE_FILE)) ? readJson(contentDir, SAMPLE_FILE, issues) : null;
+  if (sampleFile) {
+    content.samples = readSamples(sampleFile.data, certifications, content.questions, registry.incompleteGroups, issues);
+  }
 
   for (const [id, overlay] of overlays) {
     issues.push({ level: 'error', file: overlay.file, id, message: 'refers to a question that does not exist' });

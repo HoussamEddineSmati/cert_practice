@@ -9,9 +9,16 @@ export interface Registry {
   ids: Set<string>;
   fingerprints: Map<string, string>;
   groups: Map<string, LoadedGroup>;
+  /** Groups that lost a question: an entry of theirs was skipped as unreadable, or ignored as a second copy. */
+  incompleteGroups: Set<string>;
 }
 
-export const emptyRegistry = (): Registry => ({ ids: new Set(), fingerprints: new Map(), groups: new Map() });
+export const emptyRegistry = (): Registry => ({
+  ids: new Set(),
+  fingerprints: new Map(),
+  groups: new Map(),
+  incompleteGroups: new Set(),
+});
 
 export interface Bundle {
   questions: LoadedQuestion[];
@@ -40,6 +47,7 @@ export function accept(
 ): LoadedQuestion | null {
   const { id } = question;
   if (registry.ids.has(id)) {
+    if (question.groupId !== null) registry.incompleteGroups.add(question.groupId);
     issues.push({ level: 'error', file, id, message: 'duplicate question id; this later copy is ignored' });
     return null;
   }
@@ -101,7 +109,9 @@ export function readBundle(raw: unknown, file: string, context: IntegrityContext
     } else {
       const salvage = salvageSchema.safeParse(entry);
       const reason = describeZodError(result.error);
+      const { groupId } = (entry ?? {}) as { groupId?: unknown };
       if (!salvage.success) {
+        if (typeof groupId === 'string') registry.incompleteGroups.add(groupId);
         bundle.issues.push({ level: 'error', file, id: `questions[${index}]`, message: `unreadable, skipped: ${reason}` });
         return;
       }
@@ -111,7 +121,7 @@ export function readBundle(raw: unknown, file: string, context: IntegrityContext
         origin: 'generated',
         source: null,
         selectCount: null,
-        groupId: null,
+        groupId: typeof groupId === 'string' ? groupId : null,
         domainId: '',
         objectiveId: '',
         difficulty: 'medium',

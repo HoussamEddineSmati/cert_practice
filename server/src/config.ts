@@ -19,6 +19,8 @@ export interface Config {
   adminEmails: string[];
   /** Turns on error reports; see monitoring.ts. */
   sentryDsn: string | null;
+  /** The launch switch: lets search engines in, where the server is public at all; see domain/seo.ts. */
+  searchIndexing: boolean;
 }
 
 /** The project root is found by marker so it works from both src/ and dist/. */
@@ -69,5 +71,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .map((email) => email.trim().toLowerCase())
       .filter((email) => email !== ''),
     sentryDsn: env.SENTRY_DSN?.trim() || null,
+    searchIndexing: env.SEARCH_INDEXING?.trim().toLowerCase() === 'on',
   };
 }

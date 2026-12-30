@@ -40,7 +40,14 @@ export function hostedHandler(env: NodeJS.ProcessEnv = process.env) {
   const monitor = createMonitor(config.sentryDsn, env);
 
   const start = async (): Promise<FastifyInstance> => {
-    const app = await buildApp({ config, logger: true, password, monitor, database: () => openHostedDatabase(turso) });
+    const app = await buildApp({
+      config,
+      logger: true,
+      hosted: true,
+      password,
+      monitor,
+      database: () => openHostedDatabase(turso),
+    });
     await app.ready();
     return app;
   };

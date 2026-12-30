@@ -20,9 +20,13 @@ export interface LoadedGroup {
   group: QuestionGroup;
 }
 
+/** The questions of each exam's free sample, in order; see samples.ts. */
+export type Samples = Map<string, { id: string; groupId: string | null }[]>;
+
 export interface LoadedContent {
   certifications: Certification[];
   questions: LoadedQuestion[];
   groups: LoadedGroup[];
+  samples: Samples;
   issues: Issue[];
 }

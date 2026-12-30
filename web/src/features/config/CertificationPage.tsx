@@ -5,20 +5,34 @@ import { isApiError } from '../../api/client.ts';
 import { Icon } from '../../components/Icon.tsx';
 import { EmptyState, ErrorState, Skeleton } from '../../components/States.tsx';
 import { WeightBar } from '../../components/WeightBar.tsx';
-import { formatDate, formatWeight } from '../../lib/format.ts';
+import { formatDate, formatWeight, plural } from '../../lib/format.ts';
 import { useAsync } from '../../lib/useAsync.ts';
-import { useTitle } from '../../lib/useTitle.ts';
+import { INDEPENDENT, useTitle } from '../../lib/useTitle.ts';
+import { useAuth } from '../auth/AuthProvider.tsx';
 import { ChangeNotices, durationText } from '../catalog/CatalogPage.tsx';
 import { ConfigForm } from './ConfigForm.tsx';
+import { poolCount } from './configModel.ts';
+import { Invitation } from './Invitation.tsx';
+
+function describe({ examCode, title, eligibleQuestions }: CertificationDetail): string {
+  const offer = eligibleQuestions
+    ? `Practise with ${plural(eligibleQuestions, 'practice question')}, with explanations.`
+    : 'Exam domains and weights. There are no practice questions yet.';
+  return `${examCode}, ${title}. ${offer} ${INDEPENDENT}`;
+}
 
 export function CertificationPage() {
   const { code = '' } = useParams();
   const [params] = useSearchParams();
   // Exam codes are upper case; an address typed in lower case means the same exam.
   const examCode = code.toUpperCase();
-  useTitle(examCode);
   const { data, error, loading, reload } = useAsync((signal) => api.certification(examCode, signal), examCode);
   const detail = data?.examCode.toUpperCase() === examCode ? data : undefined;
+  const missing = !detail && !loading && isApiError(error, 'NOT_FOUND');
+  useTitle(missing ? 'Page not found' : `${examCode} practice exam`, {
+    description: detail && describe(detail),
+    path: missing ? undefined : `/certifications/${encodeURIComponent(examCode)}`,
+  });
 
   if (!detail) {
     return (
@@ -48,6 +62,7 @@ export function CertificationPage() {
 }
 
 function Detail({ detail }: { detail: CertificationDetail }) {
+  const { user } = useAuth();
   return (
     <div className="page certification">
       <header className="page-head">
@@ -113,9 +128,7 @@ function Detail({ detail }: { detail: CertificationDetail }) {
           </ul>
         </section>
 
-        <div className="practice">
-          <ConfigForm detail={detail} />
-        </div>
+        <div className="practice">{user ? <ConfigForm detail={detail} /> : <Invitation detail={detail} />}</div>
 
         <section className="skills" aria-labelledby="skills-title">
           <h2 id="skills-title">Skills measured</h2>
@@ -127,9 +140,20 @@ function Detail({ detail }: { detail: CertificationDetail }) {
                 <span>{domain.name}</span>
                 <span className="weights-value">{formatWeight(domain)}</span>
               </h3>
+              {/* Signed in, these counts are in the practice form. */}
+              {!user && detail.eligibleQuestions > 0 && (
+                <p className="fine skill-count">
+                  {plural(poolCount(detail.pool, domain.objectives.map((o) => o.id), []), 'practice question')}
+                </p>
+              )}
               {domain.objectives.map((objective) => (
                 <details key={objective.id}>
-                  <summary>{objective.name}</summary>
+                  <summary>
+                    {objective.name}
+                    {!user && detail.eligibleQuestions > 0 && (
+                      <span className="fine"> ({plural(poolCount(detail.pool, [objective.id], []), 'question')})</span>
+                    )}
+                  </summary>
                   <ul>
                     {objective.skills.map((skill) => (
                       <li key={skill}>{skill}</li>
