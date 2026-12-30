@@ -1,0 +1,764 @@
+{
+  "examCode": "AI-901",
+  "groups": [
+    {
+      "id": "ai-901-scn-1",
+      "kind": "scenario",
+      "title": "Tenant maintenance requests",
+      "sections": [
+        {
+          "title": "Background",
+          "body": "A property management company receives maintenance requests from tenants as recorded voicemails in several languages. The recordings are stored in Azure Blob Storage.\n\nStaff answer each request by using rules from a tenancy handbook. The handbook is revised every month."
+        },
+        {
+          "title": "Planned solution",
+          "body": "- Transcribe the stored voicemails overnight by using batch transcription in Azure Speech.\n- Use a generative AI model to draft a reply to each request.\n- Have a staff member review and approve every draft before it is sent.\n- Name an operations manager who is responsible for complaints and escalations about the system."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "ai-901-g001",
+      "type": "single",
+      "stem": "Drafted replies must follow the latest monthly version of the tenancy handbook. Which approach should the company use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fine-tune the model once on this month's handbook and keep reusing that model"
+        },
+        {
+          "id": "b",
+          "text": "Retrieve relevant handbook passages at request time (RAG)"
+        },
+        {
+          "id": "c",
+          "text": "Raise the temperature so the model produces more up-to-date wording"
+        },
+        {
+          "id": "d",
+          "text": "Increase the maximum output tokens so the model can recall the handbook"
+        }
+      ],
+      "selectCount": null,
+      "groupId": "ai-901-scn-1",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "topic": "Grounding with current documents",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b"
+        ]
+      },
+      "explanation": "Retrieval augmented generation (RAG) searches your own content and adds the relevant passages to the model input, so an updated handbook is used as soon as it is indexed. No model retraining is needed.",
+      "optionNotes": {
+        "a": "A model tuned once would not know about later handbook revisions.",
+        "c": "Temperature changes randomness, not what the model knows.",
+        "d": "The output token limit only caps reply length."
+      },
+      "references": [
+        {
+          "title": "Retrieval augmented generation (RAG) and indexes in Microsoft Foundry - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation"
+        },
+        {
+          "title": "Compare and combine optimization strategies",
+          "url": "https://learn.microsoft.com/en-us/training/modules/optimize-generative-ai-model-performance/5-compare-combine-strategies"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "RAG is documented for frequently changing data.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation",
+            "quote": "RAG addresses this by retrieving relevant content from your data and including it in the model input."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/optimize-generative-ai-model-performance/5-compare-combine-strategies",
+            "quote": "Factual accuracy, domain-specific knowledge, dynamic or frequently changing data"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g002",
+      "type": "yes-no",
+      "stem": "Building names are often transcribed incorrectly. A developer proposes adding a phrase list that contains the building names to the overnight batch transcription jobs. Will this proposal work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        }
+      ],
+      "selectCount": null,
+      "groupId": "ai-901-scn-1",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "hard",
+      "topic": "Phrase lists and batch transcription",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b"
+        ]
+      },
+      "explanation": "Phrase lists are a runtime recognition feature for options such as real-time and fast transcription. The batch transcription API does not support them, so the company would need another option, for example a different transcription mode or a custom speech model.",
+      "optionNotes": {
+        "a": "Batch transcription does not accept phrase lists."
+      },
+      "references": [
+        {
+          "title": "Improve recognition accuracy with phrase list - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/improve-accuracy-phrase-list"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The documentation states that batch transcription does not support phrase lists.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/improve-accuracy-phrase-list",
+            "quote": "The [Batch transcription API](batch-transcription) doesn't support phrase lists."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/improve-accuracy-phrase-list",
+            "quote": "It doesn't require model training and isn't available with batch transcription."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g003",
+      "type": "single",
+      "stem": "Which responsible AI principle is most directly addressed by naming an operations manager who is responsible for complaints and escalations about the system?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Inclusiveness"
+        },
+        {
+          "id": "b",
+          "text": "Accountability"
+        },
+        {
+          "id": "c",
+          "text": "Transparency"
+        },
+        {
+          "id": "d",
+          "text": "Privacy and security"
+        }
+      ],
+      "selectCount": null,
+      "groupId": "ai-901-scn-1",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "topic": "Accountability",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b"
+        ]
+      },
+      "explanation": "Accountability means that people and organizations remain responsible for how an AI system operates. Assigning clear ownership and a path for escalation is how that is put into practice.",
+      "optionNotes": {
+        "a": "Inclusiveness is about designing so that no users are excluded.",
+        "c": "Transparency is about helping people understand how the system works and its limits.",
+        "d": "Privacy and security is about protecting data."
+      },
+      "references": [
+        {
+          "title": "Identify guiding principles for responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai"
+        },
+        {
+          "title": "Responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Clear ownership is the documented accountability practice.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+            "quote": "Assign clear ownership, review decisions, and create paths for remediation when things go wrong."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai",
+            "quote": "to define and apply a framework of governance to help ensure that they apply responsible AI principles to their work."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g004",
+      "type": "matching",
+      "stem": "Match each practice to the responsible AI principle that it most directly supports.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Transparency"
+        },
+        {
+          "id": "b",
+          "text": "Accountability"
+        },
+        {
+          "id": "c",
+          "text": "Reliability and safety"
+        },
+        {
+          "id": "d",
+          "text": "Inclusiveness"
+        },
+        {
+          "id": "e",
+          "text": "Fairness"
+        }
+      ],
+      "prompts": [
+        {
+          "id": "p1",
+          "text": "Test unusual inputs and switch to a safe fallback when the system is unsure"
+        },
+        {
+          "id": "p2",
+          "text": "Offer captions so that deaf users can use a voice assistant"
+        },
+        {
+          "id": "p3",
+          "text": "Tell users they are chatting with AI and describe what it cannot do"
+        },
+        {
+          "id": "p4",
+          "text": "Name an owner who answers for the effects of the system"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "topic": "Responsible AI principles",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "matching",
+        "pairs": {
+          "p1": "c",
+          "p2": "d",
+          "p3": "a",
+          "p4": "b"
+        }
+      },
+      "explanation": "Safe handling of unexpected conditions is reliability and safety. Making a system usable by people with disabilities is inclusiveness. Explaining that AI is in use and what it cannot do is transparency. Naming who answers for the system is accountability.",
+      "optionNotes": {
+        "e": "None of the practices compares how different groups are treated, which is what fairness is about."
+      },
+      "references": [
+        {
+          "title": "Identify guiding principles for responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai"
+        },
+        {
+          "title": "Responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Each pairing follows the documented description of the principle.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+            "quote": "Build systems that perform consistently and fail safely, even in unexpected conditions."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai",
+            "quote": "should also generate text captions to avoid making the system unusable for users with a hearing impairment."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+            "quote": "Assign clear ownership, review decisions, and create paths for remediation when things go wrong."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai",
+            "quote": "it's important to make users aware of how the system works and any potential limitations it may have."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g005",
+      "type": "matching",
+      "stem": "Match each Microsoft Foundry deployment type to the description that fits it.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Real-time pay-per-token requests processed within the chosen Azure geography"
+        },
+        {
+          "id": "b",
+          "text": "Real-time pay-per-token requests that can be processed in any Azure region"
+        },
+        {
+          "id": "c",
+          "text": "Real-time pay-per-token requests processed only inside a data zone such as the EU"
+        },
+        {
+          "id": "d",
+          "text": "Large files of requests processed asynchronously at a discount"
+        }
+      ],
+      "prompts": [
+        {
+          "id": "p1",
+          "text": "Global Standard"
+        },
+        {
+          "id": "p2",
+          "text": "Data Zone Standard"
+        },
+        {
+          "id": "p3",
+          "text": "Standard"
+        },
+        {
+          "id": "p4",
+          "text": "Global Batch"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "medium",
+      "topic": "Deployment types",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "matching",
+        "pairs": {
+          "p1": "b",
+          "p2": "c",
+          "p3": "a",
+          "p4": "d"
+        }
+      },
+      "explanation": "Global Standard can route processing to any Azure region. Data Zone Standard keeps processing inside a Microsoft-defined data zone. Standard keeps processing within the Azure geography you choose. Global Batch handles large asynchronous jobs at a lower price with a 24-hour target turnaround.",
+      "optionNotes": {},
+      "references": [
+        {
+          "title": "Understanding deployment types in Microsoft Foundry Models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Matches the deployment type comparison table.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types",
+            "quote": "- **Global** types: May be processed in any Azure region"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types",
+            "quote": "- **Data Zone** types: The service processes data only within the Microsoft-specified data zone"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types",
+            "quote": "| Standard | `Standard` | Within Azure geography | Pay-per-token | Geography compliance, low volume |"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types",
+            "quote": "| Global Batch | `GlobalBatch` | Any Azure region | 50% discount, 24-hr | Large async jobs |"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g006",
+      "type": "matching",
+      "stem": "Match each task to the AI capability that performs it.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Speech synthesis"
+        },
+        {
+          "id": "b",
+          "text": "Object detection"
+        },
+        {
+          "id": "c",
+          "text": "Key phrase extraction"
+        },
+        {
+          "id": "d",
+          "text": "Speaker diarization"
+        },
+        {
+          "id": "e",
+          "text": "Image classification"
+        }
+      ],
+      "prompts": [
+        {
+          "id": "p1",
+          "text": "List the main talking points of a product review"
+        },
+        {
+          "id": "p2",
+          "text": "Mark which person said each part of a recorded meeting"
+        },
+        {
+          "id": "p3",
+          "text": "Read a written service alert aloud"
+        },
+        {
+          "id": "p4",
+          "text": "Show where each forklift appears in a warehouse photo"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "topic": "AI workloads",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "matching",
+        "pairs": {
+          "p1": "c",
+          "p2": "d",
+          "p3": "a",
+          "p4": "b"
+        }
+      },
+      "explanation": "Key phrase extraction returns the main concepts in text. Speaker diarization separates speakers in a recording. Speech synthesis turns text into audio. Object detection finds individual objects and their locations.",
+      "optionNotes": {
+        "e": "Image classification predicts a label for a whole image and does not return the position of each object."
+      },
+      "references": [
+        {
+          "title": "What is key phrase extraction in Azure Language in Foundry Tools? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/key-phrase-extraction/overview"
+        },
+        {
+          "title": "Speech to Text Overview - Speech Service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-to-text"
+        },
+        {
+          "title": "Computer vision tasks and techniques",
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-computer-vision/2-overview"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Each capability matches its documented definition. Key phrase extraction as an Azure Language feature retires on March 31, 2029; the technique is still in the exam objectives.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/key-phrase-extraction/overview",
+            "quote": "Use key phrase extraction to quickly identify the main concepts in text."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-to-text",
+            "quote": "Diarization is the process of distinguishing and separating different speakers in an audio recording."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/introduction-computer-vision/2-overview",
+            "quote": "Object detection models examine multiple regions in an image to find individual objects and their locations."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/text-to-speech",
+            "quote": "The text to speech capability is also known as speech synthesis."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g007",
+      "type": "ordering",
+      "stem": "Arrange the steps that a large language model follows to generate the beginning of a response, in the correct order.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The selected token is added to the sequence, which is fed back into the model"
+        },
+        {
+          "id": "b",
+          "text": "The prompt text is split into tokens"
+        },
+        {
+          "id": "c",
+          "text": "One token is selected from the probability distribution"
+        },
+        {
+          "id": "d",
+          "text": "The model processes the tokens and calculates probabilities for the next token"
+        }
+      ],
+      "selectCount": 4,
+      "groupId": null,
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "medium",
+      "topic": "Token-by-token generation",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "ordering",
+        "order": [
+          "b",
+          "d",
+          "c",
+          "a"
+        ]
+      },
+      "explanation": "The prompt is first converted into tokens. The model processes them and produces a probability distribution for the next token, one token is selected, and it is appended to the sequence before the process repeats.",
+      "optionNotes": {},
+      "references": [
+        {
+          "title": "LLM Fundamentals",
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The documentation gives these steps as a numbered sequence, and each step depends on the one before it.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+            "quote": "1. Your full prompt (system message, conversation history, user input) is converted into tokens and fed into the model."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+            "quote": "2. The model processes all input tokens and produces a probability distribution over its vocabulary"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+            "quote": "3. A token is selected from that distribution (influenced by temperature and other sampling parameters)."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+            "quote": "4. That new token is **appended to the full sequence**, and the entire updated sequence is fed back into the model"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g008",
+      "type": "true-false",
+      "stem": "Setting the temperature of a large language model to 0 guarantees that identical input always produces identical output.",
+      "options": [
+        {
+          "id": "a",
+          "text": "True"
+        },
+        {
+          "id": "b",
+          "text": "False"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "medium",
+      "topic": "Temperature and determinism",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b"
+        ]
+      },
+      "explanation": "A temperature of 0 makes output much more consistent, but small variations can still occur because of how the computation runs, so applications should not depend on identical output.",
+      "optionNotes": {
+        "a": "Temperature 0 reduces randomness but does not guarantee identical results."
+      },
+      "references": [
+        {
+          "title": "LLM Fundamentals",
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Stated directly in the documentation.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+            "quote": "Even at temperature 0, LLMs are not fully deterministic."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+            "quote": "Don't design systems that depend on identical output for identical input."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g009",
+      "type": "true-false",
+      "stem": "Semantic segmentation classifies individual pixels in an image according to the object that each pixel belongs to.",
+      "options": [
+        {
+          "id": "a",
+          "text": "True"
+        },
+        {
+          "id": "b",
+          "text": "False"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "topic": "Semantic segmentation",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "a"
+        ]
+      },
+      "explanation": "Semantic segmentation labels pixels, which locates objects much more precisely than the bounding boxes used in object detection.",
+      "optionNotes": {
+        "b": "Per-pixel classification is what defines semantic segmentation."
+      },
+      "references": [
+        {
+          "title": "Computer vision tasks and techniques",
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-computer-vision/2-overview"
+        },
+        {
+          "title": "Computer vision",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/3-computer-vision"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Stated directly in the documentation.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/introduction-computer-vision/2-overview",
+            "quote": "a model is trained to find objects, and classify individual pixels in the image based on the object to which they belong."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/3-computer-vision",
+            "quote": "rather than indicate an object's location by drawing a box around it"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g010",
+      "type": "true-false",
+      "stem": "A prompt injection attack can happen only when the user types malicious instructions directly into the chat box.",
+      "options": [
+        {
+          "id": "a",
+          "text": "True"
+        },
+        {
+          "id": "b",
+          "text": "False"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "medium",
+      "topic": "Indirect prompt injection",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b"
+        ]
+      },
+      "explanation": "In an indirect prompt injection, the malicious instructions are hidden in third-party content such as a document, email or web page that the AI application processes. The user does not need to type them.",
+      "optionNotes": {
+        "a": "Instructions hidden in processed content can attack the system without the user typing them."
+      },
+      "references": [
+        {
+          "title": "Defend against indirect prompt injection attacks",
+          "url": "https://learn.microsoft.com/en-us/security/zero-trust/sfi/defend-indirect-prompt-injection"
+        },
+        {
+          "title": "Prompt Shields in Microsoft Foundry - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-prompt-shields"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Stated directly in the documentation.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/security/zero-trust/sfi/defend-indirect-prompt-injection",
+            "quote": "In indirect prompt injection, adversaries embed malicious instructions within third-party content"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-prompt-shields",
+            "quote": "Hidden instructions embedded in document content (documents, emails, web pages) that try to hijack the model session."
+          }
+        ]
+      }
+    }
+  ]
+}

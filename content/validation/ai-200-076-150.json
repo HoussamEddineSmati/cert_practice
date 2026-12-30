@@ -1,0 +1,3124 @@
+{
+ "examCode": "AI-200",
+ "entries": [
+  {
+   "id": "ai-200-q076",
+   "status": "verified",
+   "note": "Change feed driven invalidation matches the documented change feed with Azure Functions integration and the cache-aside guidance to invalidate on update. The other options cannot deliver freshness without harming the cache.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A 1-second TTL on every key removes most cache hits and still is not event driven.",
+    "c": "allkeys-lfu only chooses what to evict under memory pressure; it does not detect source changes.",
+    "d": "Restarting the cluster causes an outage and is not a way to invalidate one document."
+   },
+   "references": [
+    {
+     "title": "Use Change Feed With Azure Functions - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/change-feed-functions"
+    },
+    {
+     "title": "Cache-Aside Pattern - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/change-feed-functions",
+     "quote": "Azure Functions provides the simplest way to connect to the [change feed](change-feed)."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+     "quote": "When an application updates information, it writes the change to the data store and then invalidates the corresponding item in the cache."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q077",
+   "status": "corrected",
+   "note": "RediSearch is not limited to the Enterprise policy: current documentation also supports it with the non-clustered (NoCluster) policy. The stem and explanation no longer claim Enterprise is the only one; the key is unchanged.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "You are provisioning a new Azure Managed Redis instance specifically to use RediSearch (Redis Query Engine) vector indexing for an AI agent memory store. Which clustering policy is required by Azure Managed Redis to support RediSearch?",
+     "to": "You are provisioning a new Azure Managed Redis instance specifically to use RediSearch (Redis Query Engine) vector indexing for an AI agent memory store. Which of the following choices is a clustering policy that supports RediSearch on Azure Managed Redis?",
+     "reason": "The original stem said one policy is required, but the non-clustered policy also supports RediSearch."
+    },
+    {
+     "field": "explanation",
+     "from": "On Azure Managed Redis, the Enterprise clustering policy is required to enable and use RediSearch (Redis Query Engine) seamlessly across shards via a single logical endpoint.",
+     "to": "RediSearch can be used with the Enterprise (EnterpriseCluster) or non-clustered (NoCluster) clustering policy, but not with the OSS (OSSCluster) policy. The Enterprise policy exposes a single endpoint for all client connections. The non-clustered policy applies only to caches of 25 GB and smaller. Modules must be enabled when the instance is created on Redis 7.4.",
+     "reason": "The original explanation stated that the Enterprise policy is required, which is out of date."
+    }
+   ],
+   "patch": {
+    "stem": "You are provisioning a new Azure Managed Redis instance specifically to use RediSearch (Redis Query Engine) vector indexing for an AI agent memory store. Which of the following choices is a clustering policy that supports RediSearch on Azure Managed Redis?",
+    "explanation": "RediSearch can be used with the Enterprise (EnterpriseCluster) or non-clustered (NoCluster) clustering policy, but not with the OSS (OSSCluster) policy. The Enterprise policy exposes a single endpoint for all client connections. The non-clustered policy applies only to caches of 25 GB and smaller. Modules must be enabled when the instance is created on Redis 7.4."
+   },
+   "optionNotes": {
+    "a": "Basic C0 is an Azure Cache for Redis size, not a clustering policy.",
+    "b": "RediSearch is not supported with the OSS clustering policy.",
+    "c": "Disabling modules would remove RediSearch altogether."
+   },
+   "references": [
+    {
+     "title": "Using Redis modules with Azure Managed Redis - Azure Managed Redis",
+     "url": "https://learn.microsoft.com/en-us/azure/redis/redis-modules"
+    },
+    {
+     "title": "About Vector Embeddings and Vector Search in Azure Managed Redis - Azure Managed Redis",
+     "url": "https://learn.microsoft.com/en-us/azure/redis/overview-vector-similarity"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/redis/redis-modules",
+     "quote": "The RediSearch module supports the Enterprise (`EnterpriseCluster`) and non-clustered (`NoCluster`) clustering policies, but not the OSS (`OSSCluster`) clustering policy."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q078",
+   "status": "verified",
+   "note": "Microsoft guidance recommends pipelining for throughput; the other options do not reduce round trips safely. The chunk size is a reasonable heuristic rather than a documented limit.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Disabling TLS weakens security and leaves one round trip per command.",
+    "c": "Thousands of connections create a connection spike that loads the server.",
+    "d": "Forcing a save after every write adds cost and does not remove network round trips."
+   },
+   "references": [
+    {
+     "title": "Best practices for development for Azure Managed Redis - Azure Managed Redis",
+     "url": "https://learn.microsoft.com/en-us/azure/redis/best-practices-development"
+    },
+    {
+     "title": "Best practices for Using and Monitoring the Server Load for Azure Managed Redis - Azure Managed Redis",
+     "url": "https://learn.microsoft.com/en-us/azure/redis/best-practices-server-load"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/redis/best-practices-development",
+     "quote": "Try to choose a Redis client that supports [Redis pipelining](https://redis.io/topics/pipelining). Pipelining helps make efficient use of the network and get the best throughput possible."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/redis/best-practices-server-load",
+     "quote": "Creating and closing connections is an expensive operation for Redis server."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q079",
+   "status": "corrected",
+   "note": "FLAT is the exact index, so the key holds. The explanation quoted a 10k-50k vector threshold that no official page supports, so it was removed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "FLAT performs exact brute-force vector comparison, guaranteeing 100% recall with minimal index memory overhead—ideal for smaller vector sets (< ~10k–50k vectors). HNSW is approximate (ANN) and designed for larger datasets where sub-linear query speed is essential.",
+     "to": "FLAT compares the query vector with every indexed vector, so results are exact and there is no extra graph structure to hold in memory. It suits smaller datasets or workloads that need exhaustive search. HNSW is an approximate nearest-neighbor graph index, typically used for larger datasets where lower latency matters more than exhaustive precision.",
+     "reason": "Removed an unsupported numeric threshold (< ~10k-50k vectors)."
+    }
+   ],
+   "patch": {
+    "explanation": "FLAT compares the query vector with every indexed vector, so results are exact and there is no extra graph structure to hold in memory. It suits smaller datasets or workloads that need exhaustive search. HNSW is an approximate nearest-neighbor graph index, typically used for larger datasets where lower latency matters more than exhaustive precision."
+   },
+   "optionNotes": {
+    "a": "BITMAP is not a vector index algorithm.",
+    "c": "HNSW is approximate, so it cannot guarantee 100% recall, and it builds extra graph structures.",
+    "d": "GEO indexes geographic coordinates, not embeddings."
+   },
+   "references": [
+    {
+     "title": "About Vector Embeddings and Vector Search in Azure Managed Redis - Azure Managed Redis",
+     "url": "https://learn.microsoft.com/en-us/azure/redis/overview-vector-similarity"
+    },
+    {
+     "title": "Understanding Vector Databases",
+     "url": "https://learn.microsoft.com/en-us/data-engineering/playbook/solutions/vector-database/"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/redis/overview-vector-similarity",
+     "quote": "**FLAT** - An exact brute-force index. FLAT can be useful for smaller datasets or workloads that require exhaustive search."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/data-engineering/playbook/solutions/vector-database/",
+     "quote": "Flat index doesn't have any precomputed structures, which means each query needs to go through every single vector in the database to find its nearest neighbors."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/data-engineering/playbook/solutions/vector-database/",
+     "quote": "During indexing, HNSW creates extra data structures for faster search, organizing data points into a hierarchical graph structure."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q080",
+   "status": "verified",
+   "note": "Documentation confirms that Redis command processing is single-threaded, that KEYS is O(N), and that SCAN is the recommended replacement.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "KEYS only lists matching key names; it deletes nothing, and FLUSHDB would erase all data.",
+    "b": "KEYS has no consistency level requirement.",
+    "c": "Colons are a normal way to namespace Redis keys."
+   },
+   "references": [
+    {
+     "title": "Troubleshoot Azure Managed Redis latency and timeouts - Azure Managed Redis",
+     "url": "https://learn.microsoft.com/en-us/azure/redis/troubleshoot-timeouts"
+    },
+    {
+     "title": "Best practices for development for Azure Managed Redis - Azure Managed Redis",
+     "url": "https://learn.microsoft.com/en-us/azure/redis/best-practices-development"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/redis/troubleshoot-timeouts",
+     "quote": "Redis command processing is single-threaded. Any command that takes a long time to run can block all others that come after it."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/redis/troubleshoot-timeouts",
+     "quote": "You can avoid KEYS by using [SCAN](https://redis.io/commands/scan) to reduce CPU spikes."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q081",
+   "status": "verified",
+   "note": "Peek-lock with completion after the write is the documented way to get redelivery on a crash; PeekLock is the Python default.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "ReceiveAndDelete removes the message on receipt, so a crash loses the job.",
+    "c": "Completing before the work is done removes the message before the write is confirmed.",
+    "d": "A message received in ReceiveAndDelete mode cannot be abandoned afterwards."
+   },
+   "references": [
+    {
+     "title": "Message Transfers, Locks, and Settlement - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement"
+    },
+    {
+     "title": "Azure Service Bus client library for Python",
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/servicebus-readme"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement",
+     "quote": "When the lock on a message is explicitly released or when the lock expires, the message goes back to the front of the retrieval order for redelivery."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/servicebus-readme",
+     "quote": "Any message received with `receive_mode=PEEK_LOCK` (this is the default"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q082",
+   "status": "verified",
+   "note": "Delivery-count dead-lettering, the MaxDeliveryCountExceeded reason and the Python sub_queue parameter were all confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Messages over the delivery limit are moved to the DLQ, not discarded.",
+    "c": "One poison message does not pause a namespace.",
+    "d": "The dead-letter queue is a built-in subqueue; no new queue is created."
+   },
+   "references": [
+    {
+     "title": "Service Bus Dead-Letter Queues - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues"
+    },
+    {
+     "title": "Azure Service Bus client library for Python",
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/servicebus-readme"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues",
+     "quote": "When the delivery count exceeds the limit, the message is moved to the DLQ. The dead-letter reason for the message in DLQ is set to `MaxDeliveryCountExceeded`."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/servicebus-readme",
+     "quote": "with parameter `sub_queue=ServiceBusSubQueue.DEAD_LETTER` and consumed from like any other receiver."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q083",
+   "status": "verified",
+   "note": "The Python receiver method and its reason and error_description parameters match the API reference.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "abandon_message releases the message for redelivery, repeating the failure.",
+    "b": "defer_message sets the message aside in the queue for later retrieval by sequence number; it does not reject it.",
+    "c": "complete_message removes the message with no record of the failure."
+   },
+   "references": [
+    {
+     "title": "azure.servicebus.ServiceBusReceiver class",
+     "url": "https://learn.microsoft.com/en-us/python/api/azure-servicebus/azure.servicebus.servicebusreceiver"
+    },
+    {
+     "title": "Message Transfers, Locks, and Settlement - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/azure-servicebus/azure.servicebus.servicebusreceiver",
+     "quote": "dead_letter_message(message: ServiceBusReceivedMessage, reason: str | None = None, error_description: str | None = None) -> None"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement",
+     "quote": "If a receiving client fails to process a message and knows that redelivering the message and retrying the operation won't help, it can reject the message."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q084",
+   "status": "verified",
+   "note": "The 1-minute default and 5-minute maximum lock duration and the AutoLockRenewer parameter were confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Abandoning releases the lock and hands the message to another worker.",
+    "c": "ReceiveAndDelete avoids lock errors only by giving up redelivery, so a crash loses the job.",
+    "d": "A delivery count of 1 dead-letters after one failure and does not extend the lock."
+   },
+   "references": [
+    {
+     "title": "Message Transfers, Locks, and Settlement - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement"
+    },
+    {
+     "title": "azure.servicebus.AutoLockRenewer class",
+     "url": "https://learn.microsoft.com/en-us/python/api/azure-servicebus/azure.servicebus.autolockrenewer"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement",
+     "quote": "The maximum value is 5 minutes, so you need to renew the lock if you want to have it longer."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/azure-servicebus/azure.servicebus.autolockrenewer",
+     "quote": "A time in seconds that locks registered to this renewer should be maintained for. Default value is 300 (5 minutes)."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q085",
+   "status": "corrected",
+   "note": "Correlation filters are the documented high-efficiency choice for exact property matches. The explanation claimed hash-lookup evaluation, which no official page states.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Correlation Filters evaluate exact key-value matches against system and custom application properties using fast hash lookups, delivering significantly higher throughput and lower latency than SQL Filters (which are needed only for range comparisons, OR logic, or complex expressions).",
+     "to": "A correlation filter matches system or user-defined message properties for equality and is much more efficient to process than a SQL filter, so it has less impact on throughput. SQL filters are for conditions that equality matching cannot express, such as ranges or OR logic.",
+     "reason": "Removed the unsupported claim about fast hash lookups."
+    }
+   ],
+   "patch": {
+    "explanation": "A correlation filter matches system or user-defined message properties for equality and is much more efficient to process than a SQL filter, so it has less impact on throughput. SQL filters are for conditions that equality matching cannot express, such as ranges or OR logic."
+   },
+   "optionNotes": {
+    "a": "Separate namespaces do not filter a topic and add management overhead.",
+    "c": "A SQL filter with LIKE needs more processing and is not an exact match.",
+    "d": "Receiving everything and discarding wastes throughput and compute."
+   },
+   "references": [
+    {
+     "title": "Azure Service Bus Topic Filters Overview - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/topic-filters"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/topic-filters",
+     "quote": "Whenever possible, applications should choose correlation filters over SQL-like filters because they're much more efficient in processing and have less impact on throughput."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/topic-filters",
+     "quote": "A **CorrelationFilter** holds a set of conditions that it matches against one or more of an arriving message's user and system properties."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q086",
+   "status": "verified",
+   "note": "Sessions are the documented way to get ordered, exclusive processing per session ID while other sessions run in parallel.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A delivery count of 1 does not order messages, and disabling peek-lock risks loss.",
+    "b": "Duplicate detection drops repeated MessageIds; it does not order or pin messages.",
+    "d": "Event Grid does not guarantee delivery order."
+   },
+   "references": [
+    {
+     "title": "Azure Service Bus Enable FIFO with Sessions - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-sessions"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-sessions",
+     "quote": "Sessions provide concurrent demultiplexing of interleaved message streams while preserving and guaranteeing ordered delivery."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-sessions",
+     "quote": "When the client accepts and holds a session, it holds an exclusive lock on all messages with that session's **session ID** in the queue or subscription."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q087",
+   "status": "verified",
+   "note": "The 256 KB Standard tier limit and the claim-check pattern were confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Base64 encoding makes binary data larger, not smaller.",
+    "b": "Lock duration has nothing to do with the maximum message size.",
+    "d": "Without sessions the parts could be spread across consumers and arrive out of order."
+   },
+   "references": [
+    {
+     "title": "Claim Check pattern - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/claim-check"
+    },
+    {
+     "title": "Microsoft Azure Service Bus quotas and limits - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-quotas"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/claim-check",
+     "quote": "Store a large message payload in an external data store and send only a reference to the stored payload through the messaging system."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-quotas",
+     "quote": "| Message size or batch size for a queue, topic, or subscription entity | 256 KB | 256 KB |"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q088",
+   "status": "verified",
+   "note": "Both requirements are documented: a repeatable MessageId and duplicate detection enabled when the entity is created, with a window of 20 seconds to 7 days.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The receive mode has no effect on duplicate detection.",
+    "c": "Duplicate detection compares MessageId, and a random session ID changes nothing."
+   },
+   "references": [
+    {
+     "title": "Azure Service Bus duplicate message detection - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/duplicate-detection"
+    },
+    {
+     "title": "Enable duplicate message detection - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/enable-duplicate-detection"
+    },
+    {
+     "title": "azure.servicebus.management.ServiceBusAdministrationClient class",
+     "url": "https://learn.microsoft.com/en-us/python/api/azure-servicebus/azure.servicebus.management.servicebusadministrationclient"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/duplicate-detection",
+     "quote": "Enabling duplicate detection helps keep track of the application-controlled `MessageId` of all messages sent into a queue or topic during a specified time window."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/enable-duplicate-detection",
+     "quote": "You can't enable or disable duplicate detection after the queue or topic is created."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q089",
+   "status": "corrected",
+   "note": "Scheduled messages are the right feature, but the keyed option passed a wrong keyword to schedule_messages. The Python signature takes schedule_time_utc.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "a: Use sender.schedule_messages(msg, scheduled_enqueue_time_utc=...) (or set scheduled_enqueue_time_utc on the message).",
+     "to": "a: Use sender.schedule_messages(msg, schedule_time_utc) (or set scheduled_enqueue_time_utc on the message).",
+     "reason": "schedule_messages has no scheduled_enqueue_time_utc parameter; its parameter is schedule_time_utc."
+    },
+    {
+     "field": "explanation",
+     "from": "Scheduled messages (scheduled_enqueue_time_utc / schedule_messages) remain invisible in the queue until the specified UTC timestamp, allowing non-blocking delayed retries without tying up worker threads.",
+     "to": "Scheduled messages do not appear in the queue until the specified UTC time, so the worker can retry later without blocking. In Python, call sender.schedule_messages(message, schedule_time_utc), or set scheduled_enqueue_time_utc on the message and send it normally.",
+     "reason": "Separated the method parameter name from the message property name."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Use sender.schedule_messages(msg, schedule_time_utc) (or set scheduled_enqueue_time_utc on the message)."
+     },
+     {
+      "id": "b",
+      "text": "Move the message to the Dead-Letter Queue."
+     },
+     {
+      "id": "c",
+      "text": "Set time_to_live to 45 seconds."
+     },
+     {
+      "id": "d",
+      "text": "Use receiver.peek_messages()."
+     }
+    ],
+    "explanation": "Scheduled messages do not appear in the queue until the specified UTC time, so the worker can retry later without blocking. In Python, call sender.schedule_messages(message, schedule_time_utc), or set scheduled_enqueue_time_utc on the message and send it normally."
+   },
+   "optionNotes": {
+    "b": "Dead-lettering removes the job from normal processing instead of delaying it.",
+    "c": "time_to_live expires the message; it does not delay visibility.",
+    "d": "peek_messages only reads messages without locking or rescheduling them."
+   },
+   "references": [
+    {
+     "title": "azure.servicebus.ServiceBusSender class",
+     "url": "https://learn.microsoft.com/en-us/python/api/azure-servicebus/azure.servicebus.servicebussender"
+    },
+    {
+     "title": "Azure Service Bus message sequencing and timestamps - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-sequencing"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/azure-servicebus/azure.servicebus.servicebussender",
+     "quote": "schedule_messages(messages: MessageTypes, schedule_time_utc: datetime, *, timeout: float | None = None, **kwargs: Any) -> List[int]"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-sequencing",
+     "quote": "Scheduled messages don't materialize in the queue until the defined enqueue time."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q090",
+   "status": "verified",
+   "note": "Subject prefix and suffix filters, the blob subject format and the NumberLessThan advanced filter on data fields were confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Polling on a timer is slow and costly and ignores event filtering.",
+    "c": "Filtering inside the Function still invokes it for every upload.",
+    "d": "A storage account has no Service Bus SQL filter."
+   },
+   "references": [
+    {
+     "title": "Event Filtering in Azure Event Grid - Azure Event Grid",
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/event-filtering"
+    },
+    {
+     "title": "Azure Blob Storage as Event Grid source - Azure Event Grid",
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/event-schema-blob-storage"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/event-filtering",
+     "quote": "To match events from blobs created in specific container, use a `subjectBeginsWith` filter like:"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/event-filtering",
+     "quote": "The NumberLessThan operator evaluates to true if the **key** value is **less than** the specified **filter** value."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/event-schema-blob-storage",
+     "quote": "\"subject\": \"/blobServices/default/containers/test-container/blobs/new-file.txt\","
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q091",
+   "status": "verified",
+   "note": "Default of 30 attempts and 1,440 minutes, exponential backoff and dead-lettering to a storage account were confirmed. Some errors such as 400 or 413 are not retried at all.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Failed events are not stored in Application Insights traces.",
+    "b": "There is no automatic Service Bus dead-letter queue; dead-lettering to storage must be configured.",
+    "d": "A 500 response is retried, and no Premium upgrade is involved."
+   },
+   "references": [
+    {
+     "title": "Azure Event Grid Delivery and Retry Explained - Azure Event Grid",
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry"
+    },
+    {
+     "title": "Set Dead Letter Location and Retry Policy - Azure Event Grid",
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/manage-event-delivery"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry",
+     "quote": "Event Grid uses an exponential backoff retry policy for event delivery."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry",
+     "quote": "By default, Event Grid doesn't turn on dead-lettering. To enable it, specify a storage account to hold undelivered events when creating the event subscription."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/delivery-and-retry",
+     "quote": "- **Maximum number of attempts** - The value must be an integer between 1 and 30. The default value is 30."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q092",
+   "status": "corrected",
+   "note": "CloudEvents 1.0 with EventGridPublisherClient is correct. The stem implied a different set of CNCF headers, and the explanation said azure-eventgrid provides CloudEvent, which current samples import from azure.core.messaging.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Your Python microservice publishes domain events (com.contoso.ai.documentIndexed) to an Azure Event Grid Custom Topic consumed by both Azure services and third-party SaaS webhooks that expect CNCF-standard headers. Which event schema and Python SDK class should you use?",
+     "to": "Your Python microservice publishes domain events (com.contoso.ai.documentIndexed) to an Azure Event Grid Custom Topic consumed by both Azure services and third-party SaaS webhooks that expect the CNCF CloudEvents standard format. Which event schema and Python SDK class should you use?",
+     "reason": "CloudEvents is an event format; delivery headers differ from the Event Grid schema only in content-type."
+    },
+    {
+     "field": "explanation",
+     "from": "Azure Event Grid natively supports the CNCF CloudEvents v1.0 standard alongside its proprietary schema. The azure-eventgrid Python SDK provides CloudEvent and EventGridPublisherClient for interoperable publishing.",
+     "to": "Azure Event Grid natively supports CloudEvents v1.0 alongside its own Event Grid schema. In Python, create CloudEvent objects (from azure.core.messaging) and publish them with EventGridPublisherClient from azure-eventgrid.",
+     "reason": "CloudEvent comes from azure.core.messaging, not from azure-eventgrid."
+    }
+   ],
+   "patch": {
+    "stem": "Your Python microservice publishes domain events (com.contoso.ai.documentIndexed) to an Azure Event Grid Custom Topic consumed by both Azure services and third-party SaaS webhooks that expect the CNCF CloudEvents standard format. Which event schema and Python SDK class should you use?",
+    "explanation": "Azure Event Grid natively supports CloudEvents v1.0 alongside its own Event Grid schema. In Python, create CloudEvent objects (from azure.core.messaging) and publish them with EventGridPublisherClient from azure-eventgrid."
+   },
+   "optionNotes": {
+    "a": "CloudEvents is supported from Python, so the Event Grid schema is not the only choice.",
+    "c": "Event Grid publishing does not use raw text over UDP.",
+    "d": "These classes belong to Service Bus and Event Hubs, not Event Grid."
+   },
+   "references": [
+    {
+     "title": "CloudEvents Integration with Azure Event Grid - Azure Event Grid",
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/cloud-event-schema"
+    },
+    {
+     "title": "Azure Event Grid client library for Python",
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/eventgrid-readme"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/cloud-event-schema",
+     "quote": "Azure Event Grid natively supports events in the [JSON implementation of CloudEvents v1.0](https://github.com/cloudevents/spec/blob/v1.0/json-format.md)"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/eventgrid-readme",
+     "quote": "from azure.core.messaging import CloudEvent"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q093",
+   "status": "verified",
+   "note": "The CloudEvents OPTIONS abuse-protection handshake and the Event Grid schema validationResponse handshake were both confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Rejecting OPTIONS with 401 fails the handshake.",
+    "c": "A health endpoint plays no part in subscription validation.",
+    "d": "Event Grid webhooks require HTTPS."
+   },
+   "references": [
+    {
+     "title": "Endpoint Validation Using CloudEvents v1.0 Schema - Azure Event Grid",
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/end-point-validation-cloud-events-schema"
+    },
+    {
+     "title": "Validate Webhook Endpoints with Event Grid Schema - Azure Event Grid",
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/end-point-validation-event-grid-events-schema"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/end-point-validation-cloud-events-schema",
+     "quote": "When you use the CloudEvents schema for output, Event Grid uses the CloudEvents v1.0 abuse protection in place of the Event Grid validation event mechanism."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/end-point-validation-cloud-events-schema",
+     "quote": "it MUST reply to the request by including the `WebHook-Allowed-Origin` and `WebHook-Allowed-Rate` headers."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/end-point-validation-event-grid-events-schema",
+     "quote": "To prove endpoint ownership, echo back the validation code in the `validationResponse` property"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q094",
+   "status": "verified",
+   "note": "The comparison page lists transactional messaging, sessions, duplicate detection and dead-lettering under Service Bus.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Event Grid routes discrete events and offers no sessions or message ordering.",
+    "c": "Event Hubs is for high-throughput streaming and has no dead-letter queue.",
+    "d": "Notification Hubs sends push notifications to devices."
+   },
+   "references": [
+    {
+     "title": "Compare Messaging Services - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/compare-messaging-services"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/compare-messaging-services",
+     "quote": "| **Primary purpose** | Reactive event routing | Big data streaming and ingestion | Enterprise transactional messaging |"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/compare-messaging-services",
+     "quote": "| **Ordering** | No guarantee | Per partition | FIFO (sessions) |"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q095",
+   "status": "verified",
+   "note": "Namespace pull delivery with receive, acknowledge, release and reject, and the matching Python client, were confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Push delivery needs an inbound HTTPS endpoint, which the firewall blocks.",
+    "b": "Opening the firewall to all Azure ranges breaks the security requirement.",
+    "c": "A subject filter narrows events but still uses push delivery."
+   },
+   "references": [
+    {
+     "title": "Azure Event Grid Pull Delivery Overview - Azure Event Grid",
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/pull-delivery-overview"
+    },
+    {
+     "title": "Azure Event Grid client library for Python",
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/eventgrid-readme"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/pull-delivery-overview",
+     "quote": "With pull delivery, your application connects to Event Grid to read CloudEvents using queue-like semantics."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/eventgrid-readme",
+     "quote": "`EventGridConsumerClient` supports `receive`, `acknowledge` , `release`, `reject`, and `renew_locks` operations for Event Grid Namespaces."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q096",
+   "status": "verified",
+   "note": "Token-credential construction with a fully qualified namespace and the Data Sender role were confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "RootManageSharedAccessKey is a SAS key, which the requirement forbids.",
+    "b": "Storage Queue roles apply to Azure Storage queues, not Service Bus.",
+    "d": "A connection string is SAS based, and Reader grants no send permission."
+   },
+   "references": [
+    {
+     "title": "Get Started with Azure Service Bus Queues (Python) - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-python-how-to-use-queues"
+    },
+    {
+     "title": "Use Managed Identities to access Azure Service Bus - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-managed-service-identity"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-python-how-to-use-queues",
+     "quote": "fully_qualified_namespace=FULLY_QUALIFIED_NAMESPACE,"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-managed-service-identity",
+     "quote": "| [Azure Service Bus Data Sender](../role-based-access-control/built-in-roles#azure-service-bus-data-sender) | Ability to send messages to Service Bus queues and topics |"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q097",
+   "status": "verified",
+   "note": "Documentation states that the lock timer starts when a message is prefetched into the buffer.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "There is no payload-type restriction on prefetch.",
+    "c": "Prefetch does not copy messages to the dead-letter queue.",
+    "d": "Prefetch works with peek-lock and does not change the receive mode."
+   },
+   "references": [
+    {
+     "title": "Prefetch messages from Azure Service Bus - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-prefetch"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-prefetch",
+     "quote": "The lock timer starts from the moment the message is prefetched into the buffer."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q098",
+   "status": "verified",
+   "note": "The route decorator combined with the Service Bus queue output binding and func.Out set() matches the Python v2 reference.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A timer trigger cannot receive an HTTP POST and returning a value alone enqueues nothing here.",
+    "c": "function.json per function belongs to the v1 programming model.",
+    "d": "A queue trigger consumes messages; it does not accept the HTTP request."
+   },
+   "references": [
+    {
+     "title": "Azure Service Bus output bindings for Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-output?pivots=programming-language-python"
+    },
+    {
+     "title": "Python developer reference for Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-output?pivots=programming-language-python",
+     "quote": "@app.service_bus_queue_output("
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-output?pivots=programming-language-python",
+     "quote": "The output function parameter must be defined as `func.Out[str]` or `func.Out[bytes]`."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q099",
+   "status": "corrected",
+   "note": "The __fullyQualifiedNamespace setting and the Data Receiver role for a triggering identity were confirmed. The trigger article adds that accurate scaling needs Data Owner or a custom role with namespace read access.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Azure Functions supports identity-based connections via double-underscore convention (<ConnectionName>__fullyQualifiedNamespace for Service Bus, __accountEndpoint for Cosmos DB, __blobServiceUri for Blob Storage), eliminating connection strings completely.",
+     "to": "Azure Functions supports identity-based connections via double-underscore convention (<ConnectionName>__fullyQualifiedNamespace for Service Bus, __accountEndpoint for Cosmos DB, __blobServiceUri for Blob Storage), eliminating connection strings completely. The Azure Service Bus Data Receiver role is enough for the trigger to receive messages, but accurate automatic scaling needs the Azure Service Bus Data Owner role (or a custom role that includes Microsoft.ServiceBus/namespaces/*/read).",
+     "reason": "Added the role needed for accurate scaling; with Data Receiver alone the extension falls back to less accurate message estimates."
+    }
+   ],
+   "patch": {
+    "explanation": "Azure Functions supports identity-based connections via double-underscore convention (<ConnectionName>__fullyQualifiedNamespace for Service Bus, __accountEndpoint for Cosmos DB, __blobServiceUri for Blob Storage), eliminating connection strings completely. The Azure Service Bus Data Receiver role is enough for the trigger to receive messages, but accurate automatic scaling needs the Azure Service Bus Data Owner role (or a custom role that includes Microsoft.ServiceBus/namespaces/*/read)."
+   },
+   "optionNotes": {
+    "a": "There is no useAnonymous setting, and Service Bus does not allow anonymous access.",
+    "b": "This stores a SAS secret, which the policy forbids.",
+    "c": "An object ID is not a connection setting value."
+   },
+   "references": [
+    {
+     "title": "Configure connections to remote services in Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/manage-connections"
+    },
+    {
+     "title": "Use Managed Identities to access Azure Service Bus - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-managed-service-identity"
+    },
+    {
+     "title": "Azure Service Bus trigger for Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-trigger"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/manage-connections",
+     "quote": "| Azure Service Bus | `<CONNECTION_NAME_PREFIX>__fullyQualifiedNamespace` | The fully qualified Service Bus namespace"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-managed-service-identity",
+     "quote": "| [Azure Service Bus Data Receiver](../role-based-access-control/built-in-roles#azure-service-bus-data-receiver) | Ability to receive messages from Service Bus queues and subscriptions |"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-trigger",
+     "quote": "The identity must be assigned the **Azure Service Bus Data Owner** role, or a custom role that includes"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q100",
+   "status": "verified",
+   "note": "Flex Consumption provides virtual network integration, always-ready instances and per-function scaling on Linux. Note that the Linux Consumption plan is now legacy and scheduled for retirement on 30 September 2028.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "The Free App Service plan is not a Functions hosting plan for this workload and has no virtual network integration.",
+    "c": "Static Web Apps Free does not offer virtual network integration or always-ready instances.",
+    "d": "The Consumption plan supports neither virtual network integration nor always-ready instances."
+   },
+   "references": [
+    {
+     "title": "Azure Functions Flex Consumption plan hosting",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan"
+    },
+    {
+     "title": "Azure Functions Scale and Hosting",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan",
+     "quote": "**Virtual network support**: Virtual network integration enables your serverless app to run in a virtual network."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan",
+     "quote": "For example, if you set always ready to 2 for your HTTP group of functions, the platform keeps two instances always running for those functions."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q101",
+   "status": "verified",
+   "note": "Scheduling parallel activity tasks and awaiting task_all is the documented fan-out/fan-in pattern.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Chaining processes one chunk after another.",
+    "c": "A timer trigger provides no parallel fan-out or aggregation.",
+    "d": "A single synchronous loop does not scale out and is exposed to timeouts."
+   },
+   "references": [
+    {
+     "title": "Fan-Out/Fan-In Pattern Scenarios in Durable Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-fan-in-fan-out"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-fan-in-fan-out",
+     "quote": "results = yield context.task_all(tasks)"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-fan-in-fan-out",
+     "quote": "When the orchestrator passes the task array to `context.task_all`, it returns a task that doesn't complete until all copy operations complete."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q102",
+   "status": "verified",
+   "note": "Orchestrator constraints and the replay-safe current_utc_datetime and new_uuid members were confirmed for the Durable Functions Python context.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Catching replay errors does not make the orchestration deterministic.",
+    "b": "History replay is fundamental to Durable Functions and cannot be turned off.",
+    "d": "time.sleep blocks the thread; durable timers are what orchestrators should use."
+   },
+   "references": [
+    {
+     "title": "Durable orchestrator code constraints",
+     "url": "https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-code-constraints"
+    },
+    {
+     "title": "azure.durable_functions.models.DurableOrchestrationContext.DurableOrchestrationContext class",
+     "url": "https://learn.microsoft.com/en-us/python/api/azure-functions-durable/azure.durable_functions.models.durableorchestrationcontext.durableorchestrationcontext"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-code-constraints",
+     "quote": "Instead, use `DurableOrchestrationContext.current_utc_datetime`."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/azure-functions-durable/azure.durable_functions.models.durableorchestrationcontext.durableorchestrationcontext",
+     "quote": "Create a new UUID that is safe for replay within an orchestration or operation."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-code-constraints",
+     "quote": "Orchestrator functions can replay multiple times, causing nondeterministic and duplicate I/O with external systems."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q103",
+   "status": "corrected",
+   "note": "host.json is the right place and both setting names are correct. The explanation now warns that maxConcurrentCalls is multiplied by the core count, so 4 is not a strict per-instance cap on multi-core instances.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "host.json contains global runtime configuration for all functions in the app, including extensions.serviceBus.maxConcurrentCalls, prefetchCount, and maxAutoLockRenewalDuration.",
+     "to": "Service Bus trigger behaviour is set in host.json under extensions.serviceBus, including maxConcurrentCalls, prefetchCount and maxAutoLockRenewalDuration. maxConcurrentCalls applies per scaled instance and is effectively multiplied by the number of cores on instances with more than one core, so size it with the core count in mind.",
+     "reason": "Added the documented core multiplier, which affects the per-instance limit the stem asks for."
+    }
+   ],
+   "patch": {
+    "explanation": "Service Bus trigger behaviour is set in host.json under extensions.serviceBus, including maxConcurrentCalls, prefetchCount and maxAutoLockRenewalDuration. maxConcurrentCalls applies per scaled instance and is effectively multiplied by the number of cores on instances with more than one core, so size it with the core count in mind."
+   },
+   "optionNotes": {
+    "a": "A correlation filter selects which messages a subscription receives; it does not limit concurrency.",
+    "b": "local.settings.json is used only for local runs.",
+    "c": "requirements.txt lists Python packages."
+   },
+   "references": [
+    {
+     "title": "Azure Service Bus bindings for Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus",
+     "quote": "| **maxConcurrentCalls** | `16` | By default, the Functions runtime processes multiple messages concurrently."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus",
+     "quote": "When your hosting plan has more than one core per instance, the maximum number of calls is effectively multiplied by the number of cores."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus",
+     "quote": "| **maxAutoLockRenewalDuration** | `00:05:00` | The maximum duration within which the message lock will be renewed automatically."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q104",
+   "status": "corrected",
+   "note": "Timeout values (5 minutes default, 10 maximum, 230 seconds for HTTP responses) are correct. The stem asked for two facts in a single-answer question, so it was reworded. The Consumption plan is now legacy.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "An HTTP-triggered Azure Function on the classic Consumption plan calls a slow reasoning model that occasionally takes 7 minutes to respond. After 5 minutes, the Function times out. What two facts must you account for?",
+     "to": "An HTTP-triggered Azure Function on the classic Consumption plan calls a slow reasoning model that occasionally takes 7 minutes to respond. After 5 minutes, the Function times out. Which statement correctly describes the limits you must account for?",
+     "reason": "The question accepts one option but asked for two facts."
+    }
+   ],
+   "patch": {
+    "stem": "An HTTP-triggered Azure Function on the classic Consumption plan calls a slow reasoning model that occasionally takes 7 minutes to respond. After 5 minutes, the Function times out. Which statement correctly describes the limits you must account for?"
+   },
+   "optionNotes": {
+    "a": "Python functions are subject to the plan timeout like other languages.",
+    "b": "The authorization level does not change any timeout.",
+    "c": "The Consumption plan maximum is 10 minutes, and HTTP responses are limited to 230 seconds."
+   },
+   "references": [
+    {
+     "title": "Azure Functions Scale and Hosting",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale",
+     "quote": "230 seconds is the maximum amount of time that an HTTP triggered function can take to respond to a request."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale",
+     "quote": "| **[Consumption plan](consumption-plan)** | 5 | 10 |"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q105",
+   "status": "corrected",
+   "note": "The Event Grid blob trigger source is documented as lower latency than LogsAndContainerScan polling, which reads a large container in batches of 10,000 blobs. The stem now uses a Premium plan because Linux Consumption retires on September 30, 2028.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Your Python Function App on the Consumption plan uses @app.blob_trigger(..., source='LogsAndContainerScan') on a container with 400,000 PDFs. New uploads sometimes take several minutes to trigger the Function. How do you achieve near-instantaneous, low-overhead blob triggering?",
+     "to": "Your Python Function App on a Premium plan uses @app.blob_trigger(..., source='LogsAndContainerScan') on a container with 400,000 PDFs. New uploads sometimes take several minutes to trigger the Function. How do you achieve near-instantaneous, low-overhead blob triggering?",
+     "reason": "A Python app on the Consumption plan means Linux Consumption, which is retiring on September 30, 2028."
+    }
+   ],
+   "patch": {
+    "stem": "Your Python Function App on a Premium plan uses @app.blob_trigger(..., source='LogsAndContainerScan') on a container with 400,000 PDFs. New uploads sometimes take several minutes to trigger the Function. How do you achieve near-instantaneous, low-overhead blob triggering?"
+   },
+   "optionNotes": {
+    "a": "An access tier does not change how the trigger detects blobs.",
+    "c": "Frequent listing of 400,000 blobs adds cost and latency.",
+    "d": "maxConcurrentCalls is a Service Bus setting and does not speed up blob detection."
+   },
+   "references": [
+    {
+     "title": "Azure Blob storage trigger for Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-storage-blob-trigger?pivots=programming-language-python"
+    },
+    {
+     "title": "Azure Functions Consumption plan hosting",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-storage-blob-trigger?pivots=programming-language-python",
+     "quote": "Use `EventGrid` for an [Event Grid-based blob trigger](functions-event-grid-blob-trigger), which provides lower latency. The default is `LogsAndContainerScan`"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-storage-blob-trigger?pivots=programming-language-python",
+     "quote": "**Event-based Blob storage trigger:** Recommended because it has lower latency. The Flex Consumption plan supports only this implementation."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-storage-blob-trigger?pivots=programming-language-python",
+     "quote": "Blobs are scanned in groups of 10,000 at a time with a continuation token used between intervals."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan",
+     "quote": "The option to host function apps on Linux in a Consumption plan is retiring on 30 September 2028."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q106",
+   "status": "corrected",
+   "note": "The keyed statement is correct. The stem asked for two statements in a single-answer question, so it was reworded.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "A junior developer commits local.settings.json containing local development configuration and test keys to Git and expects Azure Functions to read it after deploying via GitHub Actions. Which two statements are accurate?",
+     "to": "A junior developer commits local.settings.json containing local development configuration and test keys to Git and expects Azure Functions to read it after deploying via GitHub Actions. Which statement is accurate?",
+     "reason": "The question accepts one option but asked for two statements."
+    }
+   ],
+   "patch": {
+    "stem": "A junior developer commits local.settings.json containing local development configuration and test keys to Git and expects Azure Functions to read it after deploying via GitHub Actions. Which statement is accurate?"
+   },
+   "optionNotes": {
+    "b": "local.settings.json does not replace host.json; they serve different purposes.",
+    "c": "Extension bundles are configured in host.json and do not depend on local.settings.json.",
+    "d": "The file is not read in production; settings come from app settings."
+   },
+   "references": [
+    {
+     "title": "Develop and run Azure Functions locally",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-develop-local"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-develop-local",
+     "quote": "Use the settings in the `local.settings.json` file only when running your project locally."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-develop-local",
+     "quote": "When you publish your project to Azure, add any required settings to the app settings for the function app."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q107",
+   "status": "verified",
+   "note": "App Service authentication with Microsoft Entra ID, with HTTP 401 for unauthenticated requests, is the documented approach.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The master key grants administrative access and must never reach a browser.",
+    "b": "A wildcard CORS rule adds no authentication.",
+    "c": "The function is already anonymous, and hiding a URL is not access control."
+   },
+   "references": [
+    {
+     "title": "Securing Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/security-concepts"
+    },
+    {
+     "title": "Authentication and Authorization - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-authentication-authorization"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/security-concepts",
+     "quote": "The App Service platform lets you use Microsoft Entra ID and several non-Microsoft identity providers to authenticate clients."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-authentication-authorization",
+     "quote": "You can also configure the rejection to be `HTTP 401 Unauthorized` for all requests."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q108",
+   "status": "corrected",
+   "note": "Azure Functions accepts both five- and six-field NCRONTAB, so the original distractor \"30 3 * * *\" also ran at 03:30 and the explanation saying it fails was wrong. The distractor, stem and explanation were fixed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "You configure an Azure Functions Timer Trigger in Python to run a nightly vector-index maintenance job every day at 03:30 UTC. Azure Functions uses 6-field NCRONTAB syntax ({second} {minute} {hour} {day} {month} {day-of-week}). Which schedule string is valid?",
+     "to": "You configure an Azure Functions Timer Trigger in Python to run a nightly vector-index maintenance job every day at 03:30 UTC. You use the six-field NCRONTAB format ({second} {minute} {hour} {day} {month} {day-of-week}). Which schedule string runs the job at that time?",
+     "reason": "The original stem implied only six fields are accepted and asked which string is valid, although several were valid syntax."
+    },
+    {
+     "field": "options",
+     "from": "a: 30 3 * * *",
+     "to": "a: 30 3 0 * * *",
+     "reason": "The five-field string 30 3 * * * is a second correct answer."
+    },
+    {
+     "field": "explanation",
+     "from": "Azure Functions uses 6-field NCRONTAB starting with seconds: 0 (second 0) 30 (minute 30) 3 (hour 03:00 UTC) * * * (every day/month/day-of-week). Standard 5-field Linux cron (30 3 * * *) fails validation in Azure Functions.",
+     "to": "In the six-field form the first field is seconds, so 0 30 3 * * * means second 0, minute 30, hour 3, every day. Azure Functions also accepts the five-field form without seconds, in which the same schedule is 30 3 * * *. Times are UTC by default.",
+     "reason": "The claim that five-field expressions fail in Azure Functions is false."
+    }
+   ],
+   "patch": {
+    "stem": "You configure an Azure Functions Timer Trigger in Python to run a nightly vector-index maintenance job every day at 03:30 UTC. You use the six-field NCRONTAB format ({second} {minute} {hour} {day} {month} {day-of-week}). Which schedule string runs the job at that time?",
+    "options": [
+     {
+      "id": "a",
+      "text": "30 3 0 * * *"
+     },
+     {
+      "id": "b",
+      "text": "0 3 30 * * *"
+     },
+     {
+      "id": "c",
+      "text": "0 30 3 * * *"
+     },
+     {
+      "id": "d",
+      "text": "30 0 3 * * *"
+     }
+    ],
+    "explanation": "In the six-field form the first field is seconds, so 0 30 3 * * * means second 0, minute 30, hour 3, every day. Azure Functions also accepts the five-field form without seconds, in which the same schedule is 30 3 * * *. Times are UTC by default."
+   },
+   "optionNotes": {
+    "a": "With six fields this runs at 00:03:30.",
+    "b": "This puts 30 in the hour field, which is out of range.",
+    "d": "This runs at 03:00:30."
+   },
+   "references": [
+    {
+     "title": "Timer trigger for Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-timer?pivots=programming-language-python"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-timer?pivots=programming-language-python",
+     "quote": "NCRONTAB expression supports both **five field** and **six field** format."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-timer?pivots=programming-language-python",
+     "quote": "it includes an additional sixth field at the beginning to use for time precision in seconds:"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q109",
+   "status": "corrected",
+   "note": "On Linux, WEBSITE_TIME_ZONE works only in Premium and Dedicated plans, and TZ is not documented as the setting to use. The stem now names the plan and the option names the documented setting.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "By default, an Azure Functions Timer Trigger evaluates its CRON schedule in UTC. Your business requires a daily report generation function hosted on a Linux Azure Function App to fire at 08:00 local Qatar time (or US Eastern time with DST). Which App Setting changes the Timer Trigger timezone on Linux?",
+     "to": "By default, an Azure Functions Timer Trigger evaluates its CRON schedule in UTC. Your business requires a daily report generation function hosted on a Linux function app in a Premium plan to fire at 08:00 local Qatar time (or US Eastern time with DST). Which app setting changes the Timer Trigger time zone?",
+     "reason": "The behaviour depends on the hosting plan, which the stem did not state."
+    },
+    {
+     "field": "options",
+     "from": "a: TZ (or WEBSITE_TIME_ZONE set to an IANA timezone like Asia/Qatar or America/New_York)",
+     "to": "a: WEBSITE_TIME_ZONE, set to an IANA time zone such as Asia/Qatar or America/New_York",
+     "reason": "WEBSITE_TIME_ZONE is the documented setting; TZ was offered as the primary name without support."
+    },
+    {
+     "field": "explanation",
+     "from": "Setting WEBSITE_TIME_ZONE (using IANA timezone names on Linux, e.g., America/New_York or Asia/Qatar) overrides the default UTC evaluation of Timer Trigger CRON expressions.",
+     "to": "Create the app setting WEBSITE_TIME_ZONE to evaluate NCRONTAB schedules in another time zone, including daylight saving changes. On Linux it takes a tz database name and applies to Premium and Dedicated plans; neither WEBSITE_TIME_ZONE nor TZ is supported on Linux in the Flex Consumption or Consumption plans.",
+     "reason": "Added the documented plan restriction on Linux."
+    }
+   ],
+   "patch": {
+    "stem": "By default, an Azure Functions Timer Trigger evaluates its CRON schedule in UTC. Your business requires a daily report generation function hosted on a Linux function app in a Premium plan to fire at 08:00 local Qatar time (or US Eastern time with DST). Which app setting changes the Timer Trigger time zone?",
+    "options": [
+     {
+      "id": "a",
+      "text": "WEBSITE_TIME_ZONE, set to an IANA time zone such as Asia/Qatar or America/New_York"
+     },
+     {
+      "id": "b",
+      "text": "SCM_DO_BUILD_DURING_DEPLOYMENT"
+     },
+     {
+      "id": "c",
+      "text": "FUNCTIONS_WORKER_RUNTIME"
+     },
+     {
+      "id": "d",
+      "text": "AzureWebJobsStorage"
+     }
+    ],
+    "explanation": "Create the app setting WEBSITE_TIME_ZONE to evaluate NCRONTAB schedules in another time zone, including daylight saving changes. On Linux it takes a tz database name and applies to Premium and Dedicated plans; neither WEBSITE_TIME_ZONE nor TZ is supported on Linux in the Flex Consumption or Consumption plans."
+   },
+   "optionNotes": {
+    "b": "This setting controls the build during deployment.",
+    "c": "This setting selects the language worker.",
+    "d": "This is the host storage connection."
+   },
+   "references": [
+    {
+     "title": "Timer trigger for Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-timer?pivots=programming-language-python"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-timer?pivots=programming-language-python",
+     "quote": "create an app setting for your function app named `WEBSITE_TIME_ZONE`."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-timer?pivots=programming-language-python",
+     "quote": "`WEBSITE_TIME_ZONE` and `TZ` aren't currently supported when running on Linux in a [Flex Consumption](flex-consumption-plan) or [Consumption](consumption-plan) plan."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q110",
+   "status": "verified",
+   "note": "Remote build, or building in a container that matches the Azure environment, is documented for Linux-compatible Python packages.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Runtime version 1 is obsolete and unrelated to Python wheels.",
+    "b": "Without requirements.txt the dependencies are not installed.",
+    "c": "Renaming a Windows binary does not make it a Linux binary."
+   },
+   "references": [
+    {
+     "title": "Deploy your Python apps to Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/python-build-options"
+    },
+    {
+     "title": "Azure Functions local runtime and tools reference",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-core-tools-reference"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/python-build-options",
+     "quote": "With [remote build](functions-deployment-technologies#remote-build), the Functions platform handles package installation and ensures compatibility with the remote runtime environment."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-core-tools-reference",
+     "quote": "Installs Python dependencies locally by using an image that matches the environment used in Azure."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q111",
+   "status": "verified",
+   "note": "The Cosmos DB input binding decorator with database_name, container_name, id, partition_key and connection matches the v2 reference for the current extension.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "The output binding writes documents after the function runs.",
+    "c": "The blob input binding reads from Blob Storage.",
+    "d": "The Cosmos DB trigger starts a function from the change feed, not from an HTTP request."
+   },
+   "references": [
+    {
+     "title": "Azure Cosmos DB input binding for Functions 2.x and higher",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-cosmosdb-v2-input?pivots=programming-language-python"
+    },
+    {
+     "title": "Python developer reference for Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-cosmosdb-v2-input?pivots=programming-language-python",
+     "quote": "@app.cosmos_db_input(arg_name=\"documents\","
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-cosmosdb-v2-input?pivots=programming-language-python",
+     "quote": "Point read operations (GET) are [more efficient](/en-us/azure/cosmos-db/optimize-cost-reads-writes) than queries by ID."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python",
+     "quote": "container_name=\"items\","
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q112",
+   "status": "verified",
+   "note": "The Python guide states that multiple outputs are assigned through Out bindings and set().",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A joined string is a single value and reaches only one destination.",
+    "b": "print only writes log output.",
+    "c": "A function can have several output bindings."
+   },
+   "references": [
+    {
+     "title": "Python developer reference for Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python",
+     "quote": "Assigned by using `Out` bindings and the `.set()` method for multiple outputs."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q113",
+   "status": "verified",
+   "note": "Microsoft guidance is to create SDK clients once and reuse them across invocations.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Disabling keep-alive forces a new TLS handshake on every call.",
+    "b": "Creating clients per invocation is the cause of the measured overhead.",
+    "d": "Changing language does not address client reuse."
+   },
+   "references": [
+    {
+     "title": "Configure connections to remote services in Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/manage-connections"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/manage-connections",
+     "quote": "always reuse client instances across invocations rather than creating new ones."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/manage-connections",
+     "quote": "*Do* create a single, shared client that every function invocation can reuse."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q114",
+   "status": "verified",
+   "note": "The bundle ID and the [4.*, 5.0.0) range are current; version 4.x is the active bundle.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "host.json is required and removing it breaks the app.",
+    "c": "pip cannot install .NET host extensions such as this one.",
+    "d": "The worker runtime must stay python for a Python app."
+   },
+   "references": [
+    {
+     "title": "Azure Functions Extension Bundles",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/extension-bundles"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/extension-bundles",
+     "quote": "You might also see the version range defined in your *host.json* as `[4.*, 5.0.0)`, which is interpreted the same as `[4.0.0, 5.0.0)`."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/extension-bundles",
+     "quote": "\"id\": \"Microsoft.Azure.Functions.ExtensionBundle\","
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q115",
+   "status": "corrected",
+   "note": "OIDC with Bicep is correct, but azure/arm-deploy is slated for deprecation and Microsoft now recommends azure/bicep-deploy. The option was updated.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "b: Use GitHub Actions with OpenID Connect (OIDC) federated credentials (azure/login@v2), run azure/arm-deploy (or az deployment group create) for Bicep templates, and deploy the code via Azure/functions-action.",
+     "to": "b: Use GitHub Actions with OpenID Connect (OIDC) federated credentials (azure/login), deploy the Bicep templates with azure/bicep-deploy (or az deployment group create), and deploy the code with Azure/functions-action.",
+     "reason": "azure/arm-deploy carries a deprecation notice; azure/bicep-deploy is the recommended action."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Enable Local Git deployment with basic username/password auth."
+     },
+     {
+      "id": "b",
+      "text": "Use GitHub Actions with OpenID Connect (OIDC) federated credentials (azure/login), deploy the Bicep templates with azure/bicep-deploy (or az deployment group create), and deploy the code with Azure/functions-action."
+     },
+     {
+      "id": "c",
+      "text": "Run func azure functionapp publish manually from a developer laptop."
+     },
+     {
+      "id": "d",
+      "text": "Commit an Azure publish profile XML file directly to the public GitHub repository."
+     }
+    ]
+   },
+   "optionNotes": {
+    "a": "Local Git with a username and password relies on long-lived credentials.",
+    "c": "Manual publishing is not a repeatable pipeline and provisions nothing.",
+    "d": "A publish profile is a secret and must never be committed."
+   },
+   "references": [
+    {
+     "title": "Deploy to Azure Functions by using GitHub Actions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-how-to-github-actions"
+    },
+    {
+     "title": "Deploy Bicep files by using GitHub Actions - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-github-actions"
+    },
+    {
+     "title": "Azure/arm-deploy README (GitHub)",
+     "url": "https://raw.githubusercontent.com/Azure/arm-deploy/main/README.md"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-how-to-github-actions",
+     "quote": "OIDC uses federated credentials to create a trust relationship between your GitHub repository and a user-assigned managed identity in Microsoft Entra."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-github-actions",
+     "quote": "(`azure/bicep-deploy`), the recommended action for deploying Bicep files"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q116",
+   "status": "verified",
+   "note": "The built-in role descriptions confirm read access for Secrets User, secret management for Secrets Officer, and no secret values for Reader.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Contributor at subscription scope is far broader than needed and is a management-plane role.",
+    "c": "Administrator grants full data-plane control to both identities.",
+    "d": "Key Vault Reader reads metadata only, not secret values."
+   },
+   "references": [
+    {
+     "title": "Grant permission to applications to access an Azure key vault using Azure RBAC",
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide",
+     "quote": "| Key Vault Secrets User | Read secret contents including secret portion of a certificate with private key."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide",
+     "quote": "| Key Vault Secrets Officer | Perform any action on the secrets of a key vault, except manage permissions."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide",
+     "quote": "Cannot read sensitive values such as secret contents or key material."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q117",
+   "status": "verified",
+   "note": "A versioned reference stays pinned; a versionless one picks up a new version within 24 hours, as documented.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Rotation adds a secret version and never requires recreating the vault.",
+    "b": "A browser refresh has no effect on App Service reference resolution.",
+    "d": "Key Vault does version secrets."
+   },
+   "references": [
+    {
+     "title": "Use Key Vault References as App Settings - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references",
+     "quote": "When newer versions become available, such as with rotation, the app is automatically updated and begins using the latest version within 24 hours."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references",
+     "quote": "If the secret version isn't specified in the reference, the app uses the latest version that exists in the key vault."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q118",
+   "status": "verified",
+   "note": "SecretNearExpiry is raised 30 days before expiration and can drive a rotation Function.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "The Cosmos DB change feed cannot observe Key Vault.",
+    "c": "Soft-delete recovers deleted objects; it does not create new secret values.",
+    "d": "SecretExpired fires only after the secret has already expired."
+   },
+   "references": [
+    {
+     "title": "Azure Key Vault as Event Grid Source Overview - Azure Event Grid",
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/event-schema-key-vault"
+    },
+    {
+     "title": "Rotation tutorial for resources with one set of authentication credentials stored in Azure Key Vault",
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/secrets/tutorial-rotation"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-grid/event-schema-key-vault",
+     "quote": "Triggered when the current version of a secret is about to expire. (The event is triggered 30 days before the expiration date.)"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q119",
+   "status": "verified",
+   "note": "Soft-delete retention of 7 to 90 days and the effect of purge protection were confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Logging and CORS record or permit requests; they do not protect against deletion.",
+    "b": "This is a Service Bus delivery setting.",
+    "d": "The permission model does not provide deletion recovery or purge blocking."
+   },
+   "references": [
+    {
+     "title": "Azure Key Vault soft-delete",
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview",
+     "quote": "it remains recoverable for a configurable period of 7 to 90 calendar days."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview",
+     "quote": "When purge protection is on, a vault or an object in the deleted state can't be purged until the retention period passes."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q120",
+   "status": "corrected",
+   "note": "Caching with backoff is the documented remedy. The explanation gave key-operation limits (2,000-4,000 GETs) although this question is about secrets, whose limit is 4,000 transactions per 10 seconds.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Azure Key Vault enforces per-vault service limits (e.g., 2,000–4,000 GET transactions per 10 seconds). Applications should NEVER fetch secrets from Key Vault on every incoming request; cache them in memory and refresh periodically or upon 401 rotation signals.",
+     "to": "Key Vault enforces per-vault service limits; for secret reads the limit is 4,000 transactions per 10 seconds, which one read per request at 3,000 requests per second far exceeds. Cache secrets in memory, refresh them periodically or when an authentication failure signals rotation, and retry HTTP 429 with exponential backoff.",
+     "reason": "The quoted 2,000-4,000 range is for RSA key operations, not secrets."
+    }
+   ],
+   "patch": {
+    "explanation": "Key Vault enforces per-vault service limits; for secret reads the limit is 4,000 transactions per 10 seconds, which one read per request at 3,000 requests per second far exceeds. Cache secrets in memory, refresh them periodically or when an authentication failure signals rotation, and retry HTTP 429 with exponential backoff."
+   },
+   "optionNotes": {
+    "a": "Changing the credential type does not raise service limits.",
+    "c": "Spreading load over many copies of a vault is unnecessary complexity and leaves the per-request reads in place.",
+    "d": "Embedding the secret in an image exposes it and breaks rotation."
+   },
+   "references": [
+    {
+     "title": "Azure Key Vault throttling guidance",
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/overview-throttling"
+    },
+    {
+     "title": "Azure Key Vault service limits",
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/service-limits"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/overview-throttling",
+     "quote": "Cache the secrets you retrieve from Azure Key Vault in memory, and reuse from memory whenever possible."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/overview-throttling",
+     "quote": "Client must honor exponential back-off policies for 429s"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/service-limits",
+     "quote": "| All other transactions | 4,000 |"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q121",
+   "status": "corrected",
+   "note": "Selector order and the null label filter are correct. The explanation named LabelFilter.NO_LABEL, which the Python provider does not use; its default is the string \"\\0\".",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "In Azure App Configuration, SettingSelector order matters: subsequent selectors override earlier ones. Loading the null label ('\\0' / LabelFilter.NO_LABEL) first and the environment label ('Prod') second cleanly implements base defaults with environment-specific overrides.",
+     "to": "The order of selectors matters: when several selectors return the same key, the value from the last one wins. Loading unlabeled settings (label_filter \"\\0\") first and the Prod label second gives shared defaults with Prod overrides.",
+     "reason": "Removed LabelFilter.NO_LABEL, which is not part of the Python provider."
+    }
+   ],
+   "patch": {
+    "explanation": "The order of selectors matters: when several selectors return the same key, the value from the last one wins. Loading unlabeled settings (label_filter \"\\0\") first and the Prod label second gives shared defaults with Prod overrides."
+   },
+   "optionNotes": {
+    "a": "Filtering on Prod alone omits the unlabeled shared settings.",
+    "c": "A single JSON secret loses label-based overrides and puts non-secret settings in Key Vault.",
+    "d": "Loading unlabeled values last would overwrite the Prod overrides."
+   },
+   "references": [
+    {
+     "title": "Python Configuration Provider - Azure App Configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider",
+     "quote": "Key-values are loaded in the order in which the selectors are listed."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider",
+     "quote": "SettingSelector(key_filter=\"*\", label_filter=\"\\0\"),  # Empty label"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q122",
+   "status": "verified",
+   "note": "With watch keys set, a change to any watched key refreshes all configuration values, which supports the sentinel approach.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Turning off caching does not make the three updates atomic.",
+    "b": "Manual restarts are not dynamic refresh.",
+    "c": "Watching keys individually at a tiny interval wastes requests and can still load a mixed set."
+   },
+   "references": [
+    {
+     "title": "Python Configuration Provider - Azure App Configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider"
+    },
+    {
+     "title": "Use dynamic configuration in Python - Azure App Configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/enable-dynamic-configuration-python"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider",
+     "quote": "When a change is detected in any of the watched keys, all configuration values are refreshed."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q123",
+   "status": "verified",
+   "note": "App Configuration stores only the secret URI, and the application must authenticate to Key Vault itself.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "App Configuration roles do not apply to a Key Vault.",
+    "b": "Copying the secret into App Configuration defeats the reference and exposes the value.",
+    "c": "Anonymous access to secrets is not a Key Vault option and would be unsafe."
+   },
+   "references": [
+    {
+     "title": "Tutorial: Use Key Vault References in an ASP.NET Core App",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/use-key-vault-references-dotnet-core"
+    },
+    {
+     "title": "Python Configuration Provider - Azure App Configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider"
+    },
+    {
+     "title": "Grant permission to applications to access an Azure key vault using Azure RBAC",
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/use-key-vault-references-dotnet-core",
+     "quote": "Your application is responsible for authenticating properly to both App Configuration and Key Vault. The two services don't communicate directly."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider",
+     "quote": "You can set the argument `keyvault_credential` with a credential, and all key vault references are resolved with it."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide",
+     "quote": "| Key Vault Secrets User | Read secret contents including secret portion of a certificate with private key."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q124",
+   "status": "verified",
+   "note": "The targeting filter supports groups and a default rollout percentage in the Python feature management library.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Editing container environment variables requires redeployment and gives no per-user targeting.",
+    "c": "Soft-delete concerns recovery of deleted secrets.",
+    "d": "Separate subscriptions are not a feature rollout mechanism."
+   },
+   "references": [
+    {
+     "title": "Python feature flag management - Azure App Configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/feature-management-python-reference"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/feature-management-python-reference",
+     "quote": "The filter parameters include an `Audience` object that describes users, groups, excluded users/groups, and a default percentage of the user base that should have access to the feature."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q125",
+   "status": "verified",
+   "note": "Snapshots are documented as immutable key-value sets with a composition type and retention period.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A sentinel key only triggers refresh; it freezes nothing.",
+    "c": "Certificates are not a store for configuration key-values.",
+    "d": "Immutable blobs do not feed App Configuration clients."
+   },
+   "references": [
+    {
+     "title": "Snapshots in Azure App Configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-snapshots"
+    },
+    {
+     "title": "How to manage and use snapshots in Azure App Configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/howto-create-snapshots"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-snapshots",
+     "quote": "A snapshot is a named, immutable subset of an App Configuration store's key-values."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/howto-create-snapshots",
+     "quote": "Under **Choose the composition type**, keep the default value **Key (default)**."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q126",
+   "status": "verified",
+   "note": "User-assigned identities are shareable, independent of resource lifecycle and can be given roles in advance. Managed identity is not named in the objectives; mapped to the closest one.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A shared user account with a password is not a workload identity.",
+    "c": "A shared key is a secret, and ACS keys are not an identity.",
+    "d": "System-assigned identities are one per resource and are deleted with it."
+   },
+   "references": [
+    {
+     "title": "Best practice recommendations for managed system identities - Managed identities for Azure resources",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations"
+    },
+    {
+     "title": "Managed identities for Azure resources - Managed identities for Azure resources",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations",
+     "quote": "User-assigned identities and their role assignments can be configured in advance of the resources that require them."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview",
+     "quote": "User-assigned managed identities can be used by multiple resources."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q127",
+   "status": "corrected",
+   "note": "The stem said developer credentials are tried before Managed Identity, but they come after it. Passing managed_identity_client_id alone also does not skip the earlier credentials, so stem, keyed option and explanation were fixed. Mapped to the closest objective.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "In local development, your Python app uses DefaultAzureCredential() so it authenticates via Azure CLI (az login). In production on Azure Container Apps with a User-assigned Managed Identity, cold-start authentication takes extra time as DefaultAzureCredential probes environment variables and developer credentials before reaching Managed Identity. How should you optimize authentication safely?",
+     "to": "In local development, your Python app uses DefaultAzureCredential() so it authenticates via Azure CLI (az login). In production on Azure Container Apps with a User-assigned Managed Identity, cold-start authentication takes extra time because DefaultAzureCredential tries other credentials in its chain before reaching Managed Identity. How should you optimize authentication safely?",
+     "reason": "Developer credentials are not tried before Managed Identity."
+    },
+    {
+     "field": "options",
+     "from": "d: Pass managed_identity_client_id=<client-id> (and optionally use ManagedIdentityCredential(client_id=...) directly in production, or exclude_* flags on DefaultAzureCredential) so the SDK immediately targets the specific User-assigned Managed Identity.",
+     "to": "d: Use ManagedIdentityCredential(client_id=<client-id>) in production so that only the user-assigned identity is attempted.",
+     "reason": "Passing managed_identity_client_id to DefaultAzureCredential does not make it go straight to Managed Identity."
+    },
+    {
+     "field": "explanation",
+     "from": "When using a User-assigned Managed Identity, you MUST provide its client_id (managed_identity_client_id). In production, using ManagedIdentityCredential(client_id=...) directly (or excluding interactive/CLI credentials) eliminates unnecessary credential-chain probing and speeds up token acquisition.",
+     "to": "DefaultAzureCredential tries the environment and workload identity credentials, then managed identity; developer tool credentials come after it. Passing managed_identity_client_id selects which identity is used but does not skip the earlier steps. In production, use ManagedIdentityCredential(client_id=...) directly, or restrict the chain with AZURE_TOKEN_CREDENTIALS=ManagedIdentityCredential (azure-identity 1.24.0 or later) or exclude_* parameters.",
+     "reason": "Described the documented credential order."
+    }
+   ],
+   "patch": {
+    "stem": "In local development, your Python app uses DefaultAzureCredential() so it authenticates via Azure CLI (az login). In production on Azure Container Apps with a User-assigned Managed Identity, cold-start authentication takes extra time because DefaultAzureCredential tries other credentials in its chain before reaching Managed Identity. How should you optimize authentication safely?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Store an Azure CLI refresh token inside the Docker container."
+     },
+     {
+      "id": "b",
+      "text": "Disable token caching in azure-identity."
+     },
+     {
+      "id": "c",
+      "text": "Switch back to hardcoded API keys in production."
+     },
+     {
+      "id": "d",
+      "text": "Use ManagedIdentityCredential(client_id=<client-id>) in production so that only the user-assigned identity is attempted."
+     }
+    ],
+    "explanation": "DefaultAzureCredential tries the environment and workload identity credentials, then managed identity; developer tool credentials come after it. Passing managed_identity_client_id selects which identity is used but does not skip the earlier steps. In production, use ManagedIdentityCredential(client_id=...) directly, or restrict the chain with AZURE_TOKEN_CREDENTIALS=ManagedIdentityCredential (azure-identity 1.24.0 or later) or exclude_* parameters."
+   },
+   "optionNotes": {
+    "a": "A cached developer token in an image is a leaked secret and expires.",
+    "b": "Disabling token caching makes every request slower.",
+    "c": "Hardcoded keys are a security regression."
+   },
+   "references": [
+    {
+     "title": "Credential chains in the Azure Identity library for Python - Python on Azure",
+     "url": "https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/credential-chains"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/credential-chains",
+     "quote": "The order in which `DefaultAzureCredential` attempts credentials follows."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/credential-chains",
+     "quote": "To exclude all credentials except for one, set environment variable `AZURE_TOKEN_CREDENTIALS` to the credential name."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/credential-chains",
+     "quote": "ManagedIdentityCredential(client_id=user_assigned_client_id),"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q128",
+   "status": "corrected",
+   "note": "The configuration is sound, but the stem asked for three steps while the keyed option lists four. Private endpoints for Azure OpenAI are not in the official objectives; mapped to the closest one.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Security requires that your Azure OpenAI / Microsoft Foundry resource be unreachable from the public internet AND prohibit API key authentication (disableLocalAuth=true). Only your VNet-integrated Container App should invoke chat completions. Which three steps accomplish this? (Choose the complete answer.)",
+     "to": "Security requires that your Azure OpenAI / Microsoft Foundry resource be unreachable from the public internet AND prohibit API key authentication (disableLocalAuth=true). Only your VNet-integrated Container App should invoke chat completions. Which configuration accomplishes this?",
+     "reason": "The keyed option contains four actions, not three."
+    },
+    {
+     "field": "explanation",
+     "from": "Complete network + identity isolation for Azure OpenAI requires: (1) Private Endpoint + Private DNS zone so traffic stays on private VNet IPs, (2) disabling public network access, (3) disabling local API key auth (disableLocalAuth=true), and (4) granting least-privilege Entra ID RBAC (Cognitive Services OpenAI User).",
+     "to": "Create a private endpoint with private DNS so traffic stays on private addresses, disable public network access, set disableLocalAuth=true, and give the Container App managed identity the Cognitive Services OpenAI User role. The zone privatelink.openai.azure.com covers the openai.azure.com endpoint; a Foundry resource can also expose cognitiveservices.azure.com and services.ai.azure.com endpoints, which need their own private DNS zones if used.",
+     "reason": "Added that a Foundry resource can need more than one private DNS zone."
+    }
+   ],
+   "patch": {
+    "stem": "Security requires that your Azure OpenAI / Microsoft Foundry resource be unreachable from the public internet AND prohibit API key authentication (disableLocalAuth=true). Only your VNet-integrated Container App should invoke chat completions. Which configuration accomplishes this?",
+    "explanation": "Create a private endpoint with private DNS so traffic stays on private addresses, disable public network access, set disableLocalAuth=true, and give the Container App managed identity the Cognitive Services OpenAI User role. The zone privatelink.openai.azure.com covers the openai.azure.com endpoint; a Foundry resource can also expose cognitiveservices.azure.com and services.ai.azure.com endpoints, which need their own private DNS zones if used."
+   },
+   "optionNotes": {
+    "a": "CORS is a browser rule, and rotating keys keeps key authentication enabled.",
+    "b": "Reader grants no inference access and the public endpoint stays open.",
+    "c": "Content safety blocklists filter text, not network traffic."
+   },
+   "references": [
+    {
+     "title": "Azure Private Endpoint private DNS zone values",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+    },
+    {
+     "title": "Disable local authentication in Foundry Tools - Foundry Tools",
+     "url": "https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth"
+    },
+    {
+     "title": "Role-based access control for Azure OpenAI (classic) - Microsoft Foundry (classic) portal",
+     "url": "https://learn.microsoft.com/en-us/azure/foundry-classic/openai/how-to/role-based-access-control"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns",
+     "quote": "`privatelink.openai.azure.com` for `openai.azure.com`"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth",
+     "quote": "you can set the property `disableLocalAuth` to `true` to disable local authentication."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/foundry-classic/openai/how-to/role-based-access-control",
+     "quote": "Make inference API calls with Microsoft Entra ID."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q129",
+   "status": "verified",
+   "note": "Workload ID federates a Kubernetes service account with Microsoft Entra ID and is used through DefaultAzureCredential. AKS identity is not named in this objective; mapped to the closest one.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "hostNetwork shares the node network and gives no per-pod identity.",
+    "b": "Mounting the Docker socket is a serious security risk and provides no Azure identity.",
+    "d": "The kubelet identity is shared at node level, and Owner is excessive."
+   },
+   "references": [
+    {
+     "title": "Use a Microsoft Entra Workload ID on Azure Kubernetes Service (AKS) - Azure Kubernetes Service",
+     "url": "https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview",
+     "quote": "enables Kubernetes applications to access Azure resources securely with Microsoft Entra ID, based on annotated service accounts."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview",
+     "quote": "Use `DefaultAzureCredential`, which attempts to use the `WorkloadIdentityCredential`."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q130",
+   "status": "verified",
+   "note": "Prompt Shields document attack detection targets instructions hidden in documents; it is off by default. Prompt injection is outside the official objectives; mapped to the closest one.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Purge protection guards deleted Key Vault objects.",
+    "c": "The vector index type has no effect on injected instructions.",
+    "d": "A higher temperature makes output more random, not safer."
+   },
+   "references": [
+    {
+     "title": "Prompt Shields in Azure AI Content Safety - Azure AI services",
+     "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection",
+     "quote": "**Document attacks** — Hidden instructions embedded in document content (documents, emails, web pages) that try to hijack the model session."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection",
+     "quote": "Document attack detection is off by default and must be enabled"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q131",
+   "status": "corrected",
+   "note": "The azure-openai-token-limit documentation address now serves the llm-token-limit reference, so the option and explanation use the current policy. API Management is outside the official objectives; mapped to the closest one.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "b: The azure-openai-token-limit policy (for per-subscription/client TPM quotas) combined with an APIM Backend Pool with circuit breakers.",
+     "to": "b: The llm-token-limit policy (for per-subscription or per-client token quotas) combined with an API Management backend pool with circuit breakers.",
+     "reason": "llm-token-limit is the currently documented policy."
+    },
+    {
+     "field": "explanation",
+     "from": "Azure API Management includes native GenAI gateway policies—such as azure-openai-token-limit and azure-openai-emit-token-metric—plus Backend Pools with automatic circuit breaking on HTTP 429/5xx to protect shared LLM capacity.",
+     "to": "API Management AI gateway policies such as llm-token-limit enforce token rate limits and quotas per key, for example per subscription. Backend pools balance load across model deployments, and circuit breaker rules stop sending requests to a backend that is returning errors such as 429.",
+     "reason": "Replaced the older Azure OpenAI policy names with the current LLM gateway policy."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "The cors policy only."
+     },
+     {
+      "id": "b",
+      "text": "The llm-token-limit policy (for per-subscription or per-client token quotas) combined with an API Management backend pool with circuit breakers."
+     },
+     {
+      "id": "c",
+      "text": "Azure DNS round-robin without health checks."
+     },
+     {
+      "id": "d",
+      "text": "App Service ARR Affinity."
+     }
+    ],
+    "explanation": "API Management AI gateway policies such as llm-token-limit enforce token rate limits and quotas per key, for example per subscription. Backend pools balance load across model deployments, and circuit breaker rules stop sending requests to a backend that is returning errors such as 429."
+   },
+   "optionNotes": {
+    "a": "CORS controls browser origins and enforces no quota.",
+    "c": "DNS round-robin enforces no token quota and has no circuit breaker.",
+    "d": "ARR Affinity pins clients to an instance and limits nothing."
+   },
+   "references": [
+    {
+     "title": "Azure API Management policy reference - llm-token-limit",
+     "url": "https://learn.microsoft.com/en-us/azure/api-management/azure-openai-token-limit-policy"
+    },
+    {
+     "title": "Azure API Management Backends",
+     "url": "https://learn.microsoft.com/en-us/azure/api-management/backends"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/api-management/azure-openai-token-limit-policy",
+     "quote": "The `llm-token-limit` policy prevents large language model (LLM) API usage spikes on a per key basis"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/api-management/backends",
+     "quote": "When the circuit breaker trips, API Management stops sending requests to the backend service for a defined time"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q132",
+   "status": "verified",
+   "note": "Microsoft documents keeping personal data out of telemetry and using span or log processors to filter it before export.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Removing all monitoring destroys observability and is not remediation.",
+    "b": "Disabling HTTPS exposes telemetry in transit.",
+    "d": "Log Analytics Reader cannot delete data, and the data would already have been stored."
+   },
+   "references": [
+    {
+     "title": "Filter OpenTelemetry in Application Insights - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-filter"
+    },
+    {
+     "title": "Azure Monitor Opentelemetry Distro client library for Python",
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/monitor-opentelemetry-readme"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-filter",
+     "quote": "Filtering helps you exclude unnecessary telemetry and prevent collection of sensitive data to optimize performance and support compliance."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/monitor-opentelemetry-readme",
+     "quote": "that will perform processing on each of your spans before they are exported. Useful for filtering/modifying telemetry."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q133",
+   "status": "corrected",
+   "note": "The keyed package and call are valid, but Microsoft now recommends the Microsoft OpenTelemetry Distro for new Python apps, so the stem names the Azure Monitor distro instead of calling it the recommended one.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "You are instrumenting a Python FastAPI RAG service to send distributed traces, metrics, and logs to Azure Application Insights using Microsoft's recommended OpenTelemetry distribution. Which package and initialization call should you execute before importing/instrumenting libraries or starting the app?",
+     "to": "You are instrumenting a Python FastAPI RAG service to send distributed traces, metrics, and logs to Azure Application Insights using the Azure Monitor OpenTelemetry Distro. Which package and initialization call should you execute before importing/instrumenting libraries or starting the app?",
+     "reason": "The Azure Monitor distro is no longer the one recommended for new applications."
+    },
+    {
+     "field": "explanation",
+     "from": "azure-monitor-opentelemetry is Microsoft's supported OpenTelemetry distro for Python. Calling configure_azure_monitor() once early at startup automatically configures traces, logs, metrics, and common library auto-instrumentation (FastAPI, Requests, urllib3, psycopg2, etc.) using APPLICATIONINSIGHTS_CONNECTION_STRING.",
+     "to": "azure-monitor-opentelemetry is the Azure Monitor OpenTelemetry Distro for Python. Call configure_azure_monitor() once at startup; it reads APPLICATIONINSIGHTS_CONNECTION_STRING and sets up traces, logs, metrics and bundled instrumentations such as FastAPI and psycopg2. For new applications Microsoft now recommends the Microsoft OpenTelemetry Distro (package microsoft-opentelemetry, use_microsoft_opentelemetry); existing users of the Azure Monitor distro need no change.",
+     "reason": "Added the current recommendation."
+    }
+   ],
+   "patch": {
+    "stem": "You are instrumenting a Python FastAPI RAG service to send distributed traces, metrics, and logs to Azure Application Insights using the Azure Monitor OpenTelemetry Distro. Which package and initialization call should you execute before importing/instrumenting libraries or starting the app?",
+    "explanation": "azure-monitor-opentelemetry is the Azure Monitor OpenTelemetry Distro for Python. Call configure_azure_monitor() once at startup; it reads APPLICATIONINSIGHTS_CONNECTION_STRING and sets up traces, logs, metrics and bundled instrumentations such as FastAPI and psycopg2. For new applications Microsoft now recommends the Microsoft OpenTelemetry Distro (package microsoft-opentelemetry, use_microsoft_opentelemetry); existing users of the Azure Monitor distro need no change."
+   },
+   "optionNotes": {
+    "a": "Writing to a local file sends nothing to Application Insights.",
+    "c": "OpenCensus is retired in favour of OpenTelemetry.",
+    "d": "Configuring per request repeats initialization and can duplicate telemetry."
+   },
+   "references": [
+    {
+     "title": "Azure Monitor Opentelemetry Distro client library for Python",
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/monitor-opentelemetry-readme"
+    },
+    {
+     "title": "Enable OpenTelemetry in Application Insights - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/monitor-opentelemetry-readme",
+     "quote": "For MANUAL instrumentation, use the `configure_azure_monitor` function."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable",
+     "quote": "- **New app or adopting OpenTelemetry for the first time:** Use the [Microsoft OpenTelemetry Distro]"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable",
+     "quote": "- **Already using the [Azure Monitor OpenTelemetry Distro](opentelemetry-enable?tabs=aspnetcore):** No action needed."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q134",
+   "status": "verified",
+   "note": "W3C trace context carries the operation ID across components. Azure SDK OpenTelemetry tracing can propagate it automatically, as the explanation says.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Image tags have no effect on trace correlation.",
+    "c": "The receive mode does not propagate trace context.",
+    "d": "A verbose log level adds records but does not link operations."
+   },
+   "references": [
+    {
+     "title": "Monitor .NET and Node.js Applications with Application Insights (Classic API 2.x) - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/distributed-trace-data"
+    },
+    {
+     "title": "Azure Monitor Opentelemetry Distro client library for Python",
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/monitor-opentelemetry-readme"
+    },
+    {
+     "title": "Azure Core Tracing OpenTelemetry client library for Python",
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/core-tracing-opentelemetry-readme"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/distributed-trace-data",
+     "quote": "- `traceparent`: Carries the globally unique operation ID and unique identifier of the call."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/monitor-opentelemetry-readme",
+     "quote": "Tracked incoming requests coming into your Python application hosted in Azure Functions will not be automatically correlated"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/core-tracing-opentelemetry-readme",
+     "quote": "There is no need to write any additional code to trace Azure SDK calls or pass trace context explicitly - Azure SDKs and OpenTelemetry will do it for you."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q135",
+   "status": "verified",
+   "note": "Creating child spans with start_as_current_span and adding attributes with set_attribute matches the Python instrumentation reference.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "print output gives no span hierarchy in transaction views.",
+    "b": "One resource per stage would split the trace and not time the stages.",
+    "d": "Key Vault is not a telemetry store."
+   },
+   "references": [
+    {
+     "title": "Add and Modify OpenTelemetry in Application Insights - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-add-modify"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-add-modify",
+     "quote": "with tracer.start_as_current_span(\"my first span\") as span:"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-add-modify",
+     "quote": "By default, the span is in the `dependencies` table with a dependency type of `InProc`."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-add-modify",
+     "quote": "span.set_attribute(\"CustomDimension1\", \"Value1\")"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q136",
+   "status": "verified",
+   "note": "A caught exception must be recorded manually, and the Azure SDK tracing code shows the ERROR status being set on the span.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A handled exception never reaches the span, so nothing is marked automatically.",
+    "b": "Shutting down the tracer provider stops telemetry; it records no failure.",
+    "c": "Ending the span records neither the exception nor an error status."
+   },
+   "references": [
+    {
+     "title": "Add and Modify OpenTelemetry in Application Insights - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-add-modify"
+    },
+    {
+     "title": "Azure SDK for Python: azure-core-tracing-opentelemetry OpenTelemetrySpan source",
+     "url": "https://raw.githubusercontent.com/Azure/azure-sdk-for-python/main/sdk/core/azure-core-tracing-opentelemetry/azure/core/tracing/ext/opentelemetry_span/__init__.py"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-add-modify",
+     "quote": "If you would like to record exceptions manually, you can disable that option within the context manager and use `record_exception()` directly"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q137",
+   "status": "verified",
+   "note": "sampling_ratio is a documented configure_azure_monitor argument. The newer Microsoft OpenTelemetry Distro uses OTEL_TRACES_SAMPLER variables instead, and environment variables override the argument.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Independent per-span sampling produces broken traces and distorted counts.",
+    "c": "Deleting workspaces destroys data and does not reduce ingestion.",
+    "d": "Dropping dependencies breaks traces and does not give an 80 percent trace sample."
+   },
+   "references": [
+    {
+     "title": "Azure Monitor Opentelemetry Distro client library for Python",
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/monitor-opentelemetry-readme"
+    },
+    {
+     "title": "Sampling in Azure Application Insights with OpenTelemetry - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-sampling"
+    },
+    {
+     "title": "Configure OpenTelemetry in Application Insights - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-configuration"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/monitor-opentelemetry-readme",
+     "quote": "Configures the Application Insights Sampler specifying the percentage of traces to be sampled. Has to be a value between 0 and 1."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-sampling",
+     "quote": "Application Insights relies on this sampler to show you complete traces and avoid broken ones."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-configuration",
+     "quote": "The sampler attaches sampling information to exported spans so Application Insights can adjust experience counts."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q138",
+   "status": "verified",
+   "note": "Cloud role name comes from service.namespace and service.name, falling back to service.name.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "The listening port does not set telemetry identity.",
+    "c": "Region does not set the cloud role name.",
+    "d": "operation_Id is a correlation identifier, not a service name."
+   },
+   "references": [
+    {
+     "title": "Configure OpenTelemetry in Application Insights - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-configuration"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-configuration",
+     "quote": "Cloud Role Name uses `service.namespace` and `service.name` attributes, but it falls back to `service.name` if `service.namespace` isn't set."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q139",
+   "status": "verified",
+   "note": "OpenTelemetry metrics are documented for custom measurements and are unaffected by trace sampling.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Exceptions do not measure token use or cache hits.",
+    "b": "Writing CSV files builds no Azure Monitor metric.",
+    "c": "Log entries are the raw traces the team wants to avoid querying."
+   },
+   "references": [
+    {
+     "title": "Add and Modify OpenTelemetry in Application Insights - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-add-modify"
+    },
+    {
+     "title": "Configure OpenTelemetry in Application Insights - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-configuration"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-add-modify",
+     "quote": "counter = meter.create_counter(\"counter\")"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-configuration",
+     "quote": "alert on [OpenTelemetry metrics](opentelemetry-add-modify#add-custom-metrics), which are unaffected by sampling."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q140",
+   "status": "verified",
+   "note": "All items of a distributed trace share operation_Id, so a union filtered on it and ordered by time gives the timeline.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "This only counts exceptions per day.",
+    "c": "Joining on duration is meaningless and does not filter the transaction.",
+    "d": "This lists successful requests unrelated to the failure."
+   },
+   "references": [
+    {
+     "title": "Monitor .NET and Node.js Applications with Application Insights (Classic API 2.x) - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/distributed-trace-data"
+    },
+    {
+     "title": "Application Insights telemetry data model - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete"
+    },
+    {
+     "title": "union operator - Kusto",
+     "url": "https://learn.microsoft.com/en-us/kusto/query/union-operator"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/distributed-trace-data",
+     "quote": "Every telemetry item in the distributed trace shares this identifier."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/kusto/query/union-operator",
+     "quote": "Takes two or more tables and returns the rows of all of them."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q141",
+   "status": "verified",
+   "note": "percentile() with bin() over timestamp is the documented way to compute a p95 trend.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "This counts calls lasting exactly 95 ms.",
+    "c": "An average per target over 24 hours is neither p95 nor a time series.",
+    "d": "This lists the slowest incoming requests, not dependency percentiles."
+   },
+   "references": [
+    {
+     "title": "percentile(), percentiles() - Kusto",
+     "url": "https://learn.microsoft.com/en-us/kusto/query/percentiles-aggregation-function"
+    },
+    {
+     "title": "bin() - Kusto",
+     "url": "https://learn.microsoft.com/en-us/kusto/query/bin-function"
+    },
+    {
+     "title": "The case-insensitive has string operator - Kusto",
+     "url": "https://learn.microsoft.com/en-us/kusto/query/has-operator"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/kusto/query/percentiles-aggregation-function",
+     "quote": "The `percentile()` function calculates an estimate for the specified nearest-rank percentile of the population defined by *expr*."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/kusto/query/bin-function",
+     "quote": "Rounds values down to an integer multiple of a given bin size."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q142",
+   "status": "verified",
+   "note": "count() with countif() in one summarize keeps the denominator needed for a rate.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Severity levels are not HTTP status codes.",
+    "c": "Filtering first removes the successful calls, so every target shows 100 percent.",
+    "d": "This looks at incoming requests and computes no percentage."
+   },
+   "references": [
+    {
+     "title": "countif() (aggregation function) - Kusto",
+     "url": "https://learn.microsoft.com/en-us/kusto/query/countif-aggregation-function"
+    },
+    {
+     "title": "summarize operator - Kusto",
+     "url": "https://learn.microsoft.com/en-us/kusto/query/summarize-operator"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/kusto/query/countif-aggregation-function",
+     "quote": "Counts the rows in which *predicate* evaluates to `true`."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/kusto/query/summarize-operator",
+     "quote": "Produces a table that aggregates the content of the input table."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q143",
+   "status": "verified",
+   "note": "Dynamic values are read with bracket notation and must be cast before aggregation.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Comparing the whole property bag to a string matches nothing useful.",
+    "c": "A dynamic bag cannot be summed.",
+    "d": "customMetrics is the wrong table and tenant_id is not a metric name."
+   },
+   "references": [
+    {
+     "title": "The dynamic data type - Kusto",
+     "url": "https://learn.microsoft.com/en-us/kusto/query/scalar-data-types/dynamic"
+    },
+    {
+     "title": "tolong() - Kusto",
+     "url": "https://learn.microsoft.com/en-us/kusto/query/tolong-function"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/kusto/query/scalar-data-types/dynamic",
+     "quote": "To subscript a dictionary, use either the dot notation (`dict.key`) or the brackets notation (`dict[\"key\"]`)."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/kusto/query/scalar-data-types/dynamic",
+     "quote": "After subscripting a dynamic object, you must cast the value to a simple type."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q144",
+   "status": "verified",
+   "note": "The Application Insights to Log Analytics table and column mapping was confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Syslog and Perf hold operating system data.",
+    "c": "The same data can be queried in the workspace under different names.",
+    "d": "These table names do not exist."
+   },
+   "references": [
+    {
+     "title": "Application Insights telemetry data model - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete"
+    },
+    {
+     "title": "Azure Monitor Logs reference - AppRequests - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/apprequests"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete",
+     "quote": "| Request | `requests` | `AppRequests` |"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete",
+     "quote": "You can query application telemetry from both Application Insights and Log Analytics *(recommended)*, but the table and field names are different."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/apprequests",
+     "quote": "| Properties | dynamic | Application-defined properties. |"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q145",
+   "status": "corrected",
+   "note": "The keyed query projected ReplicaName_s, which is not a documented column of ContainerAppConsoleLogs_CL; the documented replica column is ContainerGroupName_g. The query now omits it.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "b: ContainerAppConsoleLogs_CL | where TimeGenerated > ago(30m) and ContainerAppName_s == 'rag-api' and Log_s has 'TimeoutError' | project TimeGenerated, RevisionName_s, ReplicaName_s, Log_s | order by TimeGenerated desc",
+     "to": "b: ContainerAppConsoleLogs_CL | where TimeGenerated > ago(30m) and ContainerAppName_s == 'rag-api' and Log_s has 'TimeoutError' | project TimeGenerated, RevisionName_s, Log_s | order by TimeGenerated desc",
+     "reason": "ReplicaName_s is not a documented column, so the query could fail."
+    },
+    {
+     "field": "explanation",
+     "from": "Container stdout/stderr from Azure Container Apps lands in ContainerAppConsoleLogs_CL, with fields like ContainerAppName_s, RevisionName_s, ReplicaName_s, and Log_s (or ContainerAppName, RevisionName, Log in newer non-_CL Azure Diagnostics schemas).",
+     "to": "Container stdout and stderr from Azure Container Apps land in ContainerAppConsoleLogs_CL, with columns such as ContainerAppName_s, RevisionName_s, ContainerGroupName_g (the replica name) and Log_s. When logs are sent through Azure Monitor, the ContainerAppConsoleLogs table uses ContainerAppName, RevisionName, ContainerGroupName and Log.",
+     "reason": "Replaced ReplicaName_s with the documented column name."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "ContainerAppSystemLogs_CL | where Log_s == 'HTTP 200'"
+     },
+     {
+      "id": "b",
+      "text": "ContainerAppConsoleLogs_CL | where TimeGenerated > ago(30m) and ContainerAppName_s == 'rag-api' and Log_s has 'TimeoutError' | project TimeGenerated, RevisionName_s, Log_s | order by TimeGenerated desc"
+     },
+     {
+      "id": "c",
+      "text": "AzureActivity | where Resource == 'rag-api' and OperationName has 'TimeoutError'"
+     },
+     {
+      "id": "d",
+      "text": "KubeNodeInventory | where Status == 'TimeoutError'"
+     }
+    ],
+    "explanation": "Container stdout and stderr from Azure Container Apps land in ContainerAppConsoleLogs_CL, with columns such as ContainerAppName_s, RevisionName_s, ContainerGroupName_g (the replica name) and Log_s. When logs are sent through Azure Monitor, the ContainerAppConsoleLogs table uses ContainerAppName, RevisionName, ContainerGroupName and Log."
+   },
+   "optionNotes": {
+    "a": "System logs hold platform events, not application stdout.",
+    "c": "AzureActivity records management operations, not application output.",
+    "d": "KubeNodeInventory describes nodes and is not available for Container Apps logs."
+   },
+   "references": [
+    {
+     "title": "Monitor logs in Azure Container Apps with Log Analytics",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/log-monitoring"
+    },
+    {
+     "title": "Azure Monitor Logs reference - ContainerAppConsoleLogs - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/containerappconsolelogs"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/log-monitoring",
+     "quote": "| `ContainerGroupName_g` | Replica name |"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/log-monitoring",
+     "quote": "| `RevisionName_s` | Revision name |"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/containerappconsolelogs",
+     "quote": "| ContainerGroupName | string | The name of the container's pod (Container App replica) generating this log. |"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q146",
+   "status": "verified",
+   "note": "LogMessage is a dynamic field, so parsing it and casting the nested value works.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Averaging the whole message field is invalid and filters nothing.",
+    "b": "Pod names do not contain latency values.",
+    "d": "The message object cannot be compared with a number."
+   },
+   "references": [
+    {
+     "title": "Configure the ContainerLogV2 schema for Container insights - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/containers/container-insights-logs-schema"
+    },
+    {
+     "title": "parse_json() function - Kusto",
+     "url": "https://learn.microsoft.com/en-us/kusto/query/parse-json-function"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/containers/container-insights-logs-schema",
+     "quote": "The `LogMessage` field is dynamic and supports ingesting both JSON and plaintext string formats."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/kusto/query/parse-json-function",
+     "quote": "Interprets a `string` as a JSON value and returns the value as `dynamic`."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q147",
+   "status": "verified",
+   "note": "KubePodInventory has Namespace, Name, ControllerName and PodRestartCount.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "AzureMetrics has no OOMKilled metric of this form and lists no pod restarts.",
+    "b": "StorageBlobLogs records blob storage requests.",
+    "c": "AppRequests holds application requests and has no restart counts."
+   },
+   "references": [
+    {
+     "title": "Azure Monitor Logs reference - KubePodInventory - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/kubepodinventory"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/kubepodinventory",
+     "quote": "| PodRestartCount | int | Restart count for the pod."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/kubepodinventory",
+     "quote": "| ControllerName | string | Container/Pod's controller Name."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q148",
+   "status": "verified",
+   "note": "Summing duration per operation name ranks cumulative impact, with count and p95 for context.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A count of successful requests ranks nothing.",
+    "b": "Sorting by minimum duration ascending surfaces the fastest endpoints.",
+    "d": "A list of names carries no latency or volume."
+   },
+   "references": [
+    {
+     "title": "summarize operator - Kusto",
+     "url": "https://learn.microsoft.com/en-us/kusto/query/summarize-operator"
+    },
+    {
+     "title": "percentile(), percentiles() - Kusto",
+     "url": "https://learn.microsoft.com/en-us/kusto/query/percentiles-aggregation-function"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/kusto/query/summarize-operator",
+     "quote": "Then the specified aggregation functions are computed over each group, producing a row for each group."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/kusto/query/percentiles-aggregation-function",
+     "quote": "The `percentile()` function calculates an estimate for the specified nearest-rank percentile of the population defined by *expr*."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q149",
+   "status": "corrected",
+   "note": "A log search alert with an action group is right. The keyed option also offered a metric alert on Failed Requests, which is a count and cannot express a 5% failure rate for one endpoint.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "a: Create a Log Search alert rule running a KQL query against Application Insights/Log Analytics (or a Metric alert on Failed Requests), configure the threshold (> 5%), evaluation frequency (5m), and attach an Action Group containing the SMS/webhook notification targets.",
+     "to": "a: Create a log search alert rule running a KQL query against Application Insights/Log Analytics, configure the threshold (> 5%) and evaluation frequency (5m), and attach an Action Group containing the SMS/webhook notification targets.",
+     "reason": "The Failed Requests metric is a count, so it cannot evaluate a percentage for one endpoint."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Create a log search alert rule running a KQL query against Application Insights/Log Analytics, configure the threshold (> 5%) and evaluation frequency (5m), and attach an Action Group containing the SMS/webhook notification targets."
+     },
+     {
+      "id": "b",
+      "text": "Poll Application Insights from a local developer laptop with a Python while True loop."
+     },
+     {
+      "id": "c",
+      "text": "Enable Diagnostic Settings on Key Vault only."
+     },
+     {
+      "id": "d",
+      "text": "Create an Activity Log alert watching ARM resource deletions."
+     }
+    ]
+   },
+   "optionNotes": {
+    "b": "A script on a laptop is not a reliable alerting system.",
+    "c": "Diagnostic settings only route logs; they raise no alert.",
+    "d": "Activity log alerts watch management operations, not request failures."
+   },
+   "references": [
+    {
+     "title": "Types of Azure Monitor alerts - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-types"
+    },
+    {
+     "title": "Create and manage action groups in Azure Monitor - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups"
+    },
+    {
+     "title": "Supported metrics - microsoft.insights/components - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-metrics/microsoft-insights-components-metrics"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-types",
+     "quote": "you can use the robust features of Kusto Query Language (KQL) for data manipulation by using log search alerts."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups",
+     "quote": "Notification types include voice call, SMS, push notifications, and email."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-metrics/microsoft-insights-components-metrics",
+     "quote": "**Failed requests**Count of HTTP requests marked as failed."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q150",
+   "status": "verified",
+   "note": "Live Metrics shows data within one second, with sampled failures and performance counters. It is enabled by default in the Python distro, so setting the flag is optional.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The archive tier is low-cost long-term retention, not real time.",
+    "b": "Exporting to storage is for retention and analysis, not live triage.",
+    "d": "Advisor gives recommendations and no live telemetry."
+   },
+   "references": [
+    {
+     "title": "Live Metrics: Real-Time Monitoring in Application Insights - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/live-stream"
+    },
+    {
+     "title": "Azure Monitor Opentelemetry Distro client library for Python",
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/monitor-opentelemetry-readme"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/live-stream",
+     "quote": "| Latency | Data displayed within one second. | Aggregated over minutes. |"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/live-stream",
+     "quote": "inspect stack traces from sample failed requests and exceptions."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/monitor-opentelemetry-readme",
+     "quote": "| `enable_live_metrics` | Enable [live metrics](/en-us/azure/azure-monitor/app/live-stream) feature. Defaults to `True`."
+    }
+   ]
+  }
+ ]
+}

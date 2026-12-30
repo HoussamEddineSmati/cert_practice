@@ -1,0 +1,757 @@
+{
+  "examCode": "AI-901",
+  "groups": [
+    {
+      "id": "ai-901-case-1",
+      "kind": "case-study",
+      "title": "Larkfield Appliance Care",
+      "sections": [
+        {
+          "title": "Overview",
+          "body": "Larkfield Appliance Care is a fictional company that repairs household appliances. It employs field technicians, a call center team, and a small office team. The company wants to use Microsoft Foundry to help customers and to reduce manual office work."
+        },
+        {
+          "title": "Existing environment",
+          "body": "- Larkfield has an Azure subscription with one Microsoft Foundry resource and one project.\n- A chat model is deployed in the project.\n- Repair manuals are stored as PDF and Word documents.\n- An order system exposes a REST API that returns the current status of a repair order.\n- Parts prices are kept in an Excel workbook.\n- Customer service calls are recorded as audio files. Each recording has a customer and an agent speaking."
+        },
+        {
+          "title": "Business requirements",
+          "body": "- A web assistant must answer repair questions by using the content of the company manuals.\n- The assistant must tell customers the current status of their repair order.\n- The assistant must calculate repair cost estimates from the parts price workbook.\n- Supervisors must receive, for each recorded call, a transcript that shows who said what and a short summary."
+        },
+        {
+          "title": "Technical requirements",
+          "body": "- Developers write Python.\n- The assistant is a single agent in Foundry Agent Service.\n- Cost totals must be produced by running code, not by the model doing mental arithmetic.\n- The team prefers built-in capabilities over training its own models."
+        },
+        {
+          "title": "Identity and security requirements",
+          "body": "- No API keys or other secrets may appear in source code or configuration files.\n- Developers sign in to Azure on their laptops with the Azure CLI.\n- The web app must use its own Azure identity when it calls Foundry.\n- The required roles have already been assigned to the developers and to the web app identity."
+        },
+        {
+          "title": "Networking and infrastructure",
+          "body": "- The web app runs on Azure App Service with a system-assigned managed identity.\n- The Foundry resource is deployed in one region and is reached over its public endpoint.\n- Private networking is outside the scope of this project."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "ai-901-g011",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "type": "single",
+      "stem": "Which agent tool should you configure so that the assistant can meet the repair order status requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Function calling"
+        },
+        {
+          "id": "b",
+          "text": "File search"
+        },
+        {
+          "id": "c",
+          "text": "Code Interpreter"
+        },
+        {
+          "id": "d",
+          "text": "Web search with grounding"
+        }
+      ],
+      "selectCount": null,
+      "groupId": "ai-901-case-1",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "topic": "Agent tools: calling a business API",
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "a"
+        ]
+      },
+      "explanation": "The order status lives in the company's own order system behind a REST API. Function calling lets the agent request a call to your code, which queries that API and returns the result so the agent can answer with current data.",
+      "optionNotes": {
+        "b": "File search retrieves passages from uploaded documents, not live order records.",
+        "c": "Code Interpreter runs code in a sandbox on files you give it; it is not the way to connect the agent to the order system.",
+        "d": "Web search returns public web content and cannot see Larkfield's private orders."
+      },
+      "references": [
+        {
+          "title": "Use function calling with Microsoft Foundry agents - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/function-calling"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Checked against the function calling article: the tool returns current data from your own systems.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/function-calling",
+            "quote": "The agent then uses the result to continue the conversation with accurate, real-time data from your systems."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g012",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "type": "multiple",
+      "stem": "Which two agent tools should you add to meet the requirements for answering from the repair manuals and calculating cost estimates? Select two.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Image generation"
+        },
+        {
+          "id": "b",
+          "text": "File search"
+        },
+        {
+          "id": "c",
+          "text": "Speech to text transcription"
+        },
+        {
+          "id": "d",
+          "text": "Code Interpreter"
+        }
+      ],
+      "selectCount": 2,
+      "groupId": "ai-901-case-1",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "medium",
+      "topic": "Agent tools: manuals and calculations",
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b",
+          "d"
+        ]
+      },
+      "explanation": "File search grounds the agent in the uploaded PDF and Word manuals. Code Interpreter runs Python in a sandbox over the parts price workbook, so totals come from executed code rather than model arithmetic.",
+      "optionNotes": {
+        "a": "Creating pictures neither retrieves manual content nor calculates prices.",
+        "c": "The manuals and the price workbook are not audio, so transcription does not help."
+      },
+      "references": [
+        {
+          "title": "File search tool for Microsoft Foundry agents - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search"
+        },
+        {
+          "title": "Use Code Interpreter with Microsoft Foundry agents - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Checked both tool articles, including their supported file types (.pdf, .docx, .xlsx).",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search",
+            "quote": "Use the file search tool to ground Microsoft Foundry agents in your own data."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter",
+            "quote": "Code Interpreter enables a Microsoft Foundry agent to run Python code in a sandboxed execution environment."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g013",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "type": "yes-no",
+      "stem": "A developer's Python client creates AIProjectClient with the project endpoint and DefaultAzureCredential. The same code runs on developer laptops and in App Service. Does this meet the identity and security requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        }
+      ],
+      "selectCount": null,
+      "groupId": "ai-901-case-1",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "medium",
+      "topic": "Keyless authentication for a client app",
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "a"
+        ]
+      },
+      "explanation": "DefaultAzureCredential needs no secret in code or configuration. In App Service it can use the app's managed identity, and on a laptop it can use the account signed in with az login. The case states that the role assignments are already in place.",
+      "optionNotes": {
+        "b": "The code stores no key and picks up the managed identity in Azure and the Azure CLI sign-in locally, so no requirement is broken."
+      },
+      "references": [
+        {
+          "title": "Credential chains in the Azure Identity library for Python - Python on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/credential-chains"
+        },
+        {
+          "title": "Azure AI Projects client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-projects-readme"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Checked the DefaultAzureCredential chain (managed identity and Azure CLI) and the SDK readme.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/credential-chains",
+            "quote": "If the app is deployed to an Azure host with Managed Identity enabled, authenticate the app to Azure using that Managed Identity."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/credential-chains",
+            "quote": "If the developer authenticated to Azure using Azure CLI's `az login` command, authenticate the app to Azure using that same account."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-projects-readme",
+            "quote": "Entra ID is the only authentication method currently supported by the client."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g014",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "type": "single",
+      "stem": "Which capability should you use to meet the requirement for processing the recorded customer service calls?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Azure Speech neural text to speech voice"
+        },
+        {
+          "id": "b",
+          "text": "A Content Understanding audio analyzer"
+        },
+        {
+          "id": "c",
+          "text": "Azure Language language detection alone"
+        },
+        {
+          "id": "d",
+          "text": "A Foundry image generation model"
+        }
+      ],
+      "selectCount": null,
+      "groupId": "ai-901-case-1",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "topic": "Information extraction from recorded calls",
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b"
+        ]
+      },
+      "explanation": "A Content Understanding audio analyzer transcribes conversations, separates the speakers (diarization), and extracts fields such as a summary, which covers the whole requirement.",
+      "optionNotes": {
+        "a": "Text to speech turns text into audio, which is the opposite of transcribing a recording.",
+        "c": "Language detection only identifies the language of text and produces no transcript or summary.",
+        "d": "An image generation model creates pictures and does not process call recordings."
+      },
+      "references": [
+        {
+          "title": "Azure Content Understanding in Foundry Tools audio overview - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/audio/overview"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Checked the Content Understanding audio overview.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/audio/overview",
+            "quote": "Audio analyzers enable transcription and diarization for conversational audio and extract structured fields such as summaries, sentiment, and key topics."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g015",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "type": "matching",
+      "stem": "A utility company is designing several features. Match each requirement to the capability that meets it. Not every capability is used.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Speech to text"
+        },
+        {
+          "id": "b",
+          "text": "Text to speech"
+        },
+        {
+          "id": "c",
+          "text": "PII detection"
+        },
+        {
+          "id": "d",
+          "text": "Language detection"
+        },
+        {
+          "id": "e",
+          "text": "Speech translation"
+        }
+      ],
+      "prompts": [
+        {
+          "id": "p1",
+          "text": "Turn a recorded voicemail into written text"
+        },
+        {
+          "id": "p2",
+          "text": "Read a payment reminder aloud to a caller"
+        },
+        {
+          "id": "p3",
+          "text": "Mask bank account numbers in a chat log"
+        },
+        {
+          "id": "p4",
+          "text": "Find which language a written complaint uses"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "topic": "Speech and text capabilities",
+      "key": {
+        "type": "matching",
+        "pairs": {
+          "p1": "a",
+          "p2": "b",
+          "p3": "c",
+          "p4": "d"
+        }
+      },
+      "explanation": "Speech to text converts audio into text, text to speech produces synthesized speech from text, PII detection identifies and redacts sensitive data, and language detection identifies the language of text. No requirement asks for spoken content to be converted into another language.",
+      "optionNotes": {
+        "e": "Speech translation converts speech from one language to another, which none of the requirements asks for."
+      },
+      "references": [
+        {
+          "title": "What Is Azure Speech? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/overview"
+        },
+        {
+          "title": "What is the Personally Identifiable Information (PII) detection feature in Azure Language? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview"
+        },
+        {
+          "title": "What is language detection in Azure Language? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/language-detection/overview"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Checked the Azure Speech overview, the PII overview and the language detection overview.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/overview",
+            "quote": "Use [speech to text](speech-to-text) to convert audio into text."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/overview",
+            "quote": "you can convert input text into humanlike synthesized speech."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview",
+            "quote": "helps you identify, classify, and redact sensitive data across text, conversations, and native documents."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/language-detection/overview",
+            "quote": "Language detection can identify more than 100 languages in their primary script."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g016",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "type": "matching",
+      "stem": "Match each processing need to the Content Understanding prebuilt analyzer that fits it best. Not every analyzer is used.",
+      "options": [
+        {
+          "id": "a",
+          "text": "prebuilt-read"
+        },
+        {
+          "id": "b",
+          "text": "prebuilt-layout"
+        },
+        {
+          "id": "c",
+          "text": "prebuilt-invoice"
+        },
+        {
+          "id": "d",
+          "text": "prebuilt-videoSearch"
+        },
+        {
+          "id": "e",
+          "text": "prebuilt-audioSearch"
+        }
+      ],
+      "prompts": [
+        {
+          "id": "p1",
+          "text": "Get the words and paragraphs from a scanned letter, with no layout analysis"
+        },
+        {
+          "id": "p2",
+          "text": "Get the tables and section structure of a report without using a language model"
+        },
+        {
+          "id": "p3",
+          "text": "Pull business fields from supplier bills and purchase orders"
+        },
+        {
+          "id": "p4",
+          "text": "Break a training recording with picture and sound into described segments"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "hard",
+      "topic": "Content Understanding prebuilt analyzers",
+      "key": {
+        "type": "matching",
+        "pairs": {
+          "p1": "a",
+          "p2": "b",
+          "p3": "c",
+          "p4": "d"
+        }
+      },
+      "explanation": "prebuilt-read provides basic OCR without layout analysis. prebuilt-layout adds tables and document structure and needs no language model. prebuilt-invoice extracts invoice fields. prebuilt-videoSearch segments videos and describes each segment.",
+      "optionNotes": {
+        "e": "prebuilt-audioSearch is meant for audio conversations, and none of the needs is an audio file."
+      },
+      "references": [
+        {
+          "title": "Azure Content Understanding in Foundry Tools prebuilt analyzers - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Checked each analyzer's description in the prebuilt analyzers article.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers",
+            "quote": "Provides foundational text extraction without layout analysis."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers",
+            "quote": "Identifies document structure, including sections and formatting."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers",
+            "quote": "Automatically segments videos into meaningful sections based on topic shifts, scene changes, or visual cues."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers",
+            "quote": "`prebuilt-invoice` - Invoices, utility bills, sales orders, purchase orders"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g017",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "type": "ordering",
+      "stem": "You are building a Python script that transcribes a short WAV file with Azure Speech. Arrange the steps in the order they must be performed.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a SpeechRecognizer that uses both configuration objects"
+        },
+        {
+          "id": "b",
+          "text": "Check result.reason and then read result.text"
+        },
+        {
+          "id": "c",
+          "text": "Install the azure-cognitiveservices-speech package"
+        },
+        {
+          "id": "d",
+          "text": "Call recognize_once_async().get() on the recognizer"
+        },
+        {
+          "id": "e",
+          "text": "Create the SpeechConfig and AudioConfig objects"
+        }
+      ],
+      "selectCount": 5,
+      "groupId": null,
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "medium",
+      "topic": "Speech to text application with the Speech SDK",
+      "key": {
+        "type": "ordering",
+        "order": [
+          "c",
+          "e",
+          "a",
+          "d",
+          "b"
+        ]
+      },
+      "explanation": "The package must be installed before its classes can be used. The speech and audio configuration objects are inputs to the SpeechRecognizer. The recognizer is then called, and the returned result is checked before its text is read.",
+      "optionNotes": {},
+      "references": [
+        {
+          "title": "Speech to text quickstart - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/get-started-speech-to-text"
+        },
+        {
+          "title": "How to recognize speech - Speech service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Each step depends on the output of the one before it, and the code matches the Speech to text how-to.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/get-started-speech-to-text",
+            "quote": "pip install azure-cognitiveservices-speech"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech",
+            "quote": "speech_recognizer = speechsdk.SpeechRecognizer(speech_config=speech_config, audio_config=audio_config)"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech",
+            "quote": "speech_recognition_result = speech_recognizer.recognize_once_async().get()"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g018",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "type": "ordering",
+      "stem": "A model is already deployed in your Foundry project and you have signed in to Azure. Arrange the steps a Python chat client performs to get and display one reply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Call responses.create() with the deployment name and the user input"
+        },
+        {
+          "id": "b",
+          "text": "Create an AIProjectClient with the project endpoint and a credential"
+        },
+        {
+          "id": "c",
+          "text": "Read output_text from the returned response"
+        },
+        {
+          "id": "d",
+          "text": "Call get_openai_client() on the project client"
+        }
+      ],
+      "selectCount": 4,
+      "groupId": null,
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "medium",
+      "topic": "Lightweight chat client with the Foundry SDK",
+      "key": {
+        "type": "ordering",
+        "order": [
+          "b",
+          "d",
+          "a",
+          "c"
+        ]
+      },
+      "explanation": "The project client is created first. It provides the OpenAI-compatible client, whose responses.create() call returns a response object. The reply text is then read from output_text.",
+      "optionNotes": {},
+      "references": [
+        {
+          "title": "Quickstart: Get started with Microsoft Foundry SDK - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/quickstarts/get-started-code"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Each step uses the object returned by the previous one, matching the Python quickstart.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/quickstarts/get-started-code",
+            "quote": "openai = project.get_openai_client()"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/quickstarts/get-started-code",
+            "quote": "response = openai.responses.create("
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/quickstarts/get-started-code",
+            "quote": "print(f\"Response output: {response.output_text}\")"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g019",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "type": "true-false",
+      "stem": "True or false: When you send an image to a vision-enabled chat model, choosing the low detail setting can reduce token consumption and response time.",
+      "options": [
+        {
+          "id": "a",
+          "text": "True"
+        },
+        {
+          "id": "b",
+          "text": "False"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "medium",
+      "topic": "Image detail setting in vision prompts",
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "a"
+        ]
+      },
+      "explanation": "With low detail the model processes a lower resolution version of the image instead of activating high resolution mode. This uses fewer tokens and responds faster, and suits tasks where fine detail is not important.",
+      "optionNotes": {
+        "b": "The low setting is documented to give quicker responses with reduced token consumption."
+      },
+      "references": [
+        {
+          "title": "How to use vision-enabled chat models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Checked the detail parameter section of the vision-enabled chat article.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision",
+            "quote": "instead processes a lower resolution 512x512 version, resulting in quicker responses and reduced token consumption for scenarios where fine detail isn't crucial."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ai-901-g020",
+      "examCode": "AI-901",
+      "origin": "generated",
+      "source": null,
+      "type": "true-false",
+      "stem": "True or false: In Content Understanding, you must connect a large language model deployment before you can run the prebuilt-read or prebuilt-layout analyzer.",
+      "options": [
+        {
+          "id": "a",
+          "text": "True"
+        },
+        {
+          "id": "b",
+          "text": "False"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "hard",
+      "topic": "Model requirements of Content Understanding analyzers",
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b"
+        ]
+      },
+      "explanation": "prebuilt-read and prebuilt-layout perform content and layout extraction and need neither a language model nor an embedding model. Analyzers that use generative features, such as field extraction, do need model deployments.",
+      "optionNotes": {
+        "a": "The documentation states that these two prebuilt analyzers no longer require a model to be specified."
+      },
+      "references": [
+        {
+          "title": "What's new in Content Understanding? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new"
+        },
+        {
+          "title": "Azure Content Understanding in Foundry Tools prebuilt analyzers - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Checked the release notes and the prebuilt analyzers article.",
+        "checkedAt": "2026-12-29",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new",
+            "quote": "The Read and Layout prebuilt models no longer require specifying a model (LLM)."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers",
+            "quote": "This prebuilt doesn't require a language model or embedding model."
+          }
+        ]
+      }
+    }
+  ]
+}

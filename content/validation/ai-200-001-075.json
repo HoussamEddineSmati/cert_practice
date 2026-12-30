@@ -1,0 +1,2839 @@
+{
+ "examCode": "AI-200",
+ "entries": [
+  {
+   "id": "ai-200-q001",
+   "status": "verified",
+   "note": "Checked that a manifest digest identifies one manifest and can be used to pull, while tags can be reused. Key confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A semantic version tag is still a tag that can be reassigned unless it is locked.",
+    "c": "A retention policy only deletes untagged manifests and does not pin a deployment to a build.",
+    "d": "Quarantine does not stop the :prod tag from being moved to a different image."
+   },
+   "references": [
+    {
+     "title": "About Registries, Repositories, Images, and Artifacts - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-concepts"
+    },
+    {
+     "title": "Image Tag Best Practices - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-tag-version"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-concepts",
+     "quote": "Some systems might be set up to pull by digest because it guarantees the image version you're pulling"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-concepts",
+     "quote": "**Address by digest**: `[loginServerUrl]/[repository]@[sha256:digest]`"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q002",
+   "status": "verified",
+   "note": "Managed identity with AcrPull and acrUseManagedIdentityCreds confirmed. Registries with ABAC repository permissions use Container Registry Repository Reader instead of AcrPull.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Contributor on the resource group grants far more than permission to pull images.",
+    "c": "The admin user is a shared credential, which the organization prohibits.",
+    "d": "A scope map token with write permission is a stored credential and grants more than pull."
+   },
+   "references": [
+    {
+     "title": "Configure a Custom Container - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container"
+    },
+    {
+     "title": "Managed Identity Authentication for ACR - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-authentication-managed-identity"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container",
+     "quote": "--generic-configurations '{\"acrUseManagedIdentityCreds\": true}'"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-authentication-managed-identity",
+     "quote": "or `AcrPull` (for non-ABAC registries). This role assignment provides"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q003",
+   "status": "verified",
+   "note": "az acr build as an ACR quick task that needs no local Docker Engine confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "az acr run runs a task or command and docker push alone does not build the image from the local folder.",
+    "b": "az acr repository update changes attributes of existing images and does not build anything.",
+    "d": "az acr import copies existing images from a registry and cannot build from local source."
+   },
+   "references": [
+    {
+     "title": "Automate Container Builds with Azure Container Registry Tasks - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-overview"
+    },
+    {
+     "title": "Tutorial - Quick Docker Image Build with Azure ACR Tasks - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tutorial-quick-task"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-overview",
+     "quote": "without needing a local Docker Engine installation"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-overview",
+     "quote": "The command then sends the context to Azure Container Registry and (by default) pushes the built image to its registry upon completion."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q004",
+   "status": "verified",
+   "note": "Base image update triggers and the default value True of --base-image-trigger-enabled confirmed. ACR Tasks learns the dependency when it first builds the image.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A webhook only sends a notification and App Service does not run docker build.",
+    "c": "A retention policy deletes untagged manifests and triggers no builds.",
+    "d": "A workflow triggered only by pushes to main does not react to a base image update."
+   },
+   "references": [
+    {
+     "title": "Base Image Updates - Azure Container Registry Tasks - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-base-images"
+    },
+    {
+     "title": "az acr task",
+     "url": "https://learn.microsoft.com/en-us/cli/azure/acr/task"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-base-images",
+     "quote": "an ACR task immediately triggers a run when its base image is updated"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-base-images",
+     "quote": "ACR Tasks dynamically discovers base image dependencies when it builds a container image."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q005",
+   "status": "verified",
+   "note": "Geo-replication is listed as Premium only, with one global login server routed to the best replica.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Geo-replication is not available in the Standard tier and zone redundancy stays within one region.",
+    "b": "The Basic tier has no geo-replication and Front Door does not replicate images.",
+    "c": "ACR Tasks builds images and does not create regional replicas."
+   },
+   "references": [
+    {
+     "title": "Geo-replication in Azure Container Registry - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-geo-replication"
+    },
+    {
+     "title": "Azure Container Registry SKU Features and Limits - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-skus"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-geo-replication",
+     "quote": "Geo-replication requires the [Premium SKU](container-registry-skus)."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-geo-replication",
+     "quote": "**Use one global endpoint**: Reference `myregistry.azurecr.io/myimage:tag` in all your builds and deployments."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q006",
+   "status": "verified",
+   "note": "Multi-step YAML tasks with build, cmd and push steps confirmed, including steps that depend on the successful completion of earlier steps.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Content trust signs images and runs no tests.",
+    "b": "az acr build builds and pushes one image and cannot run tests between the build and the push.",
+    "d": "Two quick tasks linked by events add moving parts and do not gate the push inside one run."
+   },
+   "references": [
+    {
+     "title": "Multi-Step Task to Build, Test & Patch Image - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-multi-step"
+    },
+    {
+     "title": "YAML Reference for Azure Container Registry (ACR) Tasks - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-reference-yaml"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-multi-step",
+     "quote": "A multi-step task in ACR Tasks is defined as a series of steps within a YAML file."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-multi-step",
+     "quote": "Each step can specify dependencies on the successful completion of one or more previous steps."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q007",
+   "status": "verified",
+   "note": "Lock flags and the untagged-manifest retention policy confirmed. The retention policy is a Premium preview feature and applies only to manifests untagged after it is enabled.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Tier is a property of the registry, not of an image, and Basic protects nothing.",
+    "d": "Disabling public network access restricts who can reach the registry, not what can be deleted."
+   },
+   "references": [
+    {
+     "title": "Set a Retention Policy to Retain Untagged Manifests - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-retention-policy"
+    },
+    {
+     "title": "Lock Images to Prevent Deletion in Azure Container Registry - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-retention-policy",
+     "quote": "A retention policy for untagged manifests is currently a preview feature of container registries with the **Premium** pricing plan."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock",
+     "quote": "--delete-enabled false --write-enabled true"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q008",
+   "status": "corrected",
+   "note": "WEBSITES_PORT=8000 confirmed. The explanation claimed App Service scans EXPOSEd ports, which the app settings reference does not say: it describes automatic detection of ports 80 and 8080.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Azure App Service routes incoming HTTP traffic to port 80 by default (or scans EXPOSEd ports if omitted). Setting the WEBSITES_PORT app setting to 8000 explicitly instructs App Service to forward requests to port 8000 inside the container. Binding to 127.0.0.1 would actually break external routing into the container.",
+     "to": "By default, Azure App Service assumes a custom container listens on port 80 and attempts automatic detection of ports 80 and 8080. Setting the WEBSITES_PORT app setting to 8000 tells App Service to forward requests to port 8000 inside the container. Binding to 127.0.0.1 would break external routing into the container.",
+     "reason": "The app settings reference describes automatic detection of ports 80 and 8080 only; it does not say that App Service uses whatever port the image EXPOSEs."
+    }
+   ],
+   "patch": {
+    "explanation": "By default, Azure App Service assumes a custom container listens on port 80 and attempts automatic detection of ports 80 and 8080. Setting the WEBSITES_PORT app setting to 8000 tells App Service to forward requests to port 8000 inside the container. Binding to 127.0.0.1 would break external routing into the container."
+   },
+   "optionNotes": {
+    "b": "WEBSITES_ENABLE_APP_SERVICE_STORAGE controls persistent storage and has no effect on routing.",
+    "c": "Binding to 127.0.0.1 would make the app unreachable from outside the container.",
+    "d": "App Service terminates TLS at the front end, so configuring TLS in Uvicorn does not fix port routing."
+   },
+   "references": [
+    {
+     "title": "Environment Variables and App Settings Reference - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/reference-app-settings"
+    },
+    {
+     "title": "Configure a Custom Container - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/reference-app-settings",
+     "quote": "For a custom container, the custom port number on the container for App Service to route requests to."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/reference-app-settings",
+     "quote": "By default, App Service attempts automatic port detection of ports 80 and 8080."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q009",
+   "status": "verified",
+   "note": "The VaultName and SecretName form of a Key Vault reference and the Key Vault Secrets User role confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "App Service does not discover secrets from a vault URI stored in a setting.",
+    "c": "Path mappings mount storage such as Azure Files, not a Key Vault.",
+    "d": "There is no WEBSITE_SECRETS_LIST mechanism for loading Key Vault secrets."
+   },
+   "references": [
+    {
+     "title": "Use Key Vault References as App Settings - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references",
+     "quote": "`@Microsoft.KeyVault(VaultName=myvault;SecretName=mysecret)`"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references",
+     "quote": "your application code can use it like any other app setting or connection string"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q010",
+   "status": "verified",
+   "note": "Slot-specific settings stay with the slot and are applied to the source slot before the swap. Key confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A Dockerfile ENV value travels with the image and cannot differ reliably per slot.",
+    "b": "Restarting production does not change which settings were swapped.",
+    "c": "Auto swap automates swapping and does not stop settings from moving; it is also not supported for Linux containers."
+   },
+   "references": [
+    {
+     "title": "Set Up Staging Environments - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots",
+     "quote": "Selecting this checkbox tells App Service that the setting isn't swappable."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots",
+     "quote": "- Slot-specific app settings and connection strings, if applicable"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q011",
+   "status": "verified",
+   "note": "Continuous deployment with a registry webhook confirmed. The webhook also requires Basic Auth Publishing Credentials to be enabled on the web app.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "ARR affinity and load balancer probes do not detect new images.",
+    "c": "Always On keeps the app loaded and polling with Logic Apps is not the built-in mechanism.",
+    "d": "DOCKER_ENABLE_CI=false turns continuous deployment off and an ACR Task does not restart the app."
+   },
+   "references": [
+    {
+     "title": "Configure CI/CD to Custom Containers - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/deploy-ci-cd-custom-container"
+    },
+    {
+     "title": "Environment Variables and App Settings Reference - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/reference-app-settings"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/deploy-ci-cd-custom-container",
+     "quote": "When you enable this option, App Service adds a webhook to your repository in Azure Container Registry or Docker Hub."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/reference-app-settings",
+     "quote": "Set to `true` to enable continuous deployment for custom containers. The default is `false` for custom containers."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q012",
+   "status": "verified",
+   "note": "WEBSITES_CONTAINER_START_TIME_LIMIT default 230 seconds and Linux maximum 1800 seconds confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "HTTP/2 support does not give the container more time to start.",
+    "c": "Turning off Always On does not lengthen the startup time limit.",
+    "d": "SCM_COMMAND_IDLE_TIMEOUT applies to build commands, not to container startup."
+   },
+   "references": [
+    {
+     "title": "Environment Variables and App Settings Reference - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/reference-app-settings"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/reference-app-settings",
+     "quote": "The default value is `230`. For Linux, the startup time limit must be between a minimum of `10` seconds, and a maximum of `1800` seconds."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q013",
+   "status": "verified",
+   "note": "Multi-stage builds to keep only runtime components confirmed as a way to reduce image size.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Deleting files in a later layer does not remove them from the earlier layers of the image.",
+    "b": "A higher registry tier does not make the image smaller.",
+    "d": "Compressing and extracting at start adds startup time and leaves build tools in the image."
+   },
+   "references": [
+    {
+     "title": "Best Practices for Using Azure Container Registry - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-best-practices"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-best-practices",
+     "quote": "Minimize the sizes of your images by removing unnecessary [layers](container-registry-concepts#manifest) or reducing the size of layers."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-best-practices",
+     "quote": "approach to include only the necessary runtime components."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q014",
+   "status": "verified",
+   "note": "WEBSITES_ENABLE_APP_SERVICE_STORAGE=true persists /home. Note that Microsoft pages disagree on the Linux default when the setting is absent; this does not affect the key.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "DOCKER_STORAGE_DRIVER is not an App Service setting for mounting /home.",
+    "c": "APP_HOME_PERSISTENCE is not an App Service setting.",
+    "d": "WEBSITES_MOUNT_LOCAL_CACHE is not the setting that mounts /home for custom containers."
+   },
+   "references": [
+    {
+     "title": "Configure a Custom Container - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container"
+    },
+    {
+     "title": "Environment Variables and App Settings Reference - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/reference-app-settings"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container",
+     "quote": "You can use the `/home` directory in your custom container file system to persist files across restarts and share them across instances."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container",
+     "quote": "set the `WEBSITES_ENABLE_APP_SERVICE_STORAGE` app setting value to `true` by using"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q015",
+   "status": "verified",
+   "note": "Private endpoints are a Premium feature and public network access can be disabled. Key confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Basic registries support neither IP rules nor private endpoints, and pulls would use public addresses.",
+    "b": "Standard registries have no private endpoint support and VNet peering does not attach a registry.",
+    "d": "Service endpoint access is a Premium preview feature, not available on Standard."
+   },
+   "references": [
+    {
+     "title": "Set Up Private Endpoint with Private Link for ACR - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-link"
+    },
+    {
+     "title": "Azure Container Registry SKU Features and Limits - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-skus"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-link",
+     "quote": "This feature is available in the **Premium**[container registry service tier (SKU)](container-registry-skus), with a maximum of 200 private endpoints."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-skus",
+     "quote": "| Private link with private endpoints | N/A | N/A |"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q016",
+   "status": "verified",
+   "note": "Multiple revision mode, traffic weights totalling 100% and revision labels with their own URL confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Dapr and replica counts do not control the share of traffic per revision.",
+    "b": "Single mode sends traffic to one revision and extra containers in a pod are not a canary.",
+    "c": "Two environments and DNS weighting are unnecessary because Container Apps splits traffic between revisions itself."
+   },
+   "references": [
+    {
+     "title": "Update and deploy changes in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/revisions"
+    },
+    {
+     "title": "Traffic splitting in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/traffic-splitting"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/revisions",
+     "quote": "Labels are useful for testing new revisions."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/traffic-splitting",
+     "quote": "The combined weight of all traffic split rules must equal 100%."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q017",
+   "status": "verified",
+   "note": "Template changes are revision-scope; ingress, traffic rules and secret values are application-scope.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Turning ingress on or off is an application-scope change.",
+    "b": "Traffic splitting rules are an application-scope change.",
+    "d": "Secret values are an application-scope change and running revisions need a restart to read them."
+   },
+   "references": [
+    {
+     "title": "Update and deploy changes in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/revisions"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/revisions",
+     "quote": "A *revision-scope* change is any change to the parameters in the [`properties.template`]"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/revisions",
+     "quote": "*Application-scope* changes are defined as any change to the parameters in the [`properties.configuration`]"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q018",
+   "status": "corrected",
+   "note": "Custom azure-servicebus scale rule with queueName and messageCount, plus minReplicas 0 and maxReplicas 15, confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Azure Container Apps uses KEDA natively. Configuring a custom azure-servicebus scaler monitoring ingest-jobs with messageCount: '5' scales replicas proportionally to queue depth, while setting minReplicas: 0 allows KEDA to scale the worker down to zero replicas when the queue is empty. HTTP and CPU scalers do not support scaling a queue worker to zero based on queue length.",
+     "to": "Azure Container Apps uses KEDA natively. Configuring a custom azure-servicebus scaler monitoring ingest-jobs with messageCount: '5' scales replicas proportionally to queue depth, while setting minReplicas: 0 allows KEDA to scale the worker down to zero replicas when the queue is empty. An HTTP rule reacts to web requests and a CPU rule to utilization, so neither tracks queue length.",
+     "reason": "The original last sentence made a scale-to-zero claim about CPU scalers that the scaling article does not state."
+    }
+   ],
+   "patch": {
+    "explanation": "Azure Container Apps uses KEDA natively. Configuring a custom azure-servicebus scaler monitoring ingest-jobs with messageCount: '5' scales replicas proportionally to queue depth, while setting minReplicas: 0 allows KEDA to scale the worker down to zero replicas when the queue is empty. An HTTP rule reacts to web requests and a CPU rule to utilization, so neither tracks queue length."
+   },
+   "optionNotes": {
+    "a": "A minimum of one replica never scales to zero and CPU does not reflect queue backlog.",
+    "b": "An HTTP rule reacts to web requests, not to queued messages."
+   },
+   "references": [
+    {
+     "title": "Scaling in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app",
+     "quote": "Create a custom Container Apps scaling rule based on any [ScaledObject]"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app",
+     "quote": "| Minimum number of replicas per revision | 0 | 0 |"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app",
+     "quote": "Scale rules for Azure resources, including Azure Queue Storage, Azure Service Bus, and Azure Event Hubs, also support managed identity."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app",
+     "quote": "KEDA supports scaling against a variety of metrics like HTTP requests, queue messages, CPU and memory load"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q019",
+   "status": "corrected",
+   "note": "Identity on the scale rule confirmed. The option and explanation allowed a \"metric-read/receiver\" role; reading queue message counts needs Azure Service Bus Data Owner, and Data Receiver only receives messages.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "c: Reference the Container App's Managed Identity (identity property) on the scale rule and grant it the Azure Service Bus Data Owner (or metric-read/receiver) role on the namespace.",
+     "to": "c: Reference the Container App's Managed Identity (identity property) on the scale rule and grant it the Azure Service Bus Data Owner role on the namespace.",
+     "reason": "Removed the undefined \"metric-read/receiver\" alternative: a receiver role does not grant the right to read message counts."
+    },
+    {
+     "field": "explanation",
+     "from": "Azure Container Apps supports passwordless KEDA trigger authentication by specifying the identity property (system or user-assigned resource ID) directly on the scale rule, paired with appropriate RBAC permissions on the Service Bus resource.",
+     "to": "Azure Container Apps supports passwordless KEDA authentication through the identity property (system or a user-assigned resource ID) on the scale rule. The scaler reads the queue message count, so the identity needs the Azure Service Bus Data Owner role; Azure Service Bus Data Receiver only allows receiving messages.",
+     "reason": "Microsoft documents Data Owner for reading queue runtime properties for scaling decisions; Data Receiver is limited to receiving."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Pass an Entra ID user password in the scale rule's metadata block."
+     },
+     {
+      "id": "b",
+      "text": "Set the Service Bus namespace to allow anonymous metric queries."
+     },
+     {
+      "id": "c",
+      "text": "Reference the Container App's Managed Identity (identity property) on the scale rule and grant it the Azure Service Bus Data Owner role on the namespace."
+     },
+     {
+      "id": "d",
+      "text": "Switch from KEDA to a Kubernetes HorizontalPodAutoscaler."
+     }
+    ],
+    "explanation": "Azure Container Apps supports passwordless KEDA authentication through the identity property (system or a user-assigned resource ID) on the scale rule. The scaler reads the queue message count, so the identity needs the Azure Service Bus Data Owner role; Azure Service Bus Data Receiver only allows receiving messages."
+   },
+   "optionNotes": {
+    "a": "Scale rules do not accept a user password, and storing one would break the security standard.",
+    "b": "Service Bus does not offer anonymous access to queue metrics.",
+    "d": "A Kubernetes HorizontalPodAutoscaler cannot be added to Container Apps and would not solve authentication."
+   },
+   "references": [
+    {
+     "title": "Scaling in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app"
+    },
+    {
+     "title": "Securely scale your applications using the Kubernetes Event-driven Autoscaling (KEDA) add-on and workload identity - Azure Kubernetes Service",
+     "url": "https://learn.microsoft.com/en-us/azure/aks/keda-workload-identity"
+    },
+    {
+     "title": "Azure Service Bus trigger for Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-trigger"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app",
+     "quote": "Where possible, use managed identity authentication to avoid storing secrets within the app."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/aks/keda-workload-identity",
+     "quote": "Assign the Azure Service Bus Data Owner role to the managed identity using the"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-trigger",
+     "quote": "**Identity-based connections**: The identity must be assigned the **Azure Service Bus Data Owner** role"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q020",
+   "status": "corrected",
+   "note": "Internal ingress confirmed. The explanation said disabling ingress prevents any calls, but Dapr-enabled apps can still invoke an app without ingress.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Setting ingress to internal (external: false) gives reranker-svc an internal FQDN (https://<app-name>.internal.<env-domain>) reachable only from within the same Container Apps Environment while blocking all public internet traffic. Disabling ingress completely prevents any HTTP/TCP calls from reaching the service.",
+     "to": "Setting ingress to internal (external: false) gives reranker-svc an FQDN containing .internal. that is reachable only from apps in the same Container Apps environment, not from the public internet. Disabling ingress removes the FQDN, so the gateway could not call the service by FQDN or app name.",
+     "reason": "An app without ingress can still be invoked through Dapr service invocation, so \"prevents any calls\" was too absolute."
+    }
+   ],
+   "patch": {
+    "explanation": "Setting ingress to internal (external: false) gives reranker-svc an FQDN containing .internal. that is reachable only from apps in the same Container Apps environment, not from the public internet. Disabling ingress removes the FQDN, so the gateway could not call the service by FQDN or app name."
+   },
+   "optionNotes": {
+    "a": "External ingress is exposed through the environment inbound IP and CORS is not network access control.",
+    "b": "A separate environment cannot reach the app through internal ingress and adds no protection.",
+    "c": "Without ingress the app has no FQDN or app name, so the gateway cannot call it over HTTP."
+   },
+   "references": [
+    {
+     "title": "Ingress in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview"
+    },
+    {
+     "title": "Communicate between container apps in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/connect-apps"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview",
+     "quote": "Makes the app's own fully qualified domain name (FQDN) directly reachable only from within the same Container Apps environment"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/connect-apps",
+     "quote": "In this case, the app isn't reachable through an FQDN or app name, but other Dapr-enabled apps can still invoke it through Dapr service invocation."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q021",
+   "status": "verified",
+   "note": "Key Vault reference with keyVaultUrl and identity, consumed with secretRef, confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "An emptyDir volume is empty scratch storage and cannot mount a vault URI.",
+    "c": "Passing the secret name as an argument gives the container a name, not the secret value.",
+    "d": "The @Microsoft.KeyVault syntax belongs to App Service and is not resolved in Container Apps env values."
+   },
+   "references": [
+    {
+     "title": "Manage secrets in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets",
+     "quote": "\"keyVaultUrl\": \"<KEY_VAULT_SECRET_URI>\","
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets",
+     "quote": "\"secretRef\": \"queue-connection-string\""
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q022",
+   "status": "verified",
+   "note": "Scheduled Container Apps jobs with cron expressions confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "An always-on app with a sleep loop bills for idle compute between runs.",
+    "c": "A manual job runs only when something starts it.",
+    "d": "An HTTP app behind Front Door has no scheduler and is not suited to a finite batch run."
+   },
+   "references": [
+    {
+     "title": "Jobs in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/jobs"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/jobs",
+     "quote": "Use the *Schedule* job type and configure a cron expression."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/jobs",
+     "quote": "Jobs are tasks that start, run for a finite duration, and stop when finished."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q023",
+   "status": "corrected",
+   "note": "The stem requires dedicated, isolated capacity, but the keyed option also allowed serverless GPU, which is a Consumption profile that scales to zero.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "b: Workload profiles environment with a Dedicated GPU (or Serverless GPU) workload profile assigned to the container app",
+     "to": "b: Workload profiles environment with a Dedicated GPU workload profile assigned to the container app",
+     "reason": "Serverless GPUs run on Consumption profiles and do not give the dedicated, isolated capacity the stem requires."
+    },
+    {
+     "field": "explanation",
+     "from": "Container Apps Workload profiles environments let you run apps on Dedicated compute or GPU workload profiles (including serverless GPUs) alongside Consumption workloads, providing hardware acceleration and isolated capacity.",
+     "to": "A workload profiles environment can add a Dedicated GPU profile, which runs on reserved compute in your own pool and provides GPU acceleration on dedicated hardware. Serverless GPUs run on Consumption profiles and scale to zero, so they suit on-demand rather than dedicated capacity.",
+     "reason": "Aligns the explanation with the corrected option: serverless GPU is a Consumption workload profile, not dedicated capacity."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Consumption environment with Dapr enabled"
+     },
+     {
+      "id": "b",
+      "text": "Workload profiles environment with a Dedicated GPU workload profile assigned to the container app"
+     },
+     {
+      "id": "c",
+      "text": "Consumption-only environment with minReplicas: 2"
+     },
+     {
+      "id": "d",
+      "text": "Single-revision mode with HTTP/2 transport"
+     }
+    ],
+    "explanation": "A workload profiles environment can add a Dedicated GPU profile, which runs on reserved compute in your own pool and provides GPU acceleration on dedicated hardware. Serverless GPUs run on Consumption profiles and scale to zero, so they suit on-demand rather than dedicated capacity."
+   },
+   "optionNotes": {
+    "a": "Dapr is a microservice runtime and provides no GPU hardware.",
+    "c": "Consumption-only environments do not support GPU workload profiles.",
+    "d": "Revision mode and HTTP/2 transport have nothing to do with GPU hardware."
+   },
+   "references": [
+    {
+     "title": "Workload profiles in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/workload-profiles-overview"
+    },
+    {
+     "title": "Using serverless GPUs in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/gpu-serverless-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/workload-profiles-overview",
+     "quote": "**Dedicated profiles** run on reserved compute resources in your own dedicated pool."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/workload-profiles-overview",
+     "quote": "Apps that require GPU acceleration and dedicated hardware."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/gpu-serverless-overview",
+     "quote": "Serverless GPUs are supported only for Consumption workload profiles."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q024",
+   "status": "verified",
+   "note": "Startup probe behaviour confirmed: liveness and readiness probes wait until it succeeds. 18 x 10 s covers the 90 s load. The Deployment restartPolicy remark was not separately checked.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Removing probes stops the restart loop but also removes all health checking.",
+    "b": "More replicas each hit the same liveness restart loop.",
+    "c": "A Deployment pod template only allows restartPolicy Always."
+   },
+   "references": [
+    {
+     "title": "Deployment and Cluster Reliability Best Practices for Azure Kubernetes Service (AKS) - Azure Kubernetes Service",
+     "url": "https://learn.microsoft.com/en-us/azure/aks/best-practices-app-cluster-reliability"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/aks/best-practices-app-cluster-reliability",
+     "quote": "When you configure a startup probe, readiness and liveness probes don't start until the startup probe succeeds"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q025",
+   "status": "verified",
+   "note": "A pod that is not ready is removed from service load balancing without a restart; a failed liveness probe restarts the container.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A startup probe only applies while the container is starting.",
+    "b": "A failing liveness probe restarts the container, which the stem rules out.",
+    "c": "A preStop hook runs before termination and does not report health."
+   },
+   "references": [
+    {
+     "title": "Deployment and Cluster Reliability Best Practices for Azure Kubernetes Service (AKS) - Azure Kubernetes Service",
+     "url": "https://learn.microsoft.com/en-us/azure/aks/best-practices-app-cluster-reliability"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/aks/best-practices-app-cluster-reliability",
+     "quote": "When a pod is *not ready*, it's removed from service load balancers."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/aks/best-practices-app-cluster-reliability",
+     "quote": "If a container fails its liveness probe, the container is restarted."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q026",
+   "status": "verified",
+   "note": "OOMKilled with exit code 137 caused by exceeding the container memory limit confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A CPU request that does not fit leaves the pod Pending rather than OOMKilled.",
+    "c": "A shortage of disk causes eviction, not an OOM kill with code 137.",
+    "d": "The image pull policy has no effect on memory use at run time."
+   },
+   "references": [
+    {
+     "title": "Troubleshoot OOMKilled errors in AKS clusters - Azure",
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/availability-performance/troubleshoot-oomkilled-aks-clusters"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/availability-performance/troubleshoot-oomkilled-aks-clusters",
+     "quote": "**OOMKilled** errors occur when a container exceeds its memory limit and is terminated by the Linux kernel's Out-Of-Memory (OOM) killer."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/availability-performance/troubleshoot-oomkilled-aks-clusters",
+     "quote": "Common indicators include **exit code 137**"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q027",
+   "status": "verified",
+   "note": "ClusterIP as the internal-only default Service type confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "ExternalName maps a Service to an external DNS name and provides no cluster virtual IP.",
+    "b": "LoadBalancer provisions a load balancer address outside the cluster.",
+    "d": "NodePort opens a port on every node, which exposes the service beyond the cluster network."
+   },
+   "references": [
+    {
+     "title": "Concepts - Services in Azure Kubernetes Services (AKS) - Azure Kubernetes Service",
+     "url": "https://learn.microsoft.com/en-us/azure/aks/concepts-network-services"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/aks/concepts-network-services",
+     "quote": "`ClusterIP` creates an internal IP address for use within the AKS cluster."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q028",
+   "status": "verified",
+   "note": "Key Vault provider for the Secrets Store CSI Driver with Workload ID and volume mounts confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Base64 is encoding, not protection, and the file would be committed to Git.",
+    "b": "Setting values with kubectl stores them in the Deployment spec in etcd.",
+    "d": "A ConfigMap stores plain text in etcd and is not meant for secrets."
+   },
+   "references": [
+    {
+     "title": "Use the Azure Key Vault Provider for Secrets Store CSI Driver for Azure Kubernetes Service (AKS) Secrets - Azure Kubernetes Service",
+     "url": "https://learn.microsoft.com/en-us/azure/aks/csi-secrets-store-driver"
+    },
+    {
+     "title": "Access Azure Key Vault with the CSI Driver Identity Provider - Azure Kubernetes Service",
+     "url": "https://learn.microsoft.com/en-us/azure/aks/csi-secrets-store-identity-access"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/aks/csi-secrets-store-driver",
+     "quote": "Mounts secrets, keys, and certificates to a pod using a CSI volume."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/aks/csi-secrets-store-identity-access",
+     "quote": "The Secrets Store CSI Driver integrates with native Kubernetes capabilities to federate with external identity providers."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q029",
+   "status": "verified",
+   "note": "A toleration permits but does not require placement; a nodeSelector or affinity is also needed. Confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A toleration alone still lets the pods be scheduled on the CPU pool.",
+    "c": "An init container runs after scheduling and cannot choose the node.",
+    "d": "A priority class affects preemption order, not which node pool is used."
+   },
+   "references": [
+    {
+     "title": "Best practices for scheduler features in Azure Kubernetes Service (AKS) - Azure Kubernetes Service",
+     "url": "https://learn.microsoft.com/en-us/azure/aks/operator-best-practices-advanced-scheduler"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/aks/operator-best-practices-advanced-scheduler",
+     "quote": "A toleration alone allows a pod to use a tainted node but doesn't require placement on that node. The `nodeSelector` provides that requirement."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q030",
+   "status": "verified",
+   "note": "CPU utilisation scaling requires CPU requests on the containers. Confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Starting with one replica does not stop the HPA from computing utilisation.",
+    "c": "The Service type has no effect on HPA metrics.",
+    "d": "A startup probe is not needed to measure CPU utilisation."
+   },
+   "references": [
+    {
+     "title": "Kubernetes on Azure tutorial - Scale applications in Azure Kubernetes Service (AKS) - Azure Kubernetes Service",
+     "url": "https://learn.microsoft.com/en-us/azure/aks/tutorial-kubernetes-scale"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/aks/tutorial-kubernetes-scale",
+     "quote": "To use the horizontal pod autoscaler, all containers must have defined CPU requests and limits, and pods must have specified requests."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q031",
+   "status": "verified",
+   "note": "az aks update --attach-acr grants the kubelet identity pull access. Microsoft notes this does not work for ABAC-enabled registries, where Container Registry Repository Reader must be assigned manually.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Never stops pulls altogether, so the pod cannot get an image it does not already have.",
+    "b": "With anonymous pull disabled, exposing the registry publicly still requires authentication.",
+    "d": "Owner on the subscription is far too broad and the kubelet identity, not the control plane, pulls images."
+   },
+   "references": [
+    {
+     "title": "Troubleshoot AKS image pull errors from Azure Container Registry - Azure",
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/extensions/cannot-pull-image-from-acr-to-aks-cluster"
+    },
+    {
+     "title": "Integrate Azure Container Registry with Azure Kubernetes Service (AKS) - Azure Kubernetes Service",
+     "url": "https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/extensions/cannot-pull-image-from-acr-to-aks-cluster",
+     "quote": "If the AKS cluster uses a managed identity, the kubelet identity authenticates with ACR."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/extensions/cannot-pull-image-from-acr-to-aks-cluster",
+     "quote": "az aks update -n <myAKSCluster> -g <myResourceGroup> --attach-acr <acr-resource-id>"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q032",
+   "status": "verified",
+   "note": "kubectl logs --previous returns the logs of the previous container instance. Confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Rollout status reports deployment progress, not container output.",
+    "b": "kubectl top shows resource use, not logs.",
+    "c": "A wide pod listing shows nodes and IPs, not the stack trace."
+   },
+   "references": [
+    {
+     "title": "Troubleshoot pod workload restarts in AKS - Azure",
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/availability-performance/troubleshoot-pod-workload-restart"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/availability-performance/troubleshoot-pod-workload-restart",
+     "quote": "`-p` (`--previous`) returns only the previous instance's retained logs."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q033",
+   "status": "verified",
+   "note": "System logs table and console logs table confirmed, as is --type system.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Console logs hold the container stdout and stderr, not platform events.",
+    "b": "Application Insights dependency telemetry records outbound calls made by the application.",
+    "c": "The activity log records management operations on Azure resources, not replica events."
+   },
+   "references": [
+    {
+     "title": "Monitor logs in Azure Container Apps with Log Analytics",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/log-monitoring"
+    },
+    {
+     "title": "az containerapp logs",
+     "url": "https://learn.microsoft.com/en-us/cli/azure/containerapp/logs"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/log-monitoring",
+     "quote": "You can access the system log data by querying the `ContainerAppSystemLogs_CL` table."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/cli/azure/containerapp/logs",
+     "quote": "[--type {console, system}]"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q034",
+   "status": "verified",
+   "note": "Endpoint, network policy, DNS and ephemeral debug container steps confirmed. Microsoft's page also shows kubectl get endpointslice for the same check.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Scaling the client does not reveal a selector, policy or DNS fault.",
+    "c": "Recreating the cluster destroys the evidence and is not a diagnosis.",
+    "d": "A liveness probe period does not affect Service routing or name resolution."
+   },
+   "references": [
+    {
+     "title": "Troubleshoot connections to pods and services within an AKS cluster - Azure",
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/connectivity/troubleshoot-connection-pods-services-same-cluster"
+    },
+    {
+     "title": "Troubleshoot app connection issues in an AKS cluster - Azure",
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/connectivity/connection-issues-application-hosted-aks-cluster"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/connectivity/troubleshoot-connection-pods-services-same-cluster",
+     "quote": "use an ephemeral debug container when the cluster configuration and permissions allow it."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/connectivity/connection-issues-application-hosted-aks-cluster",
+     "quote": "**A Kubernetes network policy is blocking the traffic.**"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/connectivity/connection-issues-application-hosted-aks-cluster",
+     "quote": "If the endpoints aren't pointing to the correct pod IP address, verify the `Labels` and `Selectors` for the pod and the service."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q035",
+   "status": "verified",
+   "note": "az containerapp exec with --command confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "ingress show only prints the ingress configuration.",
+    "c": "az containerapp has no ssh subcommand; interactive access is through exec.",
+    "d": "Restarting a revision gives no shell for testing connectivity."
+   },
+   "references": [
+    {
+     "title": "Connect to a container console in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/container-console"
+    },
+    {
+     "title": "az containerapp",
+     "url": "https://learn.microsoft.com/en-us/cli/azure/containerapp"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/container-console",
+     "quote": "To connect to a container console, Use the `az containerapp exec` command."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/cli/azure/containerapp",
+     "quote": "Open an SSH-like interactive shell within a container app replica."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q036",
+   "status": "corrected",
+   "note": "Point read cost of 1 RU for 1 KB confirmed. The explanation quoted a 2.8 to 3+ RU figure for the equivalent query that was not found in the documentation, so it was removed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "A point read (read_item) with both id and partition_key bypasses the query engine entirely and reads directly from the backend store, costing ~1 RU for a 1 KB item with minimal latency. Equivalent SQL queries invoke the query engine and typically consume ~2.8–3+ RUs.",
+     "to": "A point read (read_item) with both id and partition key bypasses the query engine and costs about 1 RU for a 1 KB item, with minimal latency. A SQL query that filters on the same id and partition key is not a point read: it goes through the query engine and costs more.",
+     "reason": "Removed an RU figure for the query alternative that Microsoft documentation did not support."
+    }
+   ],
+   "patch": {
+    "explanation": "A point read (read_item) with both id and partition key bypasses the query engine and costs about 1 RU for a 1 KB item, with minimal latency. A SQL query that filters on the same id and partition key is not a point read: it goes through the query engine and costs more."
+   },
+   "optionNotes": {
+    "a": "A query that filters on id and partition key is not a point read and costs more.",
+    "c": "Reading all items and filtering in Python consumes far more RUs and time.",
+    "d": "A cross-partition query is even less efficient and is unnecessary when the partition key is known."
+   },
+   "references": [
+    {
+     "title": "Optimize Request Cost - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/optimize-cost-reads-writes"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/optimize-cost-reads-writes",
+     "quote": "Queries that filter on one item's ID and partition key aren't considered a point read."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/optimize-cost-reads-writes",
+     "quote": "are the most efficient kind of read, you should make sure your item ID has a meaningful value"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q037",
+   "status": "verified",
+   "note": "Built-in Data Contributor is a Cosmos DB data-plane role covering container and item actions. Confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Account Reader is a control-plane role and grants no item read or write access.",
+    "b": "DocumentDB Account Contributor manages the account through Azure Resource Manager, not item data.",
+    "d": "Storage Blob Data Contributor applies to Azure Storage, not Cosmos DB."
+   },
+   "references": [
+    {
+     "title": "Data plane security reference - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/reference-data-plane-security"
+    },
+    {
+     "title": "Connect using role-based access control and Microsoft Entra ID - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/security/how-to-grant-data-plane-role-based-access"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/reference-data-plane-security",
+     "quote": "Azure Cosmos DB for NoSQL defines data plane-specific role definitions. These roles are distinct from Azure role-based access control role definitions."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/reference-data-plane-security",
+     "quote": "`Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/items/*`"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q038",
+   "status": "verified",
+   "note": "The default policy indexes every property, and excluding the vector path while keeping a vector index matches the documented samples.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Composite indexes serve multi-property sorting and filtering and would not stop the array being indexed.",
+    "b": "Turning indexing off entirely would break the other queries on the container.",
+    "d": "Consistency level affects read cost and latency, not indexing cost on writes."
+   },
+   "references": [
+    {
+     "title": "Indexing policies - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/index-policy"
+    },
+    {
+     "title": "Integrated Vector Store - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/index-policy",
+     "quote": "The default indexing policy for newly created containers indexes every property of every item"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search",
+     "quote": "For efficient vector search, add vector indexes to the container's indexing policy."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search",
+     "quote": "\"path\": \"/vector1/*\""
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q039",
+   "status": "verified",
+   "note": "Composite index requirement and sort-order matching for multi-property ORDER BY confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Range indexes on all paths already exist by default and do not satisfy a two-property ORDER BY.",
+    "b": "Spatial indexes serve geospatial data types, not sorting.",
+    "c": "A vector index serves embedding similarity search, not sorting by category."
+   },
+   "references": [
+    {
+     "title": "Indexing policies - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/index-policy"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/index-policy",
+     "quote": "Queries that have an `ORDER BY` clause with two or more properties require a composite index."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/index-policy",
+     "quote": "The order of composite index paths (ascending or descending) should also match the `order` in the `ORDER BY` clause."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q040",
+   "status": "verified",
+   "note": "Session gives read-your-writes within a session, and Strong and Bounded Staleness reads cost twice as much.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Strong costs twice the read RUs of Session.",
+    "c": "Eventual does not guarantee that users read their own writes.",
+    "d": "Bounded Staleness reads cost the same doubled RUs as Strong."
+   },
+   "references": [
+    {
+     "title": "Consistency level choices - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels",
+     "quote": "reads are guaranteed to honor the read-your-writes, and write-follows-reads guarantees"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels",
+     "quote": "The RU cost of reads for local minority reads is twice that of weaker consistency levels"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q041",
+   "status": "verified",
+   "note": "Hierarchical partition keys of up to three levels, exceeding 20 GB per tenant, with prefix routing confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Containers need a partition key and removing partitioning would not lift the size limit.",
+    "c": "An account per user is impractical to operate and unnecessary.",
+    "d": "Partitioning on id spreads data but forces tenant and user queries to fan out."
+   },
+   "references": [
+    {
+     "title": "Hierarchical Partition Keys - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/hierarchical-partition-keys"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/hierarchical-partition-keys",
+     "quote": "If you use this feature, logical partition key prefixes can exceed 20 GB and 10,000 request units per second (RU/s)."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/hierarchical-partition-keys",
+     "quote": "The overall depth can't exceed three levels."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q042",
+   "status": "verified",
+   "note": "Container vector policy plus vector index confirmed; vector policies are documented as immutable after creation.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Per-document metadata does not configure the database engine for vector search.",
+    "c": "App Configuration stores application settings and has no effect on a Cosmos DB container.",
+    "d": "VectorDistance can override some options at query time but does not replace the container policy."
+   },
+   "references": [
+    {
+     "title": "Integrated Vector Store - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search"
+    },
+    {
+     "title": "Indexing policies - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/index-policy"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search",
+     "quote": "To get started, define a container vector policy."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/index-policy",
+     "quote": "Currently, vector policies and vector indexes are immutable after creation."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q043",
+   "status": "corrected",
+   "note": "diskANN confirmed. The explanation misdescribed the flat index, which is limited to 505 dimensions and so cannot index these 1,536-dimensional vectors; the 50,000 guidance belongs to quantizedFlat.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "diskANN is Microsoft's graph-based ANN vector index built for large-scale datasets (tens of thousands to millions+ vectors), delivering high accuracy with low latency and low RU consumption. flat performs exact brute-force scans suited only to very small datasets (<50k vectors per partition), and quantizedFlat is suited to medium-sized scenarios.",
+     "to": "diskANN is Microsoft's approximate nearest neighbor vector index, offering low latency and RU cost with high accuracy, and is the most performant choice when searches cover more than about 50,000 vectors. A flat index gives exact results but supports at most 505 dimensions, so it cannot index 1,536-dimensional embeddings. quantizedFlat is a brute-force search over compressed vectors, recommended for about 50,000 or fewer vectors.",
+     "reason": "The original explanation said flat suits datasets under 50,000 vectors and omitted its 505-dimension limit."
+    }
+   ],
+   "patch": {
+    "explanation": "diskANN is Microsoft's approximate nearest neighbor vector index, offering low latency and RU cost with high accuracy, and is the most performant choice when searches cover more than about 50,000 vectors. A flat index gives exact results but supports at most 505 dimensions, so it cannot index 1,536-dimensional embeddings. quantizedFlat is a brute-force search over compressed vectors, recommended for about 50,000 or fewer vectors."
+   },
+   "optionNotes": {
+    "a": "Spatial indexes are for geospatial data, not embeddings.",
+    "b": "A flat index supports at most 505 dimensions, so it cannot hold these embeddings.",
+    "d": "quantizedFlat is still a brute-force search and is recommended for about 50,000 or fewer vectors per search."
+   },
+   "references": [
+    {
+     "title": "Integrated Vector Store - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search",
+     "quote": "In general, DiskANN is the most performant of all index types if your search query is scoped to more than 50,000 vectors."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search",
+     "quote": "there's a limitation of `505` dimensions for vectors on a flat index"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q044",
+   "status": "verified",
+   "note": "TOP N with ORDER BY VectorDistance is the documented vector search query pattern.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "An equality filter on the vector finds only identical arrays, not similar ones.",
+    "c": "CosineSim is not a Cosmos DB function and GROUP BY does not rank by similarity.",
+    "d": "Sorting by the raw vector property does not measure similarity to the query vector."
+   },
+   "references": [
+    {
+     "title": "Integrated Vector Store - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search"
+    },
+    {
+     "title": "VECTORDISTANCE - Query Language for Cosmos DB (in Azure and Fabric)",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/vectordistance"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search",
+     "quote": "Always use a `TOP N` clause in the `SELECT` statement of a query."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search",
+     "quote": "ORDER BY VectorDistance(c.contentVector, [1,2,3])"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q045",
+   "status": "verified",
+   "note": "Hybrid search with RRF over VectorDistance and FullTextScore in ORDER BY RANK confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Point reads need an exact id and perform neither keyword nor vector search.",
+    "b": "Consistency level has nothing to do with relevance and CONTAINS cannot be nested in VectorDistance.",
+    "c": "_etag is a system property used for concurrency control and cannot hold business data."
+   },
+   "references": [
+    {
+     "title": "Use Hybrid Search - Azure Cosmos DB for NoSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/hybrid-search"
+    },
+    {
+     "title": "RRF - Query Language for Cosmos DB (in Azure and Fabric)",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/rrf"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/gen-ai/hybrid-search",
+     "quote": "system function in an `ORDER BY RANK` clause that includes both a `VectorDistance` function and `FullTextScore`"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/rrf",
+     "quote": "This function requires a Full Text Index."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q046",
+   "status": "verified",
+   "note": "429 as exceeded RU/s, hot partition analysis, autoscale and built-in SDK retries confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Removing retries and concurrency slows ingestion and surfaces throttled requests as failures.",
+    "c": "Strong consistency does not queue writes and does not add throughput.",
+    "d": "Disabling TLS does not reduce RU consumption and is not acceptable for security."
+   },
+   "references": [
+    {
+     "title": "Troubleshoot Request Rate Too Large Exceptions - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/troubleshoot-request-rate-too-large"
+    },
+    {
+     "title": "Find Request Unit Charge for a SQL Query - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/find-request-unit-charge"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/troubleshoot-request-rate-too-large",
+     "quote": "A hot partition arises when one or a few logical partition keys consume a disproportionate amount of the total RU/s"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/troubleshoot-request-rate-too-large",
+     "quote": "automatically retry requests on 429s. They retry typically up to nine times."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q047",
+   "status": "verified",
+   "note": "Lease container as state store coordinating workers confirmed. The processor library itself is available only for .NET and Java; Python uses the pull model or an Azure Functions trigger.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Schema validation is not a function of the lease container.",
+    "c": "The lease container stores leases and checkpoints, not cached embeddings.",
+    "d": "The lease container keeps no copies of deleted documents."
+   },
+   "references": [
+    {
+     "title": "Change Feed Processor - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/change-feed-processor"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/change-feed-processor",
+     "quote": "The lease container acts as state storage and coordinates the processing of the change feed across multiple workers."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/change-feed-processor",
+     "quote": "A range's progress is maintained separately from other ranges in the lease container through a *lease* document."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q048",
+   "status": "verified",
+   "note": "All versions and deletes mode captures deletes and intermediate changes and requires continuous backups. The mode must also be enabled on the account.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Latest version mode does not capture deletes and may skip intermediate updates.",
+    "b": "Soft delete with TTL does not capture hard deletes or intermediate versions without a feed.",
+    "c": "The pull model is a way of reading the feed, not a mode, and Session consistency adds no delete events."
+   },
+   "references": [
+    {
+     "title": "Change Feed Modes - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/change-feed-modes"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/change-feed-modes",
+     "quote": "All versions and deletes mode is a persistent record of all changes to items from create, update, and delete operations."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/change-feed-modes",
+     "quote": "you must have [continuous backups](continuous-backup-restore-introduction) configured for your Azure Cosmos DB account"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q049",
+   "status": "verified",
+   "note": "One client per application lifetime and the async client for FastAPI confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Disabling connection pooling makes socket exhaustion worse.",
+    "b": "Creating a client per query is the cause of the problem and garbage collection does not fix it.",
+    "c": "Retry settings for throttling have no effect on connection churn."
+   },
+   "references": [
+    {
+     "title": "Performance Tips for Python SDK - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/performance-tips-python-sdk"
+    },
+    {
+     "title": "Best practices for Python SDK - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/best-practice-python"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/performance-tips-python-sdk",
+     "quote": "Each Azure Cosmos DB client instance is thread-safe and performs efficient connection management and address caching."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/best-practice-python",
+     "quote": "| Web frameworks (FastAPI, Quart) | `azure.cosmos.aio.CosmosClient` |"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q050",
+   "status": "verified",
+   "note": "Continuation tokens over OFFSET LIMIT confirmed. In Python, cross-partition sorted or aggregate queries do not support continuation tokens.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Consistency level does not change the cost of skipping 10,000 items.",
+    "b": "Counting before each page adds cost and does not remove the skip.",
+    "d": "Loading every item into memory is the most expensive choice."
+   },
+   "references": [
+    {
+     "title": "Querying - Azure Cosmos DB Provider - EF Core",
+     "url": "https://learn.microsoft.com/en-us/ef/core/providers/cosmos/querying"
+    },
+    {
+     "title": "Pagination - Query Language for Cosmos DB (in Azure and Fabric)",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/pagination"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/ef/core/providers/cosmos/querying",
+     "quote": "Unfortunately, this technique is quite inefficient and can considerably increase querying costs."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/query/pagination",
+     "quote": "**Python SDK:** Continuation tokens for cross-partition queries are supported for streamable queries"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q051",
+   "status": "verified",
+   "note": "if-match on _etag with HTTP 412, the Python replace_item parameters and CosmosAccessConditionFailedError confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "An upsert without an ETag check is last writer wins and overwrites silently.",
+    "c": "Stored procedures give transactions within a partition and do not lock a partition.",
+    "d": "Consistency level controls read freshness and does not detect conflicting writes."
+   },
+   "references": [
+    {
+     "title": "Database Transactions and Optimistic Concurrency Control - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/database-transactions-optimistic-concurrency"
+    },
+    {
+     "title": "ContainerProxy Class",
+     "url": "https://learn.microsoft.com/en-us/python/api/azure-cosmos/azure.cosmos.containerproxy"
+    },
+    {
+     "title": "exceptions Module",
+     "url": "https://learn.microsoft.com/en-us/python/api/azure-cosmos/azure.cosmos.exceptions"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/database-transactions-optimistic-concurrency",
+     "quote": "If the value of the `if-match` request header is no longer current, the server rejects the operation with an \"HTTP 412 Precondition failure\" response message."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/azure-cosmos/azure.cosmos.containerproxy",
+     "quote": "The match condition to use upon the etag."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/python/api/azure-cosmos/azure.cosmos.exceptions",
+     "quote": "An HTTP error response with status code 412."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q052",
+   "status": "verified",
+   "note": "Built-in TTL with deletion using leftover RUs on provisioned throughput confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A scheduled function consumes foreground RUs and adds code to maintain.",
+    "b": "Change feed modes report changes and delete nothing.",
+    "d": "A composite index helps queries and expires no items."
+   },
+   "references": [
+    {
+     "title": "Expire Data With Time to Live - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/time-to-live"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/time-to-live",
+     "quote": "For provisioned throughput accounts, the deletion of expired items uses leftover RUs that haven't been consumed by user requests."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q053",
+   "status": "corrected",
+   "note": "Cosmos DB supports cosine, dotproduct and euclidean, and only dotproduct among the options gives a higher-is-more-similar score equal to cosine similarity for unit vectors. The stem no longer asks about speed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Your OpenAI embedding model (text-embedding-3-large) produces normalized unit-length vectors (L2 norm = 1.0). You want the fastest possible vector similarity calculation in Cosmos DB for NoSQL that yields mathematically identical ranking to cosine similarity for normalized vectors. Which distanceFunction is optimized for this?",
+     "to": "Your OpenAI embedding model (text-embedding-3-large) produces normalized unit-length vectors (L2 norm = 1.0). In Cosmos DB for NoSQL you want a similarity score that equals cosine similarity for these vectors, where a higher score means more similar, without a separate normalization step. Which distanceFunction should you choose?",
+     "reason": "The stem asked for the fastest function, but no Microsoft page states a speed advantage in Cosmos DB, and euclidean ranks unit vectors identically. The stem now asks for a score equal to cosine similarity."
+    },
+    {
+     "field": "explanation",
+     "from": "For normalized (unit-length) vectors, dot product (dotproduct) produces identical similarity rankings to cosine similarity while avoiding the vector-magnitude normalization division step, making it the fastest distance computation.",
+     "to": "For unit-length vectors the dot product equals cosine similarity, so no division by the vector magnitudes is needed. Euclidean ranks unit vectors in the same order but returns a distance, where 0 is most similar. Cosmos DB for NoSQL supports only cosine, dotproduct and euclidean.",
+     "reason": "Removed the unsupported speed claim and explained why euclidean does not give the requested score."
+    }
+   ],
+   "patch": {
+    "stem": "Your OpenAI embedding model (text-embedding-3-large) produces normalized unit-length vectors (L2 norm = 1.0). In Cosmos DB for NoSQL you want a similarity score that equals cosine similarity for these vectors, where a higher score means more similar, without a separate normalization step. Which distanceFunction should you choose?",
+    "explanation": "For unit-length vectors the dot product equals cosine similarity, so no division by the vector magnitudes is needed. Euclidean ranks unit vectors in the same order but returns a distance, where 0 is most similar. Cosmos DB for NoSQL supports only cosine, dotproduct and euclidean."
+   },
+   "optionNotes": {
+    "a": "Cosmos DB does not support a hamming distance function.",
+    "b": "Cosmos DB does not support a manhattan distance function.",
+    "c": "Euclidean ranks unit vectors in the same order but returns a distance, where 0 is most similar, so its score is not cosine similarity."
+   },
+   "references": [
+    {
+     "title": "Integrated Vector Store - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search"
+    },
+    {
+     "title": "Tune PostgreSQL for pgvector",
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/2-tune-postgresql-pgvector"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/2-tune-postgresql-pgvector",
+     "quote": "If your embeddings are already normalized (many embedding APIs return normalized vectors), inner product provides equivalent results with less computation."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search",
+     "quote": "[dot product](https://en.wikipedia.org/wiki/Dot_product), which has values from -inf (least similar) to +inf (most similar)."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search",
+     "quote": "[euclidean](https://en.wikipedia.org/wiki/Euclidean_distance), which has values from 0 (most similar) to +inf (least similar)."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q054",
+   "status": "verified",
+   "note": "Extensions must be added to the allow list (azure.extensions) before CREATE EXTENSION vector.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A Python package on the client does not enable a server extension.",
+    "b": "Single Server is not a compatibility mode and is not needed.",
+    "d": "SUPERUSER is not granted to customers and does not replace the allow list."
+   },
+   "references": [
+    {
+     "title": "Vector Search in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgvector"
+    },
+    {
+     "title": "Allow Extensions in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-allow-extensions"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgvector",
+     "quote": "add it to your allowlist as described in [how to use PostgreSQL extensions]"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-allow-extensions",
+     "quote": "Before creating extensions for an Azure Database for PostgreSQL flexible server, add them to the allow list."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q055",
+   "status": "verified",
+   "note": "Operators <=> cosine distance, <-> L2 and <#> negative inner product confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "<-> orders by Euclidean distance, not cosine distance.",
+    "b": "COSINE is not the pgvector ordering operator and cannot use a vector index.",
+    "c": "<#> is negative inner product, and sorting it descending returns the least similar rows first."
+   },
+   "references": [
+    {
+     "title": "Optimize Performance when Using pgvector in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-optimize-performance-pgvector"
+    },
+    {
+     "title": "Vector Search in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgvector"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-optimize-performance-pgvector",
+     "quote": "To use the above index, the query needs to perform a cosine similarity search, which is done with the `<=>` operator."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q056",
+   "status": "verified",
+   "note": "HNSW has no training step, can be created on an empty table and has a better speed-recall trade-off than IVFFlat.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "IVFFlat learns its centroids from existing rows, so building it on an empty table gives poor results.",
+    "c": "A B-tree index cannot perform nearest neighbor search on vectors.",
+    "d": "A hash index supports only equality and cannot rank by similarity."
+   },
+   "references": [
+    {
+     "title": "Optimize Performance when Using pgvector in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-optimize-performance-pgvector"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-optimize-performance-pgvector",
+     "quote": "Additionally, there's no training step like with IVFFlat, so the index can be created on an empty table."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-optimize-performance-pgvector",
+     "quote": "Building this index takes more time and memory than IVFFlat, however it has better speed-recall tradeoff."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q057",
+   "status": "verified",
+   "note": "An index is used only when its operator class matches the query operator.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Disabling sequential scans cannot make an index with the wrong operator class usable.",
+    "b": "LIMIT is what allows an approximate index scan and does not disable it.",
+    "c": "HNSW indexes work with the vector type as well as halfvec."
+   },
+   "references": [
+    {
+     "title": "Choose and configure vector indexes",
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/3-choose-configure-vector-indexes"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/3-choose-configure-vector-indexes",
+     "quote": "The operator class must match the distance operator you use in queries."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/3-choose-configure-vector-indexes",
+     "quote": "Using a mismatched operator prevents index usage."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q058",
+   "status": "verified",
+   "note": "hnsw.ef_search default 40 and SET LOCAL tuning at query time confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "ivfflat.probes affects only IVFFlat indexes.",
+    "b": "m is fixed when the index is built and lowering it would reduce recall.",
+    "d": "Reducing work_mem does not improve recall."
+   },
+   "references": [
+    {
+     "title": "Optimize Performance when Using pgvector in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-optimize-performance-pgvector"
+    },
+    {
+     "title": "Tune PostgreSQL for pgvector",
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/2-tune-postgresql-pgvector"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-optimize-performance-pgvector",
+     "quote": "During queries, you can specify the dynamic candidate list for search (defaults to 40)."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/2-tune-postgresql-pgvector",
+     "quote": "Larger values explore more of the graph, improving recall at the cost of speed."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q059",
+   "status": "corrected",
+   "note": "Iterative index scans and their settings were confirmed in the pgvector 0.8.7 README, and the 1.0 default change in the pgvector changelog. Azure Database for PostgreSQL lists pgvector 0.8.7 for PostgreSQL 13 and later.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Your multi-tenant RAG query runs: SELECT id, text FROM chunks WHERE department = 'legal' ORDER BY embedding <=> $1 LIMIT 10; on a table with an HNSW index. Because 'legal' accounts for only 1% of rows, the query frequently returns only 2 rows instead of 10 due to post-filtering exhausting the candidate list. How can you solve this cleanly in pgvector (v0.8+) or PostgreSQL?",
+     "to": "Your multi-tenant RAG query runs: SELECT id, text FROM chunks WHERE department = 'legal' ORDER BY embedding <=> $1 LIMIT 10; on a table with an HNSW index. Because 'legal' accounts for only 1% of rows, the query frequently returns only 2 rows instead of 10 due to post-filtering exhausting the candidate list. How can you solve this cleanly with pgvector 0.8.x, the version available on Azure Database for PostgreSQL?",
+     "reason": "pgvector 1.0 changed the iterative scan default, so the stem now names the 0.8.x version that Azure Database for PostgreSQL offers."
+    },
+    {
+     "field": "explanation",
+     "from": "Post-filtering on selective metadata can starve ANN candidate lists. pgvector 0.8+ introduces iterative index scans (hnsw.iterative_scan = relaxed_order / strict_order), which automatically scan deeper into the index until LIMIT filtered results are found. Partial indexes (WHERE department = 'legal') or partitioning also keep filtered searches fast and exact. Never rely on the LLM to enforce tenant isolation.",
+     "to": "Post-filtering on selective metadata can starve ANN candidate lists. pgvector 0.8 introduced iterative index scans (hnsw.iterative_scan = strict_order or relaxed_order), which are off by default in 0.8.x and keep scanning until enough filtered rows are found or a scan limit such as hnsw.max_scan_tuples is reached. pgvector 1.0 turns them on by default for HNSW. Partial indexes (WHERE department = 'legal') or partitioning also keep filtered searches fast. Never rely on the LLM to enforce tenant isolation.",
+     "reason": "Added the scan limit and the pgvector 1.0 default change, and removed the claim that filtered searches stay exact with an approximate index."
+    }
+   ],
+   "patch": {
+    "stem": "Your multi-tenant RAG query runs: SELECT id, text FROM chunks WHERE department = 'legal' ORDER BY embedding <=> $1 LIMIT 10; on a table with an HNSW index. Because 'legal' accounts for only 1% of rows, the query frequently returns only 2 rows instead of 10 due to post-filtering exhausting the candidate list. How can you solve this cleanly with pgvector 0.8.x, the version available on Azure Database for PostgreSQL?",
+    "explanation": "Post-filtering on selective metadata can starve ANN candidate lists. pgvector 0.8 introduced iterative index scans (hnsw.iterative_scan = strict_order or relaxed_order), which are off by default in 0.8.x and keep scanning until enough filtered rows are found or a scan limit such as hnsw.max_scan_tuples is reached. pgvector 1.0 turns them on by default for HNSW. Partial indexes (WHERE department = 'legal') or partitioning also keep filtered searches fast. Never rely on the LLM to enforce tenant isolation."
+   },
+   "optionNotes": {
+    "b": "The primary key has no effect on how many rows an approximate search returns.",
+    "c": "Lowering hnsw.ef_search shrinks the candidate list and returns even fewer rows.",
+    "d": "Removing the filter exposes other departments and an LLM is not an access control."
+   },
+   "references": [
+    {
+     "title": "Optimize Performance when Using pgvector in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-optimize-performance-pgvector"
+    },
+    {
+     "title": "Choose the Right Vector Index for Your Workload in Azure HorizonDB - Azure HorizonDB",
+     "url": "https://learn.microsoft.com/en-us/azure/horizondb/ai/vector-index-selection-guide"
+    },
+    {
+     "title": "Release Notes for Azure Database for PostgreSQL flexible server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/release-notes/release-notes"
+    },
+    {
+     "title": "pgvector 0.8.7 README: Iterative Index Scans",
+     "url": "https://raw.githubusercontent.com/pgvector/pgvector/v0.8.7/README.md"
+    },
+    {
+     "title": "pgvector changelog",
+     "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/CHANGELOG.md"
+    },
+    {
+     "title": "Extensions and modules by name - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/concepts-extensions-versions"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-optimize-performance-pgvector",
+     "quote": "In some scenarios, it's beneficial to have an index that covers only a partial set of the data."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/horizondb/ai/vector-index-selection-guide",
+     "quote": "IVFFlat and HNSW apply predicates **after** the ANN search returns candidates."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/release-notes/release-notes",
+     "quote": "[Pgvector 0.8.0 extension](../extensions/concepts-extensions-versions#vector)"
+    },
+    {
+     "url": "https://raw.githubusercontent.com/pgvector/pgvector/v0.8.7/README.md",
+     "quote": "Starting with 0.8.0, you can enable iterative index scans, which will automatically scan more of the index until enough results are found"
+    },
+    {
+     "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/CHANGELOG.md",
+     "quote": "Enabled iterative index scans by default for HNSW"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q060",
+   "status": "corrected",
+   "note": "Raising ivfflat.probes improves recall; the 0.8.x default and the 1.0 change were confirmed in the pgvector README and changelog. Microsoft guidance for the starting value differs: sqrt(lists) in the training module, lists / 10 up to 1 million rows in the pgvector performance article.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "By default, ivfflat.probes is 1 (searching only the single nearest cluster centroid). Increasing ivfflat.probes searches multiple nearby clusters, dramatically improving recall near cluster boundaries.",
+     "to": "In pgvector 0.8.x, the version on Azure Database for PostgreSQL, ivfflat.probes defaults to 1, so only the nearest list is searched (pgvector 1.0 changes the default to sqrt(lists)). Increasing ivfflat.probes searches multiple nearby clusters, dramatically improving recall near cluster boundaries.",
+     "reason": "The default of 1 applies to pgvector 0.8.x only; pgvector 1.0 changes it to sqrt(lists)."
+    }
+   ],
+   "patch": {
+    "explanation": "In pgvector 0.8.x, the version on Azure Database for PostgreSQL, ivfflat.probes defaults to 1, so only the nearest list is searched (pgvector 1.0 changes the default to sqrt(lists)). Increasing ivfflat.probes searches multiple nearby clusters, dramatically improving recall near cluster boundaries."
+   },
+   "optionNotes": {
+    "a": "hnsw.ef_construction applies to building HNSW indexes, not to searching IVFFlat.",
+    "b": "Disabling autovacuum does not change how many lists are searched.",
+    "c": "A value of 1 is the 0.8.x default and searches only the closest list."
+   },
+   "references": [
+    {
+     "title": "Choose and configure vector indexes",
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/3-choose-configure-vector-indexes"
+    },
+    {
+     "title": "Optimize Performance when Using pgvector in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-optimize-performance-pgvector"
+    },
+    {
+     "title": "pgvector 0.8.7 README: IVFFlat query options",
+     "url": "https://raw.githubusercontent.com/pgvector/pgvector/v0.8.7/README.md"
+    },
+    {
+     "title": "pgvector changelog",
+     "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/CHANGELOG.md"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/3-choose-configure-vector-indexes",
+     "quote": "Start with probes equal to sqrt(lists) and adjust based on measured recall."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-optimize-performance-pgvector",
+     "quote": "If the probes parameter is set to 1, then only the list corresponding to the closest cluster center would be searched."
+    },
+    {
+     "url": "https://raw.githubusercontent.com/pgvector/pgvector/v0.8.7/README.md",
+     "quote": "Specify the number of probes (1 by default)"
+    },
+    {
+     "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/CHANGELOG.md",
+     "quote": "Changed default probes to `sqrt(lists)` for IVFFlat"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q061",
+   "status": "verified",
+   "note": "Token scope ossrdbms-aad and use of the access token as the password confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Azure Database for PostgreSQL connections should use TLS; a managed identity does not encrypt traffic.",
+    "c": "A client ID identifies the identity and is not a credential.",
+    "d": "A Key Vault secret URI is not a database host name."
+   },
+   "references": [
+    {
+     "title": "Connect to PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/training/modules/build-query-azure-database-postgresql/3-connect-to-postgresql"
+    },
+    {
+     "title": "Use Microsoft Entra ID Authentication in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-configure"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/build-query-azure-database-postgresql/3-connect-to-postgresql",
+     "quote": "token = credential.get_token(\"https://ossrdbms-aad.database.windows.net/.default\")"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/build-query-azure-database-postgresql/3-connect-to-postgresql",
+     "quote": "Your application connects to PostgreSQL using the token as the password."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q062",
+   "status": "verified",
+   "note": "Built-in PgBouncer on port 6432 with transaction pooling confirmed. It is not available on the Burstable tier.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A very high max_connections value on a small server exhausts memory and CPU.",
+    "c": "The storage format of embeddings has nothing to do with connection limits.",
+    "d": "Opening a new connection per statement makes exhaustion and CPU load worse."
+   },
+   "references": [
+    {
+     "title": "PgBouncer in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/connectivity/concepts-pgbouncer"
+    },
+    {
+     "title": "Connection optimization",
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/6-connection-optimization"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/connectivity/concepts-pgbouncer",
+     "quote": "PgBouncer runs on port 6432 on your database server."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/6-connection-optimization",
+     "quote": "For vector search workloads, transaction mode is typically the best choice."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q063",
+   "status": "verified",
+   "note": "Prepared statement behaviour in transaction mode and the max_prepared_statements setting confirmed. The psycopg and asyncpg parameter names were not checked against a Microsoft source.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "TLS settings do not cause prepared statement name errors.",
+    "b": "PgBouncer passes SELECT queries through normally.",
+    "c": "Vector indexes are unrelated to prepared statement handling."
+   },
+   "references": [
+    {
+     "title": "Connection optimization",
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/6-connection-optimization"
+    },
+    {
+     "title": "PgBouncer in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/connectivity/concepts-pgbouncer"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/6-connection-optimization",
+     "quote": "Prepared statements might not work because named prepared statements are tied to connections."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/connectivity/concepts-pgbouncer",
+     "quote": "This support can be enabled and configured via the [max_prepared_statements parameter]"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q064",
+   "status": "verified",
+   "note": "Full-text search with a GIN index on tsvector combined with vector search, and RRF fusion, confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Unindexed LIKE filtering gives no relevance ranking and scans every row.",
+    "b": "BRIN on a binary column provides no keyword search.",
+    "c": "LISTEN/NOTIFY is a messaging feature, not a search feature."
+   },
+   "references": [
+    {
+     "title": "Run vector similarity search for semantic retrieval",
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-search-azure-database-postgresql/5-run-vector-similarity-search-semantic-retrieval"
+    },
+    {
+     "title": "Hybrid Search in Azure HorizonDB - Azure HorizonDB",
+     "url": "https://learn.microsoft.com/en-us/azure/horizondb/ai/hybrid-search"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-search-azure-database-postgresql/5-run-vector-similarity-search-semantic-retrieval",
+     "quote": "To speed up keyword matching, create a GIN index on the full-text search vector."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-search-azure-database-postgresql/5-run-vector-similarity-search-semantic-retrieval",
+     "quote": "Hybrid search combines vector similarity with keyword-based full-text search"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/horizondb/ai/hybrid-search",
+     "quote": "The standard way to combine BM25 and vector results is **Reciprocal Rank Fusion**."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q065",
+   "status": "verified",
+   "note": "azure_ai extension function azure_openai.create_embeddings() confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "postgis adds geospatial types and functions.",
+    "b": "pg_trgm provides trigram text similarity and calls no AI service.",
+    "d": "pg_stat_statements collects query execution statistics."
+   },
+   "references": [
+    {
+     "title": "Generate Vector Embeddings with Azure OpenAI - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/azure-ai/generative-ai-azure-openai"
+    },
+    {
+     "title": "azure_ai Extension in Azure Database for PostgreSQL flexible server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/azure-ai/generative-ai-azure-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/azure-ai/generative-ai-azure-openai",
+     "quote": "Invokes the Azure OpenAI API to create embeddings using the provided deployment over the given input."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/azure-ai/generative-ai-azure-overview",
+     "quote": "It allows the database to call into [Azure OpenAI in Microsoft Foundry models]"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q066",
+   "status": "corrected",
+   "note": "Both options confirmed. Option d and the explanation now say that pg_diskann indexes more than 2,000 dimensions only with product quantization, which the article labels preview. The side remark on binary quantization in option c was not found on a Microsoft page.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Standard pgvector vector HNSW indexes are capped at 2,000 dimensions; halfvec supports up to 4,000 dimensions and halves RAM footprint. Additionally, Azure Database for PostgreSQL supports pg_diskann (DiskANN) for memory-efficient SSD-backed ANN indexing at scale, and text-embedding-3-large supports Matryoshka dimension reduction (e.g., 1,536 or 1,024 dims).",
+     "to": "pgvector HNSW indexes on vector columns are limited to 2,000 dimensions. halfvec stores 16-bit values, halving storage, and supports HNSW indexing up to 4,000 dimensions. Alternatively, pg_diskann can index up to 16,000 dimensions when product quantization is turned on, with a much smaller memory footprint, and text-embedding-3 models can return fewer dimensions.",
+     "reason": "DiskANN needs product quantization enabled for vectors above 2,000 dimensions, which the original explanation did not say."
+    },
+    {
+     "field": "options",
+     "from": "d: Use the pg_diskann (DiskANN) index extension on Azure Database for PostgreSQL for SSD-backed high-scale vector indexing with lower RAM overhead, or reduce output dimensions via Matryoshka truncation.",
+     "to": "d: Use a pg_diskann (DiskANN) index with product quantization enabled, or request fewer output dimensions from the embedding model (for example, 1,536).",
+     "reason": "DiskANN needs product quantization for vectors above 2,000 dimensions, which the option did not say, and the SSD-backed claim was not found on a Microsoft page."
+    }
+   ],
+   "patch": {
+    "explanation": "pgvector HNSW indexes on vector columns are limited to 2,000 dimensions. halfvec stores 16-bit values, halving storage, and supports HNSW indexing up to 4,000 dimensions. Alternatively, pg_diskann can index up to 16,000 dimensions when product quantization is turned on, with a much smaller memory footprint, and text-embedding-3 models can return fewer dimensions.",
+    "options": [
+     {
+      "id": "a",
+      "text": "Cast the vector to VARCHAR(max) and create a B-tree index."
+     },
+     {
+      "id": "b",
+      "text": "Disable shared_buffers in server parameters."
+     },
+     {
+      "id": "c",
+      "text": "Use halfvec(3072) (16-bit floating-point storage, which cuts memory in half and supports HNSW indexing up to 4,000 dimensions) or binary quantization."
+     },
+     {
+      "id": "d",
+      "text": "Use a pg_diskann (DiskANN) index with product quantization enabled, or request fewer output dimensions from the embedding model (for example, 1,536)."
+     }
+    ]
+   },
+   "optionNotes": {
+    "a": "Text in a B-tree index cannot be searched by vector similarity.",
+    "b": "Disabling shared_buffers is not possible in a useful sense and would not allow a 3,072-dimension index."
+   },
+   "references": [
+    {
+     "title": "Enable and Use DiskANN in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgdiskann"
+    },
+    {
+     "title": "Scalable Vector Indexing with DiskANN in Azure HorizonDB - Azure HorizonDB",
+     "url": "https://learn.microsoft.com/en-us/azure/horizondb/ai/vector-index-diskann"
+    },
+    {
+     "title": "Store and query embeddings with pgvector",
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-search-azure-database-postgresql/2-store-query-embeddings-pgvector"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgdiskann",
+     "quote": "Turn on Product Quantization to leverage high-dimensional support."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/horizondb/ai/vector-index-diskann",
+     "quote": "supports indexing up to 2,000 dimensions for `vector` columns and 4,000 dimensions for `halfvec` columns"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-search-azure-database-postgresql/2-store-query-embeddings-pgvector",
+     "quote": "This type reduces storage by half compared to `vector`"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure",
+     "quote": "The third generation embeddings models support reducing the size of the embedding via a new `dimensions` parameter."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q067",
+   "status": "verified",
+   "note": "Read replicas for read-intensive workloads with asynchronous replication confirmed. Not available on the Burstable tier.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Turning reads into upserts adds write load to the primary.",
+    "c": "Removing connection pooling increases load on the primary.",
+    "d": "There is no Basic tier to move to on flexible server, and less compute would not add read capacity."
+   },
+   "references": [
+    {
+     "title": "Read replicas in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/read-replica/concepts-read-replicas"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/read-replica/concepts-read-replicas",
+     "quote": "The read replica feature helps improve the performance and scale of read-intensive workloads."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/read-replica/concepts-read-replicas",
+     "quote": "Replicas are updated **asynchronously**"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q068",
+   "status": "verified",
+   "note": "maintenance_work_mem and max_parallel_maintenance_workers speed up index creation.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "synchronous_commit affects commit durability, not index construction.",
+    "b": "Statement logging adds overhead and does not speed up builds.",
+    "c": "Less maintenance memory makes the build slower."
+   },
+   "references": [
+    {
+     "title": "Upload Data in Bulk - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/troubleshoot/how-to-bulk-load-data"
+    },
+    {
+     "title": "Resource Usage / Memory parameters - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/parameters/parameters-resource-usage-memory"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/troubleshoot/how-to-bulk-load-data",
+     "quote": "we recommend using high values in `maintenance_work_mem` (as mentioned earlier) to create indexes and add constraints."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/troubleshoot/how-to-bulk-load-data",
+     "quote": "`max_parallel_maintenance_workers`: Controls the maximum number of worker processes, which can be used in `CREATE INDEX`."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q069",
+   "status": "verified",
+   "note": "TTL-based expiry for cache-aside confirmed. The added advice to apply jitter is common practice that was not found on a Microsoft page.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "FLUSHALL before every write empties the whole cache.",
+    "c": "Process-local memory is not shared between instances and does not use Redis.",
+    "d": "PERSIST removes expiry, so stale data and memory use grow without limit."
+   },
+   "references": [
+    {
+     "title": "Cache-Aside Pattern - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    },
+    {
+     "title": "Implement data operations",
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-data-operations-azure-managed-redis/4-implement-data-operations"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+     "quote": "ensure that the expiration policy matches the pattern of access for applications that use the data"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-data-operations-azure-managed-redis/4-implement-data-operations",
+     "quote": "Setting expiration times on keys is crucial for automatic cache invalidation and memory management."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q070",
+   "status": "verified",
+   "note": "volatile-lru evicts only keys with a TTL and is the Azure Managed Redis default.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "allkeys-lru can evict session keys that have no TTL.",
+    "b": "allkeys-random can evict any key, including session state.",
+    "c": "noeviction evicts nothing and writes fail when memory is full."
+   },
+   "references": [
+    {
+     "title": "Best practices for memory management for Azure Managed Redis - Azure Managed Redis",
+     "url": "https://learn.microsoft.com/en-us/azure/redis/best-practices-memory-management"
+    },
+    {
+     "title": "Caching Guidance - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/caching"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/redis/best-practices-memory-management",
+     "quote": "means that only keys that have a TTL value set with a command like"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/caching",
+     "quote": "The default policy is `volatile-lru`, which evicts the least recently used key that has a TTL set."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q071",
+   "status": "verified",
+   "note": "Semantic caching and VECTOR_RANGE threshold queries in Azure Managed Redis confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Disabling TLS neither matches paraphrases nor is acceptable.",
+    "b": "KEYS blocks the server and matches key names, not meaning.",
+    "c": "A hash of the prompt changes completely with any rewording."
+   },
+   "references": [
+    {
+     "title": "Tutorial: Use Azure Managed Redis as a semantic cache - Azure Managed Redis",
+     "url": "https://learn.microsoft.com/en-us/azure/redis/tutorial-semantic-cache"
+    },
+    {
+     "title": "Index and query vector data",
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-storage-azure-managed-redis/2-index-query-vector-data"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-storage-azure-managed-redis/2-index-query-vector-data",
+     "quote": "Use `VECTOR_RANGE` with a distance threshold to find all vectors within that boundary"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/redis/tutorial-semantic-cache",
+     "quote": "lower values mean stricter matching"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q072",
+   "status": "verified",
+   "note": "HASH index with a doc: prefix, TAG field and HNSW FLOAT32 1536 COSINE vector confirmed through the equivalent redis-py definition; the raw command text is consistent with it.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "SET stores a string value and creates no index.",
+    "b": "A TEXT field on string keys is full-text search, not a vector index.",
+    "c": "This is SQL syntax for PostgreSQL, not a Redis command."
+   },
+   "references": [
+    {
+     "title": "Index and query vector data",
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-storage-azure-managed-redis/2-index-query-vector-data"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-storage-azure-managed-redis/2-index-query-vector-data",
+     "quote": "prefix=[\"doc:\"],          # Index keys starting with \"doc:\""
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-storage-azure-managed-redis/2-index-query-vector-data",
+     "quote": "\"DISTANCE_METRIC\": \"COSINE\" # Use COSINE for text, L2 for images"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q073",
+   "status": "verified",
+   "note": "Dialect 2 is required for vector queries. Confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "EXPIRE sets a key lifetime and is not a search parameter.",
+    "b": "NOEVICT concerns client eviction and does not change query parsing.",
+    "d": "FLUSHDB deletes all keys and is not a search parameter."
+   },
+   "references": [
+    {
+     "title": "Index and query vector data",
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-storage-azure-managed-redis/2-index-query-vector-data"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-storage-azure-managed-redis/2-index-query-vector-data",
+     "quote": "and dialect 2 (required for vector queries)"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q074",
+   "status": "verified",
+   "note": "Binary bytes for HASH vector fields and a numeric array for JSON confirmed.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Pickle and Base64 are not formats the vector index can read.",
+    "b": "A comma-separated string is not a valid vector for either index type.",
+    "d": "Redis does not call an embedding model to convert text."
+   },
+   "references": [
+    {
+     "title": "Optimize Redis data structures for vector storage",
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-storage-azure-managed-redis/4-optimize-redis-data-structure"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-storage-azure-managed-redis/4-optimize-redis-data-structure",
+     "quote": "your embedding becomes one field (stored as binary bytes)"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/implement-vector-storage-azure-managed-redis/4-optimize-redis-data-structure",
+     "quote": "When you use JSON for vector storage, your embedding is stored as a numeric array"
+    }
+   ]
+  },
+  {
+   "id": "ai-200-q075",
+   "status": "verified",
+   "note": "Port 10000, TLS and redis-entraid credential_provider confirmed. The create_from_managed_identity helper name was not found on a Microsoft page.",
+   "checkedAt": "2026-12-29",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Entra tokens expire and must be refreshed.",
+    "c": "The eviction policy has nothing to do with Entra authentication.",
+    "d": "Entra authentication requires TLS and the service port is 10000."
+   },
+   "references": [
+    {
+     "title": "Quickstart: Create a Python app with Azure Managed Redis - Azure Managed Redis",
+     "url": "https://learn.microsoft.com/en-us/azure/redis/python-get-started"
+    },
+    {
+     "title": "Use Microsoft Entra for cache authentication with Azure Managed Redis - Azure Managed Redis",
+     "url": "https://learn.microsoft.com/en-us/azure/redis/entra-for-authentication"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/redis/python-get-started",
+     "quote": "from redis_entraid.cred_provider import create_from_default_azure_credential"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/redis/python-get-started",
+     "quote": "redis_port = 10000  # Managed Redis default port"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/redis/entra-for-authentication",
+     "quote": "Microsoft Entra authentication is supported for SSL connections only."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,878 @@
+{
+ "examCode": "AI-200",
+ "groups": [
+  {
+   "id": "ai-200-scn-1",
+   "kind": "scenario",
+   "title": "Live configuration changes for a retrieval API",
+   "sections": [
+    {
+     "title": "Problem",
+     "body": "A Python FastAPI retrieval service loads its settings from Azure App Configuration by using the azure-appconfiguration-provider package. The load function runs once at startup. The service reads RAG:TopK from the returned configuration object every time it handles a request.\n\nOperators change RAG:TopK in the store while the service is running. The store also contains a key named RAG:Sentinel."
+    },
+    {
+     "title": "Goal",
+     "body": "A changed RAG:TopK value must take effect in the running service within a few minutes, without a restart or a redeployment.\n\nEach question in this set proposes a different solution. Decide whether that solution meets the goal. The service receives requests continuously."
+    }
+   ]
+  },
+  {
+   "id": "ai-200-scn-2",
+   "kind": "scenario",
+   "title": "Contoso claims processing",
+   "sections": [
+    {
+     "title": "Overview",
+     "body": "Contoso receives insurance claims through a web API. The API sends one message for each claim to an Azure Service Bus topic named claims. Each message has the application properties amount (a number) and region (a string).\n\nSeveral Python services consume from subscriptions of the topic. All services send telemetry with OpenTelemetry to one workspace-based Application Insights resource, and each service sets its own service name."
+    },
+    {
+     "title": "Requirements",
+     "body": "- The fraud service must receive only claims where amount is greater than 10000 and region is EU.\n- A worker sometimes receives a claim step before an earlier step has finished. It must set that message aside and retrieve exactly that message later.\n- Operations staff query the Log Analytics workspace to see which services have failing requests."
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "ai-200-g013",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "yes-no",
+   "stem": "Solution: Call load with refresh_on=[WatchKey(\"RAG:Sentinel\")] and refresh_interval=60. Call config.refresh() in the request handler. After changing RAG:TopK, operators also change RAG:Sentinel. Does this solution meet the goal?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Yes"
+    },
+    {
+     "id": "b",
+     "text": "No"
+    }
+   ],
+   "selectCount": null,
+   "groupId": "ai-200-scn-1",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "medium",
+   "topic": "Azure App Configuration: refresh with a watched key",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "a"
+    ]
+   },
+   "explanation": "With refresh_on set, refresh is enabled and the provider watches the listed key. The request handler triggers refresh(), and a change to the watched key reloads all configuration values, including RAG:TopK, once the refresh interval has passed.",
+   "optionNotes": {
+    "b": "All three pieces are present: a watched key, a refresh call driven by requests, and a change to the watched key."
+   },
+   "references": [
+    {
+     "title": "Python Configuration Provider - Azure App Configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Checked against the Python provider reference.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider",
+      "quote": "When a change is detected in any of the watched keys, all configuration values are refreshed."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider",
+      "quote": "When `refresh_on` is set, `refresh_enabled` defaults to `True` automatically."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g014",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "yes-no",
+   "stem": "Solution: Call load with refresh_enabled=True and refresh_interval=60. Make no other code change and never call config.refresh(). Operators change RAG:TopK. Does this solution meet the goal?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Yes"
+    },
+    {
+     "id": "b",
+     "text": "No"
+    }
+   ],
+   "selectCount": null,
+   "groupId": "ai-200-scn-1",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "hard",
+   "topic": "Azure App Configuration: activity-driven refresh",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "b"
+    ]
+   },
+   "explanation": "Refresh in the Python provider is activity driven. Enabling it and setting an interval is not enough; the application must call refresh() on the object returned by load, for example while handling each request.",
+   "optionNotes": {
+    "a": "The provider does not pull new values unless the application calls refresh()."
+   },
+   "references": [
+    {
+     "title": "Python Configuration Provider - Azure App Configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Checked against the Python provider reference.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider",
+      "quote": "To refresh settings, ensure that `refresh_enabled` is set to `True` and call the `refresh` method on the `AzureAppConfigurationProvider` instance returned by the `load` method."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider",
+      "quote": "You should include the `refresh` call where your application activity occurs."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g015",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "yes-no",
+   "stem": "Solution: Call load with refresh_on=[WatchKey(\"RAG:Sentinel\")] and call config.refresh() in the request handler. Operators change only RAG:TopK and leave RAG:Sentinel unchanged. Does this solution meet the goal?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Yes"
+    },
+    {
+     "id": "b",
+     "text": "No"
+    }
+   ],
+   "selectCount": null,
+   "groupId": "ai-200-scn-1",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "medium",
+   "topic": "Azure App Configuration: sentinel key not updated",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "b"
+    ]
+   },
+   "explanation": "When refresh_on lists watch keys, the provider monitors those keys instead of all loaded key-values. A change to RAG:TopK alone is not detected, so the running service keeps the old value until RAG:Sentinel changes.",
+   "optionNotes": {
+    "a": "The only watched key did not change, so nothing is reloaded."
+   },
+   "references": [
+    {
+     "title": "Python Configuration Provider - Azure App Configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Checked against the Python provider reference.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider",
+      "quote": "monitor specific watch keys for changes instead of monitoring all loaded key-values."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-app-configuration/reference-python-provider",
+      "quote": "When a change is detected in any of the watched keys, all configuration values are refreshed."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g016",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "single",
+   "stem": "Which subscription rule should you configure for the fraud service?",
+   "options": [
+    {
+     "id": "a",
+     "text": "A correlation filter that sets amount to 10000 and the region to EU"
+    },
+    {
+     "id": "b",
+     "text": "A SQL filter with the expression amount > 10000 AND region = 'EU'"
+    },
+    {
+     "id": "c",
+     "text": "A true filter on the subscription, with both checks in service code"
+    },
+    {
+     "id": "d",
+     "text": "A correlation filter that matches the Subject system property to EU"
+    }
+   ],
+   "selectCount": null,
+   "groupId": "ai-200-scn-2",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "easy",
+   "topic": "Azure Service Bus: subscription filter choice",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "b"
+    ]
+   },
+   "explanation": "A SQL filter evaluates a conditional expression against message properties and supports relational operators and AND. A correlation filter only tests for equality, so it cannot express amount greater than 10000.",
+   "optionNotes": {
+    "a": "A correlation filter matches equal values, so it would select only claims of exactly 10000.",
+    "c": "A true filter delivers every claim, so the fraud service would receive more than it should.",
+    "d": "Subject is a different property from region, and the amount condition is missing."
+   },
+   "references": [
+    {
+     "title": "Azure Service Bus Topic Filters Overview - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/topic-filters"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Checked against the topic filters article.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/topic-filters",
+      "quote": "relational operators, simple numeric arithmetic, and simple text pattern matching with `LIKE`."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/topic-filters",
+      "quote": "A match exists when an arriving message's value for a property is equal to the value specified in the correlation filter."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g017",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "single",
+   "stem": "What should a worker do with a claim step that arrives too early?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Abandon the message and let the next receive call return it again"
+    },
+    {
+     "id": "b",
+     "text": "Defer the message and save its sequence number to fetch it later"
+    },
+    {
+     "id": "c",
+     "text": "Dead-letter the message and save its message ID to receive it later"
+    },
+    {
+     "id": "d",
+     "text": "Complete the message and save its lock token to receive it later"
+    }
+   ],
+   "selectCount": null,
+   "groupId": "ai-200-scn-2",
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "medium",
+   "topic": "Azure Service Bus: message deferral",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "b"
+    ]
+   },
+   "explanation": "Deferral sets a message aside in the subscription. Regular receive operations no longer return it, and it can be retrieved later by its sequence number, so the worker must store that number.",
+   "optionNotes": {
+    "a": "An abandoned message is available again at once and each delivery raises the delivery count.",
+    "c": "A dead-lettered message moves to the dead-letter subqueue and cannot be received by its message ID.",
+    "d": "A completed message is removed and cannot be received again."
+   },
+   "references": [
+    {
+     "title": "Message Deferral Overview - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-deferral"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Checked against the message deferral article.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-deferral",
+      "quote": "the owner is responsible for remembering the **sequence number** when deferring the message."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-deferral",
+      "quote": "but they can no longer be received by using the regular receive operations."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g018",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "single",
+   "stem": "Which query returns the number of failed requests for each service during the last hour?",
+   "options": [
+    {
+     "id": "a",
+     "text": "AppRequests | where TimeGenerated > ago(1h) and Success == false | summarize sum(ItemCount) by AppRoleName"
+    },
+    {
+     "id": "b",
+     "text": "AppRequests | where TimeGenerated > ago(1h) and Success == false | summarize sum(ItemCount) by AppRoleInstance"
+    },
+    {
+     "id": "c",
+     "text": "AppDependencies | where TimeGenerated > ago(1h) and Success == false | summarize sum(ItemCount) by AppRoleName"
+    },
+    {
+     "id": "d",
+     "text": "AppTraces | where TimeGenerated > ago(1h) and SeverityLevel >= 3 | summarize sum(ItemCount) by AppRoleName"
+    }
+   ],
+   "selectCount": null,
+   "groupId": "ai-200-scn-2",
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "medium",
+   "topic": "KQL: failed requests by service in the workspace",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "a"
+    ]
+   },
+   "explanation": "In a Log Analytics workspace, incoming requests are in AppRequests, failures have Success equal to false, and AppRoleName holds the cloud role name that identifies each service. Summing ItemCount counts correctly even when telemetry is sampled, because one record can represent several requests.",
+   "optionNotes": {
+    "b": "AppRoleInstance identifies individual instances, so one service is split across several rows.",
+    "c": "AppDependencies holds outgoing calls made by a service, not the requests it received.",
+    "d": "AppTraces holds log records, so this counts error messages rather than failed requests."
+   },
+   "references": [
+    {
+     "title": "Example log table queries for AppRequests - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/queries/apprequests"
+    },
+    {
+     "title": "Application Insights telemetry data model - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Checked against the AppRequests sample queries and the data model mapping.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/queries/apprequests",
+      "quote": "| where TimeGenerated > ago(1h) and Success == false"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete",
+      "quote": "| `cloud_RoleName` | `AppRoleName` | The name of the role of which the application is a part."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete",
+      "quote": "| Request | `requests` | `AppRequests` |"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete",
+      "quote": "| `itemCount` | `ItemCount` | The number of occurrences or counts associated with a single telemetry event. |"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g019",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "matching",
+   "stem": "Match each requirement of a Python function app to the trigger or binding that meets it.",
+   "options": [
+    {
+     "id": "a",
+     "text": "Timer trigger"
+    },
+    {
+     "id": "b",
+     "text": "Azure Cosmos DB trigger"
+    },
+    {
+     "id": "c",
+     "text": "Azure Cosmos DB input binding"
+    },
+    {
+     "id": "d",
+     "text": "Service Bus trigger"
+    },
+    {
+     "id": "e",
+     "text": "Service Bus output binding"
+    },
+    {
+     "id": "f",
+     "text": "Azure Cosmos DB output binding"
+    }
+   ],
+   "prompts": [
+    {
+     "id": "p1",
+     "text": "Start a clean-up job at 02:00 every night"
+    },
+    {
+     "id": "p2",
+     "text": "Start processing when items are added to or updated in a Cosmos DB container"
+    },
+    {
+     "id": "p3",
+     "text": "Hand an HTTP-triggered function a stored item whose ID is in the request"
+    },
+    {
+     "id": "p4",
+     "text": "Send a queue message from a function without creating a client in code"
+    }
+   ],
+   "selectCount": null,
+   "groupId": null,
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "easy",
+   "topic": "Azure Functions: triggers and bindings",
+   "key": {
+    "type": "matching",
+    "pairs": {
+     "p1": "a",
+     "p2": "b",
+     "p3": "c",
+     "p4": "e"
+    }
+   },
+   "explanation": "A timer trigger runs on a schedule. The Azure Cosmos DB trigger reads the change feed, so it reacts to new and updated items. An input binding passes data into a function that another event started. An output binding writes data out, here a message to Service Bus.",
+   "optionNotes": {
+    "d": "A Service Bus trigger starts a function when a message arrives; no requirement here asks for that.",
+    "f": "An Azure Cosmos DB output binding writes items, and no requirement writes to Cosmos DB."
+   },
+   "references": [
+    {
+     "title": "Triggers and Bindings in Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Checked against the triggers and bindings article.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings",
+      "quote": "Bindings either pass data into your function (an *input binding*) or enable you to write data out from your function (an *output binding*)"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings",
+      "quote": "The Azure Cosmos DB trigger uses the [Azure Cosmos DB change feed](/en-us/azure/cosmos-db/change-feed)"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings",
+      "quote": "| [Service Bus](functions-bindings-service-bus) | ✔ |  | ✔ |"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-triggers-bindings",
+      "quote": "| [Timer](functions-bindings-timer) | ✔ |  |  |"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g020",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "matching",
+   "stem": "A Python service exports telemetry to Application Insights with OpenTelemetry. Match each item to the Application Insights table that stores it.",
+   "options": [
+    {
+     "id": "a",
+     "text": "requests"
+    },
+    {
+     "id": "b",
+     "text": "dependencies"
+    },
+    {
+     "id": "c",
+     "text": "traces"
+    },
+    {
+     "id": "d",
+     "text": "customMetrics"
+    },
+    {
+     "id": "e",
+     "text": "exceptions"
+    }
+   ],
+   "prompts": [
+    {
+     "id": "p1",
+     "text": "A query that the service sends to Azure Database for PostgreSQL"
+    },
+    {
+     "id": "p2",
+     "text": "An HTTP call that the service receives from a client"
+    },
+    {
+     "id": "p3",
+     "text": "A message written with the Python logging module"
+    },
+    {
+     "id": "p4",
+     "text": "A value added to a counter created by an OpenTelemetry meter"
+    }
+   ],
+   "selectCount": null,
+   "groupId": null,
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "easy",
+   "topic": "Application Insights: telemetry tables",
+   "key": {
+    "type": "matching",
+    "pairs": {
+     "p1": "b",
+     "p2": "a",
+     "p3": "c",
+     "p4": "d"
+    }
+   },
+   "explanation": "Outgoing calls such as database queries are dependencies, incoming calls are requests, log records are stored in traces, and custom metric instruments are stored in customMetrics.",
+   "optionNotes": {
+    "e": "The exceptions table holds error details, and none of these items is an exception."
+   },
+   "references": [
+    {
+     "title": "Application Insights telemetry data model - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Checked against the telemetry data model.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete",
+      "quote": "Tracks calls from your application to an external service or storage, such as a REST API or SQL database"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete",
+      "quote": "Application Insights stores application log records in the `traces` table for legacy reasons."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete",
+      "quote": "| Metric | `performanceCounters``customMetrics` |"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/data-model-complete",
+      "quote": "| Request | `requests` | `AppRequests` |"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g021",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "ordering",
+   "stem": "A Durable Functions app exposes a long-running report job through the asynchronous HTTP API pattern. Arrange the four actions that occur, in order, from first to last. One of the listed actions is not part of the pattern.",
+   "options": [
+    {
+     "id": "a",
+     "text": "The client polls the status URL until it receives the completed output"
+    },
+    {
+     "id": "b",
+     "text": "The HTTP starter function schedules a new orchestration instance"
+    },
+    {
+     "id": "c",
+     "text": "The client holds the first connection open until the report is returned"
+    },
+    {
+     "id": "d",
+     "text": "The client sends a request to the HTTP starter function"
+    },
+    {
+     "id": "e",
+     "text": "The starter returns HTTP 202 with a status query URL"
+    }
+   ],
+   "selectCount": 4,
+   "groupId": null,
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o2",
+   "difficulty": "medium",
+   "topic": "Durable Functions: asynchronous HTTP API",
+   "key": {
+    "type": "ordering",
+    "order": [
+     "d",
+     "b",
+     "e",
+     "a"
+    ]
+   },
+   "explanation": "The client calls the HTTP-triggered starter, which starts an orchestration and immediately returns 202 Accepted with a status URL. The client then polls that URL until the orchestration reports completion.",
+   "optionNotes": {
+    "c": "The pattern avoids holding the connection open, because HTTP responses are time limited."
+   },
+   "references": [
+    {
+     "title": "HTTP Features in Durable Functions - Azure Functions",
+     "url": "https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-http-features"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Checked against the Durable Functions HTTP features article.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-http-features",
+      "quote": "1. The client issues an HTTP request to start a long-running process like an orchestrator function."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-http-features",
+      "quote": "2. The target HTTP trigger returns an HTTP 202 response with a Location header that has the value \"statusQueryGetUri\"."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-http-features",
+      "quote": "3. The client polls the URL in the Location header."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g022",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "ordering",
+   "stem": "A database password is stored in Azure Key Vault with an expiration date and is rotated by an Azure Function. Applications read it through versionless secret references. Arrange the events of one rotation from first to last.",
+   "options": [
+    {
+     "id": "a",
+     "text": "The function creates a new secret version and updates the database password"
+    },
+    {
+     "id": "b",
+     "text": "Applications that use the versionless reference pick up the new version"
+    },
+    {
+     "id": "c",
+     "text": "Key Vault publishes a near-expiry event to Azure Event Grid"
+    },
+    {
+     "id": "d",
+     "text": "Event Grid calls the rotation function that subscribes to the event"
+    }
+   ],
+   "selectCount": 4,
+   "groupId": null,
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o1",
+   "difficulty": "medium",
+   "topic": "Azure Key Vault: event-driven secret rotation",
+   "key": {
+    "type": "ordering",
+    "order": [
+     "c",
+     "d",
+     "a",
+     "b"
+    ]
+   },
+   "explanation": "Before the secret expires, Key Vault publishes a near-expiry event. Event Grid delivers it to the subscribed function, which creates the new secret version and changes the database password. References without a version then resolve to the latest version, which App Service does within 24 hours.",
+   "optionNotes": {},
+   "references": [
+    {
+     "title": "Rotation tutorial for resources with one set of authentication credentials stored in Azure Key Vault",
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/secrets/tutorial-rotation"
+    },
+    {
+     "title": "Use Key Vault References as App Settings - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Checked against the rotation tutorial and the Key Vault reference article.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/key-vault/secrets/tutorial-rotation",
+      "quote": "1. Thirty days before the expiration date of a secret, Key Vault publishes the \"near expiry\" event to Event Grid."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/key-vault/secrets/tutorial-rotation",
+      "quote": "2. Event Grid checks the event subscriptions and uses HTTP POST to call the function app endpoint subscribed to the event."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references",
+      "quote": "When newer versions become available, such as with rotation, the app is automatically updated and begins using the latest version within 24 hours."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g023",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "true-false",
+   "stem": "A message in an Azure Service Bus dead-letter queue is removed automatically when its time-to-live expires.",
+   "options": [
+    {
+     "id": "a",
+     "text": "True"
+    },
+    {
+     "id": "b",
+     "text": "False"
+    }
+   ],
+   "selectCount": null,
+   "groupId": null,
+   "domainId": "ai-200-d3",
+   "objectiveId": "ai-200-d3-o1",
+   "difficulty": "medium",
+   "topic": "Azure Service Bus: dead-letter queue lifetime",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "b"
+    ]
+   },
+   "explanation": "Time-to-live is not applied in the dead-letter queue and there is no automatic cleanup. Messages stay there until a receiver retrieves and completes them.",
+   "optionNotes": {
+    "a": "The dead-letter queue does not observe time-to-live."
+   },
+   "references": [
+    {
+     "title": "Service Bus Dead-Letter Queues - Azure Service Bus",
+     "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Checked against the dead-letter queue article.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues",
+      "quote": "In addition, time-to-live isn't observed, and you can't dead-letter a message from a DLQ."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues",
+      "quote": "There's no automatic cleanup of the DLQ. Messages remain in the DLQ until you explicitly retrieve them from the DLQ and complete the dead-letter message."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g024",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "true-false",
+   "stem": "With the Azure Monitor exporter, lowering the trace sampling ratio does not cause values recorded by OpenTelemetry metric instruments to be sampled.",
+   "options": [
+    {
+     "id": "a",
+     "text": "True"
+    },
+    {
+     "id": "b",
+     "text": "False"
+    }
+   ],
+   "selectCount": null,
+   "groupId": null,
+   "domainId": "ai-200-d4",
+   "objectiveId": "ai-200-d4-o2",
+   "difficulty": "easy",
+   "topic": "OpenTelemetry: metrics and sampling",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "a"
+    ]
+   },
+   "explanation": "Sampling applies to traces and, optionally, the logs tied to them. Metrics are not sampled, which makes them suitable for alerting even when only a fraction of traces is kept.",
+   "optionNotes": {
+    "b": "Metric instruments are aggregated independently of trace sampling."
+   },
+   "references": [
+    {
+     "title": "Configure OpenTelemetry in Application Insights - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-configuration"
+    },
+    {
+     "title": "Sampling in Azure Application Insights with OpenTelemetry - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-sampling"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Checked against the sampling guidance.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-configuration",
+      "quote": "- **Metrics** are never sampled."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-sampling",
+      "quote": "Use them to reliably [alert](../alerts/alerts-overview) on key signals for your services and dependencies."
+     }
+    ]
+   }
+  }
+ ]
+}

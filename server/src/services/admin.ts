@@ -1,0 +1,116 @@
+/** Question bank review and bundle import. */
+import type {
+  AdminQuestionRow,
+  AdminSummary,
+  BankQuestion,
+  ImportReport,
+  Page,
+  QuestionGroup,
+  ValidationStatus,
+} from '../../../shared/contract.js';
+import { emptyRegistry, readBundle } from '../content/bundle.js';
+import { canonical, fingerprint } from '../content/integrity.js';
+import type { LoadedGroup } from '../content/model.js';
+import { transaction } from '../db/database.js';
+import { AppError, notFound } from '../errors.js';
+import type { QuestionFilter } from '../repo/bank.js';
+import type { Services } from './context.js';
+
+export class AdminService {
+  constructor(private readonly services: Services) {}
+
+  summary(): AdminSummary[] {
+    return this.services.bank.summary();
+  }
+
+  list(filter: QuestionFilter): Page<AdminQuestionRow> {
+    return this.services.bank.list(filter);
+  }
+
+  detail(id: string): { question: BankQuestion; group: QuestionGroup | null } {
+    const stored = this.services.bank.find(id);
+    if (!stored) throw notFound('Question');
+    const { groupId } = stored.question;
+    return { question: stored.question, group: groupId === null ? null : (this.services.bank.findGroup(groupId)?.group ?? null) };
+  }
+
+  review(id: string, status: ValidationStatus, note: string): BankQuestion {
+    const stored = this.services.bank.find(id);
+    if (!stored) throw notFound('Question');
+    if (stored.hasProblems && (status === 'verified' || status === 'corrected')) {
+      throw new AppError(
+        422,
+        'INVALID_QUESTION',
+        `This question cannot be approved until its content is fixed. ${stored.question.validation.note}`,
+      );
+    }
+    this.services.bank.addReview(id, status, note, this.services.clock().toISOString());
+    return this.services.bank.find(id)!.question;
+  }
+
+  /** Validates the whole bundle first; nothing is written when there is any error. */
+  import(raw: unknown, dryRun: boolean): ImportReport {
+    const { bank, certifications } = this.services;
+    const existingGroups = bank.groups();
+    const bundle = readBundle(raw, 'bundle', { certifications, groups: existingGroups }, emptyRegistry());
+    const report: ImportReport = { ok: false, added: 0, updated: 0, unchanged: 0, errors: [] };
+    const fail = (path: string, message: string) => void report.errors.push({ path, message });
+
+    for (const issue of bundle.issues) {
+      if (issue.level === 'error') fail(issue.id ?? '(bundle)', issue.message.replace(/^loaded as unreviewed: /, ''));
+    }
+
+    const groups: LoadedGroup[] = [];
+    for (const loaded of bundle.groups) {
+      const current = bank.findGroup(loaded.group.id);
+      if (current && canonical(current.group) === canonical(loaded.group) && current.examCode === loaded.examCode) continue;
+      if (current && current.examCode !== loaded.examCode) fail(loaded.group.id, `group id is already used by ${current.examCode}`);
+      else if (current?.managedBy === 'content') fail(loaded.group.id, 'this group comes from a content file; edit the file instead');
+      else {
+        if (current) report.updated += 1;
+        groups.push(loaded);
+      }
+    }
+
+    // Definitions as stored, without admin decisions, for comparison and duplicate detection.
+    const definitions = new Map<string, BankQuestion>();
+    for (const code of new Set(bundle.questions.map((q) => q.question.examCode))) {
+      for (const question of bank.allQuestions(code)) definitions.set(question.id, question);
+    }
+
+    const writes: BankQuestion[] = [];
+    for (const { question, problems } of bundle.questions) {
+      if (problems.length > 0) continue;
+      const current = bank.find(question.id);
+      if (current && canonical(definitions.get(question.id)) === canonical(question)) report.unchanged += 1;
+      else if (current?.managedBy === 'content') fail(question.id, 'this question comes from a content file; edit the file instead');
+      else {
+        if (current) report.updated += 1;
+        else report.added += 1;
+        writes.push(question);
+      }
+    }
+
+    // Duplicates are judged on the bank as it would be afterwards, so an update cannot turn into a copy.
+    for (const question of writes) definitions.set(question.id, question);
+    const prints = new Map<string, string[]>();
+    for (const question of definitions.values()) {
+      const print = fingerprint(question);
+      prints.set(print, [...(prints.get(print) ?? []), question.id]);
+    }
+    for (const question of writes) {
+      const twin = prints.get(fingerprint(question))!.find((id) => id !== question.id);
+      if (twin) fail(question.id, `duplicate of ${twin}`);
+    }
+
+    report.ok = report.errors.length === 0;
+    if (!report.ok) return { ...report, added: 0, updated: 0, unchanged: 0 };
+    if (!dryRun) {
+      transaction(this.services.db, () => {
+        for (const group of groups) bank.saveAdminGroup(group);
+        for (const question of writes) bank.saveAdminQuestion(question);
+      });
+    }
+    return report;
+  }
+}

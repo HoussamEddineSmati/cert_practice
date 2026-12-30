@@ -1,0 +1,920 @@
+{
+ "examCode": "AI-200",
+ "groups": [
+  {
+   "id": "ai-200-case-1",
+   "kind": "case-study",
+   "title": "Fernway Freight: shipment document assistant",
+   "sections": [
+    {
+     "title": "Overview",
+     "body": "Fernway Freight is a fictional logistics company. It is building an assistant that reads shipment documents, answers customer quote requests and reports on processed shipments. The company has teams and customers in the East US and West Europe regions."
+    },
+    {
+     "title": "Existing environment",
+     "body": "- Container images are stored in a single Azure Container Registry in East US that uses the Standard service tier.\n- quote-api is a container app that receives HTTPS requests from the customer portal.\n- extractor is a container image that reads one shipment document and writes the extracted fields to Azure Cosmos DB for NoSQL.\n- Each new shipment document produces one message on an Azure Service Bus queue.\n- reporting-svc is a container app that builds summaries from the items in Azure Cosmos DB.\n- Chat session items are stored in a separate Azure Cosmos DB container."
+    },
+    {
+     "title": "Business requirements",
+     "body": "- The first customer request of the day must be answered without waiting for a replica to start.\n- Processing one document can take up to 20 minutes, and each document needs its own replica.\n- No extractor compute may run while the queue is empty.\n- Chat session items must be deleted automatically 30 days after they were last modified.\n- Chat session items that the legal team has flagged must never be deleted automatically."
+    },
+    {
+     "title": "Technical requirements",
+     "body": "- Images must be replicated to East US and West Europe and pulled through one registry login server.\n- No custom code or scheduled task may be written to delete expired chat session items.\n- The extractor process must exit when its document is finished."
+    },
+    {
+     "title": "Identity and security requirements",
+     "body": "- All data access to Azure Cosmos DB must use Microsoft Entra ID. Account keys must not work.\n- Every service uses its own managed identity and receives only the data permissions it needs.\n- reporting-svc reads and queries items. It never creates, changes or deletes them."
+    },
+    {
+     "title": "Networking and infrastructure",
+     "body": "- The container registry must be reachable only over private IP addresses from the company virtual networks.\n- Public network access to the registry must be turned off.\n- The container apps run in Azure Container Apps environments that are connected to those virtual networks."
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "ai-200-g001",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "multiple",
+   "stem": "Which two changes to the container registry are required to meet the requirements?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Upgrade the registry to the Premium service tier"
+    },
+    {
+     "id": "b",
+     "text": "Add private endpoints and disable public network access"
+    },
+    {
+     "id": "c",
+     "text": "Keep the Standard tier and add an IP allow list for the services"
+    },
+    {
+     "id": "d",
+     "text": "Enable the admin user and share its password with each service"
+    },
+    {
+     "id": "e",
+     "text": "Create a separate Standard tier registry in West Europe"
+    }
+   ],
+   "selectCount": 2,
+   "groupId": "ai-200-case-1",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o1",
+   "difficulty": "medium",
+   "topic": "Azure Container Registry: geo-replication and private access",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "a",
+     "b"
+    ]
+   },
+   "explanation": "Geo-replication and private endpoints are both Premium features, so the Standard registry must be upgraded. Private access then requires private endpoints with public network access disabled.",
+   "optionNotes": {
+    "c": "Standard registries do not offer IP rules, and an allow list would still use public addresses.",
+    "d": "The admin user is a shared credential and changes neither replication nor network exposure.",
+    "e": "A second registry has its own login server and Standard offers no private endpoints."
+   },
+   "references": [
+    {
+     "title": "Geo-replication in Azure Container Registry - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-geo-replication"
+    },
+    {
+     "title": "Set Up Private Endpoint with Private Link for ACR - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-link"
+    },
+    {
+     "title": "Azure Container Registry SKU Features and Limits - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-skus"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Premium requirement for geo-replication and private endpoints checked against the registry SKU and feature pages.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-geo-replication",
+      "quote": "Geo-replication requires the [Premium SKU](container-registry-skus)."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-link",
+      "quote": "This feature is available in the **Premium**[container registry service tier (SKU)](container-registry-skus), with a maximum of 200 private endpoints."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-skus",
+      "quote": "| Private link with private endpoints | N/A | N/A |"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g002",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "single",
+   "stem": "Which Azure Container Apps resource should run the extractor image?",
+   "options": [
+    {
+     "id": "a",
+     "text": "An event-driven job that uses an Azure Service Bus scale rule"
+    },
+    {
+     "id": "b",
+     "text": "A scheduled job that checks the Service Bus queue every minute"
+    },
+    {
+     "id": "c",
+     "text": "A container app with ingress and an HTTP concurrency scale rule"
+    },
+    {
+     "id": "d",
+     "text": "A manual job that an operator starts for the queued documents"
+    }
+   ],
+   "selectCount": null,
+   "groupId": "ai-200-case-1",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "topic": "Azure Container Apps: event-driven jobs",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "a"
+    ]
+   },
+   "explanation": "An event-driven job starts executions when the scale rule sees messages, gives each document its own execution, lets the process exit when it finishes and runs nothing while the queue is empty.",
+   "optionNotes": {
+    "b": "A scheduled job starts every minute even when the queue is empty, which uses compute with no work to do.",
+    "c": "An HTTP rule reacts to web requests, not to queue messages, and an app is not meant to exit after one item.",
+    "d": "A manual start does not react to new messages automatically."
+   },
+   "references": [
+    {
+     "title": "Jobs in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/jobs"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Event-driven job behaviour and when to prefer jobs over apps checked on the Container Apps jobs page.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/jobs",
+      "quote": "Use jobs when each event requires a new instance of the container with dedicated resources or needs to run for a long time."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/jobs",
+      "quote": "trigger event-driven jobs. Examples of event-driven jobs include:"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g003",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "yes-no",
+   "stem": "You configure quote-api with an HTTP scale rule of 50 concurrent requests, a minimum of 0 replicas and a maximum of 10 replicas. Does this solution meet the business requirement for the first customer request of the day?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Yes"
+    },
+    {
+     "id": "b",
+     "text": "No"
+    }
+   ],
+   "selectCount": null,
+   "groupId": "ai-200-case-1",
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "easy",
+   "topic": "Azure Container Apps: minimum replicas",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "b"
+    ]
+   },
+   "explanation": "With a minimum of 0, the app can scale to zero when idle, so the first request has to wait for a replica to start. The minimum number of replicas must be 1 or higher.",
+   "optionNotes": {
+    "a": "The HTTP rule adds replicas under load but a minimum of 0 still lets the app have no running instance."
+   },
+   "references": [
+    {
+     "title": "Scaling in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Minimum replica guidance checked on the Container Apps scaling page.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app",
+      "quote": "If you want to ensure that an instance of your revision is always running, set the minimum number of replicas to 1 or higher."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g004",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "single",
+   "stem": "Which time to live (TTL) configuration should you use for chat session items?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Container default of 2592000 seconds, and ttl of -1 on flagged items"
+    },
+    {
+     "id": "b",
+     "text": "Container default of -1, and ttl of 2592000 seconds on flagged items"
+    },
+    {
+     "id": "c",
+     "text": "No container default TTL, and ttl of 2592000 seconds on unflagged items"
+    },
+    {
+     "id": "d",
+     "text": "Container default of 2592000 seconds, and no ttl on flagged items"
+    }
+   ],
+   "selectCount": null,
+   "groupId": "ai-200-case-1",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "hard",
+   "topic": "Azure Cosmos DB: time to live",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "a"
+    ]
+   },
+   "explanation": "A container default of 2592000 seconds (30 days) expires items 30 days after their last modification. A per-item ttl of -1 overrides the default so that flagged items never expire.",
+   "optionNotes": {
+    "b": "This expires the flagged items after 30 days and keeps all the others.",
+    "c": "Without a default TTL on the container, TTL is disabled and item ttl values have no effect.",
+    "d": "A flagged item without its own ttl inherits the container default and is deleted."
+   },
+   "references": [
+    {
+     "title": "Expire Data With Time to Live - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/time-to-live"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Container default TTL, per-item override of -1 and behaviour without a container default checked on the TTL page.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/time-to-live",
+      "quote": "is interpreted as a delta from the time that an item was last modified."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/time-to-live",
+      "quote": "If there are items in the same container that have their own time to live, set to -1 (indicating they don't expire)."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/time-to-live",
+      "quote": "| ttl = 2000 | TTL is disabled. The item never expires. |"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g005",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "multiple",
+   "stem": "Which two actions should you take so that reporting-svc meets the identity and security requirements?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Assign its identity the Cosmos DB Built-in Data Reader role"
+    },
+    {
+     "id": "b",
+     "text": "Set disableLocalAuth to true on the Cosmos DB account"
+    },
+    {
+     "id": "c",
+     "text": "Assign its identity the Cosmos DB Account Reader Role"
+    },
+    {
+     "id": "d",
+     "text": "Assign its identity the Cosmos DB Built-in Data Contributor role"
+    },
+    {
+     "id": "e",
+     "text": "Give it a read-only account key that is stored in Key Vault"
+    }
+   ],
+   "selectCount": 2,
+   "groupId": "ai-200-case-1",
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "topic": "Azure Cosmos DB: data-plane access control",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "a",
+     "b"
+    ]
+   },
+   "explanation": "The Built-in Data Reader data-plane role allows reading items, running queries and reading the change feed without write access. Setting disableLocalAuth to true stops key-based authentication so that Microsoft Entra ID is required.",
+   "optionNotes": {
+    "c": "Account Reader is a control-plane role and does not let the identity read items.",
+    "d": "Data Contributor can create, change and delete items, which is more than the service needs.",
+    "e": "Account keys must not work, so a stored key breaks the requirement."
+   },
+   "references": [
+    {
+     "title": "Data plane security reference - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/reference-data-plane-security"
+    },
+    {
+     "title": "Connect using role-based access control and Microsoft Entra ID - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/security/how-to-grant-data-plane-role-based-access"
+    },
+    {
+     "title": "Azure built-in roles for Databases - Azure RBAC",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/databases"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Data Reader actions and disabling key-based authentication checked on the Cosmos DB security pages.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/reference-data-plane-security",
+      "quote": "`Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/executeQuery`"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/security/how-to-grant-data-plane-role-based-access",
+      "quote": "Disable key-based authentication to your existing account so that applications are required to use Microsoft Entra ID authentication."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/databases",
+      "quote": "Can read Azure Cosmos DB account data."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g006",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "matching",
+   "stem": "You are exposing workloads on an Azure Kubernetes Service (AKS) cluster. Match each need with the Kubernetes Service type that meets it.",
+   "options": [
+    {
+     "id": "a",
+     "text": "ClusterIP"
+    },
+    {
+     "id": "b",
+     "text": "NodePort"
+    },
+    {
+     "id": "c",
+     "text": "LoadBalancer"
+    },
+    {
+     "id": "d",
+     "text": "ExternalName"
+    }
+   ],
+   "prompts": [
+    {
+     "id": "p1",
+     "text": "Reach a set of pods from inside the cluster only"
+    },
+    {
+     "id": "p2",
+     "text": "Reach an application directly on a node IP address and port"
+    },
+    {
+     "id": "p3",
+     "text": "Publish an application through an Azure load balancer with an external IP"
+    },
+    {
+     "id": "p4",
+     "text": "Create a specific DNS entry that makes an application easier to reach"
+    }
+   ],
+   "selectCount": null,
+   "groupId": null,
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "easy",
+   "topic": "AKS: Service types",
+   "key": {
+    "type": "matching",
+    "pairs": {
+     "p1": "a",
+     "p2": "b",
+     "p3": "c",
+     "p4": "d"
+    }
+   },
+   "explanation": "ClusterIP gives an internal-only address, NodePort opens a port on the nodes, LoadBalancer creates an Azure load balancer with an external IP address, and ExternalName creates a DNS entry for easier application access.",
+   "optionNotes": {},
+   "references": [
+    {
+     "title": "Concepts - Services in Azure Kubernetes Services (AKS) - Azure Kubernetes Service",
+     "url": "https://learn.microsoft.com/en-us/azure/aks/concepts-network-services"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Service type behaviour checked on the AKS network services page. ExternalName is described there only as creating a DNS entry.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/aks/concepts-network-services",
+      "quote": "`ClusterIP` creates an internal IP address for use within the AKS cluster."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/aks/concepts-network-services",
+      "quote": "`NodePort` creates a port mapping on the underlying node that allows the application to be accessed directly with the node IP address and port."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/aks/concepts-network-services",
+      "quote": "`LoadBalancer` creates an Azure load balancer resource, configures an external IP address"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g007",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "matching",
+   "stem": "You are designing the indexing policy of Azure Cosmos DB for NoSQL containers. Match each query requirement with the index type that fits it best.",
+   "options": [
+    {
+     "id": "a",
+     "text": "flat vector index"
+    },
+    {
+     "id": "b",
+     "text": "quantizedFlat vector index"
+    },
+    {
+     "id": "c",
+     "text": "diskANN vector index"
+    },
+    {
+     "id": "d",
+     "text": "Composite index"
+    }
+   ],
+   "prompts": [
+    {
+     "id": "p1",
+     "text": "Exact nearest neighbor results with 100% recall over 384-dimensional vectors"
+    },
+    {
+     "id": "p2",
+     "text": "Brute-force search over compressed 1,536-dimensional vectors, about 20,000 per query"
+    },
+    {
+     "id": "p3",
+     "text": "Approximate search over millions of 1,536-dimensional vectors at low RU cost"
+    },
+    {
+     "id": "p4",
+     "text": "A query that uses ORDER BY on two item properties"
+    }
+   ],
+   "selectCount": null,
+   "groupId": null,
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o1",
+   "difficulty": "medium",
+   "topic": "Azure Cosmos DB: index types",
+   "key": {
+    "type": "matching",
+    "pairs": {
+     "p1": "a",
+     "p2": "b",
+     "p3": "c",
+     "p4": "d"
+    }
+   },
+   "explanation": "flat gives exact brute-force results for up to 505 dimensions. quantizedFlat is a brute-force search over compressed vectors for smaller scopes. diskANN is an approximate index that performs best for large vector counts. A composite index is required for ORDER BY on two or more properties.",
+   "optionNotes": {},
+   "references": [
+    {
+     "title": "Integrated Vector Store - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search"
+    },
+    {
+     "title": "Indexing policies - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/index-policy"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Vector index limits and composite index requirement checked on the vector search and indexing policy pages.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search",
+      "quote": "there's a limitation of `505` dimensions for vectors on a flat index"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search",
+      "quote": "Vector searches with `quantizedFlat` index are also brute-force searches"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/vector-search",
+      "quote": "In general, DiskANN is the most performant of all index types if your search query is scoped to more than 50,000 vectors."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/index-policy",
+      "quote": "Queries that have an `ORDER BY` clause with two or more properties require a composite index."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g008",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "ordering",
+   "stem": "A container app runs in single revision mode. You must release a new image with a blue-green deployment so that no production traffic reaches it before it is tested. Arrange the actions in the correct order.",
+   "options": [
+    {
+     "id": "a",
+     "text": "Set the revision mode of the container app to multiple"
+    },
+    {
+     "id": "b",
+     "text": "Fix 100% of the traffic on the current revision by name"
+    },
+    {
+     "id": "c",
+     "text": "Deploy the new image as a second revision"
+    },
+    {
+     "id": "d",
+     "text": "Label the new revision and test it through the label URL"
+    },
+    {
+     "id": "e",
+     "text": "Move 100% of the traffic to the new revision"
+    }
+   ],
+   "selectCount": 5,
+   "groupId": null,
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "topic": "Azure Container Apps: blue-green deployment",
+   "key": {
+    "type": "ordering",
+    "order": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e"
+    ]
+   },
+   "explanation": "Multiple revision mode is needed to keep both revisions active. Traffic is fixed on the current revision before the update so the new one receives none, the new revision is then deployed, labeled and tested, and traffic moves only after the tests pass.",
+   "optionNotes": {},
+   "references": [
+    {
+     "title": "Blue-Green Deployment in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/blue-green-deployment"
+    },
+    {
+     "title": "Traffic splitting in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/traffic-splitting"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Sequence follows the documented blue-green procedure for Container Apps.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/blue-green-deployment",
+      "quote": "To enable traffic splitting, set the `configuration.activeRevisionsMode` property to `multiple`."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/blue-green-deployment",
+      "quote": "# Fix 100% of traffic to the revision"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/blue-green-deployment",
+      "quote": "It doesn't receive any production traffic initially but is accessible through a labeled fully qualified domain name"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/blue-green-deployment",
+      "quote": "After you test and verify the new revision, you can point production traffic to the new revision."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g009",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "ordering",
+   "stem": "You are adding vector search to an Azure Database for PostgreSQL flexible server that has not used pgvector before. Existing embeddings must be searched with an IVFFlat index. Arrange the actions in the correct order.",
+   "options": [
+    {
+     "id": "a",
+     "text": "Add the vector extension to the server allow list"
+    },
+    {
+     "id": "b",
+     "text": "Run CREATE EXTENSION vector in the target database"
+    },
+    {
+     "id": "c",
+     "text": "Create the table with a vector(1536) column"
+    },
+    {
+     "id": "d",
+     "text": "Load the existing documents and their embeddings"
+    },
+    {
+     "id": "e",
+     "text": "Create the IVFFlat index on the embedding column"
+    }
+   ],
+   "selectCount": 5,
+   "groupId": null,
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o2",
+   "difficulty": "medium",
+   "topic": "PostgreSQL: pgvector with an IVFFlat index",
+   "key": {
+    "type": "ordering",
+    "order": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e"
+    ]
+   },
+   "explanation": "The extension must be allow-listed before it can be created, and it must exist before a vector column can be declared. IVFFlat learns its lists from the data, so the index is built after the rows are loaded.",
+   "optionNotes": {},
+   "references": [
+    {
+     "title": "Allow Extensions in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-allow-extensions"
+    },
+    {
+     "title": "Vector Search in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgvector"
+    },
+    {
+     "title": "Choose and configure vector indexes",
+     "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/3-choose-configure-vector-indexes"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Allow list, CREATE EXTENSION and IVFFlat training data requirement checked on Microsoft pages.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-allow-extensions",
+      "quote": "Before creating extensions for an Azure Database for PostgreSQL flexible server, add them to the allow list."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgvector",
+      "quote": "Then, install the extension by connecting to your target database and running the [CREATE EXTENSION]"
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/training/modules/optimize-vector-search-azure-database-postgresql/3-choose-configure-vector-indexes",
+      "quote": "they require training data (indexes built on small samples perform poorly)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g010",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "ordering",
+   "stem": "An application uses Azure Managed Redis with the cache-aside pattern. An item that is not yet cached is requested, and later the same item is updated. Arrange the operations in the order they occur.",
+   "options": [
+    {
+     "id": "a",
+     "text": "Read the cache for the item key and get a miss"
+    },
+    {
+     "id": "b",
+     "text": "Retrieve the item from the data store"
+    },
+    {
+     "id": "c",
+     "text": "Add the item to the cache with an expiration time"
+    },
+    {
+     "id": "d",
+     "text": "Write the updated item to the data store"
+    },
+    {
+     "id": "e",
+     "text": "Invalidate the cached copy of the item"
+    }
+   ],
+   "selectCount": 5,
+   "groupId": null,
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "medium",
+   "topic": "Azure Managed Redis: cache-aside pattern",
+   "key": {
+    "type": "ordering",
+    "order": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e"
+    ]
+   },
+   "explanation": "On a read, the application checks the cache, loads the item from the data store after a miss and adds it to the cache. On an update, it writes to the data store first and then invalidates the cached item, so a later read reloads current data.",
+   "optionNotes": {},
+   "references": [
+    {
+     "title": "Cache-Aside Pattern - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Read and update sequence checked on the Cache-Aside pattern page.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+      "quote": "1. The application determines whether an item currently resides in the cache by attempting to read from the cache."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+      "quote": "3. The application adds the item to the cache and then returns it to the caller."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+      "quote": "it writes the change to the data store and then invalidates the corresponding item in the cache."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g011",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "true-false",
+   "stem": "A container app secret references an Azure Key Vault secret by a URI that has no version, and an environment variable uses that secret. True or false: after the secret is rotated in Key Vault, the app picks up the new value within 30 minutes and restarts active revisions that use it in an environment variable, without a new deployment.",
+   "options": [
+    {
+     "id": "a",
+     "text": "True"
+    },
+    {
+     "id": "b",
+     "text": "False"
+    }
+   ],
+   "selectCount": null,
+   "groupId": null,
+   "domainId": "ai-200-d1",
+   "objectiveId": "ai-200-d1-o2",
+   "difficulty": "medium",
+   "topic": "Azure Container Apps: Key Vault secret rotation",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "a"
+    ]
+   },
+   "explanation": "Without a version in the URI, Container Apps uses the latest version, retrieves a newer one within 30 minutes and restarts active revisions that reference the secret in an environment variable.",
+   "optionNotes": {
+    "b": "Only a URI that names a specific version stays on the old value."
+   },
+   "references": [
+    {
+     "title": "Manage secrets in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Automatic refresh of unversioned Key Vault references checked on the Container Apps secrets page.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets",
+      "quote": "When newer versions become available, the app automatically retrieves the latest version within 30 minutes."
+     },
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets",
+      "quote": "Any active revisions that reference the secret in an environment variable is automatically restarted to pick up the new value."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ai-200-g012",
+   "examCode": "AI-200",
+   "origin": "generated",
+   "source": null,
+   "type": "true-false",
+   "stem": "True or false: you can create an Azure Managed Redis instance that runs Redis 7.4 without any modules and add the RediSearch module later when you need vector search.",
+   "options": [
+    {
+     "id": "a",
+     "text": "True"
+    },
+    {
+     "id": "b",
+     "text": "False"
+    }
+   ],
+   "selectCount": null,
+   "groupId": null,
+   "domainId": "ai-200-d2",
+   "objectiveId": "ai-200-d2-o3",
+   "difficulty": "medium",
+   "topic": "Azure Managed Redis: modules",
+   "key": {
+    "type": "choice",
+    "optionIds": [
+     "b"
+    ]
+   },
+   "explanation": "With Redis 7.4, modules must be selected when the instance is created. They cannot be added or changed afterward, so vector search has to be planned for at creation.",
+   "optionNotes": {
+    "a": "Modules on a Redis 7.4 instance are fixed at creation time."
+   },
+   "references": [
+    {
+     "title": "Using Redis modules with Azure Managed Redis - Azure Managed Redis",
+     "url": "https://learn.microsoft.com/en-us/azure/redis/redis-modules"
+    }
+   ],
+   "validation": {
+    "status": "verified",
+    "note": "Module selection rules checked on the Azure Managed Redis modules page. The statement is limited to Redis 7.4 because the 8.2 preview includes all modules.",
+    "checkedAt": "2026-12-29",
+    "corrections": [],
+    "evidence": [
+     {
+      "url": "https://learn.microsoft.com/en-us/azure/redis/redis-modules",
+      "quote": "With Redis 7.4, you must enable modules when you create an Azure Managed Redis instance. You can't add or change modules after creation."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "azure-practice",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix web",
+    "dev": "node server/scripts/dev.mjs",
+    "build": "npm run build --prefix server && npm run build --prefix web",
+    "test": "npm test --prefix server && npm test --prefix web",
+    "test:e2e": "npm run build && node web/e2e/run.mjs",
+    "start": "npm start --prefix server",
+    "import:docx": "npm run import:docx --prefix server",
+    "check:content": "npm run check:content --prefix server --"
+  }
+}

@@ -1,0 +1,137 @@
+export type Level = 'Fundamentals' | 'Associate' | 'Expert' | 'Specialty';
+export type Difficulty = 'easy' | 'medium' | 'hard';
+export type QuestionType = 'single' | 'multiple' | 'true-false' | 'yes-no' | 'matching' | 'ordering';
+export type ValidationStatus = 'verified' | 'corrected' | 'needs-review' | 'outdated' | 'unreviewed';
+export type Origin = 'imported' | 'generated';
+
+export interface Reference { title: string; url: string }
+
+// ---- catalog
+export interface Objective { id: string; name: string; skills: string[] }
+export interface Domain { id: string; name: string; weightMin: number; weightMax: number; objectives: Objective[] }
+export interface Certification {
+  examCode: string;            // 'AI-200'
+  title: string;               // certification name
+  examTitle: string;
+  level: Level;
+  description: string;
+  status: 'active' | 'retiring';
+  retirementDate: string | null;      // ISO date
+  durationMinutes: number;
+  durationSource: 'certification-page' | 'exam-type-policy'; // policy = Microsoft's per-exam-type table
+  passingScore: 700;
+  skillsMeasuredAsOf: string | null;  // ISO date of the objectives listed
+  upcomingChange: string | null;      // e.g. 'Skills measured change on January 15, 2027'
+  prerequisites: string | null;
+  certificationUrl: string;
+  studyGuideUrl: string;
+  lastVerified: string;               // ISO date
+  domains: Domain[];
+}
+export interface PoolCell { domainId: string; objectiveId: string; difficulty: Difficulty; count: number }
+export interface CertificationSummary extends Omit<Certification, 'domains'> {
+  domains: Pick<Domain, 'id' | 'name' | 'weightMin' | 'weightMax'>[];
+  eligibleQuestions: number;          // 0 = no question bank yet
+}
+export interface CertificationDetail extends Certification {
+  eligibleQuestions: number;
+  pool: PoolCell[];                   // eligible only
+  typeCounts: Partial<Record<QuestionType, number>>;
+  incorrectCount: number; flaggedCount: number;  // available to practise
+  defaults: { questionCount: number; timeLimitMinutes: number };
+}
+
+// ---- questions
+export interface Option { id: string; text: string }
+export interface CaseSection { title: string; body: string }     // body: plain text, blank line = paragraph, '- ' = bullet
+export interface QuestionGroup { id: string; kind: 'scenario' | 'case-study'; title: string; sections: CaseSection[] }
+
+export type Answer =
+  | { type: 'choice'; optionIds: string[] }                 // single, multiple, true-false, yes-no
+  | { type: 'matching'; pairs: Record<string, string> }     // promptId -> optionId
+  | { type: 'ordering'; order: string[] };                  // option ids in order
+
+export interface SessionQuestion {        // safe to show during an exam
+  id: string; type: QuestionType; stem: string;
+  options: Option[];                      // choices; matching choices; ordering items
+  prompts?: Option[];                     // matching only: left-hand side
+  selectCount: number | null;             // 'multiple': how many to select; 'ordering': how many items belong in the answer
+  groupId: string | null;
+  domainId: string; objectiveId: string; difficulty: Difficulty; topic: string;
+}
+export interface BankQuestion extends SessionQuestion {
+  examCode: string; origin: Origin;
+  source: { file: string; number: number } | null;     // null when generated
+  key: Answer; explanation: string;
+  optionNotes: Record<string, string>;    // optionId -> why it is wrong (or right)
+  references: Reference[];
+  validation: Validation;
+}
+export interface Correction { field: string; from: string; to: string; reason: string }
+export interface Validation {
+  status: ValidationStatus; note: string; checkedAt: string | null;
+  corrections: Correction[];
+  evidence: { url: string; quote: string }[];
+  // admin decisions; superseded: an approval of an earlier version of the question, no longer applied
+  history: { at: string; status: ValidationStatus; note: string; superseded?: true }[];
+}
+
+// ---- attempts
+export type AttemptMode = 'full' | 'custom' | 'incorrect' | 'flagged';
+export interface AttemptConfig {
+  examCode: string; mode: AttemptMode;
+  domainIds: string[]; objectiveIds: string[]; difficulties: Difficulty[];   // empty = all
+  questionCount: number;                  // 1..150
+  timeLimitMinutes: number | null;        // null = untimed, else 1..240
+  shuffleQuestions: boolean; shuffleOptions: boolean;
+}
+export interface ItemState { questionId: string; answer: Answer | null; flagged: boolean }
+export interface AttemptSession {
+  id: string; status: 'in-progress'; config: AttemptConfig; certificationTitle: string;
+  startedAt: string; deadlineAt: string | null; serverNow: string;   // use serverNow to correct clock skew
+  total: number; questions: SessionQuestion[]; groups: QuestionGroup[]; items: ItemState[];
+}
+export interface AttemptSummary {
+  id: string; examCode: string; certificationTitle: string; mode: AttemptMode;
+  status: 'in-progress' | 'submitted'; startedAt: string; submittedAt: string | null; deadlineAt: string | null;
+  total: number; answered: number; flagged: number;
+  scorePercent: number | null; passedBenchmark: boolean | null;
+}
+export interface AreaScore { id: string; name: string; correct: number; total: number; percent: number }
+export type Outcome = 'correct' | 'incorrect' | 'unanswered';
+export interface ReviewItem {
+  question: Omit<BankQuestion, 'validation'> & { validationStatus: ValidationStatus; corrections: Correction[] };
+  answer: Answer | null; flagged: boolean; outcome: Outcome;
+}
+export interface AttemptResult {
+  summary: AttemptSummary; config: AttemptConfig;
+  correct: number; incorrect: number; unanswered: number; total: number;
+  scorePercent: number; benchmarkPercent: 70; passedBenchmark: boolean;
+  timeSpentSeconds: number; autoSubmitted: boolean;
+  byDomain: AreaScore[]; byObjective: AreaScore[];
+  groups: QuestionGroup[]; items: ReviewItem[];
+}
+
+// ---- dashboard
+export interface CertificationProgress {
+  examCode: string; title: string; attempts: number; averageScore: number; bestScore: number; lastScore: number;
+  questionsSeen: number; eligibleQuestions: number; incorrectCount: number; flaggedCount: number;
+  scores: { attemptId: string; submittedAt: string; scorePercent: number }[];   // oldest first
+}
+export interface WeakArea extends AreaScore { examCode: string; domainId: string; domainName: string }
+export interface Dashboard {
+  totals: { examsCompleted: number; questionsAnswered: number; averageScore: number | null; timeSpentSeconds: number };
+  inProgress: AttemptSummary[]; recent: AttemptSummary[];         // recent: 5 submitted
+  byCertification: CertificationProgress[];
+  weakAreas: WeakArea[];          // objectives with >= 3 answered and < 70%, worst first, max 8
+}
+
+// ---- admin
+export interface AdminQuestionRow {
+  id: string; examCode: string; type: QuestionType; stem: string; topic: string; domainId: string; objectiveId: string;
+  difficulty: Difficulty; origin: Origin; status: ValidationStatus; corrections: number; source: BankQuestion['source'];
+}
+export interface Page<T> { items: T[]; page: number; pageSize: number; total: number }
+export interface AdminSummary { examCode: string; total: number; byStatus: Record<ValidationStatus, number>; byOrigin: Record<Origin, number>; byType: Partial<Record<QuestionType, number>> }
+export interface ImportReport { ok: boolean; added: number; updated: number; unchanged: number; errors: { path: string; message: string }[] }
+export interface ApiError { error: { code: string; message: string; details?: unknown } }

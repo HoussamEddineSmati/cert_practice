@@ -1,0 +1,3576 @@
+{
+  "examCode": "AI-901",
+  "entries": [
+    {
+      "id": "ai-901-q069",
+      "status": "verified",
+      "note": "The system message design page confirms the system message carries role, boundaries, tone and output format and acts as the highest-level instructions; user messages carry each turn's request.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A system prompt is instruction text, not an encryption mechanism, and API keys never belong in a user prompt.",
+        "b": "Both messages are sent to the same model; neither is tied to separate hardware or storage.",
+        "d": "Temperature controls randomness and does not switch prompts off."
+      },
+      "references": [
+        {
+          "title": "System message design for Azure OpenAI - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/advanced-prompt-engineering"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/advanced-prompt-engineering",
+          "quote": "The system message typically appears first and acts as the highest-level set of instructions for the conversation."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/advanced-prompt-engineering",
+          "quote": "Define the assistant’s role and boundaries."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q070",
+      "status": "verified",
+      "note": "Microsoft Learn defines few-shot learning as including input and output example pairs in the prompt, which matches the scenario.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Fine-tuning retrains model weights on a dataset rather than adding examples to a prompt.",
+        "b": "Speaker diarization separates speakers in audio and is not a prompting technique.",
+        "c": "Zero-shot prompting gives the model no examples at all."
+      },
+      "references": [
+        {
+          "title": "Prompt engineering techniques - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/prompt-engineering"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/prompt-engineering",
+          "quote": "This practice involves including one or more examples of the desired behavior of the model, typically by including input and output pairs."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q071",
+      "status": "verified",
+      "note": "Learn recommends clear syntax such as Markdown or XML to separate parts of a prompt, and Prompt Shields documents the embedded-instruction risk. Delimiters reduce the risk but do not remove it, as the explanation says.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Removing punctuation does not separate instructions from data and makes instructions harder to follow.",
+        "b": "Asking the model to guess which lines are instructions gives it no reliable boundary.",
+        "d": "Concatenating user text into the system prompt with no separator makes injected text look like trusted instructions."
+      },
+      "references": [
+        {
+          "title": "Prompt engineering techniques - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/prompt-engineering"
+        },
+        {
+          "title": "Prompt Shields in Azure AI Content Safety - Azure AI services",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/prompt-engineering",
+          "quote": "If you're not sure what syntax to use, consider using Markdown or XML."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection",
+          "quote": "Hidden instructions embedded in document content (documents, emails, web pages) that try to hijack the model session."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q072",
+      "status": "verified",
+      "note": "Structured outputs enforce a supplied JSON Schema; for Chat Completions the schema goes in response_format (the Responses API uses text.format instead).",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Free-form poetry cannot be parsed reliably into database fields.",
+        "c": "An all-caps request is only guidance and does not enforce the schema.",
+        "d": "A higher temperature makes output more random, not more consistently parseable."
+      },
+      "references": [
+        {
+          "title": "How to use structured outputs with Azure OpenAI in Microsoft Foundry Models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs",
+          "quote": "For Chat Completions, define the schema in `response_format`. For Responses, define the schema in `text.format`."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs",
+          "quote": "Structured outputs make a model follow a [JSON Schema](https://json-schema.org/overview/what-is-jsonschema) definition"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q073",
+      "status": "verified",
+      "note": "The prompt engineering page recommends giving the model an explicit 'out' for answers that are not in the provided text to avoid false responses.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A token limit controls length, not whether the answer is grounded in the excerpts.",
+        "b": "Demanding a confident answer encourages fabrication.",
+        "c": "Ignoring the provided documents removes the grounding entirely."
+      },
+      "references": [
+        {
+          "title": "Prompt engineering techniques - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/prompt-engineering"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/prompt-engineering",
+          "quote": "you might include something like \"respond with 'not found' if the answer isn't present.\" This addition can help the model avoid generating false responses."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q074",
+      "status": "verified",
+      "note": "Learn describes step-by-step (chain-of-thought) prompting as improving accuracy and notes it applies only to non-reasoning models, consistent with the stem's standard chat model.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "presence_penalty discourages repeated topics and does not improve arithmetic.",
+        "c": "A stop sequence only truncates output.",
+        "d": "Cutting max_tokens to 5 removes any room for intermediate steps."
+      },
+      "references": [
+        {
+          "title": "Prompt engineering techniques - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/prompt-engineering"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/prompt-engineering",
+          "quote": "the model response is instructed to proceed step-by-step and present all the steps involved. Doing so reduces the possibility of inaccuracy of outcomes"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/prompt-engineering",
+          "quote": "This technique is only applicable non-reasoning models."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q075",
+      "status": "verified",
+      "note": "The portal deployment article confirms the catalog, deploy, deployment type and name, and playground steps inside a Foundry project. The current menu path is Build > Catalog > Model Catalog.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Catalog models are deployed in Foundry, not downloaded into a spreadsheet.",
+        "b": "Manually copying weights to an obsolete Windows VM is not how Foundry deployments work.",
+        "d": "Deleting the subscription would remove the resources needed to deploy a model."
+      },
+      "references": [
+        {
+          "title": "Deploy Microsoft Foundry Models in the Foundry portal - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/deploy-foundry-models"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/deploy-foundry-models",
+          "quote": "In the Foundry portal, go to **Build** &gt; **Catalog** &gt; **Model Catalog**."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/deploy-foundry-models",
+          "quote": "The playground is a web-based interface that lets you interact with the model in real-time."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q076",
+      "status": "verified",
+      "note": "Learn states the deployment name is passed in the model parameter. The gpt-5 model in the stem is only an example (version 2025-08-07 is scheduled to retire on 2027-02-09); the concept is unaffected.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The subscription display name does not identify a model deployment.",
+        "b": "A personal email address is never a model identifier.",
+        "d": "A region name says where a resource lives, not which deployment to call."
+      },
+      "references": [
+        {
+          "title": "Deploy Microsoft Foundry Models in the Foundry portal - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/deploy-foundry-models"
+        },
+        {
+          "title": "Endpoints for Microsoft Foundry Models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/endpoints"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/deploy-foundry-models",
+          "quote": "During inference, the deployment name is used in the `model` parameter to route requests to this particular deployment."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q077",
+      "status": "verified",
+      "note": "Learn confirms Azure AI User was renamed Foundry User with unchanged role IDs and core permissions, and that it is the least-privilege developer role for building agents (Foundry Agent Consumer only covers invoking them).",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "A billing role manages costs and cannot create agent versions.",
+        "c": "Network Contributor manages networking resources, not agents or inference.",
+        "d": "Storage Blob Data Reader only reads blob data."
+      },
+      "references": [
+        {
+          "title": "Use the image generation tool (preview) in Foundry Agent Service - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation"
+        },
+        {
+          "title": "Role-based access control for Microsoft Foundry - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation",
+          "quote": "The role IDs and core permissions are unchanged by the rename."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry",
+          "quote": "Least-privilege access role for developers building and testing agents."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q078",
+      "status": "verified",
+      "note": "Model leaderboards (preview) compare quality, safety, cost and throughput, and evaluations let you compare versions on your own data.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "The length of a model name says nothing about quality, latency or cost.",
+        "c": "Key Vault stores secrets and keys and does not host model deployments.",
+        "d": "Audio diarization separates speakers and does not compare chat models."
+      },
+      "references": [
+        {
+          "title": "Model benchmarks and leaderboards in Microsoft Foundry - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/model-benchmarks"
+        },
+        {
+          "title": "Evaluation in Microsoft Foundry - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/model-benchmarks",
+          "quote": "Model leaderboards in Foundry portal help you compare models in the Foundry model catalog by using industry-standard model benchmarks."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-overview",
+          "quote": "explanations that help you compare versions, find quality problems, and decide whether an application is ready to deploy."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q079",
+      "status": "verified",
+      "note": "The package changelog confirms openai and azure-identity are dependencies and azure-ai-agents is no longer used; the current PyPI release (2.12.1) still depends on both.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "The v2 SDK requires a modern Python 3 release, not Python 2.7.",
+        "c": "Installing azure-ai-agents while removing azure-ai-projects reverses the change made in v2.",
+        "d": "azure-ai-projects is published as a Python library."
+      },
+      "references": [
+        {
+          "title": "azure-ai-projects CHANGELOG (Azure SDK for Python)",
+          "url": "https://raw.githubusercontent.com/Azure/azure-sdk-for-python/main/sdk/ai/azure-ai-projects/CHANGELOG.md"
+        },
+        {
+          "title": "azure-ai-projects package metadata (PyPI)",
+          "url": "https://pypi.org/pypi/azure-ai-projects/json"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://raw.githubusercontent.com/Azure/azure-sdk-for-python/main/sdk/ai/azure-ai-projects/CHANGELOG.md",
+          "quote": "The package now takes dependency on openai and azure-identity packages. No need to install them separately."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Azure/azure-sdk-for-python/main/sdk/ai/azure-ai-projects/CHANGELOG.md",
+          "quote": "This package no longer depends on `azure-ai-agents` package."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q080",
+      "status": "verified",
+      "note": "The SDK readme builds AIProjectClient from the project endpoint and DefaultAzureCredential, and states Entra ID is the only authentication method the client supports.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The client takes no api_key or region arguments, and hardcoding a secret is unsafe.",
+        "b": "TextAnalyticsClient is the Azure Language client, not the Foundry project client.",
+        "d": "SpeechRecognizer belongs to the Speech SDK and this call supplies no Entra credential."
+      },
+      "references": [
+        {
+          "title": "Azure AI Projects client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-projects-readme"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-projects-readme",
+          "quote": "Entra ID is the only authentication method currently supported by the client."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-projects-readme",
+          "quote": "endpoint=os.environ[\"FOUNDRY_PROJECT_ENDPOINT\"],"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q081",
+      "status": "verified",
+      "note": "The SDK readme requires allow_preview=True on the client for preview features; the 2.0.0 changelog on GitHub adds that foundry_features was removed from all methods.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "foundry_features is not something you import from the math module.",
+        "c": "temperature is a model sampling setting and does not enable preview features.",
+        "d": "print() has no influence on SDK request headers."
+      },
+      "references": [
+        {
+          "title": "Azure AI Projects client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-projects-readme"
+        },
+        {
+          "title": "azure-ai-projects CHANGELOG (Azure SDK for Python)",
+          "url": "https://raw.githubusercontent.com/Azure/azure-sdk-for-python/main/sdk/ai/azure-ai-projects/CHANGELOG.md"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-projects-readme",
+          "quote": "require setting `allow_preview=True` when constructing the client"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q082",
+      "status": "verified",
+      "note": "DefaultAzureCredential includes the Azure CLI credential, which uses the account signed in with az login.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "pip freeze only lists installed packages.",
+        "b": "git status only reports repository changes.",
+        "d": "python --version only prints the interpreter version."
+      },
+      "references": [
+        {
+          "title": "Credential chains in the Azure Identity library for Python - Python on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/credential-chains"
+        },
+        {
+          "title": "Azure AI Projects client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-projects-readme"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/credential-chains",
+          "quote": "If the developer authenticated to Azure using Azure CLI's `az login` command, authenticate the app to Azure using that same account."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q083",
+      "status": "verified",
+      "note": "Learn states the model has no memory, so the transcript must be resent with each question (or state kept server-side).",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "top_p changes sampling and does not add earlier turns to the request.",
+        "c": "A larger output limit does not supply the earlier question and answer.",
+        "d": "Streaming changes how the reply is delivered, not what the model is given."
+      },
+      "references": [
+        {
+          "title": "Work with chat completion models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/chatgpt"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/chatgpt",
+          "quote": "Because the model has no memory, send an updated transcript with each question or the model loses the context of previous questions and answers."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q084",
+      "status": "verified",
+      "note": "The SDK readme imports AIProjectClient from azure.ai.projects.aio with DefaultAzureCredential from azure.identity.aio; the async client also needs aiohttp installed.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "There is no azure.ai.projects.sync module with a BlockingClient.",
+        "b": "This is not valid Python import syntax and threading has no such class.",
+        "c": "The Azure Language package does not provide a Foundry project client."
+      },
+      "references": [
+        {
+          "title": "Azure AI Projects client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-projects-readme"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-projects-readme",
+          "quote": "from azure.ai.projects.aio import AIProjectClient"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-projects-readme",
+          "quote": "To construct an asynchronous client, install the additional package [aiohttp](https://pypi.org/project/aiohttp/):"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q085",
+      "status": "verified",
+      "note": "Microsoft guidance says to keep keys out of code, keep .env files out of version control and prefer Entra ID.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Renaming the variable leaves the secret value in the code.",
+        "b": "A key inside a comment is still pushed to GitHub.",
+        "d": "Committing .env to a public repository publishes the secrets."
+      },
+      "references": [
+        {
+          "title": "Azure AI Content Understanding client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme"
+        },
+        {
+          "title": "Quickstart: Detect the language of text - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/language-detection/quickstart"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme",
+          "quote": "Keep the `.env` file out of version control—do not commit secrets."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/language-detection/quickstart",
+          "quote": "Don't include the API key directly in your code, and never post it publicly."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q086",
+      "status": "verified",
+      "note": "Learn confirms stream set to true returns tokens as they are generated, improving time to first response without shortening total generation time.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Removing system messages does not make output appear progressively.",
+        "b": "Sleeping only adds delay.",
+        "c": "Temperature affects randomness, not delivery of partial output."
+      },
+      "references": [
+        {
+          "title": "Azure OpenAI in Microsoft Foundry Models performance & latency - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/latency"
+        },
+        {
+          "title": "Use the Azure OpenAI Responses API - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/latency",
+          "quote": "Setting `stream: true` in a request makes the service return tokens as soon as they're available, instead of waiting for the full sequence of tokens to be generated."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q087",
+      "status": "verified",
+      "note": "Learn recommends honouring the service's retry hint (Azure OpenAI sends retry-after-ms), otherwise exponential backoff with jitter and a retry cap; the openai SDK also retries 429s itself.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Hiding the failure returns wrong results to the user.",
+        "b": "Retrying with no delay keeps the deployment throttled, and unsuccessful requests still count toward the limit.",
+        "c": "Redeploying the project is destructive and does not address a brief rate limit."
+      },
+      "references": [
+        {
+          "title": "Manage Azure OpenAI in Microsoft Foundry Models quota - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/quota"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/quota",
+          "quote": "Use the `retry-after-ms` header value if present; otherwise, use exponential backoff with random jitter:"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/quota",
+          "quote": "If the retry fails, double the delay (exponential backoff)."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q088",
+      "status": "verified",
+      "note": "The runtime components page states an agent uses a model from the catalog along with instructions and tools.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Web page assets and DNS records do not define agent behavior.",
+        "b": "Media files and archives are not the components of an agent.",
+        "d": "Operating system settings and drivers are unrelated to an agent definition."
+      },
+      "references": [
+        {
+          "title": "Build with runtime components in Foundry Agent Service - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/runtime-components"
+        },
+        {
+          "title": "What is Microsoft Foundry Agent Service? - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/runtime-components",
+          "quote": "An agent uses a model from the Foundry model catalog, along with instructions and tools."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q089",
+      "status": "verified",
+      "note": "Current Learn tool articles still call an agent with extra_body agent_reference and read output_text. Learn also shows a newer alternative, get_openai_client(agent_name=...).",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A speech voice setting does not identify an agent, and the text reply is not audio bytes.",
+        "b": "Sending an email does not invoke an agent.",
+        "d": "ImageAnalysisClient analyzes images and cannot call a Foundry agent."
+      },
+      "references": [
+        {
+          "title": "Use Code Interpreter with Microsoft Foundry agents - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter"
+        },
+        {
+          "title": "File search tool for Microsoft Foundry agents - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search"
+        },
+        {
+          "title": "Build with runtime components in Foundry Agent Service - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/runtime-components"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter",
+          "quote": "extra_body={\"agent_reference\": {\"name\": agent.name, \"type\": \"agent_reference\"}},"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search",
+          "quote": "extra_body={\"agent_reference\": {\"name\": agent.name, \"type\": \"agent_reference\"}},"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q090",
+      "status": "verified",
+      "note": "File search grounds an agent in uploaded documents, and function calling retrieves real-time data from your own systems (OpenAPI and MCP tools also call APIs).",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Temperature does not give an agent access to manuals or live order data.",
+        "b": "OCR reads text from images and cannot query the order status API.",
+        "c": "Image generation and text to speech neither search manuals nor look up orders."
+      },
+      "references": [
+        {
+          "title": "File search tool for Microsoft Foundry agents - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search"
+        },
+        {
+          "title": "Use function calling with Microsoft Foundry agents - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/function-calling"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search",
+          "quote": "Use the file search tool to ground Microsoft Foundry agents in your own data."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/function-calling",
+          "quote": "The agent then uses the result to continue the conversation with accurate, real-time data from your systems."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q091",
+      "status": "verified",
+      "note": "Code Interpreter runs Python in a sandbox for data analysis and chart generation from uploaded files.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "PII redaction masks personal data and cannot compute or plot.",
+        "b": "Speech translation converts spoken language.",
+        "c": "Smart cropping crops images around areas of interest."
+      },
+      "references": [
+        {
+          "title": "Use Code Interpreter with Microsoft Foundry agents - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter",
+          "quote": "Code Interpreter enables a Microsoft Foundry agent to run Python code in a sandboxed execution environment."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter",
+          "quote": "The agent's Foundry model writes and executes code for data analysis, chart generation, and iterative problem-solving tasks."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q092",
+      "status": "verified",
+      "note": "Traces show inputs and outputs of each step in invocation order, viewable in the Foundry portal and Application Insights.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Reinstalling Python reveals nothing about a past agent run.",
+        "b": "Billing invoices do not record tool inputs and outputs, and disabling tools changes the behavior under test.",
+        "d": "A favicon carries no information about tool calls."
+      },
+      "references": [
+        {
+          "title": "Agent tracing overview - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept",
+          "quote": "view the inputs and outputs of each primitive involved in a particular agent run, displayed in the order they were invoked"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/observability/concepts/trace-agent-concept",
+          "quote": "you can inspect traces in the Foundry portal and in Azure Monitor Application Insights."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q093",
+      "status": "verified",
+      "note": "Learn confirms built-in and custom evaluators on test datasets plus production monitoring integrated with Azure Monitor. Evaluations are GA with some preview evaluators; monitoring is listed as preview.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "One informal opinion is not a repeatable measure of quality or safety.",
+        "c": "Disabling content filtering removes protection and measures nothing.",
+        "d": "HTTP 200 only shows the request succeeded, not that the answer is good or safe."
+      },
+      "references": [
+        {
+          "title": "Observability in Generative AI - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/observability"
+        },
+        {
+          "title": "Microsoft Foundry portal general availability overview - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/general-availability"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/observability",
+          "quote": "Scheduled quality and safety evaluation using test datasets to detect system drift"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/observability",
+          "quote": "Integrated with Azure Monitor Application Insights, the Foundry Observability dashboard delivers real-time insights"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/general-availability",
+          "quote": "GA (some evaluators and features are Preview; check individual evaluator labels)"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q094",
+      "status": "corrected",
+      "note": "Retirement date 2027-04-20 is confirmed. The migration target is Microsoft Agent Framework; 'Microsoft Framework Workflows' is not a product name and Foundry Workflows are themselves being retired. Note this topic is not an AI-901 objective.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "d: PromptFlow is scheduled for sunset on April 20, 2027, and Microsoft directs teams to migrate toward Microsoft Framework Workflows / Foundry Agent Service.",
+          "to": "d: PromptFlow is scheduled for sunset on April 20, 2027, and Microsoft directs teams to migrate to Microsoft Agent Framework.",
+          "reason": "Learn names Microsoft Agent Framework as the migration target; 'Microsoft Framework Workflows' does not exist, and Foundry Workflows are being retired."
+        },
+        {
+          "field": "explanation",
+          "from": "Microsoft announced PromptFlow sunsetting for April 20, 2027, guiding teams to plan migrations to Microsoft Framework Workflows for new orchestrated AI solutions.",
+          "to": "Prompt flow in Microsoft Foundry and Azure Machine Learning is retired on April 20, 2027 and is no longer recommended for new development. Microsoft directs teams to migrate applications and deployments to Microsoft Agent Framework before that date.",
+          "reason": "Same naming error as the key."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "PromptFlow is required for calling TextAnalyticsClient."
+          },
+          {
+            "id": "b",
+            "text": "PromptFlow replaced Python entirely in 2026."
+          },
+          {
+            "id": "c",
+            "text": "PromptFlow is the new name for Azure Speech."
+          },
+          {
+            "id": "d",
+            "text": "PromptFlow is scheduled for sunset on April 20, 2027, and Microsoft directs teams to migrate to Microsoft Agent Framework."
+          }
+        ],
+        "explanation": "Prompt flow in Microsoft Foundry and Azure Machine Learning is retired on April 20, 2027 and is no longer recommended for new development. Microsoft directs teams to migrate applications and deployments to Microsoft Agent Framework before that date."
+      },
+      "optionNotes": {
+        "a": "TextAnalyticsClient is called directly from code and needs no prompt flow.",
+        "b": "Prompt flow is a development tool and never replaced Python.",
+        "c": "Azure Speech is a separate speech service, not a rename of prompt flow."
+      },
+      "references": [
+        {
+          "title": "Migrate from Prompt Flow to Microsoft Agent Framework in Foundry (classic) - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry-classic/how-to/prompt-flow-migration-overview"
+        },
+        {
+          "title": "Microsoft Foundry portal general availability overview - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/general-availability"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry-classic/how-to/prompt-flow-migration-overview",
+          "quote": "Migrate existing Prompt flow applications and deployments to Microsoft Agent Framework before April 20, 2027."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/general-availability",
+          "quote": "Foundry is retiring workflows on December 1, 2026. Use Microsoft Agent Framework for new development."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q095",
+      "status": "verified",
+      "note": "The system message design page calls for explicit role and scope and explicit fallback behavior for out-of-scope requests.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A higher temperature makes off-policy answers more likely.",
+        "b": "Louder wording adds no scope, verification or refusal rules.",
+        "c": "An agent without a model deployment cannot respond at all."
+      },
+      "references": [
+        {
+          "title": "System message design for Azure OpenAI - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/advanced-prompt-engineering"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/advanced-prompt-engineering",
+          "quote": "Define what the assistant is (role) and what it is and isn’t allowed to do (scope)."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/advanced-prompt-engineering",
+          "quote": "Make the “fallback behavior” explicit (what the assistant does when it lacks information or the request is out of scope)."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q096",
+      "status": "verified",
+      "note": "Agent Service stores versioned agent definitions with centralized tool governance, so clients can reference them instead of duplicating them.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Python strings are not limited to 20 characters.",
+        "b": "Client apps can send UTF-8 text.",
+        "d": "Managed agents still call models, which consume tokens."
+      },
+      "references": [
+        {
+          "title": "What is Microsoft Foundry Agent Service? - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
+        },
+        {
+          "title": "Build with runtime components in Foundry Agent Service - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/runtime-components"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview",
+          "quote": "As you iterate on your agent, versions are automatically snapshotted. Roll back to any previous version or compare changes between versions."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview",
+          "quote": "centralized authentication, governance, and versioning."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q097",
+      "status": "corrected",
+      "note": "Package and client confirmed. Sentiment analysis and key phrase extraction, which the stem listed, retire on 2029-03-31, so the stem now lists non-retiring features; the key is unchanged.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "Which Python package and client class do you import to call Azure Language in Foundry Tools for sentiment analysis, key phrase extraction, language detection, and entity recognition?",
+          "to": "Which Python package and client class do you import to call Azure Language in Foundry Tools for language detection, named entity recognition, and PII detection?",
+          "reason": "The original stem relied on sentiment analysis and key phrase extraction, both announced to retire on March 31, 2029."
+        }
+      ],
+      "patch": {
+        "stem": "Which Python package and client class do you import to call Azure Language in Foundry Tools for language detection, named entity recognition, and PII detection?"
+      },
+      "optionNotes": {
+        "b": "That package and ImageAnalysisClient are for image analysis.",
+        "c": "That package and SpeechRecognizer are for speech recognition.",
+        "d": "Pillow is an image library, not an Azure Language client."
+      },
+      "references": [
+        {
+          "title": "Azure Text Analytics client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme"
+        },
+        {
+          "title": "What is sentiment analysis and opinion mining in Azure Language service? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/sentiment-opinion-mining/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme",
+          "quote": "pip install azure-ai-textanalytics"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme",
+          "quote": "from azure.ai.textanalytics import TextAnalyticsClient"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/sentiment-opinion-mining/overview",
+          "quote": "Sentiment analysis and opinion mining retire from Azure Language on **March 31, 2029**."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q098",
+      "status": "outdated",
+      "note": "show_opinion_mining=True is still the documented parameter, but sentiment analysis and opinion mining are announced to retire on 2029-03-31 and new projects are directed to Foundry models.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "enable_ner is not a parameter of analyze_sentiment.",
+        "c": "redact_pii is not a parameter of analyze_sentiment.",
+        "d": "gender_neutral_caption belongs to Image Analysis captions."
+      },
+      "references": [
+        {
+          "title": "What is sentiment analysis and opinion mining in Azure Language service? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/sentiment-opinion-mining/overview"
+        },
+        {
+          "title": "Azure Text Analytics client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme"
+        },
+        {
+          "title": "azure.ai.textanalytics.TextAnalyticsClient class",
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-ai-textanalytics/azure.ai.textanalytics.textanalyticsclient"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/sentiment-opinion-mining/overview",
+          "quote": "Sentiment analysis and opinion mining retire from Azure Language on **March 31, 2029**."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme",
+          "quote": "result = text_analytics_client.analyze_sentiment(documents, show_opinion_mining=True)"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q099",
+      "status": "corrected",
+      "note": "disable_service_logs and the 48-hour default are confirmed. The example call was key phrase extraction, which retires on 2029-03-31, so it was changed to recognize_entities, which takes the same parameter.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "A healthcare company calls TextAnalyticsClient.extract_key_phrases() on sensitive patient notes. By default, Azure Language may log input text for 48 hours for troubleshooting. Which keyword argument disables that service-side logging on the request?",
+          "to": "A healthcare company calls TextAnalyticsClient.recognize_entities() on sensitive patient notes. By default, Azure Language may log input text for 48 hours for troubleshooting. Which keyword argument disables that service-side logging on the request?",
+          "reason": "extract_key_phrases belongs to a feature announced to retire on March 31, 2029; recognize_entities accepts the same parameter with the same default."
+        }
+      ],
+      "patch": {
+        "stem": "A healthcare company calls TextAnalyticsClient.recognize_entities() on sensitive patient notes. By default, Azure Language may log input text for 48 hours for troubleshooting. Which keyword argument disables that service-side logging on the request?"
+      },
+      "optionNotes": {
+        "b": "allow_preview is a Foundry project client setting for preview features.",
+        "c": "stream controls incremental delivery in generative APIs and does not affect logging.",
+        "d": "no_cache is not a logging opt-out parameter."
+      },
+      "references": [
+        {
+          "title": "azure.ai.textanalytics.TextAnalyticsClient class",
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-ai-textanalytics/azure.ai.textanalytics.textanalyticsclient"
+        },
+        {
+          "title": "What is key phrase extraction in Azure Language in Foundry Tools? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/key-phrase-extraction/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-ai-textanalytics/azure.ai.textanalytics.textanalyticsclient",
+          "quote": "By default, the Language service logs your input text for 48 hours, solely to allow for troubleshooting issues"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-ai-textanalytics/azure.ai.textanalytics.textanalyticsclient",
+          "quote": "If set to true, you opt-out of having your text input logged on the service side for troubleshooting."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/key-phrase-extraction/overview",
+          "quote": "Key phrase extraction retires from Azure Language on **March 31, 2029**."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q100",
+      "status": "corrected",
+      "note": "Filtering on is_error is confirmed by the SDK readme. The example used sentiment analysis, which retires on 2029-03-31, so it now uses entity recognition.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "You pass 10 customer feedback strings to client.analyze_sentiment(documents). Document #4 is empty (\"\"), so it fails validation while the other 9 succeed. How do you safely process only successful documents in Python?",
+          "to": "You pass 10 customer feedback strings to client.recognize_entities(documents). Document #4 is empty (\"\"), so it fails validation while the other 9 succeed. How do you safely process only successful documents in Python?",
+          "reason": "analyze_sentiment belongs to a feature announced to retire on March 31, 2029."
+        },
+        {
+          "field": "options",
+          "from": "c: Filter out DocumentError items using [doc for doc in response if not doc.is_error] before accessing .sentiment.",
+          "to": "c: Filter out DocumentError items using [doc for doc in response if not doc.is_error] before accessing .entities.",
+          "reason": "The property now matches recognize_entities results."
+        },
+        {
+          "field": "explanation",
+          "from": "Batch methods on TextAnalyticsClient return a mix of success results (e.g., AnalyzeSentimentResult) and DocumentError items (doc.is_error == True). Checking not doc.is_error prevents AttributeError crashes.",
+          "to": "Batch methods on TextAnalyticsClient return a mix of success results (for example, RecognizeEntitiesResult) and DocumentError items (doc.is_error == True). Checking not doc.is_error prevents AttributeError crashes.",
+          "reason": "The result type now matches recognize_entities."
+        }
+      ],
+      "patch": {
+        "stem": "You pass 10 customer feedback strings to client.recognize_entities(documents). Document #4 is empty (\"\"), so it fails validation while the other 9 succeed. How do you safely process only successful documents in Python?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Delete the Azure Language resource."
+          },
+          {
+            "id": "b",
+            "text": "Assume every item always succeeds and skip checking is_error."
+          },
+          {
+            "id": "c",
+            "text": "Filter out DocumentError items using [doc for doc in response if not doc.is_error] before accessing .entities."
+          },
+          {
+            "id": "d",
+            "text": "Call response[0] only and ignore the other 9 documents."
+          }
+        ],
+        "explanation": "Batch methods on TextAnalyticsClient return a mix of success results (for example, RecognizeEntitiesResult) and DocumentError items (doc.is_error == True). Checking not doc.is_error prevents AttributeError crashes."
+      },
+      "optionNotes": {
+        "a": "Deleting the resource does not process any result.",
+        "b": "A failed document returns a DocumentError that lacks the result properties.",
+        "d": "Reading only the first item discards the other successful results."
+      },
+      "references": [
+        {
+          "title": "Azure Text Analytics client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme"
+        },
+        {
+          "title": "What is sentiment analysis and opinion mining in Azure Language service? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/sentiment-opinion-mining/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme",
+          "quote": "You can filter for a result or error object in the list by using the `is_error` attribute."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme",
+          "quote": "successful_responses = [doc for doc in response if not doc.is_error]"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/sentiment-opinion-mining/overview",
+          "quote": "Sentiment analysis and opinion mining retire from Azure Language on **March 31, 2029**."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q101",
+      "status": "verified",
+      "note": "The methods take a list of documents and return results index-matched to it, and the language detection quickstart reads item [0].",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Python dictionaries do not require integer keys, and the return value here is a list.",
+        "c": "Azure Language returns no audio.",
+        "d": "Index 0 selects the first document result, not the first letter."
+      },
+      "references": [
+        {
+          "title": "Azure Text Analytics client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme"
+        },
+        {
+          "title": "Quickstart: Detect the language of text - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/language-detection/quickstart"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme",
+          "quote": "These results/errors are index-matched with the order of the provided documents."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/language-detection/quickstart",
+          "quote": "response = client.detect_language(documents = documents, country_hint = 'us')[0]"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q102",
+      "status": "verified",
+      "note": "SDK samples print entity text, category, subcategory and confidence score.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Sample rate and voice name are speech synthesis concepts.",
+        "c": "SSML and pitch belong to speech synthesis.",
+        "d": "Bounding boxes and pixel counts belong to image analysis."
+      },
+      "references": [
+        {
+          "title": "Azure Text Analytics client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme",
+          "quote": "print(f\"Entity '{entity.text}' has category '{entity.category}'\")"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme",
+          "quote": "print(f\"...Subcategory: {entity.subcategory}\")"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q103",
+      "status": "verified",
+      "note": "RecognizePiiEntitiesResult.redacted_text returns the input with PII redacted; character masking is the default redaction policy.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "output_tokens is a generative model usage figure, not a PII result property.",
+        "b": "The text PII result contains no audio.",
+        "d": "There is no clean_html property on the result."
+      },
+      "references": [
+        {
+          "title": "azure.ai.textanalytics.RecognizePiiEntitiesResult class",
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-ai-textanalytics/azure.ai.textanalytics.recognizepiientitiesresult"
+        },
+        {
+          "title": "Identify and extract Personally Identifiable Information (PII) from text - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/how-to/redact-text-pii"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-ai-textanalytics/azure.ai.textanalytics.recognizepiientitiesresult",
+          "quote": "Returns the text of the input document with all of the PII information redacted out."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/how-to/redact-text-pii",
+          "quote": "`CharacterMask` (default)"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q104",
+      "status": "outdated",
+      "note": "extract_key_phrases is still the SDK method, but key phrase extraction is announced to retire from Azure Language on 2029-03-31. The keyword-extraction concept itself remains an exam topic.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "detect_language identifies the language of each document.",
+        "b": "recognize_pii_entities finds personal data, not main topics.",
+        "d": "recognize_linked_entities links entities to a knowledge base (and entity linking retires on September 1, 2028)."
+      },
+      "references": [
+        {
+          "title": "What is key phrase extraction in Azure Language in Foundry Tools? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/key-phrase-extraction/overview"
+        },
+        {
+          "title": "Azure Text Analytics client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme"
+        },
+        {
+          "title": "What is entity linking in Azure Language in Foundry Tools? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/entity-linking/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/key-phrase-extraction/overview",
+          "quote": "Key phrase extraction retires from Azure Language on **March 31, 2029**."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme",
+          "quote": "determines the main talking points in its input text."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q105",
+      "status": "corrected",
+      "note": "begin_analyze_actions is confirmed for combining several actions. The stem's examples included features that retire on 2029-03-31, so they were replaced with entity and PII recognition.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "You want to run both entity recognition and key phrase extraction (or sentiment) over the same batch of documents in a single long-running service call. Which TextAnalyticsClient method supports bundling multiple text-analysis actions?",
+          "to": "You want to run both entity recognition and PII entity recognition over the same batch of documents in a single long-running service call. Which TextAnalyticsClient method supports bundling multiple text-analysis actions?",
+          "reason": "Key phrase extraction and sentiment analysis are announced to retire on March 31, 2029."
+        }
+      ],
+      "patch": {
+        "stem": "You want to run both entity recognition and PII entity recognition over the same batch of documents in a single long-running service call. Which TextAnalyticsClient method supports bundling multiple text-analysis actions?"
+      },
+      "optionNotes": {
+        "a": "analyze_from_url is an Image Analysis method.",
+        "c": "speak_text_async synthesizes speech.",
+        "d": "create_embeddings produces vectors and is not a TextAnalyticsClient method."
+      },
+      "references": [
+        {
+          "title": "Azure Text Analytics client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme"
+        },
+        {
+          "title": "What is key phrase extraction in Azure Language in Foundry Tools? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/key-phrase-extraction/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme",
+          "quote": "performs multiple analyses over one set of documents in a single request."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme",
+          "quote": "- PII Entities Recognition"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/key-phrase-extraction/overview",
+          "quote": "Key phrase extraction retires from Azure Language on **March 31, 2029**."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q106",
+      "status": "verified",
+      "note": "The SDK readme names Cognitive Services Language Reader for Entra ID access. The Language RBAC page says all prebuilt capabilities are accessible to all roles.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "A Cosmos DB role grants nothing on a Language resource.",
+        "c": "A storage key operator role manages storage account keys.",
+        "d": "AcrPull only pulls container images."
+      },
+      "references": [
+        {
+          "title": "Azure Text Analytics client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme"
+        },
+        {
+          "title": "Role-based access control for Azure Language service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/concepts/role-based-access-control"
+        },
+        {
+          "title": "Authentication in Foundry Tools - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/authentication"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme",
+          "quote": "to the Language service by assigning the `\"Cognitive Services Language Reader\"` role to your service principal."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/concepts/role-based-access-control",
+          "quote": "All prebuilt capabilities are accessible to all roles."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q107",
+      "status": "needs-review",
+      "note": "Stays needs-review: the advice (use a virtual environment and keep package versions compatible) is sensible but is general Python practice, not an AI-901 objective.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Disabling certificate checks is unsafe and unrelated to package versions.",
+        "b": "The client library depends on azure-core, so deleting it breaks imports.",
+        "c": "Sharing one global unpinned environment invites version conflicts."
+      },
+      "references": [
+        {
+          "title": "Usage patterns with the Azure libraries for Python - Python on Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/developer/python/sdk/azure-sdk-library-usage-patterns"
+        },
+        {
+          "title": "Azure Text Analytics client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-textanalytics-readme"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/developer/python/sdk/azure-sdk-library-usage-patterns",
+          "quote": "Configure a Python virtual environment using `venv` or your tool of choice."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q108",
+      "status": "corrected",
+      "note": "Direct audio input in one call and the complexity of chaining services are documented. No Microsoft page found supports the claim about interpreting tone, emphasis or hesitation, so it was removed.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "a: A multimodal model can interpret acoustic cues (tone, emphasis, hesitation) and reason over spoken intent directly in a single model call with lower pipeline complexity.",
+          "to": "a: A multimodal model can take the audio itself as input and reason over it in a single model call, with lower pipeline complexity than chaining separate services.",
+          "reason": "The claim about tone, emphasis and hesitation could not be supported from Microsoft documentation."
+        },
+        {
+          "field": "explanation",
+          "from": "Audio-capable multimodal models process audio natively without losing prosody/tone in intermediate transcription, whereas dedicated Azure Speech excels when you need deterministic phrase lists, diarization, SSML voice control, or massive batch transcription.",
+          "to": "Audio-capable models accept audio as input and can answer from it directly, whereas chaining separate speech-to-text, language-model and text-to-speech services adds engineering complexity and latency. Dedicated Azure Speech remains the better fit when you need phrase lists, diarization, SSML voice control or batch transcription.",
+          "reason": "Removed the unsupported prosody and tone claim."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "A multimodal model can take the audio itself as input and reason over it in a single model call, with lower pipeline complexity than chaining separate services."
+          },
+          {
+            "id": "b",
+            "text": "A multimodal model never uses tokens or compute."
+          },
+          {
+            "id": "c",
+            "text": "Azure Speech cannot transcribe English audio."
+          },
+          {
+            "id": "d",
+            "text": "A multimodal model only works with silent JPEG files."
+          }
+        ],
+        "explanation": "Audio-capable models accept audio as input and can answer from it directly, whereas chaining separate speech-to-text, language-model and text-to-speech services adds engineering complexity and latency. Dedicated Azure Speech remains the better fit when you need phrase lists, diarization, SSML voice control or batch transcription."
+      },
+      "optionNotes": {
+        "b": "Multimodal models are billed by tokens and use compute.",
+        "c": "Azure Speech transcribes English audio.",
+        "d": "Audio-capable models are not limited to JPEG files."
+      },
+      "references": [
+        {
+          "title": "Quickstart - Get started with Azure OpenAI audio generation - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/audio-completions-quickstart"
+        },
+        {
+          "title": "Voice Live API Overview - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/voice-live"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/audio-completions-quickstart",
+          "quote": "use audio inputs to prompt the model."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/voice-live",
+          "quote": "Such chaining can lead to increased engineering complexity and end-user perceived latency."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q109",
+      "status": "corrected",
+      "note": "Batch transcription, SSML, diarization and phrase lists are documented Azure Speech features. The 'strict low-cost' and predictable cost claims could not be supported and were removed.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "b: When you require strict low-cost verbatim transcription, batch processing of thousands of WAV files, fine-grained SSML voice control, speaker diarization, or custom phrase-list boosting.",
+          "to": "b: When you require batch transcription of large volumes of audio files, fine-grained SSML voice control, speaker diarization, or custom phrase-list boosting.",
+          "reason": "No Microsoft page found supports that Azure Speech is the lower-cost choice for verbatim transcription."
+        },
+        {
+          "field": "explanation",
+          "from": "Dedicated Azure Speech APIs remain the stronger fit for structured, controllable, high-volume STT/TTS workflows (batch jobs, diarization, SSML, phrase lists, and predictable latency/cost).",
+          "to": "Azure Speech provides batch transcription for large volumes of prerecorded audio, SSML to fine-tune synthesized speech, diarization to separate speakers, and phrase lists to improve recognition of domain terms.",
+          "reason": "Removed the unsupported predictable cost and latency claim."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "When you want to summarize a CSV file with pandas."
+          },
+          {
+            "id": "b",
+            "text": "When you require batch transcription of large volumes of audio files, fine-grained SSML voice control, speaker diarization, or custom phrase-list boosting."
+          },
+          {
+            "id": "c",
+            "text": "When you want to detect objects inside a photograph."
+          },
+          {
+            "id": "d",
+            "text": "When you want to generate a 4K PNG illustration."
+          }
+        ],
+        "explanation": "Azure Speech provides batch transcription for large volumes of prerecorded audio, SSML to fine-tune synthesized speech, diarization to separate speakers, and phrase lists to improve recognition of domain terms."
+      },
+      "optionNotes": {
+        "a": "Summarizing a CSV file is a data analysis task, not a speech task.",
+        "c": "Object detection is a vision task.",
+        "d": "Image generation is not a speech service capability."
+      },
+      "references": [
+        {
+          "title": "Speech to Text Overview - Speech Service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-to-text"
+        },
+        {
+          "title": "What Is Azure Speech? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-to-text",
+          "quote": "Batch transcription: Efficient processing for large volumes of prerecorded audio."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-to-text",
+          "quote": "Diarization is the process of distinguishing and separating different speakers in an audio recording."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/overview",
+          "quote": "to fine-tune the pitch, pronunciation, speaking rate, volume, and more."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q110",
+      "status": "verified",
+      "note": "The speech to text quickstart installs azure-cognitiveservices-speech and imports it as speechsdk.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "azure-cosmos is the Cosmos DB library.",
+        "c": "azure-ai-textanalytics analyzes text, not audio.",
+        "d": "azure-ai-vision-imageanalysis analyzes images."
+      },
+      "references": [
+        {
+          "title": "Speech to text quickstart - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/get-started-speech-to-text"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/get-started-speech-to-text",
+          "quote": "pip install azure-cognitiveservices-speech"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/get-started-speech-to-text",
+          "quote": "import azure.cognitiveservices.speech as speechsdk"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q111",
+      "status": "verified",
+      "note": "The how-to wires SpeechConfig, AudioConfig with a filename and SpeechRecognizer together to transcribe a file.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "These are Azure Language and Image Analysis types.",
+        "c": "These relate to Content Understanding and JSON schemas.",
+        "d": "These relate to Foundry projects and generative model settings."
+      },
+      "references": [
+        {
+          "title": "How to recognize speech - Speech service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech",
+          "quote": "speech_recognizer = speechsdk.SpeechRecognizer(speech_config=speech_config, audio_config=audio_config)"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech",
+          "quote": "audio_config = speechsdk.AudioConfig(filename=\"your_file_name.wav\")"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q112",
+      "status": "verified",
+      "note": "Single-shot recognition ends after one utterance and continuous recognition handles long audio. Learn pages give the single-shot cap as 15 seconds (how-to) or about 30 seconds (SDK reference), which the explanation's range covers.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "speak_text_async synthesizes speech and does not transcribe.",
+        "b": "detect_language is an Azure Language text method.",
+        "d": "recognize_once_async stops after a single utterance, so it cannot cover 45 minutes."
+      },
+      "references": [
+        {
+          "title": "azure.cognitiveservices.speech.SpeechRecognizer class",
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-cognitiveservices-speech/azure.cognitiveservices.speech.speechrecognizer"
+        },
+        {
+          "title": "How to recognize speech - Speech service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-cognitiveservices-speech/azure.cognitiveservices.speech.speechrecognizer",
+          "quote": "The end of a single utterance is determined by listening for silence at the end or until a maximum of about 30 seconds of audio is processed."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-cognitiveservices-speech/azure.cognitiveservices.speech.speechrecognizer",
+          "quote": "Asynchronously initiates continuous recognition operation. User has to connect to EventSignal to receive recognition results."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q113",
+      "status": "verified",
+      "note": "The how-to calls .get() on the future and checks ResultReason.RecognizedSpeech before reading the text.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Converting the future to a string does not return the transcript.",
+        "b": "The future is not a JSON string.",
+        "d": "The future has no redacted_text property."
+      },
+      "references": [
+        {
+          "title": "How to recognize speech - Speech service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech",
+          "quote": "speech_recognition_result = speech_recognizer.recognize_once_async().get()"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech",
+          "quote": "if speech_recognition_result.reason == speechsdk.ResultReason.RecognizedSpeech:"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q114",
+      "status": "verified",
+      "note": "The synthesis how-to uses speak_text_async for text and speak_ssml_async for SSML.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "extract_key_phrases is an Azure Language method.",
+        "c": "recognize_once_async is speech recognition and takes no text to speak.",
+        "d": "Neither speak_plain nor render_xml is a SpeechSynthesizer method."
+      },
+      "references": [
+        {
+          "title": "How to synthesize speech from text - Speech service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-speech-synthesis"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-speech-synthesis",
+          "quote": "Instead of using the `speak_text_async()` function, use `speak_ssml_async()`. This function expects an XML string."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q115",
+      "status": "corrected",
+      "note": "The property is confirmed. The voice en-GB-George is not in the current text to speech voice list, so it was replaced with en-GB-RyanNeural throughout.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "You want Azure Text-to-Speech to read a British English alert using a specific neural voice such as en-GB-George (or en-GB-SoniaNeural). Which property on SpeechConfig configures the voice?",
+          "to": "You want Azure Text-to-Speech to read a British English alert using a specific neural voice such as en-GB-RyanNeural (or en-GB-SoniaNeural). Which property on SpeechConfig configures the voice?",
+          "reason": "en-GB-George does not appear in the current Azure Speech voice list."
+        },
+        {
+          "field": "options",
+          "from": "a: audio_config.voice_id = 'en-GB-George' | c: speech_config.speech_synthesis_voice_name = 'en-GB-George' | d: speech_config.speech_recognition_language = 'en-GB-George'",
+          "to": "a: audio_config.voice_id = 'en-GB-RyanNeural' | c: speech_config.speech_synthesis_voice_name = 'en-GB-RyanNeural' | d: speech_config.speech_recognition_language = 'en-GB-RyanNeural'",
+          "reason": "Same nonexistent voice name."
+        }
+      ],
+      "patch": {
+        "stem": "You want Azure Text-to-Speech to read a British English alert using a specific neural voice such as en-GB-RyanNeural (or en-GB-SoniaNeural). Which property on SpeechConfig configures the voice?",
+        "options": [
+          {
+            "id": "a",
+            "text": "audio_config.voice_id = 'en-GB-RyanNeural'"
+          },
+          {
+            "id": "b",
+            "text": "synthesizer.temperature = 0.2"
+          },
+          {
+            "id": "c",
+            "text": "speech_config.speech_synthesis_voice_name = 'en-GB-RyanNeural'"
+          },
+          {
+            "id": "d",
+            "text": "speech_config.speech_recognition_language = 'en-GB-RyanNeural'"
+          }
+        ]
+      },
+      "optionNotes": {
+        "a": "AudioConfig has no voice_id property; it defines where audio comes from or goes.",
+        "b": "The synthesizer has no temperature setting for choosing a voice.",
+        "d": "speech_recognition_language sets the language for speech to text, not the synthesis voice."
+      },
+      "references": [
+        {
+          "title": "How to synthesize speech from text - Speech service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-speech-synthesis"
+        },
+        {
+          "title": "Language and Voice Support for Azure Speech - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-speech-synthesis",
+          "quote": "`speech_config.speech_synthesis_voice_name = \"en-US-Ava:DragonHDLatestNeural\"`"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support",
+          "quote": "| Standard | `en-GB-RyanNeural` (Male) |"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q116",
+      "status": "verified",
+      "note": "set_speech_synthesis_output_format with a SpeechSynthesisOutputFormat value is documented, and the MP3 enum member exists.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "max_tokens is a generative model setting.",
+        "c": "Image format settings have nothing to do with speech output.",
+        "d": "Service log settings do not change the audio encoding."
+      },
+      "references": [
+        {
+          "title": "How to synthesize speech from text - Speech service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-speech-synthesis"
+        },
+        {
+          "title": "azure.cognitiveservices.speech.SpeechSynthesisOutputFormat enum",
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-cognitiveservices-speech/azure.cognitiveservices.speech.speechsynthesisoutputformat"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-speech-synthesis",
+          "quote": "To change the audio format, use the `set_speech_synthesis_output_format()` function on the `SpeechConfig` object."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-cognitiveservices-speech/azure.cognitiveservices.speech.speechsynthesisoutputformat",
+          "quote": "| Audio16Khz32KBitRateMonoMp3 |"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q117",
+      "status": "verified",
+      "note": "The phrase list how-to and class reference confirm from_recognizer and addPhrase.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "VisualFeatures.TAGS is an image analysis feature.",
+        "c": "SSML breaks control pauses in synthesis and do not affect recognition.",
+        "d": "top_p is a generative model sampling setting."
+      },
+      "references": [
+        {
+          "title": "Improve recognition accuracy with phrase list - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/improve-accuracy-phrase-list"
+        },
+        {
+          "title": "azure.cognitiveservices.speech.PhraseListGrammar class",
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-cognitiveservices-speech/azure.cognitiveservices.speech.phraselistgrammar"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/improve-accuracy-phrase-list",
+          "quote": "phrase_list_grammar = speechsdk.PhraseListGrammar.from_recognizer(reco)"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-cognitiveservices-speech/azure.cognitiveservices.speech.phraselistgrammar",
+          "quote": "Adds a single phrase to the current recognizer."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q118",
+      "status": "verified",
+      "note": "AudioConfig(filename=...) reads audio from a file, as the how-to shows.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Without an AudioConfig the recognizer tries the default microphone, which the container lacks.",
+        "b": "AudioConfig has no image_url parameter.",
+        "c": "The container has no default microphone."
+      },
+      "references": [
+        {
+          "title": "How to recognize speech - Speech service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech"
+        },
+        {
+          "title": "azure.cognitiveservices.speech.audio.AudioConfig class",
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-cognitiveservices-speech/azure.cognitiveservices.speech.audio.audioconfig"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech",
+          "quote": "audio_config = speechsdk.AudioConfig(filename=\"your_file_name.wav\")"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-cognitiveservices-speech/azure.cognitiveservices.speech.audio.audioconfig",
+          "quote": "Specifies an audio input file."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q119",
+      "status": "verified",
+      "note": "The how-to reads result.cancellation_details, then reason and error_details.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A canceled result has no recognized text to carry the error.",
+        "b": "caption.text belongs to Image Analysis results.",
+        "d": "redacted_text belongs to PII results."
+      },
+      "references": [
+        {
+          "title": "How to recognize speech - Speech service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech",
+          "quote": "cancellation_details = speech_recognition_result.cancellation_details"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-recognize-speech",
+          "quote": "print(\"Error details: {}\".format(cancellation_details.error_details))"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q120",
+      "status": "verified",
+      "note": "Language detection and PII redaction are current Azure Language capabilities that can sanitize text before a generative model drafts a reply.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "ImageAnalysisClient analyzes images and does not write emails.",
+        "c": "Sending unredacted SSNs to an unprotected endpoint violates privacy.",
+        "d": "SpeechSynthesizer turns text into audio and does not detect language."
+      },
+      "references": [
+        {
+          "title": "What is the Personally Identifiable Information (PII) detection feature in Azure Language? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview"
+        },
+        {
+          "title": "What is language detection in Azure Language? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/language-detection/overview"
+        },
+        {
+          "title": "azure.ai.textanalytics.RecognizePiiEntitiesResult class",
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-ai-textanalytics/azure.ai.textanalytics.recognizepiientitiesresult"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview",
+          "quote": "helps you identify, classify, and redact sensitive data across text, conversations, and native documents."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/language-detection/overview",
+          "quote": "Language detection can identify more than 100 languages in their primary script."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/azure-ai-textanalytics/azure.ai.textanalytics.recognizepiientitiesresult",
+          "quote": "Returns the text of the input document with all of the PII information redacted out."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q121",
+      "status": "verified",
+      "note": "Vision chat accepts an image URL or base64-encoded data inside the message content; local files are converted to base64.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "temperature is a sampling number and cannot carry an image.",
+        "b": "A cloud model cannot read a path on your local drive.",
+        "c": "SSML describes speech output, not images."
+      },
+      "references": [
+        {
+          "title": "How to use vision-enabled chat models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision",
+          "quote": "You can also use a base 64 encoded image data instead of a URL."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision",
+          "quote": "If you want to use a local image, you can use the following Python code to convert it to base64 so it can be passed to the API."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q122",
+      "status": "verified",
+      "note": "Learn advises breaking requests into steps and offers a high detail setting for images; Code Interpreter can run the calculations.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A high temperature makes numeric reading less consistent.",
+        "c": "Shrinking the chart to 20 by 20 pixels destroys the labels and values.",
+        "d": "Without the question the model does not know what to compute."
+      },
+      "references": [
+        {
+          "title": "Image prompt engineering techniques - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-4-v-prompt-engineering"
+        },
+        {
+          "title": "How to use vision-enabled chat models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision"
+        },
+        {
+          "title": "Use Code Interpreter with Microsoft Foundry agents - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/gpt-4-v-prompt-engineering",
+          "quote": "Try breaking down complex requests step-by-step to create manageable sub-goals."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision",
+          "quote": "`high` setting: the model activates \"high res\" mode."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter",
+          "quote": "for data analysis, chart generation, and iterative problem-solving tasks."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q123",
+      "status": "outdated",
+      "note": "The key matches the current image generation tool page, but it directs learners to gpt-image-1.5, which is scheduled to retire on 2027-03-01 while newer GPT-image models are generally available. Learn also disagrees on whether 1.5 is GA or limited access preview.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The agent tool requires an orchestrator model in the same project.",
+        "b": "gpt-image-1.5 generates images and does not transcribe speech.",
+        "c": "Models are deployed to Foundry resources, not to DNS."
+      },
+      "references": [
+        {
+          "title": "Use the image generation tool (preview) in Foundry Agent Service - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation"
+        },
+        {
+          "title": "Model retirement schedule - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation",
+          "quote": "The `gpt-image-1` model is retired and can't be deployed."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
+          "quote": "| gpt-image-1.5 | 2025-12-16 | GA | 2027-03-01 | gpt-image-2.6-flare |"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation",
+          "quote": "`gpt-image-1.5` is a limited access model"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q124",
+      "status": "verified",
+      "note": "Learn states exactly this split between the agent image generation tool (preview) and the Image API.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The Image API creates and edits images and does not analyze text sentiment.",
+        "b": "Both return real images, not ASCII art.",
+        "d": "The agent tool returns base64-encoded image data."
+      },
+      "references": [
+        {
+          "title": "Use the image generation tool (preview) in Foundry Agent Service - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation",
+          "quote": "Use the image generation tool when an agent needs to generate an image from a text prompt as part of a conversation or multistep workflow."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation",
+          "quote": "Use the Azure OpenAI Image API directly for image editing, masks, or partial-image streaming."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q125",
+      "status": "verified",
+      "note": "The tool article shows an image_generation_call output item whose result is base64 image data.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The tool returns data in the API response, not by post.",
+        "b": "sql_query_result is not an image generation output type.",
+        "c": "Speech output types and MP3 bytes are not image output."
+      },
+      "references": [
+        {
+          "title": "Use the image generation tool (preview) in Foundry Agent Service - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation",
+          "quote": "The response JSON includes an `image_generation_call` output item with a `result` field containing base64-encoded image data:"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q126",
+      "status": "corrected",
+      "note": "The tool article names the x-ms-oai-image-generation-deployment header for a deployment name that differs from the model name. The tool is in preview.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "In Microsoft Foundry, if your image-generation deployment name does not match the base model name (e.g., deployment named brand-art-gen instead of gpt-image-1.5), which HTTP header passes the custom deployment name while keeping the model name in the tool definition?",
+          "to": "In Microsoft Foundry, if your image-generation deployment name does not match the base model name (for example, a deployment named brand-art-gen), which HTTP header passes the custom deployment name while keeping the model name in the tool definition?",
+          "reason": "Removed the gpt-image-1.5 example, a model version that is scheduled to retire on March 1, 2027."
+        }
+      ],
+      "patch": {
+        "stem": "In Microsoft Foundry, if your image-generation deployment name does not match the base model name (for example, a deployment named brand-art-gen), which HTTP header passes the custom deployment name while keeping the model name in the tool definition?"
+      },
+      "optionNotes": {
+        "b": "Content-Type describes the body format, not a deployment.",
+        "c": "Accept-Language states a preferred language.",
+        "d": "WEBSITES_PORT is an App Service setting, not an HTTP header for models."
+      },
+      "references": [
+        {
+          "title": "Use the image generation tool (preview) in Foundry Agent Service - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation",
+          "quote": "If it doesn't, send the deployment name in the `x-ms-oai-image-generation-deployment` header and keep the model name in the tool definition."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q127",
+      "status": "outdated",
+      "note": "Relies on Azure Vision Image Analysis, which is deprecated and shuts down on 2028-09-25. The package and class named in the key are otherwise correct.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "ServiceBusClient sends and receives messages.",
+        "c": "TextAnalyticsClient analyzes text.",
+        "d": "SpeechSynthesizer produces audio."
+      },
+      "references": [
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        },
+        {
+          "title": "Azure Image Analysis client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme"
+        },
+        {
+          "title": "Migrate from Azure Vision in Foundry Tools - Image Analysis - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme",
+          "quote": "pip install azure-ai-vision-imageanalysis"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q128",
+      "status": "outdated",
+      "note": "Relies on Azure Vision Image Analysis, which is deprecated and shuts down on 2028-09-25. The method names are otherwise correct.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "TextAnalyticsClient cannot analyze images.",
+        "c": "analyze takes image bytes, not a file_path argument.",
+        "d": "analyze_from_url needs a reachable URL, not a local path."
+      },
+      "references": [
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        },
+        {
+          "title": "Azure Image Analysis client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme"
+        },
+        {
+          "title": "Migrate from Azure Vision in Foundry Tools - Image Analysis - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme",
+          "quote": "result = client.analyze_from_url("
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme",
+          "quote": "image_data=image_data,"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q129",
+      "status": "outdated",
+      "note": "Relies on Azure Vision Image Analysis, which is deprecated and shuts down on 2028-09-25. The seven enum values are otherwise correct.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "These are embedding and vector index terms.",
+        "b": "These are speech terms.",
+        "d": "These are text analysis terms."
+      },
+      "references": [
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        },
+        {
+          "title": "Azure Image Analysis client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme"
+        },
+        {
+          "title": "Migrate from Azure Vision in Foundry Tools - Image Analysis - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme",
+          "quote": "Detect people in the image and return their location."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme",
+          "quote": "Generate a human-readable sentence that describes the content of an image."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q130",
+      "status": "outdated",
+      "note": "Relies on Azure Vision Image Analysis, which is deprecated and shuts down on 2028-09-25. The result path is otherwise correct.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "An image analysis result has no audio data.",
+        "b": "redacted_text belongs to PII detection.",
+        "d": "mined_opinions belongs to opinion mining."
+      },
+      "references": [
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        },
+        {
+          "title": "Azure Image Analysis client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme"
+        },
+        {
+          "title": "Migrate from Azure Vision in Foundry Tools - Image Analysis - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme",
+          "quote": "for line in result.read.blocks[0].lines:"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q131",
+      "status": "outdated",
+      "note": "Relies on Azure Vision Image Analysis, which is deprecated and shuts down on 2028-09-25. The 20 MB and 50 to 16,000 pixel limits are otherwise correct.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The limit is 20 MB, not 100 KB, and no fixed 1024 square is required.",
+        "b": "50 MB exceeds the maximum rather than being a minimum.",
+        "d": "Several formats besides GIF are supported."
+      },
+      "references": [
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        },
+        {
+          "title": "Migrate from Azure Vision in Foundry Tools - Image Analysis - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "The file size of the image must be less than 20 megabytes (MB)"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "The dimensions of the image must be greater than 50 x 50 pixels and less than 16,000 x 16,000 pixels"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q132",
+      "status": "outdated",
+      "note": "Relies on Azure Vision Image Analysis, which is deprecated and shuts down on 2028-09-25. The advice depends on the deprecated per-feature API.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The client accepts a list of several features.",
+        "b": "Smart crops do not expose API keys.",
+        "d": "Requesting tags does not remove OCR output."
+      },
+      "references": [
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        },
+        {
+          "title": "Azure Image Analysis client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme"
+        },
+        {
+          "title": "Call the Image Analysis 4.0 Analyze API - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/how-to/call-analyze-image-40"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme",
+          "quote": "pip install azure-ai-vision-imageanalysis"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q133",
+      "status": "outdated",
+      "note": "Relies on Azure Vision Image Analysis, which is deprecated and shuts down on 2028-09-25. The parameter and the 0.75 to 1.8 range are otherwise correct.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "disable_service_logs controls text service logging.",
+        "b": "show_opinion_mining belongs to sentiment analysis.",
+        "c": "gender_neutral_caption affects captions, not crop proportions."
+      },
+      "references": [
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        },
+        {
+          "title": "Call the Image Analysis 4.0 Analyze API - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/how-to/call-analyze-image-40"
+        },
+        {
+          "title": "Migrate from Azure Vision in Foundry Tools - Image Analysis - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/how-to/call-analyze-image-40",
+          "quote": "Supported values are from 0.75 to 1.8 (inclusive)."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q134",
+      "status": "outdated",
+      "note": "Relies on Azure Vision Image Analysis, which is deprecated and shuts down on 2028-09-25. The import path is otherwise correct.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "There is no azure.ai.vision.sync module.",
+        "b": "The Azure Language package has no vision client.",
+        "c": "The Speech SDK has no image client."
+      },
+      "references": [
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        },
+        {
+          "title": "Azure Image Analysis client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme"
+        },
+        {
+          "title": "Migrate from Azure Vision in Foundry Tools - Image Analysis - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme",
+          "quote": "from azure.ai.vision.imageanalysis.aio import ImageAnalysisClient"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q135",
+      "status": "outdated",
+      "note": "Relies on Azure Vision Image Analysis, which is deprecated and shuts down on 2028-09-25. The exception type is otherwise correct.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "SyntaxError reports invalid Python code.",
+        "b": "KeyError reports a missing dictionary key.",
+        "d": "ZeroDivisionError is arithmetic."
+      },
+      "references": [
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        },
+        {
+          "title": "Azure Image Analysis client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme"
+        },
+        {
+          "title": "Migrate from Azure Vision in Foundry Tools - Image Analysis - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme",
+          "quote": "The `analyze` methods raise an [HttpResponseError]"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q136",
+      "status": "verified",
+      "note": "The tool article says effective prompts describe subject, visual style and composition.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A traceback does not describe a picture.",
+        "b": "A vague request leaves subject and style to chance.",
+        "d": "Conflicting styles make results unpredictable."
+      },
+      "references": [
+        {
+          "title": "Use the image generation tool (preview) in Foundry Agent Service - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation",
+          "quote": "Effective prompts produce better images. Describe the subject, visual style, and composition you want."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q137",
+      "status": "verified",
+      "note": "Learn documents input and output moderation for image models, with no image generated for harmful prompts.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "A blocked request does not produce an image or email support.",
+        "c": "The SDK does not convert images to audio.",
+        "d": "Content filtering applies to image models as well as text models."
+      },
+      "references": [
+        {
+          "title": "How to Use Image Generation Models from OpenAI - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/dall-e"
+        },
+        {
+          "title": "Use the image generation tool (preview) in Foundry Agent Service - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/image-generation"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/dall-e",
+          "quote": "If the service recognizes your prompt as harmful content, it doesn't generate an image."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/dall-e",
+          "quote": "Azure provides input and output moderation across all image generation models"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q138",
+      "status": "outdated",
+      "note": "Relies on Azure Vision Image Analysis, which is deprecated and shuts down on 2028-09-25. Caption with gender_neutral_caption is otherwise correct for that API.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Smart crops return crop rectangles, not descriptions.",
+        "b": "People detection returns bounding boxes, not a sentence.",
+        "d": "show_opinion_mining belongs to text sentiment analysis."
+      },
+      "references": [
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        },
+        {
+          "title": "Azure Image Analysis client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme"
+        },
+        {
+          "title": "Migrate from Azure Vision in Foundry Tools - Image Analysis - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme",
+          "quote": "gender_neutral_caption=True,  # Optional (default is False)"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q139",
+      "status": "outdated",
+      "note": "Relies on Azure Vision Image Analysis, which is deprecated and shuts down on 2028-09-25. The PEOPLE feature is otherwise correct.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A caption is one sentence and gives no per-person boxes.",
+        "b": "Tags are labels without person locations.",
+        "c": "READ extracts text."
+      },
+      "references": [
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        },
+        {
+          "title": "Azure Image Analysis client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme"
+        },
+        {
+          "title": "Migrate from Azure Vision in Foundry Tools - Image Analysis - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-vision-imageanalysis-readme",
+          "quote": "Detect people in the image and return their location."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q140",
+      "status": "verified",
+      "note": "Vision-enabled chat models analyze images and give textual answers to questions, which suits open-ended diagnostic advice.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Language detection analyzes text, not photos.",
+        "c": "Speech recognition transcribes audio.",
+        "d": "Tags return labels, not troubleshooting advice."
+      },
+      "references": [
+        {
+          "title": "How to use vision-enabled chat models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision",
+          "quote": "large multimodal models (LMM) developed by OpenAI that can analyze images and provide textual responses to questions about them."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q141",
+      "status": "verified",
+      "note": "Learn lists documents, images, videos and audio as the supported content types.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Registry hives are not a supported content modality.",
+        "b": "Compiled binaries are not analyzed.",
+        "c": "Far more than CSV files is supported."
+      },
+      "references": [
+        {
+          "title": "What is Azure Content Understanding in Foundry? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview",
+          "quote": "It uses generative AI to process and ingest many types of content, including documents, images, videos, and audio, into a user-defined output format."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q142",
+      "status": "verified",
+      "note": "The December 2026 release note announces the unified platform.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "PDF remains a core supported format.",
+        "c": "Document Intelligence was unified with Content Understanding, not replaced by spreadsheet macros.",
+        "d": "The service is a cloud platform in Foundry, not on-premises Windows Server."
+      },
+      "references": [
+        {
+          "title": "What's new in Content Understanding? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new",
+          "quote": "Azure Document Intelligence and Content Understanding are now unified as a single platform for analyzing documents, images, audio, and video."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q143",
+      "status": "verified",
+      "note": "The SDK readme says Cognitive Services User is required even for resource owners. Content Understanding-specific built-in roles were added in May 2026 but are not among the options.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Billing Reader only views billing data.",
+        "b": "AcrPush publishes container images.",
+        "d": "Reader grants management-plane read access, not data-plane calls."
+      },
+      "references": [
+        {
+          "title": "Azure AI Content Understanding client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme"
+        },
+        {
+          "title": "What's new in Content Understanding? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme",
+          "quote": "This role assignment is required even if you are the owner of the resource."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q144",
+      "status": "verified",
+      "note": "Prebuilt analyzers cover invoices, receipts and Form 1040 and 1099, and custom analyzers handle other fields.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "SpeechSynthesizer produces audio and extracts nothing.",
+        "c": "Standard invoices are handled by a prebuilt analyzer, so training an LLM from scratch is unnecessary.",
+        "d": "A prebuilt invoice analyzer exists."
+      },
+      "references": [
+        {
+          "title": "Azure Content Understanding in Foundry Tools prebuilt analyzers - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers"
+        },
+        {
+          "title": "Content Understanding Studio and Microsoft Foundry - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/foundry-vs-content-understanding-studio"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers",
+          "quote": "`prebuilt-tax.us.1040` - Form 1040 (US Individual Income Tax Return)"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers",
+          "quote": "`prebuilt-invoice` - Invoices, utility bills, sales orders, purchase orders"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers",
+          "quote": "to extract other fields or refine outputs to better fit your specific workflow requirements."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q145",
+      "status": "corrected",
+      "note": "One-time default deployments per resource are documented, but they can also be passed per request, Read and Layout need no model, and the named gpt-4.1 models are deprecated. Stem, key and explanation were updated.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "Before running Content Understanding prebuilt analyzers on a new Microsoft Foundry resource, what one-time per-resource setup must you complete?",
+          "to": "Before running Content Understanding prebuilt analyzers that use generative models (such as prebuilt-invoice) on a new Microsoft Foundry resource, which one-time per-resource setup lets you run them without passing model deployments on every request?",
+          "reason": "Defaults are optional when deployments are passed per request, and Read and Layout analyzers need no model."
+        },
+        {
+          "field": "options",
+          "from": "c: Deploy the required generative/embedding models (such as gpt-4.1, gpt-4.1-mini, and text-embedding-3-large, or supported GPT-5/6 family models per supportedModels) and map them as the resource's default deployments for Content Understanding.",
+          "to": "c: Deploy a chat completion model and an embeddings model that the analyzers support (check supportedModels) and map them as the resource's default deployments for Content Understanding.",
+          "reason": "gpt-4.1 and gpt-4.1-mini are deprecated: new customers cannot deploy them, and they retire on 2027-04-14."
+        },
+        {
+          "field": "explanation",
+          "from": "Content Understanding uses deployed Foundry models for reasoning and embeddings—you perform a one-time setup per resource mapping your model deployments to the analyzer defaults.",
+          "to": "Content Understanding uses your Foundry model deployments for generative steps. Set default deployments once per resource, or pass model deployments on each analyze request. Choose models listed in the analyzer's supportedModels; gpt-4.1 and gpt-4.1-mini, named in older samples, are now deprecated. The prebuilt Read and Layout analyzers need no model.",
+          "reason": "Aligned with the corrected stem and key."
+        }
+      ],
+      "patch": {
+        "stem": "Before running Content Understanding prebuilt analyzers that use generative models (such as prebuilt-invoice) on a new Microsoft Foundry resource, which one-time per-resource setup lets you run them without passing model deployments on every request?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Enable Anonymous Public Access on Azure Blob Storage."
+          },
+          {
+            "id": "b",
+            "text": "Deploy an AKS cluster with 100 GPU nodes."
+          },
+          {
+            "id": "c",
+            "text": "Deploy a chat completion model and an embeddings model that the analyzers support (check supportedModels) and map them as the resource's default deployments for Content Understanding."
+          },
+          {
+            "id": "d",
+            "text": "Delete your Foundry project."
+          }
+        ],
+        "explanation": "Content Understanding uses your Foundry model deployments for generative steps. Set default deployments once per resource, or pass model deployments on each analyze request. Choose models listed in the analyzer's supportedModels; gpt-4.1 and gpt-4.1-mini, named in older samples, are now deprecated. The prebuilt Read and Layout analyzers need no model."
+      },
+      "optionNotes": {
+        "a": "Anonymous blob access is unsafe and unrelated to model setup.",
+        "b": "Content Understanding uses Foundry model deployments, not an AKS GPU cluster.",
+        "d": "Deleting the project removes what you need."
+      },
+      "references": [
+        {
+          "title": "Model deployment options for Content Understanding analyzers - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/models-deployments"
+        },
+        {
+          "title": "Model retirement schedule - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/models-deployments",
+          "quote": "The service requires a `chat completion` model and an `embeddings` model"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/models-deployments",
+          "quote": "Pass model deployment pointers in every analyze request."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
+          "quote": "| gpt-4.1 | 2025-04-14 | Deprecated | 2027-04-14 |"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q146",
+      "status": "verified",
+      "note": "The October 2026 release note gives 2,000 pages for asynchronous PDF and TIFF analysis (from 300) and five pages for synchronous analysis.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The limits are the other way round and far smaller for synchronous calls.",
+        "b": "Asynchronous analysis applies to documents as well as audio.",
+        "c": "PDFs far longer than two pages are supported."
+      },
+      "references": [
+        {
+          "title": "What's new in Content Understanding? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new"
+        },
+        {
+          "title": "Service quotas and limits - Content Understanding - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/service-limits"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new",
+          "quote": "The default page limit for asynchronous PDF and TIFF analysis increases from 300 to 2,000 pages across all API versions. Synchronous analysis retains its five-page limit."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q147",
+      "status": "verified",
+      "note": "The SDK readme confirms ContentUnderstandingClient, pollers handled by .result(), and AnalysisResult contents.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "TextAnalyticsClient sentiment analysis is not document extraction.",
+        "b": "SpeechRecognizer has no text to speech method and extracts no documents.",
+        "c": "ImageAnalysisClient does not run Content Understanding analyzers."
+      },
+      "references": [
+        {
+          "title": "Azure AI Content Understanding client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme",
+          "quote": "The SDK provides `LROPoller` types that handle polling automatically when using `.result()`."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme",
+          "quote": "Contains the structured results of an analysis operation, including content elements, markdown, and metadata"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q148",
+      "status": "verified",
+      "note": "The SDK readme states the poller's operation_id is used with get_result_file* and delete_result* methods.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "temperature is a model setting, not a poller property.",
+        "b": "voice_name is a speech concept.",
+        "d": "redacted_text belongs to PII results."
+      },
+      "references": [
+        {
+          "title": "Azure AI Content Understanding client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme",
+          "quote": "This operation ID can be used with `get_result_file*` and `delete_result*` methods."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q149",
+      "status": "verified",
+      "note": "Best practices call for clear field descriptions and an explicit method, and the analyzer reference recommends enum with classify for fixed values.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Without a schema there is no defined field to extract.",
+        "c": "An undescribed field named x1 gives the model no guidance.",
+        "d": "An untyped blob gives no structured, constrained value."
+      },
+      "references": [
+        {
+          "title": "Best practices for using Content Understanding - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/best-practices"
+        },
+        {
+          "title": "Azure Content Understanding in Foundry Tools - What is an analyzer? Configuration and reference - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/analyzer-reference"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/best-practices",
+          "quote": "Provide clear, specific descriptions that guide the model to the correct information."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/analyzer-reference",
+          "quote": "Values are classified against a predefined set of categories (best when using `enum` with a fixed set of possible values)"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q150",
+      "status": "verified",
+      "note": "Image analyzers let you define a schema with field descriptions and output types, and the service returns structured data.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Language detection does not read image bytes.",
+        "c": "Smart crops only suggest crop regions.",
+        "d": "Speech synthesis produces audio."
+      },
+      "references": [
+        {
+          "title": "Azure Content Understanding in Foundry Tools image overview - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/image/overview"
+        },
+        {
+          "title": "What is Azure Content Understanding in Foundry? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/image/overview",
+          "quote": "With the Content Understanding APIs, you can define schemas to specify the fields, descriptions, and output types for extraction."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q151",
+      "status": "verified",
+      "note": "Audio analyzers provide transcription, diarization, timestamps and fields such as summaries and sentiment.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Audio analysis does not issue certificates.",
+        "b": "An audio recording contains no phone screen to crop.",
+        "d": "Audio analysis does not compile Dockerfiles."
+      },
+      "references": [
+        {
+          "title": "Azure Content Understanding in Foundry Tools audio overview - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/audio/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/audio/overview",
+          "quote": "Audio analyzers enable transcription and diarization for conversational audio and extract structured fields such as summaries, sentiment, and key topics."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/audio/overview",
+          "quote": "Sentence-level and word-level timestamps are available upon request."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q152",
+      "status": "verified",
+      "note": "Video analyzers output transcripts, key frames, segment descriptions and custom fields and segments, including chapters.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Key phrase extraction works on text only.",
+        "c": "A model that cannot ingest video cannot index it.",
+        "d": "OCR on one frame misses speech, chapters and later slides."
+      },
+      "references": [
+        {
+          "title": "Azure Content Understanding in Foundry Tools video overview - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview",
+          "quote": "You can define custom fields and segments."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview",
+          "quote": "to segment a news broadcast into chapters based on the topics or news stories discussed."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview",
+          "quote": "Inline transcripts in standard WEBVTT format"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q153",
+      "status": "corrected",
+      "note": "Office and email formats are direct inputs. Learn limits figure analysis to PDF and image files, and this support dates from 2025 rather than mid-2026, so both claims were removed.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "As of mid-2026 updates in Azure Content Understanding, why is ingesting .docx, .pptx, .xlsx, .eml, and message formats directly into Content Understanding helpful for enterprise RAG?",
+          "to": "Why is ingesting .docx, .pptx, .xlsx, .eml, and .msg files directly into Content Understanding helpful for enterprise RAG?",
+          "reason": "Office and email support was already listed in the May 2025 release notes, not introduced in mid-2026."
+        },
+        {
+          "field": "options",
+          "from": "d: It extracts text, structure, AND embedded images/charts/diagrams directly without requiring a separate pre-conversion step into PDF first.",
+          "to": "d: It extracts text and structure from these formats directly, without a separate pre-conversion step into PDF first.",
+          "reason": "Figure analysis is documented for PDF and image formats only."
+        },
+        {
+          "field": "explanation",
+          "from": "Expanded native format support (including Office files and .eml emails) plus embedded figure/chart extraction removes brittle file-conversion preprocessing pipelines.",
+          "to": "Content Understanding accepts Office and email formats as direct inputs, so a RAG pipeline needs no conversion step. Figure analysis is documented only for PDF and image files, so do not expect charts embedded in Office files to be analyzed the same way.",
+          "reason": "Removed the unsupported embedded figure extraction claim."
+        }
+      ],
+      "patch": {
+        "stem": "Why is ingesting .docx, .pptx, .xlsx, .eml, and .msg files directly into Content Understanding helpful for enterprise RAG?",
+        "options": [
+          {
+            "id": "a",
+            "text": "It converts every Office file into an MP3 podcast."
+          },
+          {
+            "id": "b",
+            "text": "It requires manually screenshotting every PowerPoint slide."
+          },
+          {
+            "id": "c",
+            "text": "It deletes all tables and charts to save space."
+          },
+          {
+            "id": "d",
+            "text": "It extracts text and structure from these formats directly, without a separate pre-conversion step into PDF first."
+          }
+        ],
+        "explanation": "Content Understanding accepts Office and email formats as direct inputs, so a RAG pipeline needs no conversion step. Figure analysis is documented only for PDF and image files, so do not expect charts embedded in Office files to be analyzed the same way."
+      },
+      "optionNotes": {
+        "a": "Content Understanding does not turn Office files into podcasts.",
+        "b": "Office files are accepted directly, so no screenshots are needed.",
+        "c": "Extraction preserves content rather than deleting tables."
+      },
+      "references": [
+        {
+          "title": "Service quotas and limits - Content Understanding - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/service-limits"
+        },
+        {
+          "title": "Azure AI Content Understanding client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme"
+        },
+        {
+          "title": "Azure Content Understanding in Foundry Tools prebuilt analyzers - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/service-limits",
+          "quote": "`.xml`, `.json`, `.csv`, `.tsv`, `.kml` ✓ `.eml`, `.msg`"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme",
+          "quote": "structured markdown from documents (PDF, images with text or hand-written text, Office documents and more)"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers",
+          "quote": "Figure analysis is only supported for PDF and image file formats."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q154",
+      "status": "verified",
+      "note": "Release notes name azd ai cu (preview) for new command-line workflows and say standalone cu-cli is planned for deprecation.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Uninstalling azd removes the recommended tool.",
+        "b": "az acr build builds container images.",
+        "c": "kubectl reads Kubernetes logs."
+      },
+      "references": [
+        {
+          "title": "What's new in Content Understanding? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new",
+          "quote": "The standalone CU CLI (`cu-cli`) is planned for deprecation."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new",
+          "quote": "The Content Understanding CLI is now available in preview. Use `azd ai cu` to analyze files, manage analyzers, and configure model defaults."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q155",
+      "status": "corrected",
+      "note": "The key is supported: Foundry has a playground for some prebuilt analyzers and custom analyzers are built in Studio. The explanation's 'deep-links' claim was unsupported and omitted that Studio also runs prebuilt analyzers.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Microsoft Foundry embeds prebuilt Content Understanding testing (showing extracted JSON alongside the source file) and deep-links cleanly into Content Understanding Studio for custom analyzer schemas and evaluation.",
+          "to": "The Foundry portal includes a playground for trying a subset of the prebuilt analyzers without code. Creating custom analyzers and improving them with labeled data is done in Content Understanding Studio, which also offers the full prebuilt catalog.",
+          "reason": "The deep-linking claim could not be supported, and Studio also runs prebuilt analyzers."
+        }
+      ],
+      "patch": {
+        "explanation": "The Foundry portal includes a playground for trying a subset of the prebuilt analyzers without code. Creating custom analyzers and improving them with labeled data is done in Content Understanding Studio, which also offers the full prebuilt catalog."
+      },
+      "optionNotes": {
+        "b": "Cost Management exports report spending.",
+        "c": "Log Analytics queries logs and does not test analyzers.",
+        "d": "local.settings.json holds local Azure Functions settings."
+      },
+      "references": [
+        {
+          "title": "What's new in Content Understanding? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new"
+        },
+        {
+          "title": "Content Understanding Studio and Microsoft Foundry - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/foundry-vs-content-understanding-studio"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new",
+          "quote": "The Foundry portal now includes a prebuilt analyzers playground for exploring Content Understanding capabilities without writing any code."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/foundry-vs-content-understanding-studio",
+          "quote": "| **Create custom analyzers** | ✓ | ❌ |"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/foundry-vs-content-understanding-studio",
+          "quote": "for supported analyzers and switch to Studio when you need these Studio-only capabilities."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q156",
+      "status": "verified",
+      "note": "Learn recommends refining field descriptions and adding labeled samples; the preview API also reports sample-level warnings.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "SpeechRecognizer processes audio, not PDFs.",
+        "b": "One blank page shows no layout or values.",
+        "c": "Removing descriptions takes away the guidance that separates the two addresses."
+      },
+      "references": [
+        {
+          "title": "Document analysis with confidence, grounding, and labeled samples - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/analyzer-improvement"
+        },
+        {
+          "title": "What's new in Content Understanding? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new"
+        },
+        {
+          "title": "Best practices for using Content Understanding - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/best-practices"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/analyzer-improvement",
+          "quote": "Provides corrected sample documents that show the analyzer relevant values, layouts, terminology, and domain conventions."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new",
+          "quote": "Training reports identify invalid labels, schema mismatches, text-recognition issues, and label-geometry issues for each affected sample."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/best-practices",
+          "quote": "Provide clear, specific descriptions that guide the model to the correct information."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q157",
+      "status": "verified",
+      "note": "Learn says to check the analyzer's supportedModels property before selecting a deployment.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "VisualFeatures.TAGS is an Image Analysis feature.",
+        "b": "smart_crops_aspect_ratios sets crop proportions.",
+        "c": "disable_service_logs controls Azure Language logging."
+      },
+      "references": [
+        {
+          "title": "What's new in Content Understanding? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new"
+        },
+        {
+          "title": "Model deployment options for Content Understanding analyzers - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/models-deployments"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/whats-new",
+          "quote": "Check the analyzer's `supportedModels` property before selecting a deployment."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q158",
+      "status": "verified",
+      "note": "The SDK readme supports Microsoft Entra ID (DefaultAzureCredential) or an API key (AzureKeyCredential).",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Browser cookies are not a client credential.",
+        "c": "SSH keys do not authenticate to the service.",
+        "d": "The service does not accept anonymous requests."
+      },
+      "references": [
+        {
+          "title": "Azure AI Content Understanding client library for Python",
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/python/api/overview/azure/ai-contentunderstanding-readme",
+          "quote": "You can use either an API key or Microsoft Entra ID authentication."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q159",
+      "status": "verified",
+      "note": "Learn says Content Understanding delivers clean markdown and preserves tables, sections and hierarchy for RAG.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Markdown output does not delete short words.",
+        "b": "The service still runs in an Azure subscription.",
+        "c": "Markdown is text, not QR code images."
+      },
+      "references": [
+        {
+          "title": "What is Azure Content Understanding in Foundry? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview",
+          "quote": "It delivers clean markdown representations for reasoning and knowledge workflows, ensuring clarity and context for downstream tasks."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview",
+          "quote": "Layout analysis preserves document structure including tables, sections, and hierarchies."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q160",
+      "status": "corrected",
+      "note": "Each capability in the key matches its documented purpose: document extraction, PII redaction and grounded agent retrieval. A distractor no longer names gpt-image-1.5, which retires on March 1, 2027.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d2",
+      "objectiveId": "ai-901-d2-o4",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "c: SpeechSynthesizer → VisualFeatures.SMART_CROPS → gpt-image-1.5.",
+          "to": "c: SpeechSynthesizer → VisualFeatures.SMART_CROPS → a GPT-image series model.",
+          "reason": "gpt-image-1.5 is scheduled to retire on March 1, 2027."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Azure Content Understanding (PDF extraction) → Azure Language recognize_pii_entities (deterministic PII redaction) → Microsoft Foundry Agent / RAG app (policy Q&A with citations, deployed via AIProjectClient)."
+          },
+          {
+            "id": "b",
+            "text": "ImageAnalysisClient alone for all three steps."
+          },
+          {
+            "id": "c",
+            "text": "SpeechSynthesizer → VisualFeatures.SMART_CROPS → a GPT-image series model."
+          },
+          {
+            "id": "d",
+            "text": "Unredacted single-prompt LLM with temperature=2.0."
+          }
+        ]
+      },
+      "optionNotes": {
+        "b": "Image analysis alone neither redacts PII nor answers cited policy questions.",
+        "c": "Speech synthesis, cropping and image generation address none of the three needs.",
+        "d": "Sending unredacted data in one prompt at high temperature is unsafe and unreliable."
+      },
+      "references": [
+        {
+          "title": "What is Azure Content Understanding in Foundry? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview"
+        },
+        {
+          "title": "What is the Personally Identifiable Information (PII) detection feature in Azure Language? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview"
+        },
+        {
+          "title": "File search tool for Microsoft Foundry agents - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search"
+        },
+        {
+          "title": "Model retirement schedule - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview",
+          "quote": "Content Understanding enables intelligent document processing by converting unstructured documents into structured data with high accuracy."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview",
+          "quote": "helps you identify, classify, and redact sensitive data across text, conversations, and native documents."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search",
+          "quote": "agents can retrieve relevant information from your documents and use it to generate more accurate, context-aware responses"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
+          "quote": "| gpt-image-1.5 | 2025-12-16 | GA | 2027-03-01 |"
+        }
+      ]
+    }
+  ]
+}

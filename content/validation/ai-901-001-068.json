@@ -1,0 +1,2581 @@
+{
+  "examCode": "AI-901",
+  "entries": [
+    {
+      "id": "ai-901-q001",
+      "status": "verified",
+      "note": "Fairness is documented as giving people with similar financial circumstances the same outcomes, which is the scenario here.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Transparency is about helping people understand how the system works, not about unequal approval rates.",
+        "b": "Inclusiveness is about designing so that no users are excluded from using the system, not about unequal decisions for equal applicants.",
+        "d": "Accountability is about who answers for the system and governs it, not the disparity itself."
+      },
+      "references": [
+        {
+          "title": "What is Responsible AI - Azure Machine Learning",
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai?view=azureml-api-2"
+        },
+        {
+          "title": "Identify guiding principles for responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai?view=azureml-api-2",
+          "quote": "loan applications, or employment, they should make the same recommendations to people with similar symptoms, financial circumstances"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q002",
+      "status": "verified",
+      "note": "Captions, screen-reader support and keyboard access to include users with disabilities is the documented meaning of inclusiveness.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Reliability and safety concerns consistent, harm-free operation, not accessibility features.",
+        "c": "Accountability concerns ownership and governance of the system.",
+        "d": "Privacy and security concerns protecting data, not making the app usable by more people."
+      },
+      "references": [
+        {
+          "title": "Responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai"
+        },
+        {
+          "title": "Identify guiding principles for responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai",
+          "quote": "should also generate text captions to avoid making the system unusable for users with a hearing impairment."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+          "quote": "Today, inclusive AI solutions like real-time captions, image recognition, and predictive text are already helping people"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q003",
+      "status": "verified",
+      "note": "Edge-case testing and a confidence-threshold stop are the documented reliability and safety practices.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Fairness is about equitable treatment of groups, which these physical safety controls do not address.",
+        "c": "Inclusiveness is about not excluding users, not preventing physical harm.",
+        "d": "Transparency is about explaining how the system works, not stopping it safely."
+      },
+      "references": [
+        {
+          "title": "Responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai"
+        },
+        {
+          "title": "Identify guiding principles for responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai",
+          "quote": "to determine \"confidence\" in object identification before interacting with physical objects"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+          "quote": "To build trust, AI systems must operate reliably, safely, and consistently in both expected and unexpected conditions."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q004",
+      "status": "verified",
+      "note": "Encryption and role-based access restriction are listed directly under privacy and security.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Transparency is about explaining the system, not protecting stored prompts.",
+        "b": "Fairness is about equitable outcomes across groups.",
+        "d": "Inclusiveness is about accessibility and not excluding users."
+      },
+      "references": [
+        {
+          "title": "What is Responsible AI - Azure Machine Learning",
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai?view=azureml-api-2"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai?view=azureml-api-2",
+          "quote": "- Encrypt data in transit and at rest."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai?view=azureml-api-2",
+          "quote": "- Restrict access to resources and operations by user account or group."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q005",
+      "status": "verified",
+      "note": "Telling users they are talking to AI and publishing known limitations is the documented transparency principle.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Reliability and safety is about how the system behaves, not about informing users of its nature and limits.",
+        "c": "Fairness is about equitable treatment, not disclosure.",
+        "d": "Privacy and security is about protecting data."
+      },
+      "references": [
+        {
+          "title": "Responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai"
+        },
+        {
+          "title": "Identify guiding principles for responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai",
+          "quote": "it's important to make users aware of how the system works and any potential limitations it may have."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+          "quote": "explain how they work, what they use, and where they might fall short."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q006",
+      "status": "verified",
+      "note": "A governance board, a named owner and audit records are accountability measures.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Fairness is about equitable outcomes; a governance structure alone does not describe it.",
+        "c": "Inclusiveness is about designing for all users.",
+        "d": "Privacy and security is about protecting data and access."
+      },
+      "references": [
+        {
+          "title": "Responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai"
+        },
+        {
+          "title": "Identify guiding principles for responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai",
+          "quote": "to define and apply a framework of governance to help ensure that they apply responsible AI principles to their work."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+          "quote": "Assign clear ownership, review decisions, and create paths for remediation when things go wrong."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q007",
+      "status": "verified",
+      "note": "Measuring error rates per group is the documented way to find quality-of-service gaps; adding representative audio then addresses the gap.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Removing authentication weakens security and does nothing for accuracy across accents.",
+        "b": "Temperature is a text-generation setting and does not change how well speech is recognized for an accent.",
+        "c": "Hiding metrics conceals the disparity instead of reducing it."
+      },
+      "references": [
+        {
+          "title": "Machine learning fairness - Azure Machine Learning",
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-fairness-ml?view=azureml-api-2"
+        },
+        {
+          "title": "Responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai",
+          "quote": "AI developers need to take care to minimize bias in training data and test AI systems for fairness."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-fairness-ml?view=azureml-api-2",
+          "quote": "- **Harm of quality-of-service**: An AI system doesn't work as well for one group of people as it does for another."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-fairness-ml?view=azureml-api-2",
+          "quote": "generating model performance metrics for your entire dataset and your identified cohorts of data."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q008",
+      "status": "verified",
+      "note": "Grounding with RAG and human review are both documented mitigations for fabricated output; the other two options make it worse or remove guidance.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Removing the system prompt removes instructions that constrain the model.",
+        "c": "A higher temperature makes output more random, which does not reduce invented citations."
+      },
+      "references": [
+        {
+          "title": "Retrieval augmented generation (RAG) and indexes in Microsoft Foundry - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation"
+        },
+        {
+          "title": "Identify guiding principles for responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai"
+        },
+        {
+          "title": "Transparency Note for Azure OpenAI in Microsoft Foundry Models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/transparency-note"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation",
+          "quote": "**Grounding data**: Retrieved content you provide to the model to reduce guessing."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+          "quote": "Decisions that use AI should always be paired with human review."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/transparency-note",
+          "quote": "Language and vision model responses can generate nonsensical content or fabricate content"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q009",
+      "status": "verified",
+      "note": "The documented definitions match: transparency is understandability of the system, accountability is human and organizational responsibility.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Both principles apply to every kind of AI system, not to one modality each.",
+        "c": "Encryption belongs to privacy and security, and translation is not a responsible AI principle.",
+        "d": "They are two separate principles among the six."
+      },
+      "references": [
+        {
+          "title": "Responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai"
+        },
+        {
+          "title": "What is Responsible AI - Azure Machine Learning",
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai?view=azureml-api-2"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai",
+          "quote": "it's important to make users aware of how the system works and any potential limitations it may have."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai?view=azureml-api-2",
+          "quote": "People who design and deploy AI systems must be accountable for how those systems operate."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q010",
+      "status": "verified",
+      "note": "Redacting PII the model does not need is consistent with documented data-protection guidance and the PII detection feature.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Public storage exposes the data.",
+        "b": "Asking the model not to remember names does not stop the data from being sent or stored.",
+        "c": "Plain-text card numbers in prompts needlessly expose sensitive data."
+      },
+      "references": [
+        {
+          "title": "What is the Personally Identifiable Information (PII) detection feature in Azure Language? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview"
+        },
+        {
+          "title": "Identify guiding principles for responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview",
+          "quote": "helps you identify, classify, and redact sensitive data across text, conversations, and native documents."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+          "quote": "Delete inadvertently collected personal data or data that is no longer relevant to the defined purpose."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q011",
+      "status": "corrected",
+      "note": "Rewritten without any product: avoiding gender assumptions supports fairness, and alt text for people with low or no vision supports inclusiveness.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "A social-media accessibility app uses Azure Vision Image Analysis to generate automatic alt-text captions for uploaded photos. Developers enable gender_neutral_caption=True so captions use neutral terms like 'person' rather than guessing a subject's gender from appearance. Which two principles does this primarily support?",
+          "to": "A social-media accessibility app generates automatic alt-text captions for uploaded photos. Developers configure it to use neutral terms like 'person' rather than guessing a subject's gender from appearance. Which two principles does this primarily support?",
+          "reason": "Removed the dependency on Azure Vision Image Analysis, which is deprecated and shuts down on September 25, 2028."
+        },
+        {
+          "field": "explanation",
+          "from": "Using gender-neutral captions avoids stereotyping or misgendering individuals in photos (fairness) while still generating helpful alt-text descriptions for blind and low-vision users (inclusiveness).",
+          "to": "Using neutral terms in captions avoids stereotyping or misgendering individuals in photos (fairness) while still generating helpful alt-text descriptions for blind and low-vision users (inclusiveness).",
+          "reason": "Removed wording taken from the Image Analysis caption option."
+        }
+      ],
+      "patch": {
+        "stem": "A social-media accessibility app generates automatic alt-text captions for uploaded photos. Developers configure it to use neutral terms like 'person' rather than guessing a subject's gender from appearance. Which two principles does this primarily support?",
+        "explanation": "Using neutral terms in captions avoids stereotyping or misgendering individuals in photos (fairness) while still generating helpful alt-text descriptions for blind and low-vision users (inclusiveness)."
+      },
+      "optionNotes": {
+        "a": "Billing exports are unrelated to how captions describe people.",
+        "b": "Neutral wording in captions is not a latency optimization.",
+        "c": "Neutral wording in captions has no cryptographic effect."
+      },
+      "references": [
+        {
+          "title": "Identify guiding principles for responsible AI - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+          "quote": "AI systems should treat everyone fairly and avoid affecting similarly situated groups of people in different ways."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+          "quote": "Today, inclusive AI solutions like real-time captions, image recognition, and predictive text are already helping people"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q012",
+      "status": "verified",
+      "note": "Instructions hidden in a processed document are the documented definition of an indirect prompt injection (Prompt Shields calls it a document attack).",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Token truncation is text being cut off at a length limit, not an attack through hidden instructions.",
+        "c": "Quantization is a model compression technique.",
+        "d": "Speaker diarization labels who spoke in audio."
+      },
+      "references": [
+        {
+          "title": "Defend against indirect prompt injection attacks",
+          "url": "https://learn.microsoft.com/en-us/security/zero-trust/sfi/defend-indirect-prompt-injection"
+        },
+        {
+          "title": "Prompt Shields in Microsoft Foundry - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-prompt-shields"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/security/zero-trust/sfi/defend-indirect-prompt-injection",
+          "quote": "In indirect prompt injection, adversaries embed malicious instructions within third-party content"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-prompt-shields",
+          "quote": "Hidden instructions embedded in document content (documents, emails, web pages) that try to hijack the model session."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q013",
+      "status": "verified",
+      "note": "The documentation names exactly these four categories with configurable severity levels (content filters are now also called guardrails).",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "These are performance and cost measures, not harm categories.",
+        "c": "These are technical quality measures for vision, video, audio and data.",
+        "d": "Fairness is a principle and the others are not harm categories."
+      },
+      "references": [
+        {
+          "title": "Harm categories in Azure AI Content Safety - Azure AI services",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/harm-categories"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/harm-categories",
+          "quote": "The content filtering system classifies harmful content into four categories — hate, sexual, violence, and self-harm"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/harm-categories",
+          "quote": "Use these categories to configure levels for guardrail controls that detect and mitigate risks associated with harmful content"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q014",
+      "status": "verified",
+      "note": "Microsoft guidance says AI should not be the final authority on decisions affecting people, which supports the key.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Human review does not replace encryption of patient records.",
+        "c": "Physician sign-off has nothing to do with caption length.",
+        "d": "AI models can process grayscale images, and that is not why a physician signs off."
+      },
+      "references": [
+        {
+          "title": "What is Responsible AI - Azure Machine Learning",
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai?view=azureml-api-2"
+        },
+        {
+          "title": "Identify guiding principles for responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai?view=azureml-api-2",
+          "quote": "ensure that AI systems are not the final authority on decisions that affect people's lives"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+          "quote": "Decisions that use AI should always be paired with human review."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q015",
+      "status": "verified",
+      "note": "Disclosing synthetic voice and keeping provenance metadata are documented transparency practices.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Presenting synthetic media as real customer testimonials deceives viewers.",
+        "b": "A note in source code is invisible to the audience.",
+        "d": "Audio bitrate has nothing to do with disclosure."
+      },
+      "references": [
+        {
+          "title": "Disclosure design guidelines for synthetic voices - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/speech-service/text-to-speech/concepts-disclosure-guidelines"
+        },
+        {
+          "title": "Content provenance - Azure AI services",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/content-safety/provenance-disclosure"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/speech-service/text-to-speech/concepts-disclosure-guidelines",
+          "quote": "Disclosure is a means of letting people know they're interacting with or listening to a voice that is synthetically generated."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/content-safety/provenance-disclosure",
+          "quote": "These technologies help provide information about how content was generated and support transparency workflows"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q016",
+      "status": "verified",
+      "note": "Guidance places the impact assessment in the first (identify) stage and says earlier is better. The part about updating after significant change rests on the general advice to keep updating identified harms, not on a statement about the assessment itself.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Using a prebuilt model does not remove the duty to assess the harms of your own use case.",
+        "c": "Waiting for an outage or fine means the harm has already happened.",
+        "d": "Assessing after retirement cannot protect anyone."
+      },
+      "references": [
+        {
+          "title": "Overview of Responsible AI practices for Azure OpenAI in Foundry Models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/overview"
+        },
+        {
+          "title": "Follow the responsible AI standard playbook",
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-to-microsofts-responsible-ai-approach/4-follow-the-responsible-ai-standard-playbook"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/overview",
+          "quote": "The earlier you begin to identify potential harms, the more effective you can be at mitigating them."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/overview",
+          "quote": "When new harms and new instances of harms emerge through further testing and use of the system, update and improve this list."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q017",
+      "status": "verified",
+      "note": "Withholding job opportunities from a group matches the documented definition of harm of allocation.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Context window overflow is a token-limit problem.",
+        "b": "A schema mismatch is a data-format problem.",
+        "c": "Latency degradation is a performance problem."
+      },
+      "references": [
+        {
+          "title": "Machine learning fairness - Azure Machine Learning",
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-fairness-ml?view=azureml-api-2"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-fairness-ml?view=azureml-api-2",
+          "quote": "**Harm of allocation**: An AI system extends or withholds opportunities, resources, or information for certain groups."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q018",
+      "status": "verified",
+      "note": "Deliberate adversarial probing to find failure modes is red teaming.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "SSML controls how synthesized speech sounds.",
+        "c": "Smart cropping selects a thumbnail region in an image.",
+        "d": "Extractive summarization selects sentences from a document."
+      },
+      "references": [
+        {
+          "title": "Planning red teaming for large language models (LLMs) and their applications - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/red-teaming"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/red-teaming",
+          "quote": "The term *red teaming* has historically described systematic adversarial attacks for testing security vulnerabilities."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/red-teaming",
+          "quote": "red teamers help to uncover and identify harms"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q019",
+      "status": "verified",
+      "note": "Widening access to riders with different languages and reading abilities is inclusiveness.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Model compression is an optimization technique, not a responsible AI principle.",
+        "c": "Privacy and security is about protecting data.",
+        "d": "Rate limiting controls request volume and is not a principle."
+      },
+      "references": [
+        {
+          "title": "Identify guiding principles for responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai"
+        },
+        {
+          "title": "Responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+          "quote": "**Inclusiveness**: Design for diverse needs and test with a broad set of users to avoid exclusion."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/7-responsible-ai",
+          "quote": "AI developers should strive to ensure that their solutions don't exclude some users."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q020",
+      "status": "verified",
+      "note": "Foundry User is documented as the least-privilege developer role (formerly Azure AI User), and least privilege sits under privacy and security.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Transparency is about explaining AI behavior, not about access rights.",
+        "c": "\"Generative diversity\" is not a Microsoft responsible AI principle.",
+        "d": "Inclusiveness is about accessibility, not permissions."
+      },
+      "references": [
+        {
+          "title": "Role-based access control for Microsoft Foundry - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry"
+        },
+        {
+          "title": "Identify guiding principles for responsible AI",
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry",
+          "quote": "Least-privilege access role for developers building and testing agents."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/embrace-responsible-ai-principles-practices/3-identify-guiding-principles-responsible-ai",
+          "quote": "Protect data throughout its lifecycle and design with least privilege and purpose limitation."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry",
+          "quote": "were previously named Azure AI User, Azure AI Owner, Azure AI Account Owner, and Azure AI Project Manager."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q021",
+      "status": "verified",
+      "note": "Tokenization into sub-word units mapped to numeric IDs is documented, as is the rule of thumb of about four characters or three quarters of a word per token.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Models split unfamiliar words into smaller tokens instead of rejecting them.",
+        "c": "Text is processed as tokens, including punctuation, not as whole sentences.",
+        "d": "Text is not converted into an image before processing."
+      },
+      "references": [
+        {
+          "title": "LLM Fundamentals",
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals"
+        },
+        {
+          "title": "Chunk Documents - Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+          "quote": "A tokenizer splits input text into tokens, which are sub-word units from a fixed vocabulary."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+          "quote": "Each token maps to a number (an ID in the model's vocabulary), and the model operates entirely on these numbers"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents",
+          "quote": "Given that each token is around four characters of text for common OpenAI models"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q022",
+      "status": "verified",
+      "note": "Autoregressive next-token prediction from a probability distribution is documented.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Generation is probabilistic and can be wrong, so nothing is mathematically guaranteed.",
+        "c": "A model does not search the web for each word unless the application adds a search tool.",
+        "d": "Responses are generated token by token, not retrieved as stored paragraphs."
+      },
+      "references": [
+        {
+          "title": "LLM Fundamentals",
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+          "quote": "The model processes all input tokens and produces a probability distribution over its vocabulary — predicting which token is most likely to come next."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q023",
+      "status": "verified",
+      "note": "Matches the documented definition of an embedding.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "An HTML tag is page markup, not an embedding.",
+        "c": "A password hash protects credentials and carries no meaning-based similarity.",
+        "d": "A ZIP archive compresses files and does not represent meaning."
+      },
+      "references": [
+        {
+          "title": "Generate embeddings with Azure OpenAI - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/embeddings"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/embeddings",
+          "quote": "An embedding is a vector of floating-point numbers that represents the semantic meaning of text."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/embeddings",
+          "quote": "Similar text produces vectors that are close together"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q024",
+      "status": "verified",
+      "note": "Attention weighs how each token is influenced by the other tokens so that context shapes meaning.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Attention does not convert audio file formats.",
+        "c": "It has nothing to do with limiting portal users.",
+        "d": "It does not encrypt keys."
+      },
+      "references": [
+        {
+          "title": "Large language models (LLMs)",
+          "url": "https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/3-language-models"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/3-language-models",
+          "quote": "The attention layer examines each token in turn, and determines how it's influenced by the tokens around it."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/3-language-models",
+          "quote": "The tokens around the current one are weighted to reflect their influence"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q025",
+      "status": "verified",
+      "note": "The context window covers prompt, history and generated output, which is the limit that was exceeded.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Image aspect ratio is irrelevant to a text token-limit error.",
+        "c": "Speech synthesis sample rate is an audio setting.",
+        "d": "Role assignment quotas limit access grants, not request size."
+      },
+      "references": [
+        {
+          "title": "LLM Fundamentals",
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+          "quote": "This is why LLMs have a fixed **context window** — a maximum number of tokens the model can handle."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+          "quote": "*and* the tokens the model is generating as its response."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q026",
+      "status": "corrected",
+      "note": "Key verified. The explanation stated curated training data as a general property of small language models; Microsoft Learn distinguishes them by data volume and number of parameters.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Small Language Models (SLMs) are trained on curated, high-quality datasets and optimized for compact memory footprints, fast latency, lower cost, and local/edge execution (such as via Foundry Local) for focused tasks.",
+          "to": "Small Language Models (SLMs) have fewer parameters than large language models, so they suit compact memory footprints, fast responses, lower cost and local or edge execution (for example with Foundry Local) for focused tasks.",
+          "reason": "Curated training data is not what defines a small language model; the documented difference is the volume of training data and the number of variables."
+        }
+      ],
+      "patch": {
+        "explanation": "Small Language Models (SLMs) have fewer parameters than large language models, so they suit compact memory footprints, fast responses, lower cost and local or edge execution (for example with Foundry Local) for focused tasks."
+      },
+      "optionNotes": {
+        "b": "A text-to-speech model produces audio and does not classify text or format JSON.",
+        "c": "A very large frontier model is too heavy and costly for offline use on an edge laptop.",
+        "d": "A diffusion model generates images."
+      },
+      "references": [
+        {
+          "title": "Generative AI and agents",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/2-generative-ai"
+        },
+        {
+          "title": "What is Foundry Local? - Foundry Local",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/2-generative-ai",
+          "quote": "SLMs tend to work well in scenarios that are more focused on specific topic areas or that require easily deployed small models"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local",
+          "quote": "Use Foundry Local when you want to run AI locally, work offline, minimize latency, or keep data private."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/2-generative-ai",
+          "quote": "the difference is based on the volume of data and the number of variables in the model."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q027",
+      "status": "corrected",
+      "note": "Embedding models produce the vectors used for meaning-based search; text-embedding-3-large is still generally available. A distractor no longer names gpt-image-1.5, which retires on March 1, 2027.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "d: An image-generation model (such as gpt-image-1.5)",
+          "to": "d: An image-generation model (such as a GPT-image series model)",
+          "reason": "gpt-image-1.5 is scheduled to retire on March 1, 2027."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "A reasoning chat model emitting 2,000-word essays per chunk"
+          },
+          {
+            "id": "b",
+            "text": "An embedding model (such as text-embedding-3-large)"
+          },
+          {
+            "id": "c",
+            "text": "A text-to-speech synthesis model"
+          },
+          {
+            "id": "d",
+            "text": "An image-generation model (such as a GPT-image series model)"
+          }
+        ]
+      },
+      "optionNotes": {
+        "a": "Long chat essays are not vectors that can be compared for similarity.",
+        "c": "Speech synthesis produces audio.",
+        "d": "An image-generation model creates pictures, not search vectors."
+      },
+      "references": [
+        {
+          "title": "Generate embeddings with Azure OpenAI - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/embeddings"
+        },
+        {
+          "title": "Vector Search Overview - Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-overview"
+        },
+        {
+          "title": "Model retirement schedule - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/embeddings",
+          "quote": "which makes embeddings useful for vector search, recommendations, classification, and clustering."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-overview",
+          "quote": "matching is based on vectors that are most similar to the query vector."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
+          "quote": "| gpt-image-1.5 | 2025-12-16 | GA | 2027-03-01 |"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q028",
+      "status": "verified",
+      "note": "Multimodal models accept images and audio alongside text in one model.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Linear regression predicts numbers from tabular data.",
+        "c": "A text-only embedding model cannot take a photo or voice, or explain a fix.",
+        "d": "An OCR script only reads text in an image."
+      },
+      "references": [
+        {
+          "title": "LLM Fundamentals",
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals"
+        },
+        {
+          "title": "How to use vision-enabled chat models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+          "quote": "many modern LLMs can process images, audio, and video alongside text"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision",
+          "quote": "Vision-enabled chat models are large multimodal models (LMM) developed by OpenAI that can analyze images"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q029",
+      "status": "verified",
+      "note": "Reasoning models are documented as spending more time on a request and being strong at coding and math.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "An image tagging classifier cannot solve proofs or debug code.",
+        "c": "A speech-to-text model only transcribes audio.",
+        "d": "An embedding model returns vectors, not solutions."
+      },
+      "references": [
+        {
+          "title": "Azure OpenAI reasoning models - GPT-6 Astra and GPT-5 - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning",
+          "quote": "These models spend more time processing and understanding the user's request, making them exceptionally strong in areas like science, coding, and math"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q030",
+      "status": "corrected",
+      "note": "Key verified. The option and explanation named gpt-image-1.5, which the retirement schedule lists as retiring on March 1, 2027, so they now refer to the GPT-image series.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "An image-generation model (such as gpt-image-1.5)",
+          "to": "An image-generation model (such as a GPT-image series model)",
+          "reason": "gpt-image-1.5 is scheduled to retire on March 1, 2027."
+        },
+        {
+          "field": "explanation",
+          "from": "Image-generation models like gpt-image-1.5 (which replaced the retired gpt-image-1 model in Microsoft Foundry) generate and edit visual assets from natural-language prompts.",
+          "to": "GPT-image series models in Microsoft Foundry generate and edit images from natural-language prompts. Individual versions retire over time (gpt-image-1.5 is scheduled to retire on March 1, 2027), so check the model retirement schedule before choosing one.",
+          "reason": "Presented gpt-image-1.5 as the current replacement model; it is now scheduled to retire on March 1, 2027."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "An image-generation model (such as a GPT-image series model)"
+          },
+          {
+            "id": "b",
+            "text": "A text-embedding model"
+          },
+          {
+            "id": "c",
+            "text": "A named-entity recognition model"
+          },
+          {
+            "id": "d",
+            "text": "A speech-recognition model"
+          }
+        ],
+        "explanation": "GPT-image series models in Microsoft Foundry generate and edit images from natural-language prompts. Individual versions retire over time (gpt-image-1.5 is scheduled to retire on March 1, 2027), so check the model retirement schedule before choosing one."
+      },
+      "optionNotes": {
+        "b": "An embedding model returns vectors and cannot draw.",
+        "c": "Named-entity recognition labels entities in text.",
+        "d": "Speech recognition turns audio into text."
+      },
+      "references": [
+        {
+          "title": "Image generation models",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-vision-azure/3-image-generation"
+        },
+        {
+          "title": "Model retirement schedule - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-vision-azure/3-image-generation",
+          "quote": "Microsoft Foundry includes models that support text-to-image inferencing, which you can use to generate visual output."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
+          "quote": "| gpt-image-1.5 | 2025-12-16 | GA | 2027-03-01 | gpt-image-2.6-flare |"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
+          "quote": "| gpt-image-1 | 2025-04-15 | Preview | 2026-10-28 | — |"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q031",
+      "status": "verified",
+      "note": "RAG is documented for frequently changing domain data where factual accuracy matters.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Training a new model from scratch every week is impractical and gives no citations.",
+        "c": "Weekly fine-tuning without retrieval gives no verifiable sources and lags behind changes.",
+        "d": "A very high temperature increases randomness."
+      },
+      "references": [
+        {
+          "title": "Compare and combine optimization strategies",
+          "url": "https://learn.microsoft.com/en-us/training/modules/optimize-generative-ai-model-performance/5-compare-combine-strategies"
+        },
+        {
+          "title": "Retrieval augmented generation (RAG) and indexes in Microsoft Foundry - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/optimize-generative-ai-model-performance/5-compare-combine-strategies",
+          "quote": "Factual accuracy, domain-specific knowledge, dynamic or frequently changing data"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation",
+          "quote": "RAG addresses this by retrieving relevant content from your data and including it in the model input."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q032",
+      "status": "verified",
+      "note": "Consistent tone and shorter prompts are documented reasons to fine-tune.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Fresh stock prices need retrieval or a tool call, not retraining.",
+        "b": "Tenant access control is enforced by permissions, not by training.",
+        "c": "Daily-changing content with citations is a retrieval (RAG) scenario."
+      },
+      "references": [
+        {
+          "title": "Fine-tune a model for consistent behavior",
+          "url": "https://learn.microsoft.com/en-us/training/modules/optimize-generative-ai-model-performance/4-fine-tune-model"
+        },
+        {
+          "title": "Compare and combine optimization strategies",
+          "url": "https://learn.microsoft.com/en-us/training/modules/optimize-generative-ai-model-performance/5-compare-combine-strategies"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/optimize-generative-ai-model-performance/4-fine-tune-model",
+          "quote": "Fine-tuning embeds those patterns into the model, reducing the prompt size needed for each request."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/optimize-generative-ai-model-performance/4-fine-tune-model",
+          "quote": "Your organization has a specific brand voice, and the model needs to follow it reliably across all interactions."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q033",
+      "status": "verified",
+      "note": "Low temperature gives more focused, deterministic output (range 0 to 2). Note that reasoning models do not support this parameter.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Temperature cannot be negative; the valid range starts at 0.",
+        "c": "A high value increases randomness, the opposite of what is needed.",
+        "d": "Temperature is not tied to the number of input tokens."
+      },
+      "references": [
+        {
+          "title": "Microsoft Foundry REST Reference - Azure OpenAI - Completions",
+          "url": "https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/completions"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/completions",
+          "quote": "while lower values like 0.2 will make it more focused and deterministic."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/completions",
+          "quote": "What sampling temperature to use, between 0 and 2."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q034",
+      "status": "verified",
+      "note": "Matches the documented definition of nucleus sampling and the advice to change temperature or top_p, not both.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Request timeouts are a client setting.",
+        "c": "top_p does not count paragraphs.",
+        "d": "It has nothing to do with how many PDF pages are parsed."
+      },
+      "references": [
+        {
+          "title": "Microsoft Foundry REST Reference - Azure OpenAI - Completions",
+          "url": "https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/completions"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/completions",
+          "quote": "the model considers the results of the tokens with top\\_p probability mass."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/completions",
+          "quote": "So 0.1 means only the tokens comprising the top 10% probability mass are considered."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q035",
+      "status": "verified",
+      "note": "The maximum output token parameter caps response length; its name differs between APIs.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "frequency_penalty discourages repeated tokens but sets no length cap.",
+        "b": "presence_penalty encourages new topics but sets no length cap.",
+        "c": "Temperature controls randomness, not length."
+      },
+      "references": [
+        {
+          "title": "Work with chat completion models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/chatgpt"
+        },
+        {
+          "title": "Using a generative AI model",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-generative-ai-and-agents/3-using-generative-ai-models"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/chatgpt",
+          "quote": "They use `max_completion_tokens` instead of `max_tokens`"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-generative-ai-and-agents/3-using-generative-ai-models",
+          "quote": "**Max output tokens** – caps response length; affects token consumption and throttling behavior."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q036",
+      "status": "verified",
+      "note": "Both penalty definitions match the API reference. Reasoning models do not support these parameters.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "A stop sequence of 'a' would cut the reply at the first such character and does not target repetition.",
+        "c": "A low top_p narrows word choice, and n sets the number of completions.",
+        "d": "seed aims at reproducibility and stream only changes delivery."
+      },
+      "references": [
+        {
+          "title": "Microsoft Foundry REST Reference - Azure OpenAI - Completions",
+          "url": "https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/completions"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/completions",
+          "quote": "Positive values penalize new tokens based on their existing frequency in the text so far"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/completions",
+          "quote": "Positive values penalize new tokens based on whether they appear in the text so far"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q037",
+      "status": "verified",
+      "note": "Stop sequences end generation and are not included in the returned text. Some recent reasoning models do not support them.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "top_p controls sampling diversity.",
+        "b": "max_retries governs client retry behavior.",
+        "d": "response_format sets the shape of the output, not where it ends."
+      },
+      "references": [
+        {
+          "title": "Microsoft Foundry REST Reference - Azure OpenAI - Chat",
+          "url": "https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/chat"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/rest/api/microsoft-foundry/azureopenai/chat",
+          "quote": "Up to 4 sequences where the API will stop generating further tokens. The returned text will not contain the stop sequence."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q038",
+      "status": "corrected",
+      "note": "Key letter verified. A Standard (regional) deployment only meets the requirement in an EU geography, and it can process across regions within that geography, not in one region only.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "Data Zone Standard (EU) or Regional Standard deployment",
+          "to": "Data Zone Standard (EU), or a Standard (regional) deployment in an EU Azure region",
+          "reason": "An unqualified regional deployment could be outside the EU."
+        },
+        {
+          "field": "explanation",
+          "from": "Global Standard routes traffic across worldwide regions for maximum availability and throughput, whereas Data Zone Standard keeps processing within a defined geographic boundary (e.g., EU or US) and Regional Standard keeps it in one specific Azure region.",
+          "to": "Global Standard may process inference data in any Azure region. Data Zone Standard in the EU keeps processing within the Azure EU Data Boundary (which can include EFTA countries such as Norway and Switzerland). A Standard (regional) deployment processes data within the chosen Azure geography, possibly across regions inside it, so it meets this requirement only when you choose a geography inside that boundary, such as one in an EU member state.",
+          "reason": "Said a regional deployment keeps processing in one specific Azure region; the documentation says it can be processed between regions within the geography."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Data Zone Standard (EU), or a Standard (regional) deployment in an EU Azure region"
+          },
+          {
+            "id": "b",
+            "text": "Disable encryption and use public HTTP"
+          },
+          {
+            "id": "c",
+            "text": "Global Standard deployment (which may route across any Azure region globally)"
+          },
+          {
+            "id": "d",
+            "text": "Foundry Portal Playground shared public endpoint"
+          }
+        ],
+        "explanation": "Global Standard may process inference data in any Azure region. Data Zone Standard in the EU keeps processing within the Azure EU Data Boundary (which can include EFTA countries such as Norway and Switzerland). A Standard (regional) deployment processes data within the chosen Azure geography, possibly across regions inside it, so it meets this requirement only when you choose a geography inside that boundary, such as one in an EU member state."
+      },
+      "optionNotes": {
+        "b": "Removing encryption and using public HTTP weakens security and does not control processing location.",
+        "c": "Global Standard can process inference data in any Azure region.",
+        "d": "A playground is a testing surface, not a deployment type that keeps processing in the EU."
+      },
+      "references": [
+        {
+          "title": "Understanding deployment types in Microsoft Foundry Models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types",
+          "quote": "- **Data Zone** types: The service processes data only within the Microsoft-specified data zone (US, EU, or Asia Pacific (APAC))."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types",
+          "quote": "processed within the customer-specified Azure geography and might be processed between regions within that geography"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types",
+          "quote": "The service processes data within the [Azure EU Data Boundary]"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q039",
+      "status": "verified",
+      "note": "Provisioned throughput gives reserved capacity, predictable latency and hourly or reservation billing.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Pay-per-token Standard has no reserved capacity, and every deployment is subject to quota.",
+        "c": "Batch is asynchronous with a 24-hour target and cannot serve live calls.",
+        "d": "One laptop cannot serve 1,500 concurrent calls."
+      },
+      "references": [
+        {
+          "title": "Provisioned throughput for Foundry Models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput",
+          "quote": "Mission-critical, high-scale production workloads requiring guaranteed throughput and consistent latency"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput",
+          "quote": "| **Provisioned** | Per PTU per hour (or using Azure reservations) |"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q040",
+      "status": "corrected",
+      "note": "Key verified. The explanation described a completion window of up to 24 hours; it is a target and longer jobs keep running.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Batch deployments process large asynchronous files with up to a 24-hour completion window at substantially discounted token rates compared to real-time endpoints.",
+          "to": "Batch deployments process large files of requests asynchronously at a discounted token rate (50% less than Global Standard). The 24-hour turnaround is a target, not a guarantee: a job that takes longer keeps running until it finishes or you cancel it.",
+          "reason": "Implied completion within 24 hours; the documentation says it is not guaranteed."
+        }
+      ],
+      "patch": {
+        "explanation": "Batch deployments process large files of requests asynchronously at a discounted token rate (50% less than Global Standard). The 24-hour turnaround is a target, not a guarantee: a job that takes longer keeps running until it finishes or you cancel it."
+      },
+      "optionNotes": {
+        "a": "Round-the-clock provisioned capacity costs more for a once-a-week job.",
+        "b": "Real-time streaming pays real-time prices for work that can wait.",
+        "d": "Clicking prompts by hand cannot process two million reviews."
+      },
+      "references": [
+        {
+          "title": "How to use global batch processing with Azure OpenAI in Microsoft Foundry Models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/batch"
+        },
+        {
+          "title": "Understanding deployment types in Microsoft Foundry Models - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/batch",
+          "quote": "offers a 24-hour target turnaround at [50% less cost than global standard]"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/batch",
+          "quote": "Completion within 24 hours isn't guaranteed, and a job can continue until it finishes or you cancel it."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q041",
+      "status": "verified",
+      "note": "Running locally first and escalating to a cloud model is the documented hybrid approach.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Fine-tuning is further training of a model.",
+        "b": "Content filtering blocks harmful content.",
+        "d": "Batch OCR reads text from many images."
+      },
+      "references": [
+        {
+          "title": "Choose between cloud-based and local AI models",
+          "url": "https://learn.microsoft.com/en-us/windows/ai/cloud-ai"
+        },
+        {
+          "title": "What is Foundry Local? - Foundry Local",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/ai/cloud-ai",
+          "quote": "Many production apps use a hybrid strategy: try a local Windows AI API or local model first, then fall back to a cloud endpoint"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry-local/what-is-foundry-local",
+          "quote": "Foundry Local is an end-to-end local AI solution for shipping applications that run entirely on your device."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q042",
+      "status": "corrected",
+      "note": "Key verified. The explanation said all LLM calls are stateless at the protocol level, but the Responses API is documented as stateful.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "LLM calls are stateless at the protocol layer—the full prompt context sent on each turn counts toward input token consumption, TPM quota, and latency (though prompt caching features can reduce cost on repeated prefixes).",
+          "to": "The model itself keeps no memory between calls. With stateless APIs such as Chat Completions, the application resends the system prompt and history on every turn, so those tokens add to input cost, rate-limit usage and latency each time. Prompt caching can reduce cost and latency for repeated prefixes.",
+          "reason": "Claimed LLM calls are stateless at the protocol layer; the Responses API offers stateful, multi-turn responses."
+        }
+      ],
+      "patch": {
+        "explanation": "The model itself keeps no memory between calls. With stateless APIs such as Chat Completions, the application resends the system prompt and history on every turn, so those tokens add to input cost, rate-limit usage and latency each time. Prompt caching can reduce cost and latency for repeated prefixes."
+      },
+      "optionNotes": {
+        "a": "Output tokens are billed, and a system prompt does not lock hardware for minutes.",
+        "b": "Capital letters carry no double charge.",
+        "c": "A system prompt has no effect on embeddings."
+      },
+      "references": [
+        {
+          "title": "LLM Fundamentals",
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals"
+        },
+        {
+          "title": "Manage Azure OpenAI in Microsoft Foundry Models quota - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/quota"
+        },
+        {
+          "title": "Use the Azure OpenAI Responses API - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+          "quote": "**Longer prompts** use more tokens, cost more, and leave less room for the model's response"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/quota",
+          "quote": "Shorter prompts use fewer tokens toward your rate limit."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses",
+          "quote": "Use the Azure OpenAI Responses API to generate stateful, multi-turn responses."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/agent-framework/journey/llm-fundamentals",
+          "quote": "This stateless request-response pattern is the foundation that agents build upon."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q043",
+      "status": "verified",
+      "note": "Planning, tool use and memory are the documented traits of agents.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Ordinary generative AI apps produce text without being agents.",
+        "c": "Agents are not limited to sentiment classification.",
+        "d": "Agents are built on language models."
+      },
+      "references": [
+        {
+          "title": "Creating an agent",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-generative-ai-and-agents/4-creating-an-agent"
+        },
+        {
+          "title": "Generative AI and agents",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/2-generative-ai"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-generative-ai-and-agents/4-creating-an-agent",
+          "quote": "- Break goals into structured steps"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-generative-ai-and-agents/4-creating-an-agent",
+          "quote": "- Call external tools (APIs, functions, retrieval) automatically"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/2-generative-ai",
+          "quote": "automate tasks by using tools, and respond to contextual conditions to take appropriate action."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q044",
+      "status": "corrected",
+      "note": "Sentiment analysis with opinion mining is the technique described. The Azure Language feature retires on March 31, 2029; the technique itself remains in the exam objectives.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Sentiment analysis returns document- and sentence-level sentiment scores; enabling opinion mining adds aspect-level targets (e.g., 'battery') linked to specific assessment adjectives (e.g., 'great') and sentiment.",
+          "to": "Sentiment analysis returns document- and sentence-level sentiment scores; aspect-based sentiment analysis (also called opinion mining) adds aspect-level targets (e.g., 'battery') linked to specific assessment adjectives (e.g., 'great') and sentiment.",
+          "reason": "Described the technique instead of a product setting; the Azure Language feature retires on March 31, 2029."
+        }
+      ],
+      "patch": {
+        "explanation": "Sentiment analysis returns document- and sentence-level sentiment scores; aspect-based sentiment analysis (also called opinion mining) adds aspect-level targets (e.g., 'battery') linked to specific assessment adjectives (e.g., 'great') and sentiment."
+      },
+      "optionNotes": {
+        "a": "Image generation creates pictures and does not analyze reviews.",
+        "b": "Object detection locates items in images.",
+        "d": "Speech synthesis turns text into audio."
+      },
+      "references": [
+        {
+          "title": "What is sentiment analysis and opinion mining in Azure Language service? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/sentiment-opinion-mining/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/sentiment-opinion-mining/overview",
+          "quote": "Opinion mining is a feature of sentiment analysis, also known as aspect-based sentiment analysis in Natural Language Processing (NLP)."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/sentiment-opinion-mining/overview",
+          "quote": "Sentiment is evaluated at both the sentence level and the document level."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q045",
+      "status": "verified",
+      "note": "Key phrase extraction returns main talking points as plain strings. The Azure Language feature retires on March 31, 2029; the technique remains in the exam objectives.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Sentiment scores are the output of sentiment analysis.",
+        "b": "A typed entity with a category and score is named entity recognition.",
+        "d": "A language name and score is language detection."
+      },
+      "references": [
+        {
+          "title": "What is key phrase extraction in Azure Language in Foundry Tools? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/key-phrase-extraction/overview"
+        },
+        {
+          "title": "What is the named entity recognition (NER) feature in Azure Language? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/named-entity-recognition/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/key-phrase-extraction/overview",
+          "quote": "Use key phrase extraction to quickly identify the main concepts in text."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/key-phrase-extraction/overview",
+          "quote": "key phrase extraction returns the main topics: \"*food*\" and \"*wonderful staff*.\""
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q046",
+      "status": "outdated",
+      "note": "Tests Entity Linking in Azure Language, which retires on September 1, 2028; Microsoft directs new projects to Named Entity Recognition or Foundry models. The key was correct for the retiring feature.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Removing phone numbers and SSNs is PII redaction.",
+        "b": "Entity linking works on text and does not crop faces.",
+        "d": "Converting speech to text is speech recognition."
+      },
+      "references": [
+        {
+          "title": "What is entity linking in Azure Language in Foundry Tools? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/entity-linking/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/entity-linking/overview",
+          "quote": "Entity Linking retires from Azure Language on **September 1, 2028**."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/entity-linking/overview",
+          "quote": "Entity linking identifies and disambiguates the identity of entities found in text."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q047",
+      "status": "verified",
+      "note": "PII detection returns detected entities and redacted text, masking with a character by default.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Dense captioning describes regions of images.",
+        "c": "Language detection identifies the language only.",
+        "d": "Key phrase extraction returns talking points and masks nothing."
+      },
+      "references": [
+        {
+          "title": "What is the Personally Identifiable Information (PII) detection feature in Azure Language? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview"
+        },
+        {
+          "title": "Identify and extract Personally Identifiable Information (PII) from text - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/how-to/redact-text-pii"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview",
+          "quote": "receive structured output with entity categories, confidence scores, and redacted results based on your API configuration."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/how-to/redact-text-pii",
+          "quote": "mask **redactedText** using a specified character"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q048",
+      "status": "verified",
+      "note": "Matches the documented definitions. Summarization in Azure Language retires on March 31, 2029; the technique remains in the exam objectives.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Abstractive summarization is exactly the kind that writes new wording.",
+        "c": "Translation and PII redaction are different features.",
+        "d": "Reading text in images is OCR and producing audio is speech synthesis."
+      },
+      "references": [
+        {
+          "title": "What is summarization? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/summarization/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/summarization/overview",
+          "quote": "Produces a summary by extracting salient sentences within the source text"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/summarization/overview",
+          "quote": "Generates a summary with concise, coherent sentences or words that aren't verbatim extract sentences from the original source."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q049",
+      "status": "verified",
+      "note": "Language detection returns the main language, its ISO code and a confidence score.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Speaker diarization separates speakers in audio.",
+        "c": "Smart cropping is an image feature.",
+        "d": "Opinion mining links sentiment to aspects and does not identify the language."
+      },
+      "references": [
+        {
+          "title": "What is language detection in Azure Language? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/language-detection/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/language-detection/overview",
+          "quote": "For each document, returns the main language, its ISO 639-1 code, readable name, confidence score"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q050",
+      "status": "verified",
+      "note": "Speech to text is recognition and text to speech is synthesis.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "The two directions are reversed.",
+        "c": "Entity linking and dense captioning work on text and images, not speech.",
+        "d": "OCR and key phrase extraction do not convert between speech and text."
+      },
+      "references": [
+        {
+          "title": "Speech",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/4-speech"
+        },
+        {
+          "title": "Text to speech overview - Speech service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/text-to-speech"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/4-speech",
+          "quote": "*speech-to-text* (where the audio signal for the speech is transcribed into text)."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/text-to-speech",
+          "quote": "The text to speech capability is also known as speech synthesis."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q051",
+      "status": "verified",
+      "note": "Real-time transcription serves live audio; batch transcription serves large sets of stored recordings.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Image captioning does not process audio.",
+        "b": "Batch cannot caption a live call, and text to speech does not transcribe.",
+        "d": "SSML shapes synthesized speech and object detection analyzes images."
+      },
+      "references": [
+        {
+          "title": "Speech to Text Overview - Speech Service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-to-text"
+        },
+        {
+          "title": "Batch transcription overview - Speech service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/batch-transcription"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-to-text",
+          "quote": "Real-time transcription: Instant transcription with intermediate results for live audio inputs."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-to-text",
+          "quote": "Batch transcription: Efficient processing for large volumes of prerecorded audio."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/batch-transcription",
+          "quote": "Use batch transcription to transcribe a large amount of audio data in storage."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q052",
+      "status": "verified",
+      "note": "Diarization is the documented feature that attributes speech to distinct speakers.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "SSML controls synthesized speech, not transcripts.",
+        "b": "A phrase list boosts recognition of specific terms.",
+        "c": "Language detection identifies the language, not the speaker."
+      },
+      "references": [
+        {
+          "title": "Speech to Text Overview - Speech Service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-to-text"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-to-text",
+          "quote": "Diarization is the process of distinguishing and separating different speakers in an audio recording."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q053",
+      "status": "verified",
+      "note": "Phrase lists boost specific terms at runtime with no model training.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Diarization labels speakers and does not fix vocabulary.",
+        "c": "SSML applies to speech output, not to microphone input.",
+        "d": "Gender-neutral captioning is an image caption setting."
+      },
+      "references": [
+        {
+          "title": "Improve recognition accuracy with phrase list - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/improve-accuracy-phrase-list"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/improve-accuracy-phrase-list",
+          "quote": "Phrase list is a **runtime recognition feature** applied at the endpoint level."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/improve-accuracy-phrase-list",
+          "quote": "It doesn't require model training and isn't available with batch transcription."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q054",
+      "status": "verified",
+      "note": "SSML is the XML-based markup for pauses, pronunciation, voice and speaking rate.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "NCRONTAB is a schedule expression format.",
+        "c": "Bounding boxes are OCR output.",
+        "d": "JSON Schema describes data structure, not speech."
+      },
+      "references": [
+        {
+          "title": "Speech Synthesis Markup Language (SSML) overview - Speech service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-synthesis-markup"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-synthesis-markup",
+          "quote": "Speech Synthesis Markup Language (SSML) is an XML-based markup language that you can use to fine-tune your text to speech output"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-synthesis-markup",
+          "quote": "You can use multiple voices in a single SSML document."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q055",
+      "status": "verified",
+      "note": "Speech translation turns spoken audio into translated text or speech in real time.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Extractive summarization selects sentences and does not translate.",
+        "b": "Diarization labels speakers.",
+        "c": "Object detection analyzes images."
+      },
+      "references": [
+        {
+          "title": "Speech translation overview - Speech service - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-translation"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-translation",
+          "quote": "The Speech service supports real-time, multi-language speech to speech and speech to text translation of audio streams."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q056",
+      "status": "verified",
+      "note": "Locating and counting objects with boxes is object detection.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A caption describes the whole image and locates nothing.",
+        "b": "Image classification labels the whole image without positions.",
+        "c": "OCR reads text."
+      },
+      "references": [
+        {
+          "title": "Computer vision tasks and techniques",
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-computer-vision/2-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-computer-vision/2-overview",
+          "quote": "Object detection models examine multiple regions in an image to find individual objects and their locations."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q057",
+      "status": "outdated",
+      "note": "Stays outdated: the documentation describes dense captions only as a feature of Image Analysis 4.0, which is deprecated and shuts down on September 25, 2028.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Dense captioning describes image regions and is not limited to receipt digits.",
+        "b": "It does not compress images.",
+        "d": "Classifying every pixel is semantic segmentation."
+      },
+      "references": [
+        {
+          "title": "Image captions - Image Analysis 4.0 - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/concept-describe-images-40"
+        },
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/concept-describe-images-40",
+          "quote": "Dense Captions provides more detail by generating one-sentence descriptions of up to 10 different regions of the image"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q058",
+      "status": "verified",
+      "note": "Reading printed and handwritten text with its position is OCR.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Smart cropping picks a thumbnail region.",
+        "b": "People detection finds people.",
+        "d": "Text-to-image creates pictures from text."
+      },
+      "references": [
+        {
+          "title": "Optical character recognition (OCR)",
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-information-extraction/3-vision-extraction"
+        },
+        {
+          "title": "Azure Content Understanding in Foundry Tools Document Overview - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-information-extraction/3-vision-extraction",
+          "quote": "Optical Character Recognition (OCR) is a technology that automatically converts visual text in images"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/overview",
+          "quote": "Content extraction precisely captures printed and handwritten text"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q059",
+      "status": "outdated",
+      "note": "Smart Crops is a feature of Azure Vision Image Analysis, which is deprecated and shuts down on September 25, 2028.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "SSML breaks are pauses in synthesized speech.",
+        "c": "PII redaction masks personal data in text.",
+        "d": "Entity linking works on text."
+      },
+      "references": [
+        {
+          "title": "Smart-cropped thumbnails - Image Analysis 4.0 - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/concept-generate-thumbnails-40"
+        },
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q060",
+      "status": "verified",
+      "note": "A mask defining the area to change, sent with a prompt, is inpainting through the image edit API.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Classification labels an image and changes nothing.",
+        "b": "Summarization works on text.",
+        "d": "OCR reads text."
+      },
+      "references": [
+        {
+          "title": "How to Use Image Generation Models from OpenAI - Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/dall-e"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/dall-e",
+          "quote": "It defines the area of the image that you want the model to edit, using fully transparent pixels (alpha of zero) in those areas."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/dall-e",
+          "quote": "Supports inpainting and variations with mask + prompt"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q061",
+      "status": "verified",
+      "note": "Per-pixel class labels are semantic segmentation.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Key phrase extraction works on text.",
+        "c": "Captioning describes an image in a sentence.",
+        "d": "OCR reads text in images."
+      },
+      "references": [
+        {
+          "title": "Computer vision tasks and techniques",
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-computer-vision/2-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-computer-vision/2-overview",
+          "quote": "a model is trained to find objects, and classify individual pixels in the image based on the object to which they belong."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q062",
+      "status": "verified",
+      "note": "Content Understanding combines layout and OCR with schema-based field extraction.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "One class label cannot produce the required fields.",
+        "c": "Speech synthesis produces audio.",
+        "d": "Knowing the language extracts no fields."
+      },
+      "references": [
+        {
+          "title": "What is Azure Content Understanding in Foundry? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview"
+        },
+        {
+          "title": "Azure Content Understanding in Foundry Tools Document Overview - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview",
+          "quote": "Define a schema to extract, classify, or generate field values with no complex prompt engineering."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/overview",
+          "quote": "Content extraction precisely captures printed and handwritten text while it preserves the document's structure through advanced layout analysis"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q063",
+      "status": "verified",
+      "note": "The audio and video analyzers document transcripts, speaker separation, custom fields, segmentation, descriptions and key frames.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Network peering is infrastructure configuration, not information extraction.",
+        "c": "Compiling code is unrelated to analyzing media."
+      },
+      "references": [
+        {
+          "title": "Azure Content Understanding in Foundry Tools audio overview - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/audio/overview"
+        },
+        {
+          "title": "Azure Content Understanding in Foundry Tools video overview - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/audio/overview",
+          "quote": "Audio analyzers enable transcription and diarization for conversational audio and extract structured fields"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview",
+          "quote": "**Segmentation:** Automatic scene segmentation breaking the video into logical chunks based on categories you define"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview",
+          "quote": "**Key Frames:** Ordered key-frame thumbnails enabling deeper analysis"
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q064",
+      "status": "outdated",
+      "note": "Built around choosing Azure Vision Image Analysis features (tags, smart crop), and that API is deprecated and shuts down on September 25, 2028.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Image features do not apply to audio-only input.",
+        "b": "Creating a new illustration needs an image-generation model.",
+        "c": "Open-ended creative writing suits a multimodal model."
+      },
+      "references": [
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        },
+        {
+          "title": "Migrate from Azure Vision in Foundry Tools - Image Analysis - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/migration-options",
+          "quote": "The Azure Vision in Foundry Tools - Image Analysis API will be retired on September 25, 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q065",
+      "status": "corrected",
+      "note": "Markdown output preserves document structure and its headings support chunking by section. Content Understanding writes tables inside the Markdown as HTML table markup.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "a: Markdown preserves semantic hierarchy (# headings, table rows/columns, reading order) so chunking keeps tables intact and LLMs reason far more accurately over structured context.",
+          "to": "a: Markdown preserves structure (headings, reading order, and table rows and columns), so content can be chunked by section and tables stay interpretable.",
+          "reason": "The original promised that tables are kept intact by chunking and that models reason far more accurately, which is stronger than the documentation states."
+        },
+        {
+          "field": "explanation",
+          "from": "Flattening multi-column PDFs and tables to raw text scrambles reading order and breaks row-column associations. Structured Markdown preserves headings and table alignment cleanly for RAG chunking and LLM comprehension.",
+          "to": "Raw unformatted text can lose reading order and the link between table rows and columns. Markdown keeps headings, reading order and table structure, so content can be chunked by section and tables stay interpretable.",
+          "reason": "Softened claims that raw text always scrambles content and that Markdown chunks cleanly."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Markdown preserves structure (headings, reading order, and table rows and columns), so content can be chunked by section and tables stay interpretable."
+          },
+          {
+            "id": "b",
+            "text": "Markdown compresses images to 1×1 pixels."
+          },
+          {
+            "id": "c",
+            "text": "Markdown encrypts PII automatically."
+          },
+          {
+            "id": "d",
+            "text": "LLMs cannot read standard ASCII letters unless prefixed with #."
+          }
+        ],
+        "explanation": "Raw unformatted text can lose reading order and the link between table rows and columns. Markdown keeps headings, reading order and table structure, so content can be chunked by section and tables stay interpretable."
+      },
+      "optionNotes": {
+        "b": "Markdown extraction does not shrink images to a single pixel.",
+        "c": "Markdown is a text format and encrypts nothing.",
+        "d": "LLMs read plain text without any prefix."
+      },
+      "references": [
+        {
+          "title": "Document analysis: Markdown representation - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/markdown"
+        },
+        {
+          "title": "Chunk Documents - Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents"
+        },
+        {
+          "title": "Document analysis: extract structured content - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/elements"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/markdown",
+          "quote": "while maintaining content and layout for accurate downstream use."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents",
+          "quote": "Embedded markup, like HTML or Markdown, have heading syntax that can be used to chunk data by sections."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/elements",
+          "quote": "Content Understanding generates richly formatted Markdown that preserves the original document's structure."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q066",
+      "status": "corrected",
+      "note": "Key verified. Removed the 'TAGS' feature name, which belongs to the deprecated Image Analysis API, and the explanation's product-specific claim.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "Image tagging (TAGS)",
+          "to": "Image tagging",
+          "reason": "TAGS is a visual feature name of the deprecated Image Analysis API."
+        },
+        {
+          "field": "explanation",
+          "from": "Image tagging identifies hundreds of concepts, scenes, attributes, and actions across an image with confidence scores—no bounding boxes needed—making it ideal for catalog search and filtering.",
+          "to": "Image tagging produces keywords that describe what appears in a photo, without locating anything with bounding boxes, which suits catalog search and filtering. Object detection is the task to use when you need each item's position.",
+          "reason": "Removed a description tied to the deprecated Image Analysis tagging feature (including a count of hundreds of concepts, where its documentation says thousands)."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Image tagging"
+          },
+          {
+            "id": "b",
+            "text": "Semantic pixel segmentation"
+          },
+          {
+            "id": "c",
+            "text": "Entity linking"
+          },
+          {
+            "id": "d",
+            "text": "Speaker diarization"
+          }
+        ],
+        "explanation": "Image tagging produces keywords that describe what appears in a photo, without locating anything with bounding boxes, which suits catalog search and filtering. Object detection is the task to use when you need each item's position."
+      },
+      "optionNotes": {
+        "b": "Semantic segmentation labels pixels, far more than keyword tags need.",
+        "c": "Entity linking works on text.",
+        "d": "Speaker diarization works on audio."
+      },
+      "references": [
+        {
+          "title": "Computer vision",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/3-computer-vision"
+        },
+        {
+          "title": "Computer vision tasks and techniques",
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-computer-vision/2-overview"
+        },
+        {
+          "title": "What is Image Analysis? - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-ai-fundamentals/3-computer-vision",
+          "quote": "- Auto-captioning or tag-generation for photographs."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-computer-vision/2-overview",
+          "quote": "generate appropriate descriptions or suggest relevant tags."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-image-analysis",
+          "quote": "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q067",
+      "status": "verified",
+      "note": "Predicting a numeric value from structured historical features is regression. The explanation's claim that it is also faster and cheaper than an LLM is general practice that was not quoted from a Microsoft page.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Drafting open-ended replies is a generative task.",
+        "b": "Answering questions over documents is a generative (RAG) task.",
+        "d": "Writing summaries is a generative task."
+      },
+      "references": [
+        {
+          "title": "Regression",
+          "url": "https://learn.microsoft.com/en-us/training/modules/fundamentals-machine-learning/4-regression"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/fundamentals-machine-learning/4-regression",
+          "quote": "Regression models are trained to predict numeric label values based on training data that includes both features and known labels."
+        }
+      ]
+    },
+    {
+      "id": "ai-901-q068",
+      "status": "verified",
+      "note": "Routing low-confidence fields to human review and automating the rest is documented. Thresholds are illustrative and confidence scores apply to document analyzers.",
+      "checkedAt": "2026-12-29",
+      "domainId": "ai-901-d1",
+      "objectiveId": "ai-901-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A confidence score is not a guarantee of correctness.",
+        "b": "Thresholds do not change the context window.",
+        "c": "A schema is still needed to define the fields."
+      },
+      "references": [
+        {
+          "title": "Azure Content Understanding in Foundry Tools Document Overview - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/overview"
+        },
+        {
+          "title": "Best practices for using Content Understanding - Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/best-practices"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/overview",
+          "quote": "Use confidence scores and source grounding to route low-confidence or insufficiently grounded extractions for human review."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/best-practices",
+          "quote": "Confidence scores help determine when human review is needed. Set different thresholds based on field criticality:"
+        }
+      ]
+    }
+  ]
+}
