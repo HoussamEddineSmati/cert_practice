@@ -3,7 +3,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import type { AttemptResult, AttemptSession, ImportReport } from '../../shared/contract.js';
-import { MIGRATIONS, openDatabase } from '../src/db/database.js';
+import { MIGRATIONS } from '../src/db/database.js';
 import { BankRepository } from '../src/repo/bank.js';
 import {
   catalog,
@@ -20,6 +20,7 @@ import {
   type Fixture,
   type Harness,
 } from './helpers.js';
+import { hosted, openTestDatabase } from './driver.js';
 
 const open: Harness[] = [];
 const start = async (fixture: Fixture): Promise<Harness> => {
@@ -164,18 +165,18 @@ describe('admin import report', () => {
 });
 
 describe('eligibility', () => {
-  it('excludes a question whose group is not there', () => {
-    const db = openDatabase(':memory:');
+  it('excludes a question whose group is not there', async () => {
+    const db = await openTestDatabase(path.join(tempDir(), 'eligibility.db'));
     const bank = new BankRepository(db);
-    bank.saveQuestion(generated(1, { groupId: 'gone' }) as never, false, 'content', 0);
-    bank.saveQuestion(generated(2) as never, false, 'content', 1);
-    expect(bank.eligible(EXAM).map((c) => c.id)).toEqual(['ai-200-g002']);
-    expect(bank.eligibleCounts().get(EXAM)).toBe(1);
-    db.close();
+    await bank.saveQuestion(generated(1, { groupId: 'gone' }) as never, false, 'content', 0);
+    await bank.saveQuestion(generated(2) as never, false, 'content', 1);
+    expect((await bank.eligible(EXAM)).map((c) => c.id)).toEqual(['ai-200-g002']);
+    expect((await bank.eligibleCounts()).get(EXAM)).toBe(1);
+    await db.close();
   });
 });
 
-describe('upgrading a database from the first version', () => {
+describe.skipIf(hosted)('upgrading a database from the first version', () => {
   /** An ordering attempt stored before ids became random. */
   const ordering = generated(2, { type: 'ordering', selectCount: 3, key: { type: 'ordering', order: ['c', 'a', 'd'] } });
 

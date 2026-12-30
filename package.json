@@ -14,6 +14,7 @@
     "test:e2e": "npm run build && node web/e2e/run.mjs",
     "start": "npm start --prefix server",
     "import:docx": "npm run import:docx --prefix server",
+    "check:database": "npm run check:database --prefix server",
     "check:content": "npm run check:content --prefix server --"
   }
 }

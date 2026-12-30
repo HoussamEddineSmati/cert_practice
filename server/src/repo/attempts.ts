@@ -7,7 +7,7 @@ import type {
   Outcome,
   QuestionGroup,
 } from '../../../shared/contract.js';
-import { transaction, type Database } from '../db/database.js';
+import { sql, type Database, type Row, type Statement } from '../db/database.js';
 import { BENCHMARK_PERCENT } from '../domain/scoring.js';
 
 export type AttemptStatus = 'in-progress' | 'submitted';
@@ -70,52 +70,85 @@ interface AttemptRow {
   groups: string;
 }
 
-const toRecord = (row: AttemptRow): AttemptRecord => ({
-  id: row.id,
-  examCode: row.exam_code,
-  certificationTitle: row.certification_title,
-  mode: row.mode,
-  config: JSON.parse(row.config) as AttemptConfig,
-  status: row.status,
-  startedAt: row.started_at,
-  deadlineAt: row.deadline_at,
-  submittedAt: row.submitted_at,
-  autoSubmitted: row.auto_submitted === 1,
-  total: row.total,
-  scorePercent: row.score_percent,
-  groups: JSON.parse(row.groups) as QuestionGroup[],
+const toRecord = (row: Row): AttemptRecord => {
+  const r = row as unknown as AttemptRow;
+  return {
+    id: r.id,
+    examCode: r.exam_code,
+    certificationTitle: r.certification_title,
+    mode: r.mode,
+    config: JSON.parse(r.config) as AttemptConfig,
+    status: r.status,
+    startedAt: r.started_at,
+    deadlineAt: r.deadline_at,
+    submittedAt: r.submitted_at,
+    autoSubmitted: r.auto_submitted === 1,
+    total: r.total,
+    scorePercent: r.score_percent,
+    groups: JSON.parse(r.groups) as QuestionGroup[],
+  };
+};
+
+const toItem = (row: Row): ItemRecord => ({
+  questionId: String(row.question_id),
+  question: JSON.parse(String(row.snapshot)) as BankQuestion,
+  domainName: String(row.domain_name),
+  objectiveName: String(row.objective_name),
+  answer: row.answer === null ? null : (JSON.parse(String(row.answer)) as Answer),
+  flagged: row.flagged === 1,
+  outcome: row.outcome as Outcome | null,
 });
+
+export const toSummary = (attempt: AttemptRecord, answered: number, flagged: number): AttemptSummary => ({
+  id: attempt.id,
+  examCode: attempt.examCode,
+  certificationTitle: attempt.certificationTitle,
+  mode: attempt.mode,
+  status: attempt.status,
+  startedAt: attempt.startedAt,
+  submittedAt: attempt.submittedAt,
+  deadlineAt: attempt.deadlineAt,
+  total: attempt.total,
+  answered,
+  flagged,
+  scorePercent: attempt.scorePercent,
+  passedBenchmark: attempt.scorePercent === null ? null : attempt.scorePercent >= BENCHMARK_PERCENT,
+});
+
+const attemptStatement = (userId: string, id: string): Statement =>
+  sql('SELECT * FROM attempts WHERE id = ? AND user_id = ?', id, userId);
+
+/** Items are deleted explicitly: a hosted database is not relied on to cascade. */
+const deleteStatements = (where: string, ...args: string[]): Statement[] => [
+  sql(`DELETE FROM attempt_items WHERE attempt_id IN (SELECT id FROM attempts WHERE ${where})`, ...args),
+  sql(`DELETE FROM attempts WHERE ${where}`, ...args),
+];
 
 export class AttemptRepository {
   constructor(private readonly db: Database) {}
 
-  insert(userId: string, attempt: AttemptRecord, items: ItemSnapshot[]): void {
-    transaction(this.db, () => {
-      this.db
-        .prepare(
-          `INSERT INTO attempts (id, user_id, exam_code, certification_title, mode, config, status, started_at, deadline_at, total, groups)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        )
-        .run(
-          attempt.id,
-          userId,
-          attempt.examCode,
-          attempt.certificationTitle,
-          attempt.mode,
-          JSON.stringify(attempt.config),
-          attempt.status,
-          attempt.startedAt,
-          attempt.deadlineAt,
-          attempt.total,
-          JSON.stringify(attempt.groups),
-        );
-      const insert = this.db.prepare(
-        `INSERT INTO attempt_items
-           (attempt_id, position, question_id, domain_id, domain_name, objective_id, objective_name, snapshot)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      );
-      items.forEach((item, position) => {
-        insert.run(
+  async insert(userId: string, attempt: AttemptRecord, items: ItemSnapshot[]): Promise<void> {
+    await this.db.batch([
+      sql(
+        `INSERT INTO attempts (id, user_id, exam_code, certification_title, mode, config, status, started_at, deadline_at, total, groups)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        attempt.id,
+        userId,
+        attempt.examCode,
+        attempt.certificationTitle,
+        attempt.mode,
+        JSON.stringify(attempt.config),
+        attempt.status,
+        attempt.startedAt,
+        attempt.deadlineAt,
+        attempt.total,
+        JSON.stringify(attempt.groups),
+      ),
+      ...items.map((item, position) =>
+        sql(
+          `INSERT INTO attempt_items
+             (attempt_id, position, question_id, domain_id, domain_name, objective_id, objective_name, snapshot)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
           attempt.id,
           position,
           item.question.id,
@@ -124,131 +157,122 @@ export class AttemptRepository {
           item.question.objectiveId,
           item.objectiveName,
           JSON.stringify(item.question),
-        );
-      });
-    });
+        ),
+      ),
+    ]);
   }
 
   /** Null when the attempt is another user's, exactly as when there is none. */
-  find(userId: string, id: string): AttemptRecord | null {
-    const row = this.db.prepare('SELECT * FROM attempts WHERE id = ? AND user_id = ?').get(id, userId) as AttemptRow | undefined;
+  async find(userId: string, id: string): Promise<AttemptRecord | null> {
+    const { sql: text, args } = attemptStatement(userId, id);
+    const row = await this.db.get(text, ...args);
     return row ? toRecord(row) : null;
   }
 
-  /** For an attempt already obtained through `find` or `timedInProgress`. */
-  items(attemptId: string): ItemRecord[] {
-    const rows = this.db.prepare('SELECT * FROM attempt_items WHERE attempt_id = ? ORDER BY position').all(attemptId);
-    return rows.map((row) => this.toItem(row));
+  /** The attempt with all its items, in one round trip. */
+  async load(userId: string, id: string): Promise<{ attempt: AttemptRecord; items: ItemRecord[] } | null> {
+    const [attempts, items] = await this.db.batch([
+      attemptStatement(userId, id),
+      sql('SELECT * FROM attempt_items WHERE attempt_id = ? ORDER BY position', id),
+    ]);
+    const row = attempts!.rows[0];
+    return row ? { attempt: toRecord(row), items: items!.rows.map(toItem) } : null;
   }
 
-  item(userId: string, attemptId: string, questionId: string): ItemRecord | null {
-    const row = this.db
-      .prepare(
-        `SELECT i.* FROM attempt_items i JOIN attempts a ON a.id = i.attempt_id
-         WHERE i.attempt_id = ? AND i.question_id = ? AND a.user_id = ?`,
-      )
-      .get(attemptId, questionId, userId);
-    return row ? this.toItem(row) : null;
+  /** The attempt with one of its items, in one round trip. */
+  async loadItem(userId: string, id: string, questionId: string): Promise<{ attempt: AttemptRecord; item: ItemRecord | null } | null> {
+    const [attempts, items] = await this.db.batch([
+      attemptStatement(userId, id),
+      sql('SELECT * FROM attempt_items WHERE attempt_id = ? AND question_id = ?', id, questionId),
+    ]);
+    const row = attempts!.rows[0];
+    const item = items!.rows[0];
+    return row ? { attempt: toRecord(row), item: item ? toItem(item) : null } : null;
   }
 
-  private toItem(row: Record<string, unknown>): ItemRecord {
-    return {
-      questionId: String(row.question_id),
-      question: JSON.parse(String(row.snapshot)) as BankQuestion,
-      domainName: String(row.domain_name),
-      objectiveName: String(row.objective_name),
-      answer: row.answer === null ? null : (JSON.parse(String(row.answer)) as Answer),
-      flagged: row.flagged === 1,
-      outcome: row.outcome as Outcome | null,
-    };
+  /** False when the attempt is no longer open: an answer never lands after submission. */
+  async saveItem(userId: string, attemptId: string, questionId: string, answer: Answer | null, flagged: boolean): Promise<boolean> {
+    const changes = await this.db.run(
+      `UPDATE attempt_items SET answer = ?, flagged = ?
+       WHERE attempt_id = ? AND question_id = ?
+         AND attempt_id IN (SELECT id FROM attempts WHERE user_id = ? AND status = 'in-progress')`,
+      answer === null ? null : JSON.stringify(answer),
+      flagged ? 1 : 0,
+      attemptId,
+      questionId,
+      userId,
+    );
+    return changes > 0;
   }
 
-  saveItem(userId: string, attemptId: string, questionId: string, answer: Answer | null, flagged: boolean): void {
-    this.db
-      .prepare(
-        `UPDATE attempt_items SET answer = ?, flagged = ?
-         WHERE attempt_id = ? AND question_id = ? AND attempt_id IN (SELECT id FROM attempts WHERE user_id = ?)`,
-      )
-      .run(answer === null ? null : JSON.stringify(answer), flagged ? 1 : 0, attemptId, questionId, userId);
-  }
-
-  /** Records the grades and closes the attempt in one step; does nothing if it is already closed. */
-  finalize(
+  /**
+   * Records the grades and closes the attempt in one step. Call in the transaction that read the graded
+   * answers and saw the attempt open, so that no save and no second submission can come between.
+   */
+  async finalize(
     attemptId: string,
     result: { submittedAt: string; autoSubmitted: boolean; scorePercent: number; outcomes: Map<string, Outcome> },
-  ): void {
-    transaction(this.db, () => {
-      const changed = this.db
-        .prepare(
-          `UPDATE attempts SET status = 'submitted', submitted_at = ?, auto_submitted = ?, score_percent = ?
-           WHERE id = ? AND status = 'in-progress'`,
-        )
-        .run(result.submittedAt, result.autoSubmitted ? 1 : 0, result.scorePercent, attemptId);
-      if (Number(changed.changes) === 0) return;
-      const update = this.db.prepare('UPDATE attempt_items SET outcome = ? WHERE attempt_id = ? AND question_id = ?');
-      for (const [questionId, outcome] of result.outcomes) update.run(outcome, attemptId, questionId);
-    });
+  ): Promise<void> {
+    await this.db.batch([
+      sql(
+        `UPDATE attempts SET status = 'submitted', submitted_at = ?, auto_submitted = ?, score_percent = ?
+         WHERE id = ? AND status = 'in-progress'`,
+        result.submittedAt,
+        result.autoSubmitted ? 1 : 0,
+        result.scorePercent,
+        attemptId,
+      ),
+      ...[...result.outcomes].map(([questionId, outcome]) =>
+        sql('UPDATE attempt_items SET outcome = ? WHERE attempt_id = ? AND question_id = ?', outcome, attemptId, questionId),
+      ),
+    ]);
   }
 
-  /** Every user's: the clock runs out for all of them alike. */
-  timedInProgress(): AttemptRecord[] {
-    const rows = this.db.prepare(`SELECT * FROM attempts WHERE status = 'in-progress' AND deadline_at IS NOT NULL`).all();
-    return (rows as unknown as AttemptRow[]).map(toRecord);
+  async timedInProgress(userId: string): Promise<{ id: string; deadlineAt: string }[]> {
+    const rows = await this.db.all(
+      `SELECT id, deadline_at FROM attempts WHERE user_id = ? AND status = 'in-progress' AND deadline_at IS NOT NULL`,
+      userId,
+    );
+    return rows.map((r) => ({ id: String(r.id), deadlineAt: String(r.deadline_at) }));
   }
 
   /** Newest first. */
-  summaries(
+  async summaries(
     userId: string,
-    filter: { examCode?: string | undefined; status?: AttemptStatus | undefined; id?: string } = {},
-  ): AttemptSummary[] {
+    filter: { examCode?: string | undefined; status?: AttemptStatus | undefined } = {},
+  ): Promise<AttemptSummary[]> {
     const where = ['a.user_id = ?'];
     const params = [userId];
     for (const [column, value] of [
       ['a.exam_code', filter.examCode],
       ['a.status', filter.status],
-      ['a.id', filter.id],
     ] as const) {
       if (value === undefined) continue;
       where.push(`${column} = ?`);
       params.push(value);
     }
-    const rows = this.db
-      .prepare(
-        `SELECT a.*,
-           (SELECT COUNT(*) FROM attempt_items i WHERE i.attempt_id = a.id AND i.answer IS NOT NULL) AS answered,
-           (SELECT COUNT(*) FROM attempt_items i WHERE i.attempt_id = a.id AND i.flagged = 1) AS flagged
-         FROM attempts a WHERE ${where.join(' AND ')}
-         ORDER BY a.started_at DESC, a.rowid DESC`,
-      )
-      .all(...params) as unknown as (AttemptRow & { answered: number; flagged: number })[];
-    return rows.map((row) => ({
-      id: row.id,
-      examCode: row.exam_code,
-      certificationTitle: row.certification_title,
-      mode: row.mode,
-      status: row.status,
-      startedAt: row.started_at,
-      submittedAt: row.submitted_at,
-      deadlineAt: row.deadline_at,
-      total: row.total,
-      answered: row.answered,
-      flagged: row.flagged,
-      scorePercent: row.score_percent,
-      passedBenchmark: row.score_percent === null ? null : row.score_percent >= BENCHMARK_PERCENT,
-    }));
+    const rows = await this.db.all(
+      `SELECT a.*,
+         (SELECT COUNT(*) FROM attempt_items i WHERE i.attempt_id = a.id AND i.answer IS NOT NULL) AS answered,
+         (SELECT COUNT(*) FROM attempt_items i WHERE i.attempt_id = a.id AND i.flagged = 1) AS flagged
+       FROM attempts a WHERE ${where.join(' AND ')}
+       ORDER BY a.started_at DESC, a.rowid DESC`,
+      ...params,
+    );
+    return rows.map((row) => toSummary(toRecord(row), Number(row.answered), Number(row.flagged)));
   }
 
   /** Every item of the user's submitted attempts, oldest submission first. */
-  submittedItems(userId: string, examCode?: string): SubmittedItem[] {
-    const rows = this.db
-      .prepare(
-        `SELECT i.attempt_id, a.exam_code, i.question_id, i.domain_id, i.domain_name, i.objective_id, i.objective_name,
-                i.outcome, i.flagged
-         FROM attempt_items i JOIN attempts a ON a.id = i.attempt_id
-         WHERE a.user_id = ? AND a.status = 'submitted' ${examCode === undefined ? '' : 'AND a.exam_code = ?'}
-         ORDER BY a.submitted_at, a.rowid, i.position`,
-      )
-      .all(userId, ...(examCode === undefined ? [] : [examCode]));
+  async submittedItems(userId: string, examCode?: string): Promise<SubmittedItem[]> {
+    const rows = await this.db.all(
+      `SELECT i.attempt_id, a.exam_code, i.question_id, i.domain_id, i.domain_name, i.objective_id, i.objective_name,
+              i.outcome, i.flagged
+       FROM attempt_items i JOIN attempts a ON a.id = i.attempt_id
+       WHERE a.user_id = ? AND a.status = 'submitted' ${examCode === undefined ? '' : 'AND a.exam_code = ?'}
+       ORDER BY a.submitted_at, a.rowid, i.position`,
+      userId,
+      ...(examCode === undefined ? [] : [examCode]),
+    );
     return rows.map((r) => ({
       attemptId: String(r.attempt_id),
       examCode: String(r.exam_code),
@@ -262,23 +286,23 @@ export class AttemptRepository {
     }));
   }
 
-  discard(userId: string, id: string): void {
-    this.db.prepare(`DELETE FROM attempts WHERE id = ? AND user_id = ? AND status = 'in-progress'`).run(id, userId);
+  /** False when there was no open attempt to remove. */
+  async discard(userId: string, id: string): Promise<boolean> {
+    const results = await this.db.batch(deleteStatements(`id = ? AND user_id = ? AND status = 'in-progress'`, id, userId));
+    return results[1]!.changes > 0;
   }
 
-  /** Items follow through the foreign key. */
-  reset(userId: string, examCode: string | null): number {
-    return transaction(this.db, () => {
-      const result =
-        examCode === null
-          ? this.db.prepare('DELETE FROM attempts WHERE user_id = ?').run(userId)
-          : this.db.prepare('DELETE FROM attempts WHERE user_id = ? AND exam_code = ?').run(userId, examCode);
-      return Number(result.changes);
-    });
+  /** The number of attempts removed. */
+  async reset(userId: string, examCode: string | null): Promise<number> {
+    const statements =
+      examCode === null
+        ? deleteStatements('user_id = ?', userId)
+        : deleteStatements('user_id = ? AND exam_code = ?', userId, examCode);
+    return (await this.db.batch(statements))[1]!.changes;
   }
 
   /** Gives attempts made before there were accounts to their owner. */
-  claimUnowned(userId: string): void {
-    this.db.prepare('UPDATE attempts SET user_id = ? WHERE user_id IS NULL').run(userId);
+  async claimUnowned(userId: string): Promise<void> {
+    await this.db.run('UPDATE attempts SET user_id = ? WHERE user_id IS NULL', userId);
   }
 }

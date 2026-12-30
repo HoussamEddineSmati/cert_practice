@@ -27,6 +27,7 @@ import {
   type Fixture,
   type Harness,
 } from './helpers.js';
+import { databaseFor, hosted, query } from './driver.js';
 
 const plain: Fixture = { questions: many(1, 10) };
 const DAY = 24 * 60 * 60;
@@ -50,6 +51,7 @@ async function bare(extra: Partial<AppOptions> = {}, dbPath = path.join(tempDir(
   const contentDir = writeContent(plain);
   const clock = new FakeClock();
   const app = await buildApp({
+    ...databaseFor(dbPath),
     ...extra,
     config: { contentDir, dbPath, webDist: path.join(contentDir, 'no-web'), ...extra.config },
     clock: clock.now,
@@ -63,15 +65,6 @@ const post = (app: FastifyInstance, url: string, payload: object, headers: Recor
 const login = (app: FastifyInstance, email: string, password = PASSWORD, headers: Record<string, string> = {}) =>
   post(app, '/auth/login', { email, password }, headers);
 const whoami = async (app: FastifyInstance, cookie = '') => (await client(app, cookie)<AuthState>('GET', '/auth/session')).body;
-
-function query<T = Record<string, unknown>>(dbPath: string, sql: string): T[] {
-  const db = new DatabaseSync(dbPath);
-  try {
-    return db.prepare(sql).all() as T[];
-  } finally {
-    db.close();
-  }
-}
 
 describe('sign-up, sign-in and sign-out', () => {
   it('signs a new account in, and out again', async () => {
@@ -107,11 +100,11 @@ describe('sign-up, sign-in and sign-out', () => {
     expect((await whoami(h.app, h.cookie)).user).toBeNull();
     expect((await whoami(h.app, second)).user).not.toBeNull();
 
-    const sessions = query<{ token_hash: string }>(h.dbPath, 'SELECT token_hash FROM user_sessions');
+    const sessions = await query<{ token_hash: string }>(h.dbPath, 'SELECT token_hash FROM user_sessions');
     expect(sessions).toHaveLength(1);
     expect(sessions[0]!.token_hash).toMatch(/^[0-9a-f]{64}$/);
     expect(second).not.toContain(sessions[0]!.token_hash);
-    const [{ password_hash: hash }] = query<{ password_hash: string }>(h.dbPath, 'SELECT password_hash FROM users') as [
+    const [{ password_hash: hash }] = (await query<{ password_hash: string }>(h.dbPath, 'SELECT password_hash FROM users')) as [
       { password_hash: string },
     ];
     expect(hash).toMatch(/^scrypt\$131072\$8\$1\$[\w-]{22}\$[\w-]{43}$/);
@@ -127,7 +120,7 @@ describe('sign-up, sign-in and sign-out', () => {
     expect((await whoami(h.app, h.cookie)).user).toBeNull();
     // The dead row goes the next time someone signs in.
     await login(h.app, OWNER);
-    expect(query(h.dbPath, 'SELECT * FROM user_sessions')).toHaveLength(1);
+    expect(await query(h.dbPath, 'SELECT * FROM user_sessions')).toHaveLength(1);
   });
 
   it('checks the fields', async () => {
@@ -167,7 +160,7 @@ describe('sign-up, sign-in and sign-out', () => {
     expect(both.map((r) => r.statusCode).sort()).toEqual([201, 409]);
     expect(both.find((r) => r.statusCode === 409)!.json().error.code).toBe('EMAIL_TAKEN');
     expect((await signup('ada@example.com')).statusCode).toBe(409);
-    expect(query(dbPath, 'SELECT * FROM users')).toHaveLength(1);
+    expect(await query(dbPath, 'SELECT * FROM users')).toHaveLength(1);
   });
 
   it('says the same about an unknown address and a wrong password', async () => {
@@ -396,7 +389,8 @@ describe('users are kept apart', () => {
   });
 });
 
-describe('accounts and data from before them', () => {
+// A hosted database never existed before accounts, so there is nothing to upgrade there.
+describe.skipIf(hosted)('accounts and data from before them', () => {
   /** A database as the previous release left it, with one finished and one running attempt. */
   function versionTwo(): string {
     const dbPath = path.join(tempDir(), 'v2.db');
@@ -423,8 +417,8 @@ describe('accounts and data from before them', () => {
 
   it('gives the existing attempts to the first local account, and to no later one', async () => {
     const { app, dbPath } = await bare({}, versionTwo());
-    expect(query(dbPath, 'PRAGMA user_version')).toEqual([{ user_version: 3 }]);
-    expect(owners(dbPath)).toEqual([
+    expect(await query(dbPath, 'PRAGMA user_version')).toEqual([{ user_version: MIGRATIONS.length }]);
+    expect(await owners(dbPath)).toEqual([
       { id: 'done', user_id: null },
       { id: 'running', user_id: null },
     ]);
@@ -452,7 +446,7 @@ describe('accounts and data from before them', () => {
     expect((await app.inject({ url: '/api/auth/session', headers })).json().user.isAdmin).toBe(false);
     expect((await app.inject({ url: '/api/admin/summary', headers })).statusCode).toBe(403);
     expect((await app.inject({ url: '/api/attempts', headers })).json()).toEqual([]);
-    expect(owners(dbPath).map((a) => a.user_id)).toEqual([null, null]);
+    expect((await owners(dbPath)).map((a) => a.user_id)).toEqual([null, null]);
   });
 
   it('does not grant ADMIN_EMAILS for a password sign-up on a local server', async () => {

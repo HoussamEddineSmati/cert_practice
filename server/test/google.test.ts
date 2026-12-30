@@ -1,12 +1,12 @@
 /** "Sign in with Google", against a stand-in for Google's token endpoint. */
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import type { AuthState } from '../../shared/contract.js';
 import { buildApp, type AppOptions } from '../src/app.js';
 import { safeNext } from '../src/domain/account.js';
+import { databaseFor, query } from './driver.js';
 import { cookieFrom, FakeClock, PASSWORD, removeTempDirs, signUp, tempDir, writeContent } from './helpers.js';
 
 const CLIENT_ID = 'client-id.apps.googleusercontent.com';
@@ -45,6 +45,7 @@ async function setup(extra: Partial<AppOptions> = {}) {
   let reply: () => Promise<Response> = async () => new Response('{}', { status: 400 });
 
   const app = await buildApp({
+    ...databaseFor(dbPath),
     ...extra,
     config: {
       contentDir,
@@ -104,14 +105,7 @@ async function setup(extra: Partial<AppOptions> = {}) {
   }
 
   const user = async (cookie: string) => ((await get('/auth/session', cookie)).json() as AuthState).user;
-  const rows = (sql: string) => {
-    const db = new DatabaseSync(dbPath);
-    try {
-      return db.prepare(sql).all() as Record<string, unknown>[];
-    } finally {
-      db.close();
-    }
-  };
+  const rows = (sql: string) => query(dbPath, sql);
   const fail = (error: () => Promise<Response>) => {
     reply = error;
   };
@@ -142,7 +136,7 @@ describe('signing in with Google', () => {
     const response = await g.callback(flow);
     expect(response.statusCode).toBe(302);
     expect(response.headers.location).toBe('/exam/abc?x=1');
-    expect(g.rows('SELECT * FROM oauth_flows')).toEqual([]);
+    expect(await g.rows('SELECT * FROM oauth_flows')).toEqual([]);
     const cookies = response.headers['set-cookie'] as string[];
     expect(cookies).toContain('azp_oauth=; Max-Age=0; Path=/api/auth; HttpOnly; SameSite=Lax');
 
@@ -179,7 +173,7 @@ describe('signing in with Google', () => {
     const first = await g.user(cookieFrom(await g.signIn(ada)));
     const again = await g.user(cookieFrom(await g.signIn({ ...ada, email: 'new@example.com', name: 'Other' })));
     expect(again).toEqual(first);
-    expect(g.rows('SELECT * FROM users')).toHaveLength(1);
+    expect(await g.rows('SELECT * FROM users')).toHaveLength(1);
   });
 
   it('cannot sign a Google-only account in with a password, and does not say why', async () => {
@@ -244,8 +238,8 @@ describe('signing in with Google', () => {
       const response = await g.callback(flow);
       expect(response.headers.location, JSON.stringify(claims)).toBe(failure(error, '/admin'));
     }
-    expect(g.rows('SELECT * FROM users')).toEqual([]);
-    expect(g.rows('SELECT * FROM user_sessions')).toEqual([]);
+    expect(await g.rows('SELECT * FROM users')).toEqual([]);
+    expect(await g.rows('SELECT * FROM user_sessions')).toEqual([]);
   });
 
   it('comes back to the login page when cancelled or when Google fails', async () => {
@@ -297,7 +291,7 @@ describe('signing in with Google', () => {
     expect(response.statusCode).toBe(302);
     expect(response.headers.location).toBe('http://127.0.0.1:4310/api/auth/google/start?next=%2Fadmin');
     expect(response.headers['set-cookie']).toBeUndefined();
-    expect(g.rows('SELECT * FROM oauth_flows')).toEqual([]);
+    expect(await g.rows('SELECT * FROM oauth_flows')).toEqual([]);
   });
 
   it('uses PUBLIC_URL for the redirect address', async () => {
@@ -322,14 +316,14 @@ describe('an address that already has a password account', () => {
 
   it('is linked only after its password, in the same browser', async () => {
     const { g, link } = await collision();
-    expect(subs(g)).toEqual([{ google_sub: null }]);
+    expect(await subs(g)).toEqual([{ google_sub: null }]);
 
     // Another browser with the password, a wrong password, and another account do not link it.
     expect((await login(g.app, 'ada@example.com')).json().user.hasGoogle).toBe(false);
     expect((await login(g.app, 'ada@example.com', link, 'wrong password')).statusCode).toBe(401);
     await signUp(g.app, 'bob@example.com');
     expect((await login(g.app, 'bob@example.com', link)).json().user.hasGoogle).toBe(false);
-    expect(subs(g)).toEqual([{ google_sub: null }, { google_sub: null }]);
+    expect(await subs(g)).toEqual([{ google_sub: null }, { google_sub: null }]);
 
     const linked = await login(g.app, 'ada@example.com', link);
     expect(linked.statusCode).toBe(200);
@@ -337,7 +331,7 @@ describe('an address that already has a password account', () => {
     expect(linked.headers['set-cookie']).toEqual(
       expect.arrayContaining([expect.stringMatching(/^azp_link=; Max-Age=0; Path=\/api\/auth;/)]),
     );
-    expect(g.rows('SELECT * FROM pending_links')).toEqual([]);
+    expect(await g.rows('SELECT * FROM pending_links')).toEqual([]);
 
     const viaGoogle = await g.signIn(ada);
     expect((await g.user(cookieFrom(viaGoogle)))!.email).toBe('ada@example.com');
@@ -354,7 +348,7 @@ describe('an address that already has a password account', () => {
     await g.signIn(ada);
     const response = await g.signIn({ ...ada, sub: '2002' });
     expect(response.headers.location).toBe(failure('google_failed'));
-    expect(subs(g)).toEqual([{ google_sub: '1001' }]);
+    expect(await subs(g)).toEqual([{ google_sub: '1001' }]);
   });
 });
 

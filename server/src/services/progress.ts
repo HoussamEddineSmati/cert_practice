@@ -15,8 +15,8 @@ export class ProgressService {
     private readonly sessions: SessionService,
   ) {}
 
-  certifications(): CertificationSummary[] {
-    const counts = this.services.bank.eligibleCounts();
+  async certifications(): Promise<CertificationSummary[]> {
+    const counts = await this.services.bank.eligibleCounts();
     return [...this.services.certifications.values()].map(({ domains, ...certification }) => ({
       ...certification,
       domains: domains.map(({ id, name, weightMin, weightMax }) => ({ id, name, weightMin, weightMax })),
@@ -24,12 +24,16 @@ export class ProgressService {
     }));
   }
 
-  certification(userId: string, examCode: string): CertificationDetail {
+  async certification(userId: string, examCode: string): Promise<CertificationDetail> {
     const certification = this.services.certifications.get(examCode);
     if (!certification) throw notFound(`Certification ${examCode}`);
-    this.sessions.finalizeOverdue();
+    await this.sessions.finalizeOverdue(userId);
 
-    const eligible = this.services.bank.eligible(examCode);
+    const [eligible, submitted, typeCounts] = await Promise.all([
+      this.services.bank.eligible(examCode),
+      this.services.attempts.submittedItems(userId, examCode),
+      this.services.bank.typeCounts(examCode),
+    ]);
     const cells = new Map<string, PoolCell>();
     for (const { domainId, objectiveId, difficulty } of eligible) {
       const key = `${domainId}|${objectiveId}|${difficulty}`;
@@ -38,14 +42,14 @@ export class ProgressService {
       cells.set(key, cell);
     }
     const ids = new Set(eligible.map((c) => c.id));
-    const pools = practicePools(this.services.attempts.submittedItems(userId, examCode));
+    const pools = practicePools(submitted);
     const available = (pool: Set<string>) => [...pool].filter((id) => ids.has(id)).length;
 
     return {
       ...certification,
       eligibleQuestions: eligible.length,
       pool: [...cells.values()],
-      typeCounts: this.services.bank.typeCounts(examCode),
+      typeCounts,
       incorrectCount: available(pools.incorrect),
       flaggedCount: available(pools.flagged),
       defaults: {
@@ -55,19 +59,23 @@ export class ProgressService {
     };
   }
 
-  dashboard(userId: string): Dashboard {
-    this.sessions.finalizeOverdue();
-    const attempts = this.services.attempts.summaries(userId);
+  async dashboard(userId: string): Promise<Dashboard> {
+    await this.sessions.finalizeOverdue(userId);
+    const [attempts, items, eligible] = await Promise.all([
+      this.services.attempts.summaries(userId),
+      this.services.attempts.submittedItems(userId),
+      this.services.bank.eligibleIds(),
+    ]);
     const examCodes = new Set(attempts.map((a) => a.examCode));
     return buildDashboard({
       attempts,
-      items: this.services.attempts.submittedItems(userId),
-      eligible: new Map([...examCodes].map((code) => [code, new Set(this.services.bank.eligible(code).map((c) => c.id))])),
+      items,
+      eligible: new Map([...examCodes].map((code) => [code, eligible.get(code) ?? new Set<string>()])),
       questionsAnswered: attempts.filter((a) => a.status === 'submitted').reduce((sum, a) => sum + a.answered, 0),
     });
   }
 
-  reset(userId: string, examCode: string | null): { deletedAttempts: number } {
-    return { deletedAttempts: this.services.attempts.reset(userId, examCode) };
+  async reset(userId: string, examCode: string | null): Promise<{ deletedAttempts: number }> {
+    return { deletedAttempts: await this.services.attempts.reset(userId, examCode) };
   }
 }

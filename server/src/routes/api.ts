@@ -87,7 +87,7 @@ export function apiRoutes(sessions: SessionService, progress: ProgressService, a
       return sessions.retake(userId(request), request.params.id, sameQuestions);
     });
     app.delete<ById>('/attempts/:id', async (request, reply) => {
-      sessions.discard(userId(request), request.params.id);
+      await sessions.discard(userId(request), request.params.id);
       return reply.code(204).send();
     });
 
@@ -105,7 +105,7 @@ export function apiRoutes(sessions: SessionService, progress: ProgressService, a
     });
     app.post('/admin/import', { bodyLimit: IMPORT_BODY_LIMIT }, async (request, reply) => {
       const dryRun = parse(importQuerySchema, request.query).dryRun === 'true';
-      const report = admin.import(request.body, dryRun);
+      const report = await admin.import(request.body, dryRun);
       if (!report.ok) reply.code(422);
       return report;
     });

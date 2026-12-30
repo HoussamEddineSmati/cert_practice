@@ -1,11 +1,105 @@
+/**
+ * The database the repositories use, the schema, and the local driver (node:sqlite). The hosted driver
+ * is in hosted.ts.
+ */
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { BankQuestion } from '../../../shared/contract.js';
 import { contentHash } from '../content/integrity.js';
 
-/** Entry n upgrades a database from user_version n to n + 1. Never edit a released entry. */
-export const MIGRATIONS: readonly (string | ((db: DatabaseSync) => void))[] = [
+export type Value = string | number | null;
+export type Row = Record<string, unknown>;
+
+export interface Statement {
+  sql: string;
+  args: Value[];
+}
+
+export const sql = (text: string, ...args: Value[]): Statement => ({ sql: text, args });
+
+export interface Result {
+  rows: Row[];
+  /** Rows written; 0 for a statement that returns rows. */
+  changes: number;
+}
+
+export interface Connection {
+  execute(statement: Statement): Promise<Result>;
+  /** In order, all or nothing, and in one round trip to a hosted database. */
+  batch(statements: Statement[]): Promise<Result[]>;
+}
+
+/** A connection of its own, plus transactions on it. */
+export interface Driver extends Connection {
+  /** Holds the write lock while `work` runs, which may be run again if the database was busy. */
+  transaction<T>(work: (inside: Connection) => Promise<T>): Promise<T>;
+  close(): Promise<void>;
+}
+
+export class Database {
+  /** The transaction the current call chain is in, so that other requests never join it. */
+  private readonly current = new AsyncLocalStorage<{ connection: Connection; open: boolean }>();
+
+  constructor(private readonly driver: Driver) {}
+
+  private connection(): Connection {
+    const transaction = this.current.getStore();
+    if (!transaction) return this.driver;
+    // A query nobody awaited would otherwise run after the commit.
+    if (!transaction.open) throw new Error('A query outlived its transaction');
+    return transaction.connection;
+  }
+
+  async all(text: string, ...args: Value[]): Promise<Row[]> {
+    return (await this.connection().execute({ sql: text, args })).rows;
+  }
+
+  async get(text: string, ...args: Value[]): Promise<Row | undefined> {
+    return (await this.all(text, ...args))[0];
+  }
+
+  /** The number of rows written. */
+  async run(text: string, ...args: Value[]): Promise<number> {
+    return (await this.connection().execute({ sql: text, args })).changes;
+  }
+
+  async batch(statements: Statement[]): Promise<Result[]> {
+    return this.connection().batch(statements);
+  }
+
+  /**
+   * Everything `work` asks of this database happens in one write transaction. Keep it short: a hosted
+   * database stops one after 5 seconds. Inside a transaction, this joins it.
+   */
+  transaction<T>(work: () => Promise<T>): Promise<T> {
+    if (this.current.getStore()) return work();
+    return this.driver.transaction((connection) => {
+      const transaction = { connection, open: true };
+      return this.current.run(transaction, async () => {
+        try {
+          return await work();
+        } finally {
+          transaction.open = false;
+        }
+      });
+    });
+  }
+
+  close(): Promise<void> {
+    return this.driver.close();
+  }
+}
+
+export const isUniqueViolation = (error: unknown, column: string): boolean =>
+  error instanceof Error && error.message.includes(`UNIQUE constraint failed: ${column}`);
+
+/** A migration that also converts rows. A hosted database never held rows to convert, so it takes `schema`. */
+type Conversion = ((db: DatabaseSync) => void) & { schema: string };
+
+/** Entry n upgrades a database from version n to n + 1. Never edit a released entry. */
+export const MIGRATIONS: readonly (string | Conversion)[] = [
   `
   CREATE TABLE questions (
     id TEXT PRIMARY KEY,
@@ -83,7 +177,7 @@ export const MIGRATIONS: readonly (string | ((db: DatabaseSync) => void))[] = [
     PRIMARY KEY (attempt_id, question_id)
   );
   `,
-  tieReviewsToContent,
+  Object.assign(tieReviewsToContent, { schema: tieReviewsSchema() }),
   // Accounts. Attempts from before them have no owner until the first local account claims them.
   `
   CREATE TABLE users (
@@ -126,14 +220,18 @@ export const MIGRATIONS: readonly (string | ((db: DatabaseSync) => void))[] = [
   ALTER TABLE attempts ADD COLUMN user_id TEXT REFERENCES users (id) ON DELETE CASCADE;
   CREATE INDEX attempts_user ON attempts (user_id, exam_code, status);
   `,
+  // What the stored bank was built from, so that an unchanged one is not written again.
+  `
+  CREATE TABLE bank_state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+  `,
 ];
 
 /**
  * Approvals become tied to the content they were given for, and admin imports move into their own
  * tables so that rebuilding the bank from content can never destroy one.
  */
-function tieReviewsToContent(db: DatabaseSync): void {
-  db.exec(`
+function tieReviewsSchema(): string {
+  return `
     CREATE TABLE admin_questions (id TEXT PRIMARY KEY, position INTEGER NOT NULL, data TEXT NOT NULL);
     CREATE TABLE admin_groups (id TEXT PRIMARY KEY, exam_code TEXT NOT NULL, data TEXT NOT NULL);
     INSERT INTO admin_questions (id, position, data) SELECT id, seq, data FROM questions WHERE managed_by = 'admin';
@@ -152,7 +250,11 @@ function tieReviewsToContent(db: DatabaseSync): void {
         FROM reviews r WHERE r.question_id = q.id ORDER BY r.id DESC LIMIT 1), q.seed_status)
       END AS status
     FROM questions q;
-  `);
+  `;
+}
+
+function tieReviewsToContent(db: DatabaseSync): void {
+  db.exec(tieReviewsSchema());
   // Earlier decisions are taken to be about the questions as last loaded, the closest record there is.
   const question = db.prepare('UPDATE questions SET content_hash = ? WHERE id = ?');
   const reviews = db.prepare('UPDATE reviews SET content_hash = ? WHERE question_id = ?');
@@ -163,7 +265,19 @@ function tieReviewsToContent(db: DatabaseSync): void {
   }
 }
 
-export type Database = DatabaseSync;
+/** One queue per file: two servers in one process must not wait for each other inside SQLite. */
+const queues = new Map<string, Queue>();
+
+type Queue = <T>(work: () => T | Promise<T>) => Promise<T>;
+
+function createQueue(): Queue {
+  let tail: Promise<unknown> = Promise.resolve();
+  return (work) => {
+    const result = tail.then(work);
+    tail = result.catch(() => undefined);
+    return result;
+  };
+}
 
 export function openDatabase(dbPath: string): Database {
   if (dbPath !== ':memory:') mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -171,31 +285,67 @@ export function openDatabase(dbPath: string): Database {
   db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   if (dbPath !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
   migrate(db);
-  return db;
+  return new Database(localDriver(db, dbPath));
 }
 
-function migrate(db: Database): void {
-  const current = Number((db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version);
-  if (current > MIGRATIONS.length) throw new Error(`Database version ${current} is newer than this server understands`);
-  for (let version = current; version < MIGRATIONS.length; version++) {
-    transaction(db, () => {
-      const migration = MIGRATIONS[version]!;
-      if (typeof migration === 'string') db.exec(migration);
-      else migration(db);
-      db.exec(`PRAGMA user_version = ${version + 1}`);
-    });
-  }
+/**
+ * There is a single connection, so everything takes its turn: nothing from another request can land
+ * inside an open transaction.
+ */
+function localDriver(db: DatabaseSync, dbPath: string): Driver {
+  const queue = (dbPath !== ':memory:' && queues.get(dbPath)) || createQueue();
+  if (dbPath !== ':memory:') queues.set(dbPath, queue);
+
+  const execute = ({ sql: text, args }: Statement): Result => {
+    const statement = db.prepare(text);
+    if (statement.columns().length === 0) return { rows: [], changes: Number(statement.run(...args).changes) };
+    // node:sqlite rows have no prototype.
+    return { rows: statement.all(...args).map((row) => ({ ...row })), changes: 0 };
+  };
+  const inside: Connection = {
+    execute: async (statement) => execute(statement),
+    batch: async (statements) => statements.map(execute),
+  };
+
+  return {
+    execute: (statement) => queue(() => execute(statement)),
+    batch: (statements) => queue(() => atomically(db, () => statements.map(execute))),
+    transaction: (work) => queue(() => atomically(db, () => work(inside))),
+    close: () => queue(() => db.close()),
+  };
 }
 
-/** node:sqlite is synchronous, so `work` must not await. */
-export function transaction<T>(db: Database, work: () => T): T {
+async function atomically<T>(db: DatabaseSync, work: () => T | Promise<T>): Promise<T> {
   db.exec('BEGIN IMMEDIATE');
   try {
-    const result = work();
+    const result = await work();
     db.exec('COMMIT');
     return result;
   } catch (error) {
-    db.exec('ROLLBACK');
+    if (db.isTransaction) db.exec('ROLLBACK');
     throw error;
+  }
+}
+
+function migrate(db: DatabaseSync): void {
+  const version = (): number => Number((db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version);
+  const current = version();
+  if (current > MIGRATIONS.length) throw new Error(`Database version ${current} is newer than this server understands`);
+  while (version() < MIGRATIONS.length) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      // Read again under the write lock: another server may have just applied it.
+      const next = version();
+      const migration = MIGRATIONS[next];
+      if (migration !== undefined) {
+        if (typeof migration === 'string') db.exec(migration);
+        else migration(db);
+        db.exec(`PRAGMA user_version = ${next + 1}`);
+      }
+      db.exec('COMMIT');
+    } catch (error) {
+      if (db.isTransaction) db.exec('ROLLBACK');
+      throw error;
+    }
   }
 }

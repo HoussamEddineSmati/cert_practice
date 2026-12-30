@@ -48,13 +48,12 @@ export class GoogleClient {
   }
 
   /** `browserToken` goes in a cookie, so only the browser that started the flow can finish it. */
-  start(next: string): { url: string; browserToken: string } {
+  async start(next: string): Promise<{ url: string; browserToken: string }> {
     const { accounts, clock, clientId } = this.options;
     const browserToken = newToken();
     const flow = { state: newToken(), codeVerifier: newToken(), nonce: newToken(), next };
     const now = clock();
-    accounts.purgeExpired(now.toISOString());
-    accounts.insertFlow(hashToken(browserToken), flow, secondsFrom(now, PENDING_SECONDS));
+    await accounts.insertFlow(hashToken(browserToken), flow, now.toISOString(), secondsFrom(now, PENDING_SECONDS));
     const query = new URLSearchParams({
       client_id: clientId,
       redirect_uri: this.redirectUri,
@@ -75,7 +74,7 @@ export class GoogleClient {
     const { accounts, clock } = this.options;
     const flow =
       browserToken && query.state
-        ? accounts.takeFlow(hashToken(browserToken), query.state, clock().toISOString())
+        ? await accounts.takeFlow(hashToken(browserToken), query.state, clock().toISOString())
         : null;
     if (!flow) return { next: DEFAULT_NEXT, error: 'google_failed', reason: 'unknown, used or expired sign-in' };
 

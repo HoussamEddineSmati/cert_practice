@@ -1,8 +1,8 @@
 /** Builds throw-away content directories and apps. Tests never touch the real content or database. */
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { FastifyInstance } from 'fastify';
+import { inject } from 'vitest';
 import type {
   Answer,
   AttemptConfig,
@@ -15,6 +15,7 @@ import type {
 } from '../../shared/contract.js';
 import { buildApp } from '../src/app.js';
 import { seededRng } from '../src/domain/random.js';
+import { databaseFor, hosted } from './driver.js';
 
 export const EXAM = 'AI-200';
 export const OTHER = 'AZ-900';
@@ -175,13 +176,20 @@ export interface Fixture {
 const tempDirs: string[] = [];
 
 export function tempDir(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), 'azure-practice-'));
+  const dir = mkdtempSync(path.join(inject('tempRoot'), 'test-'));
   tempDirs.push(dir);
   return dir;
 }
 
 export function removeTempDirs(): void {
-  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of tempDirs.splice(0)) {
+    try {
+      rmSync(dir, { recursive: true, force: true });
+    } catch (error) {
+      // A file libSQL still holds; global-setup removes it at the end.
+      if (!hosted) throw error;
+    }
+  }
 }
 
 export function writeJson(root: string, name: string, value: unknown): void {
@@ -277,6 +285,7 @@ export async function harness(
   const dbPath = existing?.dbPath ?? path.join(tempDir(), 'test.db');
   const clock = existing?.clock ?? new FakeClock();
   const app = await buildApp({
+    ...databaseFor(dbPath),
     config: { contentDir, dbPath, webDist: path.join(contentDir, 'no-web') },
     clock: clock.now,
     rng: seededRng(7),

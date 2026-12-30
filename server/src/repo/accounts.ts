@@ -1,5 +1,5 @@
 /** Users, their sessions, and the short-lived state of Google sign-ins. */
-import type { Database } from '../db/database.js';
+import { sql, type Database, type Row, type Statement } from '../db/database.js';
 
 export interface UserRecord {
   id: string;
@@ -23,7 +23,7 @@ export interface PendingLink {
   googleSub: string;
 }
 
-const toUser = (row: Record<string, unknown> | undefined): UserRecord | null =>
+const toUser = (row: Row | undefined): UserRecord | null =>
   row
     ? {
         id: String(row.id),
@@ -36,96 +36,138 @@ const toUser = (row: Record<string, unknown> | undefined): UserRecord | null =>
       }
     : null;
 
+/** Sent along with every new short-lived row, so that dead ones do not pile up. */
+const purgeExpired = (now: string): Statement[] =>
+  ['user_sessions', 'oauth_flows', 'pending_links'].map((table) => sql(`DELETE FROM ${table} WHERE expires_at <= ?`, now));
+
 export class AccountRepository {
   constructor(private readonly db: Database) {}
 
   // ---- users
 
-  hasUsers(): boolean {
-    return this.db.prepare('SELECT 1 FROM users LIMIT 1').get() !== undefined;
+  async hasUsers(): Promise<boolean> {
+    return (await this.db.get('SELECT 1 AS found FROM users LIMIT 1')) !== undefined;
   }
 
-  findByEmail(email: string): UserRecord | null {
-    return toUser(this.db.prepare('SELECT * FROM users WHERE email = ?').get(email));
+  async findByEmail(email: string): Promise<UserRecord | null> {
+    return toUser(await this.db.get('SELECT * FROM users WHERE email = ?', email));
   }
 
-  findByGoogleSub(sub: string): UserRecord | null {
-    return toUser(this.db.prepare('SELECT * FROM users WHERE google_sub = ?').get(sub));
+  async findByGoogleSub(sub: string): Promise<UserRecord | null> {
+    return toUser(await this.db.get('SELECT * FROM users WHERE google_sub = ?', sub));
   }
 
-  insert(user: UserRecord): void {
-    this.db
-      .prepare('INSERT INTO users (id, email, name, password_hash, google_sub, is_admin, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .run(user.id, user.email, user.name, user.passwordHash, user.googleSub, user.isAdmin ? 1 : 0, user.createdAt);
+  async insert(user: UserRecord): Promise<void> {
+    await this.db.run(
+      'INSERT INTO users (id, email, name, password_hash, google_sub, is_admin, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      user.id,
+      user.email,
+      user.name,
+      user.passwordHash,
+      user.googleSub,
+      user.isAdmin ? 1 : 0,
+      user.createdAt,
+    );
   }
 
-  linkGoogle(userId: string, sub: string): void {
-    this.db.prepare('UPDATE users SET google_sub = ? WHERE id = ?').run(sub, userId);
+  /** False when the account already has a Google id. `admin` also makes it an administrator. */
+  async linkGoogle(userId: string, sub: string, admin: boolean): Promise<boolean> {
+    const changes = await this.db.run(
+      'UPDATE users SET google_sub = ?, is_admin = MAX(is_admin, ?) WHERE id = ? AND google_sub IS NULL',
+      sub,
+      admin ? 1 : 0,
+      userId,
+    );
+    return changes > 0;
   }
 
-  makeAdmin(userId: string): void {
-    this.db.prepare('UPDATE users SET is_admin = 1 WHERE id = ?').run(userId);
+  async makeAdmin(userId: string): Promise<void> {
+    await this.db.run('UPDATE users SET is_admin = 1 WHERE id = ?', userId);
   }
 
   // ---- sessions
 
-  insertSession(tokenHash: string, userId: string, createdAt: string, expiresAt: string): void {
-    this.db
-      .prepare('INSERT INTO user_sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
-      .run(tokenHash, userId, createdAt, expiresAt);
+  /** `replaces` is the session the same browser held, which ends in the same step. */
+  async insertSession(tokenHash: string, userId: string, createdAt: string, expiresAt: string, replaces?: string): Promise<void> {
+    await this.db.batch([
+      ...purgeExpired(createdAt),
+      ...(replaces === undefined ? [] : [sql('DELETE FROM user_sessions WHERE token_hash = ?', replaces)]),
+      sql(
+        'INSERT INTO user_sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)',
+        tokenHash,
+        userId,
+        createdAt,
+        expiresAt,
+      ),
+    ]);
   }
 
-  sessionUser(tokenHash: string, now: string): UserRecord | null {
+  async sessionUser(tokenHash: string, now: string): Promise<UserRecord | null> {
     return toUser(
-      this.db
-        .prepare(
-          `SELECT u.* FROM user_sessions s JOIN users u ON u.id = s.user_id
-           WHERE s.token_hash = ? AND s.expires_at > ?`,
-        )
-        .get(tokenHash, now),
+      await this.db.get(
+        `SELECT u.* FROM user_sessions s JOIN users u ON u.id = s.user_id
+         WHERE s.token_hash = ? AND s.expires_at > ?`,
+        tokenHash,
+        now,
+      ),
     );
   }
 
-  deleteSession(tokenHash: string): void {
-    this.db.prepare('DELETE FROM user_sessions WHERE token_hash = ?').run(tokenHash);
+  async deleteSession(tokenHash: string): Promise<void> {
+    await this.db.run('DELETE FROM user_sessions WHERE token_hash = ?', tokenHash);
   }
 
   // ---- Google sign-in
 
-  insertFlow(tokenHash: string, flow: OAuthFlow, expiresAt: string): void {
-    this.db
-      .prepare('INSERT INTO oauth_flows (token_hash, state, code_verifier, nonce, next, expires_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(tokenHash, flow.state, flow.codeVerifier, flow.nonce, flow.next, expiresAt);
+  async insertFlow(tokenHash: string, flow: OAuthFlow, now: string, expiresAt: string): Promise<void> {
+    await this.db.batch([
+      ...purgeExpired(now),
+      sql(
+        'INSERT INTO oauth_flows (token_hash, state, code_verifier, nonce, next, expires_at) VALUES (?, ?, ?, ?, ?, ?)',
+        tokenHash,
+        flow.state,
+        flow.codeVerifier,
+        flow.nonce,
+        flow.next,
+        expiresAt,
+      ),
+    ]);
   }
 
   /** Removes the flow as it reads it, so it works once. */
-  takeFlow(tokenHash: string, state: string, now: string): OAuthFlow | null {
-    const row = this.db
-      .prepare('DELETE FROM oauth_flows WHERE token_hash = ? AND state = ? AND expires_at > ? RETURNING *')
-      .get(tokenHash, state, now);
+  async takeFlow(tokenHash: string, state: string, now: string): Promise<OAuthFlow | null> {
+    const row = await this.db.get(
+      'DELETE FROM oauth_flows WHERE token_hash = ? AND state = ? AND expires_at > ? RETURNING *',
+      tokenHash,
+      state,
+      now,
+    );
     return row
       ? { state: String(row.state), codeVerifier: String(row.code_verifier), nonce: String(row.nonce), next: String(row.next) }
       : null;
   }
 
-  insertPendingLink(tokenHash: string, link: PendingLink, expiresAt: string): void {
-    this.db
-      .prepare('INSERT INTO pending_links (token_hash, email, google_sub, expires_at) VALUES (?, ?, ?, ?)')
-      .run(tokenHash, link.email, link.googleSub, expiresAt);
+  async insertPendingLink(tokenHash: string, link: PendingLink, now: string, expiresAt: string): Promise<void> {
+    await this.db.batch([
+      ...purgeExpired(now),
+      sql(
+        'INSERT INTO pending_links (token_hash, email, google_sub, expires_at) VALUES (?, ?, ?, ?)',
+        tokenHash,
+        link.email,
+        link.googleSub,
+        expiresAt,
+      ),
+    ]);
   }
 
-  pendingLink(tokenHash: string, now: string): PendingLink | null {
-    const row = this.db.prepare('SELECT * FROM pending_links WHERE token_hash = ? AND expires_at > ?').get(tokenHash, now);
-    return row ? { email: String(row.email), googleSub: String(row.google_sub) } : null;
-  }
-
-  deletePendingLink(tokenHash: string): void {
-    this.db.prepare('DELETE FROM pending_links WHERE token_hash = ?').run(tokenHash);
-  }
-
-  purgeExpired(now: string): void {
-    for (const table of ['user_sessions', 'oauth_flows', 'pending_links']) {
-      this.db.prepare(`DELETE FROM ${table} WHERE expires_at <= ?`).run(now);
-    }
+  /** The Google id waiting for this address, removed as it is read; null when the token does not fit. */
+  async takePendingLink(tokenHash: string, email: string, now: string): Promise<string | null> {
+    const row = await this.db.get(
+      'DELETE FROM pending_links WHERE token_hash = ? AND email = ? AND expires_at > ? RETURNING google_sub',
+      tokenHash,
+      email,
+      now,
+    );
+    return row ? String(row.google_sub) : null;
   }
 }

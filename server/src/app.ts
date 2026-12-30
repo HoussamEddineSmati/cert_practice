@@ -7,7 +7,7 @@ import type { ApiError } from '../../shared/contract.js';
 import { hasPassword } from './access.js';
 import { DEFAULT_PORT, type Config } from './config.js';
 import { formatIssue, loadContent } from './content/loader.js';
-import { openDatabase } from './db/database.js';
+import { openDatabase, type Database } from './db/database.js';
 import { systemRng, type Rng } from './domain/random.js';
 import { systemClock, type Clock } from './domain/timer.js';
 import { AppError } from './errors.js';
@@ -45,6 +45,8 @@ export interface AppOptions {
   logger?: boolean | { write(line: string): void };
   /** Set only when hosted: every request then needs this password, and any host name is accepted. */
   password?: string;
+  /** Opens a hosted database, which is then used instead of the SQLite file at `config.dbPath`. */
+  database?: () => Promise<Database>;
   /** Used to reach Google; tests replace it. */
   fetch?: typeof fetch;
 }
@@ -121,11 +123,14 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   });
 
   const content = loadContent(options.config.contentDir);
-  const db = openDatabase(options.config.dbPath);
-  app.addHook('onClose', async () => db.close());
+  const db = options.database ? await options.database() : openDatabase(options.config.dbPath);
+  app.addHook('onClose', () => db.close());
 
   const bank = new BankRepository(db);
-  const imports = bank.seed(content);
+  const imports = await bank.seed(content).catch(async (error: unknown) => {
+    await db.close();
+    throw error;
+  });
   for (const issue of content.issues) app.log[issue.level === 'error' ? 'error' : 'warn'](formatIssue(issue));
   if (imports.shadowed.length > 0) {
     app.log.warn(`Content files take precedence over admin-imported question(s): ${imports.shadowed.join(', ')}`);
@@ -134,7 +139,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     app.log.error(`Content entries with problems; the admin-imported question is used instead: ${imports.kept.join(', ')}`);
   }
   for (const { id, reason } of imports.heldBack) app.log.error(`Admin-imported question ${id} is held back: ${reason}`);
-  app.log.info(`Loaded ${content.certifications.length} certification(s) and ${content.questions.length} question(s)`);
+  const loaded = `Loaded ${content.certifications.length} certification(s) and ${content.questions.length} question(s)`;
+  app.log.info(`${loaded}; the stored bank was ${imports.written ? 'rebuilt' : 'already up to date'}`);
 
   const services: Services = {
     db,
@@ -193,7 +199,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
       return reply.code(403).send(apiError('FORBIDDEN', 'Cross-origin requests are not allowed'));
     }
     if (!api) return;
-    request.user = auth.userFor(readCookie(request, SESSION_COOKIE));
+    request.user = await auth.userFor(readCookie(request, SESSION_COOKIE));
     if (request.routeOptions.config?.public) return;
     if (!request.user) return reply.code(401).send(apiError('UNAUTHENTICATED', 'Sign in to continue'));
     if (/^\/api\/admin(\/|$)/.test(route) && !request.user.isAdmin) {

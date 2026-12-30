@@ -13,10 +13,12 @@
     "start": "node dist/server/src/index.js",
     "test": "vitest run",
     "import:docx": "tsx src/cli/import-docx.ts",
+    "check:database": "tsx src/cli/check-database.ts",
     "check:content": "tsx src/cli/check-content.ts"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",
+    "@libsql/client": "^0.18.0",
     "fastify": "^5.12.10",
     "zod": "^4.6.7"
   },

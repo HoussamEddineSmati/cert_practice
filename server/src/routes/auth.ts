@@ -26,8 +26,8 @@ export function authRoutes(auth: AuthService, google: GoogleClient | null, secur
     googleEnabled: google !== null,
   });
 
-  const signIn = (request: FastifyRequest, reply: FastifyReply, userId: string): void => {
-    const token = auth.startSession(userId, readCookie(request, SESSION_COOKIE));
+  const signIn = async (request: FastifyRequest, reply: FastifyReply, userId: string): Promise<void> => {
+    const token = await auth.startSession(userId, readCookie(request, SESSION_COOKIE));
     setCookie(reply, SESSION_COOKIE, token, { maxAge: SESSION_SECONDS, path: '/', secure });
   };
 
@@ -48,20 +48,20 @@ export function authRoutes(auth: AuthService, google: GoogleClient | null, secur
 
     app.post('/signup', open, async (request, reply) => {
       const user = await auth.signup(parse(signupSchema, request.body));
-      signIn(request, reply, user.id);
+      await signIn(request, reply, user.id);
       reply.code(201);
       return state(user);
     });
 
     app.post('/login', open, async (request, reply) => {
       const { user, linked } = await auth.login(parse(loginSchema, request.body), readCookie(request, LINK_COOKIE));
-      signIn(request, reply, user.id);
+      await signIn(request, reply, user.id);
       if (linked) shortLived(reply, LINK_COOKIE, '');
       return state(user);
     });
 
     app.post('/logout', open, async (request, reply) => {
-      auth.endSession(readCookie(request, SESSION_COOKIE));
+      await auth.endSession(readCookie(request, SESSION_COOKIE));
       setCookie(reply, SESSION_COOKIE, '', { maxAge: 0, path: '/', secure });
       shortLived(reply, LINK_COOKIE, '');
       return reply.code(204).send();
@@ -75,7 +75,7 @@ export function authRoutes(auth: AuthService, google: GoogleClient | null, secur
       if (URL.parse(`${protocol}//${request.headers.host}`)?.host !== host) {
         return reply.redirect(`${origin}${AUTH_PATH}/google/start?${new URLSearchParams({ next })}`);
       }
-      const { url, browserToken } = client.start(next);
+      const { url, browserToken } = await client.start(next);
       shortLived(reply, FLOW_COOKIE, browserToken);
       return reply.redirect(url);
     });
@@ -89,7 +89,7 @@ export function authRoutes(auth: AuthService, google: GoogleClient | null, secur
         request.log.warn(`Google sign-in failed: ${result.reason}`);
         return back(result.error);
       }
-      const outcome = auth.signInWithGoogle(result.profile);
+      const outcome = await auth.signInWithGoogle(result.profile);
       if (outcome.kind === 'conflict') {
         request.log.warn('Google sign-in failed: the email address belongs to an account linked to another Google account');
         return back('google_failed');
@@ -98,7 +98,7 @@ export function authRoutes(auth: AuthService, google: GoogleClient | null, secur
         shortLived(reply, LINK_COOKIE, outcome.linkToken);
         return back('google_link_required');
       }
-      signIn(request, reply, outcome.userId);
+      await signIn(request, reply, outcome.userId);
       return reply.redirect(result.next);
     });
   };

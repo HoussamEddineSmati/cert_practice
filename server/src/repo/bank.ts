@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type {
   AdminQuestionRow,
   AdminSummary,
@@ -13,7 +14,7 @@ import type {
 import { heldBack } from '../content/bundle.js';
 import { contentHash, questionProblems, type IntegrityContext } from '../content/integrity.js';
 import type { LoadedContent, LoadedGroup } from '../content/model.js';
-import { transaction, type Database } from '../db/database.js';
+import { MIGRATIONS, sql, type Database, type Row, type Statement } from '../db/database.js';
 import type { Candidate } from '../domain/selection.js';
 
 export type ManagedBy = 'content' | 'admin';
@@ -24,6 +25,8 @@ export interface StoredQuestion {
   managedBy: ManagedBy;
 }
 
+export type StoredGroup = LoadedGroup & { managedBy: ManagedBy };
+
 /** What happened to admin imports when the bank was rebuilt. */
 export interface SeedReport {
   /** A content question with the same id is used instead; the import returns when it goes away. */
@@ -32,6 +35,8 @@ export interface SeedReport {
   kept: string[];
   /** Imports that no longer fit the catalog or their group. */
   heldBack: { id: string; reason: string }[];
+  /** False when the stored bank was already up to date. */
+  written: boolean;
 }
 
 export interface QuestionFilter {
@@ -45,136 +50,184 @@ export interface QuestionFilter {
   pageSize: number;
 }
 
-interface QuestionRow {
-  id: string;
-  status: ValidationStatus;
-  has_problems: number;
-  managed_by: ManagedBy;
-  data: string;
-  content_hash: string;
-}
-
 /** A question may only be examined when it is approved and its group (if any) is present. */
 const ELIGIBLE = `status IN ('verified', 'corrected') AND (group_id IS NULL OR group_id IN (SELECT id FROM question_groups))`;
+
+/** For a list of ids passed as one JSON parameter. */
+const IN_LIST = 'IN (SELECT value FROM json_each(?))';
+
+const toGroup = (row: Row): StoredGroup => ({
+  examCode: String(row.exam_code),
+  group: JSON.parse(String(row.data)) as QuestionGroup,
+  managedBy: row.managed_by as ManagedBy,
+});
+
+const groupStatement = ({ examCode, group }: LoadedGroup, managedBy: ManagedBy): Statement =>
+  sql(
+    'INSERT OR REPLACE INTO question_groups (id, exam_code, managed_by, data) VALUES (?, ?, ?, ?)',
+    group.id,
+    examCode,
+    managedBy,
+    JSON.stringify(group),
+  );
+
+/** A null `seq` keeps the position of a question already there, and puts a new one at the end. */
+const questionStatement = (q: BankQuestion, hasProblems: boolean, managedBy: ManagedBy, seq: number | null): Statement =>
+  sql(
+    `INSERT OR REPLACE INTO questions
+       (id, exam_code, seq, type, origin, seed_status, has_problems, domain_id, objective_id, difficulty, topic, stem,
+        group_id, corrections, managed_by, data, content_hash)
+     VALUES (?, ?,
+       COALESCE(?, (SELECT seq FROM questions WHERE id = ?), (SELECT COALESCE(MAX(seq), -1) + 1 FROM questions)),
+       ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    q.id,
+    q.examCode,
+    seq,
+    q.id,
+    q.type,
+    q.origin,
+    q.validation.status,
+    hasProblems ? 1 : 0,
+    q.domainId,
+    q.objectiveId,
+    q.difficulty,
+    q.topic,
+    q.stem,
+    q.groupId,
+    q.validation.corrections.length,
+    managedBy,
+    JSON.stringify(q),
+    contentHash(q),
+  );
+
+/**
+ * The statements that build the bank from the content files and the stored admin imports. Imports are
+ * never deleted: content shadows one with the same id, unless only the import is free of problems.
+ * Each import is checked again, because the catalog may have changed. Review decisions are untouched.
+ */
+function planBank(content: LoadedContent, adminGroups: Row[], adminQuestions: Row[]) {
+  const report: Omit<SeedReport, 'written'> = { shadowed: [], kept: [], heldBack: [] };
+  const writes = [sql('DELETE FROM questions'), sql('DELETE FROM question_groups')];
+  const groups = new Map<string, LoadedGroup>();
+  const addGroup = (loaded: LoadedGroup, managedBy: ManagedBy) => {
+    groups.set(loaded.group.id, loaded);
+    writes.push(groupStatement(loaded, managedBy));
+  };
+  for (const row of adminGroups) addGroup(toGroup(row), 'admin');
+  for (const group of content.groups) addGroup(group, 'content');
+
+  const fromContent = new Map<string, { hasProblems: boolean; seq: number }>();
+  content.questions.forEach(({ question, problems }, seq) => {
+    const hasProblems = problems.length > 0;
+    fromContent.set(question.id, { hasProblems, seq });
+    writes.push(questionStatement(question, hasProblems, 'content', seq));
+  });
+
+  const context: IntegrityContext = {
+    certifications: new Map(content.certifications.map((c) => [c.examCode, c])),
+    groups,
+  };
+  for (const row of adminQuestions) {
+    const question = JSON.parse(String(row.data)) as BankQuestion;
+    const problems = questionProblems(question, context);
+    const current = fromContent.get(question.id);
+    if (current && (!current.hasProblems || problems.length > 0)) {
+      report.shadowed.push(question.id);
+      continue;
+    }
+    if (current) report.kept.push(question.id);
+    const reason = problems.join('; ');
+    if (reason !== '') report.heldBack.push({ id: question.id, reason });
+    const seq = current?.seq ?? content.questions.length + Number(row.position);
+    writes.push(questionStatement(reason === '' ? question : heldBack(question, reason), reason !== '', 'admin', seq));
+  }
+  return { writes, report };
+}
 
 export class BankRepository {
   constructor(private readonly db: Database) {}
 
   /**
-   * Rebuilds the bank from the content files and the stored admin imports. Imports are never deleted:
-   * content shadows one with the same id, unless only the import is free of problems. Each import is
-   * checked again, because the catalog may have changed. Review decisions are untouched.
+   * Brings the stored bank up to date, writing nothing when a fingerprint of everything it would write
+   * matches the stored one. The rewrite is one batch, so readers never see part of a bank.
    */
-  seed(content: LoadedContent): SeedReport {
-    const report: SeedReport = { shadowed: [], kept: [], heldBack: [] };
-    transaction(this.db, () => {
-      this.db.exec('DELETE FROM questions; DELETE FROM question_groups;');
-      for (const group of this.adminGroups()) this.saveGroup(group, 'admin');
-      for (const group of content.groups) this.saveGroup(group, 'content');
-      content.questions.forEach(({ question, problems }, index) => {
-        this.saveQuestion(question, problems.length > 0, 'content', index);
-      });
-
-      const context: IntegrityContext = {
-        certifications: new Map(content.certifications.map((c) => [c.examCode, c])),
-        groups: this.groups(),
-      };
-      for (const row of this.db.prepare('SELECT position, data FROM admin_questions ORDER BY position').all()) {
-        const question = JSON.parse(String(row.data)) as BankQuestion;
-        const problems = questionProblems(question, context);
-        const current = this.find(question.id);
-        if (current && (!current.hasProblems || problems.length > 0)) {
-          report.shadowed.push(question.id);
-          continue;
-        }
-        if (current) report.kept.push(question.id);
-        const reason = problems.join('; ');
-        if (reason !== '') report.heldBack.push({ id: question.id, reason });
-        const seq = this.seqOf(question.id) ?? content.questions.length + Number(row.position);
-        this.saveQuestion(reason === '' ? question : heldBack(question, reason), reason !== '', 'admin', seq);
+  async seed(content: LoadedContent): Promise<SeedReport> {
+    for (let attempt = 1; ; attempt++) {
+      const [state, adminGroups, adminQuestions] = await this.db.batch([
+        sql('SELECT key, value FROM bank_state'),
+        sql('SELECT exam_code, data FROM admin_groups'),
+        sql('SELECT position, data FROM admin_questions ORDER BY position'),
+      ]);
+      const stored = new Map(state!.rows.map((r) => [String(r.key), String(r.value)]));
+      const { writes, report } = planBank(content, adminGroups!.rows, adminQuestions!.rows);
+      const fingerprint = createHash('sha256').update(JSON.stringify([MIGRATIONS.length, writes])).digest('hex');
+      if (stored.get('fingerprint') === fingerprint) return { ...report, written: false };
+      try {
+        await this.db.batch([
+          // Fails, undoing the batch, if an admin import has arrived since the imports were read.
+          sql(
+            `INSERT INTO bank_state (key, value) SELECT 'guard', NULL
+             WHERE COALESCE((SELECT value FROM bank_state WHERE key = 'admin-revision'), '0') <> ?`,
+            stored.get('admin-revision') ?? '0',
+          ),
+          ...writes,
+          sql(
+            `INSERT INTO bank_state (key, value) VALUES ('fingerprint', ?)
+             ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
+            fingerprint,
+          ),
+        ]);
+        return { ...report, written: true };
+      } catch (error) {
+        const overtaken = error instanceof Error && error.message.includes('NOT NULL constraint failed: bank_state');
+        if (!overtaken || attempt === 3) throw error;
       }
-    });
-    return report;
+    }
   }
 
-  private adminGroups(): LoadedGroup[] {
-    return this.db
-      .prepare('SELECT exam_code, data FROM admin_groups')
-      .all()
-      .map((r) => ({ examCode: String(r.exam_code), group: JSON.parse(String(r.data)) as QuestionGroup }));
+  async saveGroup(loaded: LoadedGroup, managedBy: ManagedBy): Promise<void> {
+    await this.db.batch([groupStatement(loaded, managedBy)]);
   }
 
-  saveGroup({ examCode, group }: LoadedGroup, managedBy: ManagedBy): void {
-    this.db
-      .prepare('INSERT OR REPLACE INTO question_groups (id, exam_code, managed_by, data) VALUES (?, ?, ?, ?)')
-      .run(group.id, examCode, managedBy, JSON.stringify(group));
+  async saveQuestion(q: BankQuestion, hasProblems: boolean, managedBy: ManagedBy, seq: number): Promise<void> {
+    await this.db.batch([questionStatement(q, hasProblems, managedBy, seq)]);
   }
 
-  saveQuestion(q: BankQuestion, hasProblems: boolean, managedBy: ManagedBy, seq: number): void {
-    this.db
-      .prepare(
-        `INSERT OR REPLACE INTO questions
-           (id, exam_code, seq, type, origin, seed_status, has_problems, domain_id, objective_id, difficulty, topic, stem,
-            group_id, corrections, managed_by, data, content_hash)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      )
-      .run(
-        q.id,
-        q.examCode,
-        seq,
-        q.type,
-        q.origin,
-        q.validation.status,
-        hasProblems ? 1 : 0,
-        q.domainId,
-        q.objectiveId,
-        q.difficulty,
-        q.topic,
-        q.stem,
-        q.groupId,
-        q.validation.corrections.length,
-        managedBy,
-        JSON.stringify(q),
-        contentHash(q),
-      );
+  /** Stores admin imports and puts them in the bank; a question already there keeps its position. */
+  async saveAdmin(groups: LoadedGroup[], questions: BankQuestion[]): Promise<void> {
+    await this.db.batch([
+      ...groups.flatMap((loaded) => [
+        sql(
+          'INSERT OR REPLACE INTO admin_groups (id, exam_code, data) VALUES (?, ?, ?)',
+          loaded.group.id,
+          loaded.examCode,
+          JSON.stringify(loaded.group),
+        ),
+        groupStatement(loaded, 'admin'),
+      ]),
+      ...questions.flatMap((q) => [
+        sql(
+          `INSERT INTO admin_questions (id, position, data)
+           VALUES (?, (SELECT COALESCE(MAX(position), -1) + 1 FROM admin_questions), ?)
+           ON CONFLICT (id) DO UPDATE SET data = excluded.data`,
+          q.id,
+          JSON.stringify(q),
+        ),
+        questionStatement(q, false, 'admin', null),
+      ]),
+      sql(
+        `INSERT INTO bank_state (key, value) VALUES ('admin-revision', '1')
+         ON CONFLICT (key) DO UPDATE SET value = CAST(value AS INTEGER) + 1`,
+      ),
+    ]);
   }
 
-  nextSeq(): number {
-    const row = this.db.prepare('SELECT COALESCE(MAX(seq), -1) + 1 AS next FROM questions').get() as { next: number };
-    return row.next;
-  }
-
-  private seqOf(id: string): number | null {
-    const row = this.db.prepare('SELECT seq FROM questions WHERE id = ?').get(id) as { seq: number } | undefined;
-    return row?.seq ?? null;
-  }
-
-  /** Stores an admin import and puts it in the bank, keeping its position when it already exists. */
-  saveAdminQuestion(q: BankQuestion): void {
-    this.db
-      .prepare(
-        `INSERT INTO admin_questions (id, position, data)
-         VALUES (?, (SELECT COALESCE(MAX(position), -1) + 1 FROM admin_questions), ?)
-         ON CONFLICT (id) DO UPDATE SET data = excluded.data`,
-      )
-      .run(q.id, JSON.stringify(q));
-    this.saveQuestion(q, false, 'admin', this.seqOf(q.id) ?? this.nextSeq());
-  }
-
-  saveAdminGroup(loaded: LoadedGroup): void {
-    this.db
-      .prepare('INSERT OR REPLACE INTO admin_groups (id, exam_code, data) VALUES (?, ?, ?)')
-      .run(loaded.group.id, loaded.examCode, JSON.stringify(loaded.group));
-    this.saveGroup(loaded, 'admin');
-  }
-
-  eligible(examCode: string): Candidate[] {
-    const rows = this.db
-      .prepare(
-        `SELECT id, domain_id, objective_id, difficulty, group_id, seq FROM question_view
-         WHERE exam_code = ? AND ${ELIGIBLE} ORDER BY seq, id`,
-      )
-      .all(examCode) as unknown as {
+  async eligible(examCode: string): Promise<Candidate[]> {
+    const rows = (await this.db.all(
+      `SELECT id, domain_id, objective_id, difficulty, group_id, seq FROM question_view
+       WHERE exam_code = ? AND ${ELIGIBLE} ORDER BY seq, id`,
+      examCode,
+    )) as unknown as {
       id: string;
       domain_id: string;
       objective_id: string;
@@ -192,80 +245,108 @@ export class BankRepository {
     }));
   }
 
-  eligibleCounts(): Map<string, number> {
-    const rows = this.db
-      .prepare(`SELECT exam_code, COUNT(*) AS n FROM question_view WHERE ${ELIGIBLE} GROUP BY exam_code`)
-      .all() as unknown as { exam_code: string; n: number }[];
-    return new Map(rows.map((r) => [r.exam_code, r.n]));
+  /** The eligible question ids of every exam that has any. */
+  async eligibleIds(): Promise<Map<string, Set<string>>> {
+    const byExam = new Map<string, Set<string>>();
+    for (const row of await this.db.all(`SELECT exam_code, id FROM question_view WHERE ${ELIGIBLE}`)) {
+      const examCode = String(row.exam_code);
+      byExam.set(examCode, (byExam.get(examCode) ?? new Set()).add(String(row.id)));
+    }
+    return byExam;
   }
 
-  typeCounts(examCode: string): Partial<Record<QuestionType, number>> {
-    const rows = this.db
-      .prepare(`SELECT type, COUNT(*) AS n FROM question_view WHERE exam_code = ? AND ${ELIGIBLE} GROUP BY type`)
-      .all(examCode) as unknown as { type: QuestionType; n: number }[];
+  async eligibleCounts(): Promise<Map<string, number>> {
+    const rows = await this.db.all(`SELECT exam_code, COUNT(*) AS n FROM question_view WHERE ${ELIGIBLE} GROUP BY exam_code`);
+    return new Map(rows.map((r) => [String(r.exam_code), Number(r.n)]));
+  }
+
+  async typeCounts(examCode: string): Promise<Partial<Record<QuestionType, number>>> {
+    const rows = await this.db.all(
+      `SELECT type, COUNT(*) AS n FROM question_view WHERE exam_code = ? AND ${ELIGIBLE} GROUP BY type`,
+      examCode,
+    );
     return Object.fromEntries(rows.map((r) => [r.type, r.n]));
   }
 
-  /** The question with its effective validation (admin decisions applied). */
-  find(id: string): StoredQuestion | null {
-    const row = this.db
-      .prepare('SELECT id, status, has_problems, managed_by, data, content_hash FROM question_view WHERE id = ?')
-      .get(id) as QuestionRow | undefined;
-    if (!row) return null;
-    const question = JSON.parse(row.data) as BankQuestion;
-    const history = this.db
-      .prepare('SELECT at, status, note, content_hash FROM reviews WHERE question_id = ? ORDER BY id')
-      .all(id)
-      .map((r): Validation['history'][number] => {
+  /**
+   * The questions with their effective validation (admin decisions applied) and the groups they belong
+   * to, in one round trip however many there are.
+   */
+  async findMany(ids: string[]): Promise<{ questions: Map<string, StoredQuestion>; groups: Map<string, StoredGroup> }> {
+    const list = JSON.stringify(ids);
+    const [rows, reviews, groups] = await this.db.batch([
+      sql(`SELECT id, status, has_problems, managed_by, data, content_hash FROM question_view WHERE id ${IN_LIST}`, list),
+      sql(`SELECT question_id, at, status, note, content_hash FROM reviews WHERE question_id ${IN_LIST} ORDER BY id`, list),
+      sql(
+        `SELECT id, exam_code, managed_by, data FROM question_groups
+         WHERE id IN (SELECT group_id FROM questions WHERE id ${IN_LIST})`,
+        list,
+      ),
+    ]);
+    const decisions = new Map<string, Row[]>();
+    for (const row of reviews!.rows) {
+      const id = String(row.question_id);
+      decisions.set(id, [...(decisions.get(id) ?? []), row]);
+    }
+    const questions = rows!.rows.map((row): [string, StoredQuestion] => {
+      const question = JSON.parse(String(row.data)) as BankQuestion;
+      const history = (decisions.get(String(row.id)) ?? []).map((r): Validation['history'][number] => {
         const status = r.status as ValidationStatus;
         const approval = status === 'verified' || status === 'corrected';
         const entry = { at: String(r.at), status, note: String(r.note) };
         return approval && r.content_hash !== row.content_hash ? { ...entry, superseded: true } : entry;
       });
-    const latest = history.at(-1);
-    question.validation = {
-      ...question.validation,
-      status: row.status,
-      history,
-      ...(latest && !latest.superseded && row.has_problems === 0 ? { note: latest.note, checkedAt: latest.at.slice(0, 10) } : {}),
-    };
-    return { question, hasProblems: row.has_problems === 1, managedBy: row.managed_by };
+      const latest = history.at(-1);
+      question.validation = {
+        ...question.validation,
+        status: row.status as ValidationStatus,
+        history,
+        ...(latest && !latest.superseded && row.has_problems === 0 ? { note: latest.note, checkedAt: latest.at.slice(0, 10) } : {}),
+      };
+      return [String(row.id), { question, hasProblems: row.has_problems === 1, managedBy: row.managed_by as ManagedBy }];
+    });
+    return { questions: new Map(questions), groups: new Map(groups!.rows.map((r) => [String(r.id), toGroup(r)])) };
   }
 
-  findGroup(id: string): { examCode: string; group: QuestionGroup; managedBy: ManagedBy } | null {
-    const row = this.db.prepare('SELECT exam_code, managed_by, data FROM question_groups WHERE id = ?').get(id) as
-      | { exam_code: string; managed_by: ManagedBy; data: string }
-      | undefined;
-    return row ? { examCode: row.exam_code, group: JSON.parse(row.data) as QuestionGroup, managedBy: row.managed_by } : null;
+  async find(id: string): Promise<StoredQuestion | null> {
+    return (await this.findMany([id])).questions.get(id) ?? null;
   }
 
-  groups(): Map<string, LoadedGroup> {
-    const rows = this.db.prepare('SELECT id, exam_code, data FROM question_groups').all() as unknown as {
-      id: string;
-      exam_code: string;
-      data: string;
-    }[];
-    return new Map(rows.map((r) => [r.id, { examCode: r.exam_code, group: JSON.parse(r.data) as QuestionGroup }]));
+  async findGroup(id: string): Promise<StoredGroup | null> {
+    const row = await this.db.get('SELECT exam_code, managed_by, data FROM question_groups WHERE id = ?', id);
+    return row ? toGroup(row) : null;
   }
 
-  allQuestions(examCode: string): BankQuestion[] {
-    return this.db
-      .prepare('SELECT data FROM questions WHERE exam_code = ?')
-      .all(examCode)
-      .map((r) => JSON.parse(String(r.data)) as BankQuestion);
+  async groups(): Promise<Map<string, StoredGroup>> {
+    const rows = await this.db.all('SELECT id, exam_code, managed_by, data FROM question_groups');
+    return new Map(rows.map((r) => [String(r.id), toGroup(r)]));
+  }
+
+  /** Stored definitions, without admin decisions: every question of the exams, and any with one of the ids. */
+  async definitions(examCodes: string[], ids: string[]): Promise<Map<string, { question: BankQuestion; managedBy: ManagedBy }>> {
+    const rows = await this.db.all(
+      `SELECT id, managed_by, data FROM questions WHERE exam_code ${IN_LIST} OR id ${IN_LIST} ORDER BY exam_code, seq`,
+      JSON.stringify(examCodes),
+      JSON.stringify(ids),
+    );
+    return new Map(
+      rows.map((r) => [String(r.id), { question: JSON.parse(String(r.data)) as BankQuestion, managedBy: r.managed_by as ManagedBy }]),
+    );
   }
 
   /** Records the decision together with the content it was made about. */
-  addReview(questionId: string, status: ValidationStatus, note: string, at: string): void {
-    this.db
-      .prepare(
-        `INSERT INTO reviews (question_id, status, note, at, content_hash)
-         SELECT id, ?, ?, ?, content_hash FROM questions WHERE id = ?`,
-      )
-      .run(status, note, at, questionId);
+  async addReview(questionId: string, status: ValidationStatus, note: string, at: string): Promise<void> {
+    await this.db.run(
+      `INSERT INTO reviews (question_id, status, note, at, content_hash)
+       SELECT id, ?, ?, ?, content_hash FROM questions WHERE id = ?`,
+      status,
+      note,
+      at,
+      questionId,
+    );
   }
 
-  list(filter: QuestionFilter): Page<AdminQuestionRow> {
+  async list(filter: QuestionFilter): Promise<Page<AdminQuestionRow>> {
     const where: string[] = [];
     const params: (string | number)[] = [];
     const equals: [string, string | undefined][] = [
@@ -286,16 +367,17 @@ export class BankRepository {
       params.push(like, like, like);
     }
     const clause = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
-    const total = (this.db.prepare(`SELECT COUNT(*) AS n FROM question_view ${clause}`).get(...params) as { n: number }).n;
-    const rows = this.db
-      .prepare(`SELECT status, corrections, data FROM question_view ${clause} ORDER BY exam_code, seq, id LIMIT ? OFFSET ?`)
-      .all(...params, filter.pageSize, (filter.page - 1) * filter.pageSize) as unknown as {
-      status: ValidationStatus;
-      corrections: number;
-      data: string;
-    }[];
-    const items = rows.map((row): AdminQuestionRow => {
-      const q = JSON.parse(row.data) as BankQuestion;
+    const [count, page] = await this.db.batch([
+      sql(`SELECT COUNT(*) AS n FROM question_view ${clause}`, ...params),
+      sql(
+        `SELECT status, corrections, data FROM question_view ${clause} ORDER BY exam_code, seq, id LIMIT ? OFFSET ?`,
+        ...params,
+        filter.pageSize,
+        (filter.page - 1) * filter.pageSize,
+      ),
+    ]);
+    const items = page!.rows.map((row): AdminQuestionRow => {
+      const q = JSON.parse(String(row.data)) as BankQuestion;
       return {
         id: q.id,
         examCode: q.examCode,
@@ -306,18 +388,18 @@ export class BankRepository {
         objectiveId: q.objectiveId,
         difficulty: q.difficulty,
         origin: q.origin,
-        status: row.status,
-        corrections: row.corrections,
+        status: row.status as ValidationStatus,
+        corrections: Number(row.corrections),
         source: q.source,
       };
     });
-    return { items, page: filter.page, pageSize: filter.pageSize, total };
+    return { items, page: filter.page, pageSize: filter.pageSize, total: Number(count!.rows[0]!.n) };
   }
 
-  summary(): AdminSummary[] {
-    const rows = this.db
-      .prepare('SELECT exam_code, status, origin, type, COUNT(*) AS n FROM question_view GROUP BY exam_code, status, origin, type')
-      .all() as unknown as { exam_code: string; status: ValidationStatus; origin: Origin; type: QuestionType; n: number }[];
+  async summary(): Promise<AdminSummary[]> {
+    const rows = (await this.db.all(
+      'SELECT exam_code, status, origin, type, COUNT(*) AS n FROM question_view GROUP BY exam_code, status, origin, type',
+    )) as unknown as { exam_code: string; status: ValidationStatus; origin: Origin; type: QuestionType; n: number }[];
     const byExam = new Map<string, AdminSummary>();
     for (const row of rows) {
       const entry = byExam.get(row.exam_code) ?? {

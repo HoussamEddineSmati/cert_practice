@@ -11,7 +11,6 @@ import type {
 import { emptyRegistry, readBundle } from '../content/bundle.js';
 import { canonical, fingerprint } from '../content/integrity.js';
 import type { LoadedGroup } from '../content/model.js';
-import { transaction } from '../db/database.js';
 import { AppError, notFound } from '../errors.js';
 import type { QuestionFilter } from '../repo/bank.js';
 import type { Services } from './context.js';
@@ -19,23 +18,24 @@ import type { Services } from './context.js';
 export class AdminService {
   constructor(private readonly services: Services) {}
 
-  summary(): AdminSummary[] {
+  summary(): Promise<AdminSummary[]> {
     return this.services.bank.summary();
   }
 
-  list(filter: QuestionFilter): Page<AdminQuestionRow> {
+  list(filter: QuestionFilter): Promise<Page<AdminQuestionRow>> {
     return this.services.bank.list(filter);
   }
 
-  detail(id: string): { question: BankQuestion; group: QuestionGroup | null } {
-    const stored = this.services.bank.find(id);
+  async detail(id: string): Promise<{ question: BankQuestion; group: QuestionGroup | null }> {
+    const stored = await this.services.bank.find(id);
     if (!stored) throw notFound('Question');
     const { groupId } = stored.question;
-    return { question: stored.question, group: groupId === null ? null : (this.services.bank.findGroup(groupId)?.group ?? null) };
+    const group = groupId === null ? null : await this.services.bank.findGroup(groupId);
+    return { question: stored.question, group: group?.group ?? null };
   }
 
-  review(id: string, status: ValidationStatus, note: string): BankQuestion {
-    const stored = this.services.bank.find(id);
+  async review(id: string, status: ValidationStatus, note: string): Promise<BankQuestion> {
+    const stored = await this.services.bank.find(id);
     if (!stored) throw notFound('Question');
     if (stored.hasProblems && (status === 'verified' || status === 'corrected')) {
       throw new AppError(
@@ -44,14 +44,22 @@ export class AdminService {
         `This question cannot be approved until its content is fixed. ${stored.question.validation.note}`,
       );
     }
-    this.services.bank.addReview(id, status, note, this.services.clock().toISOString());
-    return this.services.bank.find(id)!.question;
+    await this.services.bank.addReview(id, status, note, this.services.clock().toISOString());
+    return (await this.services.bank.find(id))!.question;
   }
 
-  /** Validates the whole bundle first; nothing is written when there is any error. */
-  import(raw: unknown, dryRun: boolean): ImportReport {
+  /**
+   * Validates the whole bundle first; nothing is written when there is any error. A real import checks
+   * and writes in one transaction, so that two of them cannot both pass against the same bank.
+   */
+  import(raw: unknown, dryRun: boolean): Promise<ImportReport> {
+    const check = () => this.checkAndSave(raw, dryRun);
+    return dryRun ? check() : this.services.db.transaction(check);
+  }
+
+  private async checkAndSave(raw: unknown, dryRun: boolean): Promise<ImportReport> {
     const { bank, certifications } = this.services;
-    const existingGroups = bank.groups();
+    const existingGroups = await bank.groups();
     const bundle = readBundle(raw, 'bundle', { certifications, groups: existingGroups }, emptyRegistry());
     const report: ImportReport = { ok: false, added: 0, updated: 0, unchanged: 0, errors: [] };
     const fail = (path: string, message: string) => void report.errors.push({ path, message });
@@ -62,7 +70,7 @@ export class AdminService {
 
     const groups: LoadedGroup[] = [];
     for (const loaded of bundle.groups) {
-      const current = bank.findGroup(loaded.group.id);
+      const current = existingGroups.get(loaded.group.id);
       if (current && canonical(current.group) === canonical(loaded.group) && current.examCode === loaded.examCode) continue;
       if (current && current.examCode !== loaded.examCode) fail(loaded.group.id, `group id is already used by ${current.examCode}`);
       else if (current?.managedBy === 'content') fail(loaded.group.id, 'this group comes from a content file; edit the file instead');
@@ -73,16 +81,17 @@ export class AdminService {
     }
 
     // Definitions as stored, without admin decisions, for comparison and duplicate detection.
-    const definitions = new Map<string, BankQuestion>();
-    for (const code of new Set(bundle.questions.map((q) => q.question.examCode))) {
-      for (const question of bank.allQuestions(code)) definitions.set(question.id, question);
-    }
+    const stored = await bank.definitions(
+      [...new Set(bundle.questions.map((q) => q.question.examCode))],
+      bundle.questions.map((q) => q.question.id),
+    );
+    const definitions = new Map([...stored].map(([id, { question }]) => [id, question]));
 
     const writes: BankQuestion[] = [];
     for (const { question, problems } of bundle.questions) {
       if (problems.length > 0) continue;
-      const current = bank.find(question.id);
-      if (current && canonical(definitions.get(question.id)) === canonical(question)) report.unchanged += 1;
+      const current = stored.get(question.id);
+      if (current && canonical(current.question) === canonical(question)) report.unchanged += 1;
       else if (current?.managedBy === 'content') fail(question.id, 'this question comes from a content file; edit the file instead');
       else {
         if (current) report.updated += 1;
@@ -105,12 +114,7 @@ export class AdminService {
 
     report.ok = report.errors.length === 0;
     if (!report.ok) return { ...report, added: 0, updated: 0, unchanged: 0 };
-    if (!dryRun) {
-      transaction(this.services.db, () => {
-        for (const group of groups) bank.saveAdminGroup(group);
-        for (const question of writes) bank.saveAdminQuestion(question);
-      });
-    }
+    if (!dryRun && groups.length + writes.length > 0) await bank.saveAdmin(groups, writes);
     return report;
   }
 }

@@ -28,7 +28,7 @@ import {
 } from '../domain/selection.js';
 import { deadlineFor, isOverdue, submissionTime } from '../domain/timer.js';
 import { typeModule } from '../questions/registry.js';
-import type { AttemptRecord, AttemptStatus, ItemRecord, ItemSnapshot } from '../repo/attempts.js';
+import { toSummary, type AttemptRecord, type AttemptStatus, type ItemRecord, type ItemSnapshot } from '../repo/attempts.js';
 import type { Services } from './context.js';
 
 const UNCLASSIFIED = 'Unclassified';
@@ -38,15 +38,15 @@ export class SessionService {
 
   // ---- creation
 
-  create(userId: string, config: AttemptConfig): AttemptSession {
+  async create(userId: string, config: AttemptConfig): Promise<AttemptSession> {
     const certification = this.certification(config.examCode);
     this.checkFilters(certification, config);
-    this.finalizeOverdue();
+    await this.finalizeOverdue(userId);
 
     const { bank, rng } = this.services;
-    let candidates = bank.eligible(config.examCode);
+    let candidates = await bank.eligible(config.examCode);
     if (config.mode === 'incorrect' || config.mode === 'flagged') {
-      const pool = practicePools(this.services.attempts.submittedItems(userId, config.examCode))[config.mode];
+      const pool = practicePools(await this.services.attempts.submittedItems(userId, config.examCode))[config.mode];
       candidates = candidates.filter((c) => pool.has(c.id));
     }
     const unfiltered = candidates;
@@ -57,7 +57,8 @@ export class SessionService {
     if (config.mode === 'full') {
       const domains = certification.domains.filter((d) => config.domainIds.length === 0 || config.domainIds.includes(d.id));
       // Only an unfiltered full exam reproduces the real one, with its one case study.
-      const caseStudies = filtered ? [] : [...bank.groups()].filter(([, g]) => g.group.kind === 'case-study').map(([groupId]) => groupId);
+      const groups = filtered ? [] : [...(await bank.groups())];
+      const caseStudies = groups.filter(([, g]) => g.group.kind === 'case-study').map(([groupId]) => groupId);
       units = selectWeighted(withoutPartialGroups(unfiltered, candidates), domains, config.questionCount, rng, new Set(caseStudies));
     } else if (config.mode === 'custom' && !filtered) {
       units = selectWholeUnits(candidates, config.questionCount, rng);
@@ -67,34 +68,50 @@ export class SessionService {
     return this.start(userId, certification, config, units);
   }
 
-  retake(userId: string, id: string, sameQuestions: boolean): AttemptSession {
-    const original = this.current(userId, id);
+  async retake(userId: string, id: string, sameQuestions: boolean): Promise<AttemptSession> {
+    const { attempt: original, items } = await this.withItems(userId, id);
     if (original.status === 'in-progress') throw attemptInProgress();
     if (!sameQuestions) return this.create(userId, original.config);
 
     const certification = this.certification(original.examCode);
-    const wanted = new Set(this.services.attempts.items(id).map((i) => i.questionId));
+    const wanted = new Set(items.map((i) => i.questionId));
     // Questions withdrawn since the original attempt are left out.
-    const candidates = this.services.bank.eligible(original.examCode).filter((c) => wanted.has(c.id));
+    const candidates = (await this.services.bank.eligible(original.examCode)).filter((c) => wanted.has(c.id));
     return this.start(userId, certification, original.config, toUnits(candidates));
   }
 
-  private start(userId: string, certification: Certification, config: AttemptConfig, units: Candidate[][]): AttemptSession {
+  private async start(
+    userId: string,
+    certification: Certification,
+    config: AttemptConfig,
+    units: Candidate[][],
+  ): Promise<AttemptSession> {
     if (units.length === 0) throw noQuestions();
     const { bank, rng, clock, attempts } = this.services;
 
+    const arranged = arrange(units, config.shuffleQuestions, rng);
+    const stored = await bank.findMany(arranged.map((c) => c.id));
     const groups = new Map<string, QuestionGroup>();
-    const items = arrange(units, config.shuffleQuestions, rng).map(({ id }): ItemSnapshot => {
-      const { question } = bank.find(id)!;
+    // A question another server has just removed from the bank is left out.
+    const items = arranged.flatMap(({ id }): ItemSnapshot[] => {
+      const question = stored.questions.get(id)?.question;
+      if (!question) return [];
+      if (question.groupId !== null) {
+        const group = stored.groups.get(question.groupId)?.group;
+        if (!group) return [];
+        groups.set(question.groupId, group);
+      }
       const presented = typeModule(question.type).present(question, { shuffleOptions: config.shuffleOptions, rng });
-      if (question.groupId !== null) groups.set(question.groupId, bank.findGroup(question.groupId)!.group);
       const domain = certification.domains.find((d) => d.id === question.domainId);
-      return {
-        question: { ...question, ...presented, validation: { ...question.validation, history: [] } },
-        domainName: domain?.name ?? UNCLASSIFIED,
-        objectiveName: domain?.objectives.find((o) => o.id === question.objectiveId)?.name ?? UNCLASSIFIED,
-      };
+      return [
+        {
+          question: { ...question, ...presented, validation: { ...question.validation, history: [] } },
+          domainName: domain?.name ?? UNCLASSIFIED,
+          objectiveName: domain?.objectives.find((o) => o.id === question.objectiveId)?.name ?? UNCLASSIFIED,
+        },
+      ];
     });
+    if (items.length === 0) throw noQuestions();
 
     const startedAt = clock();
     const record: AttemptRecord = {
@@ -112,8 +129,9 @@ export class SessionService {
       scorePercent: null,
       groups: [...groups.values()],
     };
-    attempts.insert(userId, record, items);
-    return this.toSession(record, attempts.items(record.id));
+    await attempts.insert(userId, record, items);
+    const unanswered = items.map((item) => ({ ...item, questionId: item.question.id, answer: null, flagged: false, outcome: null }));
+    return this.toSession(record, unanswered);
   }
 
   private certification(examCode: string): Certification {
@@ -134,20 +152,19 @@ export class SessionService {
 
   // ---- while in progress
 
-  session(userId: string, id: string): AttemptSession {
-    const attempt = this.current(userId, id);
+  async session(userId: string, id: string): Promise<AttemptSession> {
+    const { attempt, items } = await this.withItems(userId, id);
     if (attempt.status !== 'in-progress') throw attemptFinished();
-    return this.toSession(attempt, this.services.attempts.items(id));
+    return this.toSession(attempt, items);
   }
 
-  saveItem(userId: string, id: string, questionId: string, answer: unknown, flagged: boolean): ItemState {
-    const attempt = this.current(userId, id);
+  async saveItem(userId: string, id: string, questionId: string, answer: unknown, flagged: boolean): Promise<ItemState> {
+    const { attempt, item } = await this.current(userId, id, () => this.services.attempts.loadItem(userId, id, questionId));
     if (attempt.status !== 'in-progress') throw attemptFinished();
-    const item = this.services.attempts.item(userId, id, questionId);
     if (!item) throw notFound('Question in this attempt');
 
     const stored = this.checkAnswer(item, answer);
-    this.services.attempts.saveItem(userId, id, questionId, stored, flagged);
+    if (!(await this.services.attempts.saveItem(userId, id, questionId, stored, flagged))) await this.closed(userId, id);
     return { questionId, answer: stored, flagged };
   }
 
@@ -162,62 +179,83 @@ export class SessionService {
     return module.isAnswered(parsed.data) ? parsed.data : null;
   }
 
-  discard(userId: string, id: string): void {
-    const attempt = this.current(userId, id);
+  async discard(userId: string, id: string): Promise<void> {
+    const { attempt } = await this.current(userId, id, async () => {
+      const found = await this.services.attempts.find(userId, id);
+      return found && { attempt: found };
+    });
     if (attempt.status !== 'in-progress') throw attemptFinished();
-    this.services.attempts.discard(userId, id);
+    if (!(await this.services.attempts.discard(userId, id))) await this.closed(userId, id);
   }
 
   // ---- submission and results
 
-  submit(userId: string, id: string): AttemptResult {
-    const attempt = this.current(userId, id);
-    if (attempt.status === 'in-progress') this.finalize(attempt);
-    return this.toResult(userId, this.require(userId, id));
+  async submit(userId: string, id: string): Promise<AttemptResult> {
+    await this.finalize(userId, id);
+    const { attempt, items } = await this.withItems(userId, id);
+    return this.toResult(attempt, items);
   }
 
-  result(userId: string, id: string): AttemptResult {
-    const attempt = this.current(userId, id);
+  async result(userId: string, id: string): Promise<AttemptResult> {
+    const { attempt, items } = await this.withItems(userId, id);
     if (attempt.status === 'in-progress') throw attemptInProgress();
-    return this.toResult(userId, attempt);
+    return this.toResult(attempt, items);
   }
 
-  list(userId: string, filter: { examCode?: string | undefined; status?: AttemptStatus | undefined }): AttemptSummary[] {
-    this.finalizeOverdue();
+  async list(
+    userId: string,
+    filter: { examCode?: string | undefined; status?: AttemptStatus | undefined },
+  ): Promise<AttemptSummary[]> {
+    await this.finalizeOverdue(userId);
     return this.services.attempts.summaries(userId, filter);
   }
 
   /** Every read path goes through this or `current`, so an expired attempt is never seen as open. */
-  finalizeOverdue(): void {
+  async finalizeOverdue(userId: string): Promise<void> {
+    const open = await this.services.attempts.timedInProgress(userId);
     const now = this.services.clock();
-    for (const attempt of this.services.attempts.timedInProgress()) {
-      if (isOverdue(attempt.deadlineAt, now)) this.finalize(attempt);
+    for (const attempt of open) {
+      if (isOverdue(attempt.deadlineAt, now)) await this.finalize(userId, attempt.id);
     }
   }
 
-  private require(userId: string, id: string): AttemptRecord {
-    const attempt = this.services.attempts.find(userId, id);
-    if (!attempt) throw notFound('Attempt');
-    return attempt;
+  /** What `load` finds of the user's attempt, submitted first if its time is up. */
+  private async current<T extends { attempt: AttemptRecord }>(userId: string, id: string, load: () => Promise<T | null>): Promise<T> {
+    let found = await load();
+    if (found && found.attempt.status === 'in-progress' && isOverdue(found.attempt.deadlineAt, this.services.clock())) {
+      await this.finalize(userId, id);
+      found = await load();
+    }
+    if (!found) throw notFound('Attempt');
+    return found;
   }
 
-  private current(userId: string, id: string): AttemptRecord {
-    const attempt = this.require(userId, id);
-    if (attempt.status !== 'in-progress' || !isOverdue(attempt.deadlineAt, this.services.clock())) return attempt;
-    this.finalize(attempt);
-    return this.require(userId, id);
+  private withItems(userId: string, id: string): Promise<{ attempt: AttemptRecord; items: ItemRecord[] }> {
+    return this.current(userId, id, () => this.services.attempts.load(userId, id));
   }
 
-  private finalize(attempt: AttemptRecord): void {
-    const outcomes = new Map(
-      this.services.attempts
-        .items(attempt.id)
-        .map((item) => [item.questionId, gradeItem(item.question.type, item.question.key, item.answer)]),
-    );
-    this.services.attempts.finalize(attempt.id, {
-      ...submissionTime(attempt.deadlineAt, this.services.clock()),
-      scorePercent: scoreOutcomes([...outcomes.values()]).scorePercent,
-      outcomes,
+  /** For a write that found the attempt no longer open: another request submitted or removed it. */
+  private async closed(userId: string, id: string): Promise<never> {
+    throw (await this.services.attempts.find(userId, id)) ? attemptFinished() : notFound('Attempt');
+  }
+
+  /**
+   * Grades and closes the attempt if it is still open. The transaction holds the write lock from the
+   * reading of the answers on, so the outcomes and the score are of the same answers, written once.
+   */
+  private async finalize(userId: string, id: string): Promise<void> {
+    const { db, attempts, clock } = this.services;
+    await db.transaction(async () => {
+      const found = await attempts.load(userId, id);
+      if (found?.attempt.status !== 'in-progress') return;
+      const outcomes = new Map(
+        found.items.map((item) => [item.questionId, gradeItem(item.question.type, item.question.key, item.answer)]),
+      );
+      await attempts.finalize(id, {
+        ...submissionTime(found.attempt.deadlineAt, clock()),
+        scorePercent: scoreOutcomes([...outcomes.values()]).scorePercent,
+        outcomes,
+      });
     });
   }
 
@@ -253,8 +291,7 @@ export class SessionService {
     };
   }
 
-  private toResult(userId: string, attempt: AttemptRecord): AttemptResult {
-    const items = this.services.attempts.items(attempt.id);
+  private toResult(attempt: AttemptRecord, items: ItemRecord[]): AttemptResult {
     const score = scoreOutcomes(items.map((i) => i.outcome!));
     const domains = this.services.certifications.get(attempt.examCode)?.domains ?? [];
 
@@ -269,7 +306,7 @@ export class SessionService {
     });
 
     return {
-      summary: this.services.attempts.summaries(userId, { id: attempt.id })[0]!,
+      summary: toSummary(attempt, items.filter((i) => i.answer !== null).length, items.filter((i) => i.flagged).length),
       config: attempt.config,
       correct: score.correct,
       incorrect: score.incorrect,

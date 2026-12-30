@@ -14,7 +14,7 @@ Scores here are practice scores. They are not Microsoft's scaled 700/1000 score 
 | `content/validation/` | Review verdicts, corrections and references for imported questions |
 | `content/generated/` | Original exam-style questions and groups |
 | `shared/contract.ts` | Types shared by server and web |
-| `server/` | Fastify API on `127.0.0.1:4310`, SQLite through `node:sqlite` |
+| `server/` | Fastify API on `127.0.0.1:4310`, SQLite through `node:sqlite`; Turso (libSQL) when hosted on Vercel |
 | `web/` | React front end; dev server on port 5310, proxies `/api` |
 | `data/` | Local database and caches (git-ignored) |
 
@@ -36,19 +36,20 @@ npm run check:content
 | `npm run build` | Compile the server and build `web/dist` |
 | `npm start` | Serve API and `web/dist` on http://127.0.0.1:4310 (build first) |
 | `npm test` | Server and web tests |
+| `npm run check:database` | Prepare and check the Turso database (see [Hosting on Vercel](#hosting-on-vercel-with-a-turso-database)) |
 | `npm run test:e2e` | Build, then drive the built app in a browser (see below) |
 | `npm run import:docx` | Re-create `content/questions/*.imported.json` from the `.docx` files. Any mismatch aborts without writing |
 | `npm run check:content` | Full content report; exits non-zero on errors |
 | `npm run check:content -- --evidence` | Also fetch every evidence page and report quotes that are not there. Accepted: learn.microsoft.com, and raw.githubusercontent.com under `Azure/`, `Azure-Samples/`, `microsoft/`, `MicrosoftDocs/` and `pgvector/`. Pages are cached in `data/evidence-cache/`; delete it to fetch again |
 
-Content is read when the server starts, so restart it after changing anything under `content/`.
+Content is read when the server starts, so restart it after changing anything under `content/`. The stored question bank is rewritten only when the result would differ.
 
 ### Accounts
 
 Everything except the list of certifications needs a signed-in user. Sign up with a name, an email address and a password of 10 to 200 characters, or use Google once it is set up. Each user sees only their own attempts, dashboard and progress. A sign-in lasts 30 days.
 
 - **Existing data.** On a local server the first account ever created, by password or by Google, becomes the administrator and takes over every attempt made before there were accounts. Create your own account first.
-- **Back up first.** Starting this version upgrades `data/app.db`, and an earlier version cannot open it afterwards. To be able to go back, stop the server and copy `data/app.db` together with `app.db-wal` and `app.db-shm`, if present.
+- **Back up first.** Starting a newer version can upgrade `data/app.db`, and an earlier version cannot open it afterwards. To be able to go back, stop the server and copy `data/app.db` together with `app.db-wal` and `app.db-shm`, if present.
 - **Administrators** can use the admin screens. Besides the first local account, an address listed in `ADMIN_EMAILS` becomes an administrator when it signs in with Google. A password sign-up does not prove who owns an address, so it grants nothing. Removing an address from the list does not take the role away.
 - **A Google address that already has a password account** is not linked automatically, since anyone could have registered it. The login page asks for the password; signing in with it within 10 minutes, in the same browser, links the two.
 - There is **no password reset and no email verification**. A forgotten password cannot be recovered in the app.
@@ -73,6 +74,24 @@ Optional; without it only email and password are offered.
 
 If you change `PORT`, the `npm start` redirect URI changes with it; `npm run dev` stays on 5310. A local server is reached as `127.0.0.1`; starting a Google sign-in from `localhost` moves to `127.0.0.1` first.
 
+### Hosted-driver tests against a real libSQL server
+
+`npm test` runs the repository and API suites a second time on the hosted driver, using an embedded libSQL file. To run those suites against a real libSQL server, start a throwaway one and point `LIBSQL_TEST_URL` at it. **The tests drop every table in that server's database**, so never point it at a database you want to keep. With Docker, in one terminal:
+
+```
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/tursodatabase/libsql-server
+```
+
+and in another (PowerShell):
+
+```
+$env:LIBSQL_TEST_URL = 'http://127.0.0.1:8080'
+npm test --prefix server -- --project libsql --no-file-parallelism
+Remove-Item Env:LIBSQL_TEST_URL
+```
+
+In a POSIX shell the middle line is enough, as `LIBSQL_TEST_URL=http://127.0.0.1:8080 npm test --prefix server -- --project libsql --no-file-parallelism`. `--no-file-parallelism` is required because all test files share the one database.
+
 ### End-to-end tests
 
 `npm run test:e2e` builds, starts the built server on a free port with `web/dist`, the real `content/` and a temporary database, runs the scenarios in `web/e2e/`, then stops the server and deletes the temporary directory, also when a test fails. It never touches `data/app.db`: before the first scenario it checks that the server is using the empty temporary database. It takes about two minutes, one of which is a real one-minute exam running out.
@@ -92,7 +111,9 @@ The server also reads a `.env` file in the project root, if there is one (see `.
 | `GOOGLE_CLIENT_SECRET` | | OAuth client secret |
 | `PUBLIC_URL` | `http://127.0.0.1:<PORT>` | The address browsers use, without a path. `npm run dev` uses `http://127.0.0.1:5310` whatever `.env` says. Required for Google sign-in when hosted; an `https` address makes cookies `Secure` |
 | `ADMIN_EMAILS` | | Comma-separated addresses that become administrators when they sign in with Google |
-| `APP_PASSWORD` | | Vercel only: the shared password in front of the hosted trial |
+| `APP_PASSWORD` | | Vercel only, required: the shared password in front of the hosted app, 12 characters or more |
+| `TURSO_DATABASE_URL` | | Vercel and `check:database` only; required there. The database's `libsql://` address. The local server ignores it |
+| `TURSO_AUTH_TOKEN` | | Vercel and `check:database` only; required there. A token with read and write access. Keep it secret. The local server ignores it |
 
 In PowerShell: `$env:PORT = '4400'; npm start`.
 
@@ -158,10 +179,72 @@ The server binds to `127.0.0.1` only, answers only requests addressed to localho
 
 Passwords are stored as salted scrypt hashes and session tokens as SHA-256 hashes. The session cookie is `HttpOnly` and `SameSite=Lax`.
 
-### Private trial on Vercel
+## Hosting on Vercel with a Turso database
 
-`api/index.js` and `vercel.json` run the same server as one Vercel function. Set the environment variable `APP_PASSWORD` (12 characters or more) in the Vercel project first; without it the function refuses to start. The browser asks for it on every page; any user name works.
+`api/index.js` and `vercel.json` run the same server as one Vercel function. A function has no disk that lasts, so accounts, sessions, attempts, reviews and imports are kept in [Turso](https://turso.tech), a hosted libSQL (SQLite) database with a free plan. At the time of writing the free plan allows 5 GB of storage, 500 million rows read and 10 million rows written a month, and restoring to any moment of the last day; check the [pricing page](https://turso.tech/pricing) for current limits. When a limit is reached, queries fail until the month ends or the plan is upgraded.
 
-**The database on Vercel is temporary.** It lives in the function's temporary directory, so accounts, sessions, attempts, reviews and imports vanish when Vercel replaces the instance, and two instances do not share them: you can be signed out, or be told your account does not exist, at any moment. A Google sign-in can also fail if its two requests reach different instances. This is for trying the app only; real use needs a hosted database, which has not been added.
+The data in your local `data/app.db` is not copied: the hosted database starts empty.
 
-The shared password comes before the accounts: visitors enter it, then sign up or sign in. No account becomes administrator by being first. To have an administrator, set up Google sign-in (with `PUBLIC_URL` set to the deployment's `https` address) and list your address in `ADMIN_EMAILS`. Set these variables in the Vercel project settings.
+### 1. Create the database
+
+Pick the database's location first, next to where the function runs. Vercel runs functions in Washington, D.C. (`iad1`) unless you change it, so choose AWS US East (Virginia). For users elsewhere, pick a pair such as Frankfurt (`fra1`) and a Turso location in Europe. The two must be close: most requests make several round trips to the database, one after another.
+
+Choose the **libSQL** engine if asked. Turso also offers a newer engine under the same name "Turso", which this app has not been tried on.
+
+**In the dashboard.** Sign up at [app.turso.tech](https://app.turso.tech), create a database, and choose its location. Open it, copy its URL (`libsql://...`), and create a token with read and write access that does not expire.
+
+**Or with the CLI** (on Windows it [needs WSL](https://docs.turso.tech/cli/installation)):
+
+```
+turso auth signup
+turso db locations
+turso group create default --location <code>   # skip if you already have a group
+turso db create azure-practice                 # no --tursodb: this makes a libSQL database
+turso db show azure-practice --url
+turso db tokens create azure-practice
+```
+
+### 2. Check it from your machine
+
+Put the two values in the root `.env` (which git ignores), then:
+
+```
+npm run install:all
+npm run check:database
+```
+
+It connects, creates the tables, loads the question bank from `content/`, and verifies that a row can be written, read and rolled back. It is safe to run again from the same code and does not touch accounts or attempts. It does migrate and seed whichever database `.env` names (or the environment, which wins), so run it only from the code that is deployed or about to be deployed: any other checkout can rewrite the question bank production uses, or upgrade its schema. The local server ignores these two variables, so running it or developing afterwards cannot write to the hosted database.
+
+### 3. Set up Vercel
+
+In the Vercel project, under **Settings → Environment Variables**, add these for **Production**:
+
+| Name | Value |
+|---|---|
+| `APP_PASSWORD` | A shared password, 12 characters or more |
+| `TURSO_DATABASE_URL` | The `libsql://` address |
+| `TURSO_AUTH_TOKEN` | The token |
+
+Under **Settings → Functions**, set the function region to match the database. Then deploy (or redeploy: variables apply to new deployments only). Without any of the three, the function refuses to start; it never falls back to a temporary database.
+
+Do not give preview deployments the same database: a preview with different content would rewrite the question bank that production uses, and one with a newer schema would upgrade it. Create a second database for previews if you need them.
+
+The shared password comes before the accounts: visitors enter it (any user name works), then sign up or sign in. No account becomes administrator by being first. To have an administrator, set up Google sign-in (with `PUBLIC_URL` set to the deployment's `https` address) and list your address in `ADMIN_EMAILS`.
+
+Failed sign-ins are counted in the memory of each instance, so the limit of ten is per instance, not for the deployment.
+
+### Backups
+
+The free plan can restore the last 24 hours, by creating a new database from a moment in the past; you then point Vercel at the new URL and a new token:
+
+```
+turso db create azure-practice-restored --from-db azure-practice --timestamp 2027-01-01T12:00:00Z
+```
+
+That does not survive deleting the database or losing the account, so also keep your own copy now and then:
+
+```
+turso db shell azure-practice .dump > azure-practice-backup.sql
+```
+
+The file holds email addresses and password hashes: store it somewhere private and never commit it. To restore one, load it into a new, empty database with `turso db shell <new-name> < azure-practice-backup.sql`.
