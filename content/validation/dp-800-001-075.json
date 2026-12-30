@@ -1,0 +1,2948 @@
+{
+ "examCode": "DP-800",
+ "entries": [
+  {
+   "id": "dp-800-q001",
+   "status": "corrected",
+   "note": "datetime2(3), decimal and varchar(20) confirmed as the right types; datetime rounds to .000/.003/.007 and uses 8 bytes. The explanation claimed datetime2 stores UTC timestamps, but the type has no time zone awareness, so that word was removed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Using datetime2(3) stores UTC timestamps with exact 1-millisecond precision in 7 bytes, decimal(10, 4) preserves exact fixed-point readings for billing calculations without floating-point rounding errors, and varchar(20) stores single-byte ASCII device codes efficiently. Legacy datetime rounds to 3.33 ms increments and uses 8 bytes, float introduces binary floating-point approximation errors, and nvarchar(20) doubles storage for ASCII-only codes.",
+     "to": "Using datetime2(3) stores timestamps with 1-millisecond precision in 7 bytes, decimal(10, 4) preserves exact fixed-point readings for billing calculations without floating-point rounding errors, and varchar(20) stores single-byte ASCII device codes efficiently. Legacy datetime rounds to 3.33 ms increments and uses 8 bytes, float introduces binary floating-point approximation errors, and nvarchar(20) doubles storage for ASCII-only codes.",
+     "reason": "datetime2 is not time zone aware and does not store UTC by itself; the application decides which time zone the values represent."
+    }
+   ],
+   "patch": {
+    "explanation": "Using datetime2(3) stores timestamps with 1-millisecond precision in 7 bytes, decimal(10, 4) preserves exact fixed-point readings for billing calculations without floating-point rounding errors, and varchar(20) stores single-byte ASCII device codes efficiently. Legacy datetime rounds to 3.33 ms increments and uses 8 bytes, float introduces binary floating-point approximation errors, and nvarchar(20) doubles storage for ASCII-only codes."
+   },
+   "optionNotes": {
+    "b": "`datetime` only has 3.33-millisecond resolution and uses 8 bytes, while `float(24)` introduces approximate binary rounding errors unsuitable for billing thresholds.",
+    "c": "`smalldatetime` has only 1-minute precision, and `money` rounds intermediate arithmetic differently than `decimal(10, 4)` while consuming 8 bytes.",
+    "d": "`nvarchar(20)` uses two bytes per character unnecessarily for ASCII-only codes, and `real` is an approximate floating-point type that loses decimal precision."
+   },
+   "references": [
+    {
+     "title": "datetime2 (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/data-types/datetime2-transact-sql"
+    },
+    {
+     "title": "datetime (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/data-types/datetime-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/data-types/datetime2-transact-sql",
+     "quote": "Time zone offset aware and preservation No"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/data-types/datetime-transact-sql",
+     "quote": "values are rounded to increments of"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q002",
+   "status": "corrected",
+   "note": "Sequential clustered keys avoid mid-index page splits, but Learn documents that they concentrate inserts on the last page, which is itself a cause of PAGELATCH_EX contention. Removed the claim that the change eliminates latch contention; the key is unchanged.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "An order-processing table in Azure SQL Database (General Purpose tier) uses a uniqueidentifier column populated by NEWID() as its PRIMARY KEY CLUSTERED. Under high-concurrency inserts, monitoring shows severe PAGELATCH_EX contention and rapid index fragmentation exceeding 85%. You need to minimize page splits and write latency without sacrificing clustered B-tree performance. What should you do?",
+     "to": "An order-processing table in Azure SQL Database (General Purpose tier) uses a uniqueidentifier column populated by NEWID() as its PRIMARY KEY CLUSTERED. Under high-concurrency inserts, monitoring shows constant page splits and rapid index fragmentation exceeding 85%. You need to minimize page splits and write latency without sacrificing clustered B-tree performance. What should you do?",
+     "reason": "A sequential key does not remove PAGELATCH_EX contention; it can cause last-page insert contention, so the keyed option could not satisfy that requirement as stated."
+    },
+    {
+     "field": "explanation",
+     "from": "Replacing NEWID() with NEWSEQUENTIALID() (or an ascending bigint IDENTITY/SEQUENCE clustered key) generates monotonically increasing values at the end of the B-tree, eliminating random mid-page splits and page-latch contention while keeping a 16-byte GUID if required. NEWID() produces random GUIDs that fragment clustered indexes on every insert, FILLFACTOR = 10 wastes 90% of data pages and memory buffer pool, and removing the clustered index turns the table into a heap that can suffer forwarding pointers and poor range scans.",
+     "to": "Replacing NEWID() with NEWSEQUENTIALID() (or an ascending bigint IDENTITY/SEQUENCE clustered key) generates monotonically increasing values at the end of the B-tree, eliminating random mid-page splits, while keeping a 16-byte GUID if required. Very high insert concurrency on a sequential key can still cause last-page PAGELATCH_EX contention, which OPTIMIZE_FOR_SEQUENTIAL_KEY is designed to reduce. NEWID() produces random GUIDs that fragment clustered indexes on every insert, FILLFACTOR = 10 wastes 90% of data pages and memory buffer pool, and removing the clustered index turns the table into a heap that can suffer forwarding pointers and poor range scans.",
+     "reason": "Sequential keys send all inserts to the last page, which can cause latch contention rather than eliminate it."
+    }
+   ],
+   "patch": {
+    "stem": "An order-processing table in Azure SQL Database (General Purpose tier) uses a uniqueidentifier column populated by NEWID() as its PRIMARY KEY CLUSTERED. Under high-concurrency inserts, monitoring shows constant page splits and rapid index fragmentation exceeding 85%. You need to minimize page splits and write latency without sacrificing clustered B-tree performance. What should you do?",
+    "explanation": "Replacing NEWID() with NEWSEQUENTIALID() (or an ascending bigint IDENTITY/SEQUENCE clustered key) generates monotonically increasing values at the end of the B-tree, eliminating random mid-page splits, while keeping a 16-byte GUID if required. Very high insert concurrency on a sequential key can still cause last-page PAGELATCH_EX contention, which OPTIMIZE_FOR_SEQUENTIAL_KEY is designed to reduce. NEWID() produces random GUIDs that fragment clustered indexes on every insert, FILLFACTOR = 10 wastes 90% of data pages and memory buffer pool, and removing the clustered index turns the table into a heap that can suffer forwarding pointers and poor range scans."
+   },
+   "optionNotes": {
+    "a": "Lowering `FILLFACTOR` to 10 still incurs random page splits once pages fill and dramatically increases disk footprint and buffer-pool cache pressure.",
+    "c": "A heap with a nonclustered primary key still maintains a randomly ordered B-tree on the GUID and gives up the clustered B-tree the requirement asks to keep.",
+    "d": "Adding a nonclustered index on the same random `NEWID()` column adds a second randomly ordered B-tree to maintain, which increases write cost and leaves the clustered index splits in place."
+   },
+   "references": [
+    {
+     "title": "Index architecture and design guide",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-index-design-guide"
+    },
+    {
+     "title": "Resolve last-page insert PAGELATCH_EX contention",
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/resolve-pagelatch-ex-contention"
+    },
+    {
+     "title": "NEWSEQUENTIALID (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/newsequentialid-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-index-design-guide",
+     "quote": "This avoids page splits in the middle of the index"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/resolve-pagelatch-ex-contention",
+     "quote": "all new data inserts occur on the same page at the end of the index until that page is filled"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q003",
+   "status": "corrected",
+   "note": "Confirmed that real-time operational analytics uses an updateable nonclustered columnstore index on a rowstore table, so the B-tree primary key keeps serving point lookups. The other options do not give both workloads that combination.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Creating a NONCLUSTERED COLUMNSTORE INDEX on the analytical columns enables batch-mode vectorized scans and columnar compression for real-time operational analytics (HTAP) while leaving the existing clustered B-tree primary key intact for fast OLTP point lookups. Converting to a CLUSTERED COLUMNSTORE INDEX forces dropping the clustered B-tree primary key (degrading point lookups unless backed by an extra nonclustered PK), and XML or standard rowstore indexes do not provide columnar compression or batch-mode aggregation.",
+     "to": "Creating a NONCLUSTERED COLUMNSTORE INDEX on the analytical columns enables batch-mode vectorized scans and columnar compression for real-time operational analytics (HTAP) while leaving the existing clustered B-tree primary key intact for fast OLTP point lookups. Converting to a CLUSTERED COLUMNSTORE INDEX forces dropping the clustered B-tree primary key (degrading point lookups unless backed by an extra nonclustered PK), and a composite or INCLUDE-extended rowstore index does not provide columnar compression or batch-mode aggregation.",
+     "reason": "It also mentioned XML indexes, which no option offers."
+    }
+   ],
+   "patch": {
+    "explanation": "Creating a NONCLUSTERED COLUMNSTORE INDEX on the analytical columns enables batch-mode vectorized scans and columnar compression for real-time operational analytics (HTAP) while leaving the existing clustered B-tree primary key intact for fast OLTP point lookups. Converting to a CLUSTERED COLUMNSTORE INDEX forces dropping the clustered B-tree primary key (degrading point lookups unless backed by an extra nonclustered PK), and a composite or INCLUDE-extended rowstore index does not provide columnar compression or batch-mode aggregation."
+   },
+   "optionNotes": {
+    "a": "Replacing the clustered B-tree primary key with a `CLUSTERED COLUMNSTORE INDEX` removes fast B-tree ordering for single-row OLTP updates and lookups.",
+    "b": "A composite B-tree index still stores data row-by-row without columnar dictionary compression or batch-mode scan efficiency over millions of rows.",
+    "d": "Adding `INCLUDE` columns to a rowstore index increases storage size and does not unlock columnar compression or segment elimination for aggregations."
+   },
+   "references": [
+    {
+     "title": "Real-time operational analytics with columnstore",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/indexes/get-started-with-columnstore-for-real-time-operational-analytics"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/indexes/get-started-with-columnstore-for-real-time-operational-analytics",
+     "quote": "Real-time analytics uses an updateable nonclustered columnstore index on a rowstore table."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q004",
+   "status": "verified",
+   "note": "The json type is listed as generally available in Azure SQL Database, stores documents in a parsed binary form and validates them, matching the key and explanation.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`nvarchar(max)` stores raw UTF-16 text without automatic JSON validation and requires re-parsing the entire string on every `JSON_VALUE` or `JSON_MODIFY` call.",
+    "b": "`xml` rejects native JSON documents unless transformed into XML elements and attributes, breaking JSON schema fidelity and T-SQL JSON functions.",
+    "c": "`varbinary(max)` treats payloads as opaque byte arrays, preventing built-in JSON validation and requiring explicit casting before JSON path evaluation."
+   },
+   "references": [
+    {
+     "title": "json data type",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/data-types/json-data-type"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/data-types/json-data-type",
+     "quote": "data type stores JSON documents in a binary format."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/data-types/json-data-type",
+     "quote": "More efficient reads, as the document is already parsed."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q005",
+   "status": "corrected",
+   "note": "CREATE JSON INDEX applies to Azure SQL Database, requires a clustered primary key and supports JSON_PATH_EXISTS and JSON_CONTAINS; the json type page lists JSON indexes as generally available.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "In Azure SQL Database and SQL Server 2025, CREATE JSON INDEX builds a specialized index directly over a native json column (requiring a clustered primary key on the table), accelerating queries using JSON_PATH_EXISTS, JSON_CONTAINS, and JSON_VALUE across arbitrary or specified JSON paths without enumerating computed columns for every attribute. CREATE FULLTEXT INDEX is for unstructured natural-language text, CREATE XML INDEX only supports xml columns, and CREATE SPATIAL INDEX applies only to geometry or geography columns.",
+     "to": "In Azure SQL Database and SQL Server 2025, CREATE JSON INDEX builds a specialized index directly over a native json column (requiring a clustered primary key on the table), accelerating queries using JSON_PATH_EXISTS, JSON_CONTAINS, and JSON_VALUE across arbitrary or specified JSON paths without enumerating computed columns for every attribute. CREATE FULLTEXT INDEX is for unstructured natural-language text, CREATE XML INDEX only supports xml columns, and a columnstore index is not a way to index JSON paths.",
+     "reason": "It discussed a spatial index, which no option offers, and left out the columnstore option."
+    }
+   ],
+   "patch": {
+    "explanation": "In Azure SQL Database and SQL Server 2025, CREATE JSON INDEX builds a specialized index directly over a native json column (requiring a clustered primary key on the table), accelerating queries using JSON_PATH_EXISTS, JSON_CONTAINS, and JSON_VALUE across arbitrary or specified JSON paths without enumerating computed columns for every attribute. CREATE FULLTEXT INDEX is for unstructured natural-language text, CREATE XML INDEX only supports xml columns, and a columnstore index is not a way to index JSON paths."
+   },
+   "optionNotes": {
+    "b": "`CREATE FULLTEXT INDEX` tokenizes natural-language text for `CONTAINS`/`FREETEXT` searches and cannot be created on a `json` column to evaluate JSON path predicates.",
+    "c": "`CREATE XML INDEX` is valid only on columns of data type `xml` and fails if targeted at a native `json` column.",
+    "d": "`CREATE COLUMNSTORE INDEX` is not a valid syntax for creating a JSON path index, and columnstore indexes do not accelerate selective JSON path lookups."
+   },
+   "references": [
+    {
+     "title": "CREATE JSON INDEX (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-json-index-transact-sql"
+    },
+    {
+     "title": "json data type",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/data-types/json-data-type"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-json-index-transact-sql",
+     "quote": "Require the table to have a clustered primary key."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-json-index-transact-sql",
+     "quote": "JSON index is supported with JSON_PATH_EXISTS predicate"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q006",
+   "status": "verified",
+   "note": "Temporal tables with PERIOD FOR SYSTEM_TIME keep previous row versions in a history table and support FOR SYSTEM_TIME queries; change tracking and triggers do not offer that syntax natively.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`CHANGE_TRACKING` records which primary keys changed and the version number, not the prior column values needed for `AS OF` point-in-time queries.",
+    "b": "An append-only ledger table blocks all `UPDATE` and `DELETE` statements, preventing legitimate updates to current customer policy preferences.",
+    "d": "Maintaining an `AFTER UPDATE, DELETE` trigger requires custom T-SQL code and does not provide native `FOR SYSTEM_TIME AS OF` query syntax."
+   },
+   "references": [
+    {
+     "title": "Temporal tables",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal/overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal/overview",
+     "quote": "The system uses the history table to automatically store the previous version of the row each time a row in the temporal table gets updated or deleted."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q007",
+   "status": "verified",
+   "note": "Append-only ledger tables allow only INSERT, including for database administrators, and ledger digests give the tamper evidence; updatable ledger and temporal tables still accept updates and deletes.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "An updatable ledger table (`APPEND_ONLY = OFF`) still permits `UPDATE` and `DELETE` statements against the current table, violating the requirement to block modifications.",
+    "c": "A standard system-versioned temporal table provides no cryptographic hashing or digest verification; a privileged user can disable versioning and alter history.",
+    "d": "Permissions like `DENY UPDATE, DELETE` do not prevent members of `db_owner` or database administrators from modifying or deleting audit rows."
+   },
+   "references": [
+    {
+     "title": "Append-only ledger tables",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/ledger/ledger-append-only-ledger-tables"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/ledger/ledger-append-only-ledger-tables",
+     "quote": "privileged users such as database administrators can't alter data through traditional"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/ledger/ledger-append-only-ledger-tables",
+     "quote": "Append-only ledger tables allow only INSERT operations on your tables"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q008",
+   "status": "verified",
+   "note": "In-Memory OLTP is in the Business Critical and Premium tiers and not in General Purpose; SCHEMA_ONLY keeps the schema and discards rows on restart, so option d is the only valid one.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`DURABILITY = SCHEMA_AND_DATA` persists every write to the transaction log, incurring I/O overhead that is unnecessary when data does not need to survive restarts.",
+    "b": "`MEMORY_OPTIMIZED = ON` is not supported on the `General Purpose` service tier; it requires `Business Critical` or `Premium`.",
+    "c": "`DURABILITY = DATA_ONLY` is invalid syntax in T-SQL; memory-optimized tables support only `SCHEMA_AND_DATA` or `SCHEMA_ONLY`."
+   },
+   "references": [
+    {
+     "title": "Optimize performance by using in-memory technologies",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/in-memory-oltp-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/in-memory-oltp-overview",
+     "quote": "isn't supported in the General Purpose, Standard, and Basic service tiers of Azure SQL Database."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/in-memory-oltp-overview",
+     "quote": "where the rows are not-preserved after restart."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q009",
+   "status": "corrected",
+   "note": "An edge constraint with a CONNECTION clause is the documented way to limit which node tables an edge connects. Replaced explanation and option-note claims about what FOREIGN KEY and CHECK constraints cannot reference, which the documentation does not support.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "In SQL Graph (Azure SQL Database and SQL Server), defining Document and Entity AS NODE and Mentions AS EDGE with CONSTRAINT EC_Mentions CONNECTION (Document TO Entity) enforces at the engine level that Mentions edges can only originate from Document nodes and point to Entity nodes. Standard FOREIGN KEY constraints cannot reference internal $node_id pseudo-columns directly without edge constraints, CHECK constraints cannot query other tables, and UNIQUE constraints on $from_id, $to_id only prevent duplicate edges rather than restricting node types.",
+     "to": "In SQL Graph (Azure SQL Database and SQL Server), defining Document and Entity AS NODE and Mentions AS EDGE with CONSTRAINT EC_Mentions CONNECTION (Document TO Entity) enforces at the engine level that Mentions edges can only originate from Document nodes and point to Entity nodes. Standard tables have no $node_id column and cannot take part in a graph edge, a CHECK constraint is not the graph feature for declaring allowed endpoint tables, and a UNIQUE constraint on $from_id, $to_id only prevents duplicate edges rather than restricting node types.",
+     "reason": "The claim that FOREIGN KEY constraints cannot reference $node_id without edge constraints could not be confirmed."
+    }
+   ],
+   "patch": {
+    "explanation": "In SQL Graph (Azure SQL Database and SQL Server), defining Document and Entity AS NODE and Mentions AS EDGE with CONSTRAINT EC_Mentions CONNECTION (Document TO Entity) enforces at the engine level that Mentions edges can only originate from Document nodes and point to Entity nodes. Standard tables have no $node_id column and cannot take part in a graph edge, a CHECK constraint is not the graph feature for declaring allowed endpoint tables, and a UNIQUE constraint on $from_id, $to_id only prevents duplicate edges rather than restricting node types."
+   },
+   "optionNotes": {
+    "b": "A `UNIQUE` constraint on `($from_id, $to_id)` prevents duplicate links between the same pair of nodes but does not restrict which node tables can be connected.",
+    "c": "A `CHECK` constraint is not how SQL Graph declares which node tables an edge may connect; the `CONNECTION` clause of an edge constraint does that declaratively.",
+    "d": "Tables created without `AS NODE` have no `$node_id` column, so this design is not a graph schema and cannot use edge constraints."
+   },
+   "references": [
+    {
+     "title": "Edge constraints for graph tables",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/graph-edge-constraints"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/graph-edge-constraints",
+     "quote": "An edge constraint clause is a pair of node table names, separated by the"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/graph-edge-constraints",
+     "quote": "Inserting any other types of edge relationships into the"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q010",
+   "status": "corrected",
+   "note": "Managed identity credential plus external data source, Parquet file format and external table confirmed for Managed Instance data virtualization. The explanation allowed an https:// location, but Learn says the generic https:// prefix is disabled.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "In Azure SQL Managed Instance, querying Parquet files in Azure Data Lake Storage Gen2 via PolyBase without storing secrets uses a DATABASE SCOPED CREDENTIAL with IDENTITY = 'Managed Identity', an EXTERNAL DATA SOURCE referencing that credential and the abs:// or https:// storage path, an EXTERNAL FILE FORMAT with FORMAT_TYPE = PARQUET, and an EXTERNAL TABLE. OPENROWSET with BULK does not support persistent schema-bound external table definitions, SAS tokens embed secret credentials, and FORMAT_TYPE = DELIMITEDTEXT cannot parse Parquet binary columns.",
+     "to": "In Azure SQL Managed Instance, querying Parquet files in Azure Data Lake Storage Gen2 via PolyBase without storing secrets uses a DATABASE SCOPED CREDENTIAL with IDENTITY = 'Managed Identity', an EXTERNAL DATA SOURCE referencing that credential and an abs:// or adls:// storage path (the generic https:// prefix is disabled), an EXTERNAL FILE FORMAT with FORMAT_TYPE = PARQUET, and an EXTERNAL TABLE. OPENROWSET with BULK does not support persistent schema-bound external table definitions, SAS tokens embed secret credentials, and FORMAT_TYPE = DELIMITEDTEXT cannot parse Parquet binary columns.",
+     "reason": "Managed Instance data virtualization does not accept the generic https:// prefix."
+    }
+   ],
+   "patch": {
+    "explanation": "In Azure SQL Managed Instance, querying Parquet files in Azure Data Lake Storage Gen2 via PolyBase without storing secrets uses a DATABASE SCOPED CREDENTIAL with IDENTITY = 'Managed Identity', an EXTERNAL DATA SOURCE referencing that credential and an abs:// or adls:// storage path (the generic https:// prefix is disabled), an EXTERNAL FILE FORMAT with FORMAT_TYPE = PARQUET, and an EXTERNAL TABLE. OPENROWSET with BULK does not support persistent schema-bound external table definitions, SAS tokens embed secret credentials, and FORMAT_TYPE = DELIMITEDTEXT cannot parse Parquet binary columns."
+   },
+   "optionNotes": {
+    "a": "`SHARED ACCESS SIGNATURE` embeds a secret token in the database rather than authenticating via Microsoft Entra ID managed identity.",
+    "b": "`FORMAT_TYPE = DELIMITEDTEXT` parses CSV/TSV text files and fails when reading binary Apache Parquet files.",
+    "d": "`TYPE = RDBMS` in `CREATE EXTERNAL DATA SOURCE` is used for Azure SQL Database elastic queries against remote SQL databases, not object storage files."
+   },
+   "references": [
+    {
+     "title": "Data virtualization with Azure SQL Managed Instance",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/data-virtualization-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/data-virtualization-overview",
+     "quote": "prefix is disabled. Always use endpoint-specific prefixes."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/data-virtualization-overview",
+     "quote": "is a hard-coded string."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q011",
+   "status": "corrected",
+   "note": "One NULL per column for UNIQUE constraints and uniqueness limited to filtered rows were confirmed, so a and c stand. The explanation said NULL is treated as distinct (the opposite of the behavior) and added an unrelated ANSI_NULLS remark.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "In SQL Server and Azure SQL Database, a standard UNIQUE constraint treats NULL as a distinct value and permits only one NULL row per column; therefore, ExternalAuthId requires a filtered unique index (CREATE UNIQUE NONCLUSTERED INDEX ... WHERE ExternalAuthId IS NOT NULL) to allow multiple NULLs while enforcing uniqueness on non-null values. Meanwhile, Email is NOT NULL, so a standard UNIQUE constraint cleanly enforces uniqueness for every user. (ANSI_NULLS OFF is deprecated/unsupported for constraint semantics, and CHECK constraints cannot enforce cross-row uniqueness.)",
+     "to": "In SQL Server and Azure SQL Database, a UNIQUE constraint allows only one NULL value in a column, so ExternalAuthId needs a filtered unique index (CREATE UNIQUE NONCLUSTERED INDEX ... WHERE ExternalAuthId IS NOT NULL) to allow many NULLs while keeping the non-null values unique. Email is NOT NULL, so a standard UNIQUE constraint enforces its uniqueness for every user. A CHECK constraint that calls a function to look up other rows is not a reliable substitute for a unique index.",
+     "reason": "A UNIQUE constraint does not treat NULL values as distinct; only one is allowed, and the ANSI_NULLS remark was unrelated."
+    }
+   ],
+   "patch": {
+    "explanation": "In SQL Server and Azure SQL Database, a UNIQUE constraint allows only one NULL value in a column, so ExternalAuthId needs a filtered unique index (CREATE UNIQUE NONCLUSTERED INDEX ... WHERE ExternalAuthId IS NOT NULL) to allow many NULLs while keeping the non-null values unique. Email is NOT NULL, so a standard UNIQUE constraint enforces its uniqueness for every user. A CHECK constraint that calls a function to look up other rows is not a reliable substitute for a unique index."
+   },
+   "optionNotes": {
+    "b": "A standard `UNIQUE` constraint on a nullable column in `Azure SQL Database` permits at most one `NULL` row and rejects a second `NULL`.",
+    "d": "A `CHECK` constraint that calls a function to search other rows is not a dependable uniqueness guarantee; a unique constraint or unique index is the mechanism that enforces it."
+   },
+   "references": [
+    {
+     "title": "Unique constraints and check constraints",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/unique-constraints-and-check-constraints"
+    },
+    {
+     "title": "CREATE INDEX (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/unique-constraints-and-check-constraints",
+     "quote": "only one null value is allowed per column."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql",
+     "quote": "indexes, only the selected rows must have unique index values."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q012",
+   "status": "corrected",
+   "note": "ON DELETE CASCADE plus CHECK (Quantity > 0) confirmed. The explanation said NOCHECK disables constraint validation, but WITH NOCHECK on a new constraint only skips checking existing rows.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Combining FOREIGN KEY (OrderId) REFERENCES dbo.Orders(OrderId) ON DELETE CASCADE with CHECK (Quantity > 0) enforces referential integrity, automatically deletes child items when an order is deleted, and rejects non-positive quantities. ON DELETE SET NULL leaves orphaned child rows with NULL foreign keys instead of removing them, DEFAULT only supplies an initial value when omitted rather than rejecting invalid explicit values, and NOCHECK disables constraint validation.",
+     "to": "Combining FOREIGN KEY (OrderId) REFERENCES dbo.Orders(OrderId) ON DELETE CASCADE with CHECK (Quantity > 0) enforces referential integrity, automatically deletes child items when an order is deleted, and rejects non-positive quantities. ON DELETE SET NULL leaves orphaned child rows with NULL foreign keys instead of removing them, DEFAULT only supplies an initial value when omitted rather than rejecting invalid explicit values, and WITH NOCHECK only skips validating existing rows when the constraint is added; it does not add cascading deletes.",
+     "reason": "A constraint added WITH NOCHECK is still evaluated for later data changes."
+    }
+   ],
+   "patch": {
+    "explanation": "Combining FOREIGN KEY (OrderId) REFERENCES dbo.Orders(OrderId) ON DELETE CASCADE with CHECK (Quantity > 0) enforces referential integrity, automatically deletes child items when an order is deleted, and rejects non-positive quantities. ON DELETE SET NULL leaves orphaned child rows with NULL foreign keys instead of removing them, DEFAULT only supplies an initial value when omitted rather than rejecting invalid explicit values, and WITH NOCHECK only skips validating existing rows when the constraint is added; it does not add cascading deletes."
+   },
+   "optionNotes": {
+    "a": "`ON DELETE SET NULL` retains the child rows with `OrderId = NULL` instead of deleting them when the parent order is removed.",
+    "c": "A `DEFAULT` constraint only populates a value when `Quantity` is omitted from an `INSERT` and does not prevent inserting `0` or negative numbers.",
+    "d": "Specifying `WITH NOCHECK` skips validation of existing data and does not configure cascading deletes, and `CHECK (Quantity >= 0)` would still allow zero quantities."
+   },
+   "references": [
+    {
+     "title": "Primary and foreign key constraints",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints"
+    },
+    {
+     "title": "ALTER TABLE (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-table-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints",
+     "quote": "Corresponding rows are updated or deleted in the referencing table when that row is updated or deleted in the parent table."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-table-transact-sql",
+     "quote": "The new constraint is evaluated in all later data updates."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q013",
+   "status": "verified",
+   "note": "A SEQUENCE is shareable across tables and NEXT VALUE FOR returns a number before the insert, which neither IDENTITY nor SCOPE_IDENTITY can do.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`IDENTITY` columns are independent per table, so two tables with `IDENTITY` will generate colliding numbers and cannot be read before `INSERT`.",
+    "b": "`NEWSEQUENTIALID()` generates `uniqueidentifier` GUIDs rather than monotonic integer numbers and can only be used as a column `DEFAULT`.",
+    "c": "`SCOPE_IDENTITY()` retrieves the last `IDENTITY` value inserted in the current scope after an `INSERT` and does not coordinate numbers across two tables before insertion."
+   },
+   "references": [
+    {
+     "title": "Sequence numbers",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/sequence-numbers/sequence-numbers"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/sequence-numbers/sequence-numbers",
+     "quote": "The application requires sharing a single series of numbers between multiple tables or multiple columns within a table."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/sequence-numbers/sequence-numbers",
+     "quote": "an application can obtain the next sequence number before inserting the row"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q014",
+   "status": "verified",
+   "note": "Azure SQL Database offers only the PRIMARY filegroup, and aligned partitions can be switched out as a metadata operation, so option a is right and the custom-filegroup option is impossible.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`Azure SQL Database` does not support adding user-defined filegroups (`FG_2025_01`); partition schemes in `Azure SQL Database` map partitions `ALL TO ([PRIMARY])`.",
+    "c": "Running `TRUNCATE TABLE` without specifying `WITH (PARTITIONS (...))` wipes the entire 2-TB table rather than archiving a single month, and `DELETE` causes heavy logging.",
+    "d": "`BCP` export plus batched `DELETE` still incurs heavy transaction logging, lock escalation, and long execution times compared to metadata-only `SWITCH PARTITION`."
+   },
+   "references": [
+    {
+     "title": "Partitioned tables and indexes",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes"
+    },
+    {
+     "title": "ALTER TABLE (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-table-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes",
+     "quote": "all partitions must be placed on the PRIMARY filegroup because only the PRIMARY filegroup is provided."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes",
+     "quote": "the database engine can switch partitions in or out of the table quickly and efficiently"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q015",
+   "status": "corrected",
+   "note": "Aligned indexes are needed for SWITCH and a unique aligned index must include the partitioning column; the key is right. The explanation and one option note discussed choices (dropping, IGNORE_DUP_KEY, HEAP) that are not in the question.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "For ALTER TABLE ... SWITCH PARTITION to succeed, all nonclustered indexes on the source and target tables must be partition-aligned on the same PARTITION SCHEME (and any unique index must include the partitioning column in its index key). Dropping the index entirely degrades customer lookups, setting IGNORE_DUP_KEY has no effect on partition alignment, and DATA_COMPRESSION does not fix unaligned index storage.",
+     "to": "For ALTER TABLE ... SWITCH PARTITION to succeed, the nonclustered indexes must be aligned with the table, so recreate IX_Sales_CustomerId on the partition scheme that dbo.Sales uses. A unique index must include the partitioning column in its key; for a nonunique index the engine adds that column as an included column. Rebuilding the index on [PRIMARY] or changing its compression leaves it unaligned, and permanently disabling it gives up the query performance you must keep.",
+     "reason": "The explanation described options that do not appear in the question."
+    }
+   ],
+   "patch": {
+    "explanation": "For ALTER TABLE ... SWITCH PARTITION to succeed, the nonclustered indexes must be aligned with the table, so recreate IX_Sales_CustomerId on the partition scheme that dbo.Sales uses. A unique index must include the partitioning column in its key; for a nonunique index the engine adds that column as an included column. Rebuilding the index on [PRIMARY] or changing its compression leaves it unaligned, and permanently disabling it gives up the query performance you must keep."
+   },
+   "optionNotes": {
+    "a": "Leaving an index unaligned on `[PRIMARY]` instead of the `PARTITION SCHEME` causes `SWITCH PARTITION` to fail; `DROP_EXISTING` alone without specifying the partition scheme leaves it unaligned.",
+    "c": "`DATA_COMPRESSION = PAGE` affects storage format within pages and does not resolve partition alignment mismatches required by `SWITCH PARTITION`.",
+    "d": "A disabled index cannot serve queries, so disabling `IX_Sales_CustomerId` permanently breaks the requirement to keep it active."
+   },
+   "references": [
+    {
+     "title": "Partitioned tables and indexes",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes"
+    },
+    {
+     "title": "ALTER TABLE (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-table-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes",
+     "quote": "An index that is built on the same partition scheme as its corresponding table is called an aligned index."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes",
+     "quote": "When partitioning a unique nonclustered index, the index key must contain the partitioning column."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q016",
+   "status": "verified",
+   "note": "WITH CHECK OPTION forces data changes made through the view to satisfy its filter; the other view options do not validate row values.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`WITH SCHEMABINDING` prevents underlying table columns referenced by the view from being altered or dropped, but does not restrict inserted data values.",
+    "b": "`WITH ENCRYPTION` only obfuscates the view definition text in system catalog views and performs no data validation on inserts.",
+    "d": "`WITH VIEW_METADATA` instructs SQL Server to return the view's metadata instead of base table metadata to client APIs, without enforcing row filters."
+   },
+   "references": [
+    {
+     "title": "CREATE VIEW (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-view-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-view-transact-sql",
+     "quote": "Forces all data modification statements executed against the view to follow the criteria set within"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q017",
+   "status": "verified",
+   "note": "Indexed view requirements confirmed: SCHEMABINDING, two-part names and COUNT_BIG(*) with GROUP BY, followed by a unique clustered index.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`COUNT(*)` is not permitted in an indexed view that uses `GROUP BY` or `SUM`; SQL Server requires `COUNT_BIG(*)` for incremental maintenance.",
+    "b": "Creating a unique clustered index on a view fails unless the view is defined `WITH SCHEMABINDING` and uses two-part table names.",
+    "c": "Table hints such as `WITH (NOLOCK)` and `DISTINCT` are prohibited inside indexed view definitions."
+   },
+   "references": [
+    {
+     "title": "Create indexed views",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/views/create-indexed-views"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/views/create-indexed-views",
+     "quote": "Tables must be referenced by two-part names,"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/views/create-indexed-views",
+     "quote": "If GROUP BY is present, the VIEW definition must contain COUNT_BIG(*)"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q018",
+   "status": "corrected",
+   "note": "Table variables and GETDATE() are documented inlining blockers and level 150 enables inlining. The stem demanded no change to calling SELECTs although the keyed fix adds a parameter, so the stem and one explanation phrase were adjusted.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "A scalar user-defined function dbo.fn_CalculateTierDiscount currently uses an internal @Rates TABLE variable and calls GETDATE(), causing queries over 4 million rows in Azure SQL Database to execute single-threaded and run for 40 seconds. You want the query optimizer to inline the function automatically without changing all calling SELECT statements. What should you do?",
+     "to": "A scalar user-defined function dbo.fn_CalculateTierDiscount currently uses an internal @Rates TABLE variable and calls GETDATE(), causing queries over 4 million rows in Azure SQL Database to execute single-threaded and run for 40 seconds. You are free to redefine the function, including its signature, and to update how callers invoke it. You want the query optimizer to inline the function automatically without moving its logic into each calling SELECT statement. What should you do?",
+     "reason": "Replacing GETDATE() with a parameter means callers must pass the value, which contradicted the original requirement."
+    },
+    {
+     "field": "explanation",
+     "from": "Scalar UDF Inlining (available at database compatibility level 150+ in Azure SQL Database) automatically transforms eligible scalar UDFs into relational expressions within the calling query plan. Removing inlining blockers such as table variables (@var TABLE) or non-deterministic intrinsics (GETDATE()) and defining WITH INLINE = ON enables set-based execution without rewriting every caller. WITH SCHEMABINDING alone does not fix non-inlinable table variables, RETURNS NULL ON NULL INPUT only short-circuits NULL inputs, and WITH RECOMPILE increases compilation overhead without enabling inlining.",
+     "to": "Scalar UDF Inlining (available at database compatibility level 150+ in Azure SQL Database) automatically transforms eligible scalar UDFs into relational expressions within the calling query plan. Removing inlining blockers such as table variables (@var TABLE) or non-deterministic intrinsics (GETDATE()) and defining WITH INLINE = ON enables set-based execution while the logic stays in the function; callers only need to pass the new argument. WITH SCHEMABINDING alone does not fix non-inlinable table variables, RETURNS NULL ON NULL INPUT only short-circuits NULL inputs, and WITH RECOMPILE increases compilation overhead without enabling inlining.",
+     "reason": "Callers must supply the added parameter."
+    }
+   ],
+   "patch": {
+    "stem": "A scalar user-defined function dbo.fn_CalculateTierDiscount currently uses an internal @Rates TABLE variable and calls GETDATE(), causing queries over 4 million rows in Azure SQL Database to execute single-threaded and run for 40 seconds. You are free to redefine the function, including its signature, and to update how callers invoke it. You want the query optimizer to inline the function automatically without moving its logic into each calling SELECT statement. What should you do?",
+    "explanation": "Scalar UDF Inlining (available at database compatibility level 150+ in Azure SQL Database) automatically transforms eligible scalar UDFs into relational expressions within the calling query plan. Removing inlining blockers such as table variables (@var TABLE) or non-deterministic intrinsics (GETDATE()) and defining WITH INLINE = ON enables set-based execution while the logic stays in the function; callers only need to pass the new argument. WITH SCHEMABINDING alone does not fix non-inlinable table variables, RETURNS NULL ON NULL INPUT only short-circuits NULL inputs, and WITH RECOMPILE increases compilation overhead without enabling inlining."
+   },
+   "optionNotes": {
+    "b": "`WITH SCHEMABINDING` prevents referenced schema changes, but a scalar UDF containing table variables or non-deterministic functions still cannot be inlined.",
+    "c": "`WITH RECOMPILE` forces plan recompilation on each call and does not cause the optimizer to inline a blocked scalar UDF into the outer query.",
+    "d": "`RETURNS NULL ON NULL INPUT` skips execution only when an argument is `NULL` and does not eliminate row-by-row invocation for non-null rows."
+   },
+   "references": [
+    {
+     "title": "Scalar UDF inlining",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/user-defined-functions/scalar-udf-inlining"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/user-defined-functions/scalar-udf-inlining",
+     "quote": "reference table variables or table-valued parameters."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/user-defined-functions/scalar-udf-inlining",
+     "quote": "The UDF doesn't invoke any intrinsic function that is either time-dependent"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q019",
+   "status": "verified",
+   "note": "Multi-statement TVFs carry a fixed 100-row guess, and interleaved execution does not help when the argument is not a runtime constant, so rewriting as an inline TVF is the right fix.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`WITH SCHEMABINDING` does not convert a multi-statement TVF into an inline relational expression; the optimizer still treats the returned `@Items` table variable as an opaque step.",
+    "c": "Multi-statement TVFs still populate a table variable in `tempdb` and cannot be algebraically merged into the caller's join order.",
+    "d": "Adding `WITH (NOLOCK)` skips shared locks at the risk of dirty reads but leaves the fixed table-variable cardinality estimate intact."
+   },
+   "references": [
+    {
+     "title": "Intelligent query processing: interleaved execution",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/intelligent-query-processing-details"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/intelligent-query-processing-details",
+     "quote": "MSTVFs have a fixed cardinality guess of 100 starting with SQL Server 2014"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/intelligent-query-processing-details",
+     "quote": "eligible for interleaved execution if they don't use runtime constants."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q020",
+   "status": "verified",
+   "note": "CROSS APPLY evaluates the function for each customer and drops customers whose result is empty, which OUTER APPLY would keep.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A standard `INNER JOIN` cannot evaluate a table-valued function that depends on a column (`c.CustomerId`) from the left-side table in the `FROM` clause.",
+    "b": "`OUTER APPLY` preserves rows from `dbo.Customers` even when `dbo.fn_TopCustomerOrders` returns zero rows, violating the exclusion requirement.",
+    "d": "A scalar subquery in the `SELECT` list can return at most one column and one row, failing when three order rows with multiple columns are needed."
+   },
+   "references": [
+    {
+     "title": "FROM clause plus JOIN, APPLY, PIVOT",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/from-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/from-transact-sql",
+     "quote": "When CROSS is specified, no rows are produced when the right_table_source is evaluated against a specified row of the left_table_source"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q021",
+   "status": "verified",
+   "note": "Output parameters return current values to a caller that specifies OUTPUT, while a return code is limited to an integer, so only option d meets the requirement.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "T-SQL `RETURN` statements only support a single integer status code and cannot return `uniqueidentifier` or `datetime2` values.",
+    "b": "`SELECT` emits a tabular result set rather than returning scalar values directly via RPC output parameters.",
+    "c": "`SCOPE_IDENTITY()` returns only the last numeric `IDENTITY` value generated and cannot retrieve a `uniqueidentifier` or `datetime2(3)` timestamp."
+   },
+   "references": [
+    {
+     "title": "Return data from a stored procedure",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/stored-procedures/return-data-from-a-stored-procedure"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/stored-procedures/return-data-from-a-stored-procedure",
+     "quote": "keyword for a parameter in the procedure definition, the procedure can return the current value of the parameter to the calling program"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/stored-procedures/return-data-from-a-stored-procedure",
+     "quote": "A procedure can return an integer value called a return code"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q022",
+   "status": "verified",
+   "note": "OPTION (RECOMPILE) compiles a temporary plan from the current parameter values; KEEPFIXED PLAN only stops statistics-driven recompiles and the other hints do not address the cached plan.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`WITH (NOLOCK)` switches the query to read uncommitted data, risking corrupt reads while still reusing the bad cached nested-loops plan.",
+    "c": "`OPTION (MAXDOP 1)` restricts the query to a single CPU thread, slowing down large-tenant queries and failing to fix parameter sniffing.",
+    "d": "`OPTION (KEEPFIXED PLAN)` suppresses statistics-triggered recompilations and does not adapt the cached plan to different `@TenantId` cardinalities."
+   },
+   "references": [
+    {
+     "title": "Query hints (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/hints-transact-sql-query"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/hints-transact-sql-query",
+     "quote": "Instructs the SQL Server Database Engine to generate a new, temporary plan for the query"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/hints-transact-sql-query",
+     "quote": "Forces the Query Optimizer not to recompile a query because of changes in statistics."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q023",
+   "status": "verified",
+   "note": "EXECUTE AS OWNER runs the module as its owner, and XACT_ABORT ON with TRY...CATCH, rollback and a parameterless THROW re-raises the original error.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`WITH EXECUTE AS CALLER` is the default and causes the `DELETE` statement to fail when the caller lacks direct `DELETE` permission on `dbo.AuditLogs`.",
+    "c": "Without `ROLLBACK TRANSACTION`, a `CATCH` block leaves an unrolled-back transaction open if `XACT_ABORT` is `OFF`, and `RAISERROR` alters the original error number or message formatting compared to `THROW;`."
+   },
+   "references": [
+    {
+     "title": "EXECUTE AS clause",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/execute-as-clause-transact-sql"
+    },
+    {
+     "title": "THROW (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/language-elements/throw-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/execute-as-clause-transact-sql",
+     "quote": "Specifies that the statements inside the module execute in the context of the current owner of the module."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/language-elements/throw-transact-sql",
+     "quote": "statement is specified without parameters, it must appear inside a"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q024",
+   "status": "verified",
+   "note": "A DML trigger fires per statement and must handle many rows in inserted, so set-based logic is the only fix that processes every row.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Adding `TOP (1)` masks the error by processing only an arbitrary single row and silently skipping the remaining rows in bulk operations.",
+    "b": "Changing an `AFTER` trigger to an `INSTEAD OF` trigger still delivers all affected rows in `INSERTED` and fails with the same scalar subquery error.",
+    "d": "`ROWLOCK` controls lock granularity and does not change the statement-level firing behavior of DML triggers."
+   },
+   "references": [
+    {
+     "title": "Create DML triggers to handle multiple rows of data",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/triggers/create-dml-triggers-to-handle-multiple-rows-of-data"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/triggers/create-dml-triggers-to-handle-multiple-rows-of-data",
+     "quote": "consider that the statement that causes the trigger to fire can be a single statement that affects multiple rows of data"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/triggers/create-dml-triggers-to-handle-multiple-rows-of-data",
+     "quote": "use rowset-based logic instead of cursors."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q025",
+   "status": "corrected",
+   "note": "AFTER triggers are not allowed on views and INSTEAD OF INSERT is the right fix. The stem said any view over several tables is not updatable, but a modification is allowed when it touches one base table only.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "A view dbo.vw_CustomerAddress in Azure SQL Database joins dbo.Customers and dbo.Addresses. A legacy client application attempts to execute INSERT INTO dbo.vw_CustomerAddress (...) directly, which fails because modifications against views referencing multiple base tables are not directly updatable. How can you enable inserts through this view without modifying the client application?",
+     "to": "A view dbo.vw_CustomerAddress in Azure SQL Database joins dbo.Customers and dbo.Addresses. A legacy client application attempts to execute INSERT INTO dbo.vw_CustomerAddress (...) directly, which fails because one modification statement cannot change columns from more than one base table through a view. How can you enable inserts through this view without modifying the client application?",
+     "reason": "Views over multiple tables can be updated when a statement references columns of only one base table."
+    }
+   ],
+   "patch": {
+    "stem": "A view dbo.vw_CustomerAddress in Azure SQL Database joins dbo.Customers and dbo.Addresses. A legacy client application attempts to execute INSERT INTO dbo.vw_CustomerAddress (...) directly, which fails because one modification statement cannot change columns from more than one base table through a view. How can you enable inserts through this view without modifying the client application?"
+   },
+   "optionNotes": {
+    "a": "`AFTER` triggers are not supported on views in `Azure SQL Database`; only `INSTEAD OF` triggers can be attached to views.",
+    "c": "`WITH CHECK OPTION` only makes modified rows satisfy the view filter; it does not let one `INSERT` write to two base tables.",
+    "d": "A `DDL` trigger fires on schema operations such as `CREATE` or `ALTER` and never fires on data manipulation (`INSERT`) statements."
+   },
+   "references": [
+    {
+     "title": "CREATE VIEW (Transact-SQL), updatable views",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-view-transact-sql"
+    },
+    {
+     "title": "CREATE TRIGGER (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-trigger-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-view-transact-sql",
+     "quote": "statements, must reference columns from only one base table."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-trigger-transact-sql",
+     "quote": "You can't define AFTER triggers on views."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q026",
+   "status": "verified",
+   "note": "Comparing old and new status needs the deleted and inserted tables in an UPDATE trigger; a CHECK constraint sees only the new row values.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A `CHECK` constraint can only inspect the incoming column values of a row and has no access to the previous `Status` value before the `UPDATE`.",
+    "c": "An `AFTER INSERT` trigger only executes when new rows are added and has an empty `DELETED` table, so it never inspects `UPDATE` transitions.",
+    "d": "A filtered `UNIQUE` index prevents duplicate values across rows in the table and cannot enforce valid state-machine transitions during `UPDATE`."
+   },
+   "references": [
+    {
+     "title": "CREATE TRIGGER (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-trigger-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-trigger-transact-sql",
+     "quote": "The deleted and inserted tables hold the old values or new values of the rows that might be changed by the user action."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q027",
+   "status": "verified",
+   "note": "A database-scoped DDL trigger with EVENTDATA() and ROLLBACK is the workable design; DDL triggers have no inserted or deleted tables and server scope is not available in an Azure SQL database.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`AFTER DELETE, UPDATE` is a DML trigger that fires only on row-level data changes, not on `DROP TABLE` or `ALTER TABLE` schema commands.",
+    "b": "`ON ALL SERVER` DDL triggers are not supported in `Azure SQL Database` single databases, which scope DDL triggers to `ON DATABASE`.",
+    "c": "`INSERTED` and `DELETED` virtual tables exist only in DML triggers and are unavailable in DDL triggers; DDL triggers use `EVENTDATA()`."
+   },
+   "references": [
+    {
+     "title": "DDL triggers",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/triggers/ddl-triggers"
+    },
+    {
+     "title": "CREATE TRIGGER (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-trigger-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/triggers/ddl-triggers",
+     "quote": "The information about an event that fires a DDL trigger, and the subsequent changes caused by the trigger, is captured by using the"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/triggers/ddl-triggers",
+     "quote": "Database-scoped DDL triggers are stored as objects in the database in which they"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q028",
+   "status": "verified",
+   "note": "Recursive members reject UNION and TOP, and MAXRECURSION 0 removes the limit, so tracking the visited path is the only option that stops the cycle.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Removing the recursion cap with `MAXRECURSION 0` causes an endless loop when cyclic data is present.",
+    "c": "T-SQL requires `UNION ALL` to combine the anchor and recursive members of a recursive CTE and rejects `UNION`.",
+    "d": "The `TOP` operator is not allowed inside the recursive member of a common table expression in T-SQL."
+   },
+   "references": [
+    {
+     "title": "WITH common_table_expression (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/with-common-table-expression-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/with-common-table-expression-transact-sql",
+     "quote": "is the only set operator allowed between the last anchor member and first recursive member"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/with-common-table-expression-transact-sql",
+     "quote": "When 0 is specified, no limit is applied."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q029",
+   "status": "verified",
+   "note": "With ORDER BY and no frame the default is a RANGE frame, which groups tied dates; a ROWS frame with EntryId as tiebreaker gives a deterministic running balance.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Partitioning by `EntryDate` resets the sum at the start of each day instead of keeping a continuous account balance.",
+    "b": "`RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` is already the default frame when `ORDER BY` is present and still groups tied dates together.",
+    "d": "`LAST_VALUE(Amount)` returns the last value in the window frame rather than computing an accumulated running sum."
+   },
+   "references": [
+    {
+     "title": "SELECT - OVER clause",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/select-over-clause-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/select-over-clause-transact-sql",
+     "quote": "RANGE UNBOUNDED PRECEDING AND CURRENT ROW is used as the default for the window frame."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q030",
+   "status": "verified",
+   "note": "JSON_ARRAYAGG is available in Azure SQL Database, supports ORDER BY and ABSENT ON NULL, and JSON_ARRAY is not an aggregate.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`JSON_ARRAY` constructs an array from scalar arguments on a single row rather than aggregating rows across a group.",
+    "c": "`JSON_ARRAY` does not accept `key: value` syntax, and `STRING_AGG` returns a delimited string rather than a JSON array.",
+    "d": "`JSON_VALUE` extracts a scalar from existing JSON rather than aggregating rows, and `INCLUDE_NULL_VALUES` preserves nulls."
+   },
+   "references": [
+    {
+     "title": "JSON_ARRAYAGG (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/json-arrayagg-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/json-arrayagg-transact-sql",
+     "quote": "The option ABSENT ON NULL omits the element in the JSON array if the value is NULL."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q031",
+   "status": "corrected",
+   "note": "JSON_CONTAINS is the right function, but the documentation says a path that points to an array needs a wildcard. The keyed predicate used $.ui.themes without one, so it was changed to $.ui.themes[*].",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "d: WHERE JSON_CONTAINS(Preferences, N'dark', N'$.ui.themes') = 1",
+     "to": "d: WHERE JSON_CONTAINS(Preferences, N'dark', N'$.ui.themes[*]') = 1",
+     "reason": "JSON_CONTAINS requires an array wildcard when the path resolves to an array."
+    },
+    {
+     "field": "explanation",
+     "from": "JSON_CONTAINS(target_expression, search_value_expression, path_expression) checks whether a specified scalar or JSON value exists within the target JSON path—including inside JSON arrays—and returns 1 when found. JSON_VALUE returns NULL in lax mode when targeting an array because it only extracts scalar values, JSON_QUERY returns the raw array text rather than matching a scalar element, and ISJSON validates JSON syntax rather than searching array membership.",
+     "to": "JSON_CONTAINS(target_expression, search_value_expression, path_expression) checks whether a value exists at the target JSON path and returns 1 when found. To search the elements of an array, the path must include a wildcard, here $.ui.themes[*]. JSON_VALUE returns NULL in lax mode when targeting an array because it only extracts scalar values, JSON_QUERY returns the raw array text rather than matching a scalar element, and ISJSON validates JSON syntax rather than searching array membership.",
+     "reason": "Added the array wildcard requirement."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "WHERE JSON_VALUE(Preferences, '$.ui.themes') = N'dark'"
+     },
+     {
+      "id": "b",
+      "text": "WHERE JSON_QUERY(Preferences, '$.ui.themes') = N'dark'"
+     },
+     {
+      "id": "c",
+      "text": "WHERE ISJSON(Preferences, '$.ui.themes.dark') = 1"
+     },
+     {
+      "id": "d",
+      "text": "WHERE JSON_CONTAINS(Preferences, N'dark', N'$.ui.themes[*]') = 1"
+     }
+    ],
+    "explanation": "JSON_CONTAINS(target_expression, search_value_expression, path_expression) checks whether a value exists at the target JSON path and returns 1 when found. To search the elements of an array, the path must include a wildcard, here $.ui.themes[*]. JSON_VALUE returns NULL in lax mode when targeting an array because it only extracts scalar values, JSON_QUERY returns the raw array text rather than matching a scalar element, and ISJSON validates JSON syntax rather than searching array membership."
+   },
+   "optionNotes": {
+    "a": "`JSON_VALUE` only extracts scalar values and returns `NULL` in lax mode when the path points to an array.",
+    "b": "`JSON_QUERY` returns the entire array text rather than testing whether a specific scalar element is inside it.",
+    "c": "`ISJSON` checks whether a string is valid JSON syntax and does not test for value containment at a path."
+   },
+   "references": [
+    {
+     "title": "JSON_CONTAINS (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/json-contains-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/json-contains-transact-sql",
+     "quote": "path points to an array then wildcard is required in the SQL/JSON path expression."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q032",
+   "status": "verified",
+   "note": "strict raises an error for a missing path and AS JSON (nvarchar(max)) is needed to return the array, so only option b meets all requirements. One option note was reworded to match its option.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Without `strict`, missing `$.device.id` yields `NULL` without an error, and omitting `AS JSON` returns `NULL` for the array.",
+    "c": "With `lax`, a missing `$.device.id` returns `NULL` instead of raising the required error, and this definition does not use `AS JSON` to keep `$.readings` as a JSON string.",
+    "d": "Omitting `AS JSON` on `ReadingsJson` causes `OPENJSON` to return `NULL` when the path resolves to a JSON array."
+   },
+   "references": [
+    {
+     "title": "OPENJSON (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/openjson-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/openjson-transact-sql",
+     "quote": "option in a column definition to specify that the referenced property contains an inner JSON object or array."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/openjson-transact-sql",
+     "quote": "returns an error if the path can't be found."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q033",
+   "status": "verified",
+   "note": "The c flag is case-sensitive (and the default), and regular expressions do not follow collation rules, while LIKE would match lowercase under this collation.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "The `'i'` flag enables case-insensitive matching, which would erroneously match lowercase `abc-1024`.",
+    "c": "Passing `'i'` to `REGEXP_COUNT` performs case-insensitive matching and accepts lowercase letters.",
+    "d": "A `LIKE` predicate inherits the column's case-insensitive collation and therefore matches lowercase `abc-1024`."
+   },
+   "references": [
+    {
+     "title": "REGEXP_LIKE (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/regexp-like-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/regexp-like-transact-sql",
+     "quote": "Case-sensitive (default true)"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/regexp-like-transact-sql",
+     "quote": "Regular expressions don't honor collation rules."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q034",
+   "status": "verified",
+   "note": "Parameter order is start then occurrence, occurrence 0 replaces all matches and groups are referenced with backslash-n, so option c is correct.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Setting the `occurrence` argument to `1` replaces only the first match in the transcript instead of masking every occurrence.",
+    "b": "T-SQL `REGEXP_REPLACE` uses backslash notation (`\\1`) for capture group backreferences rather than `$1`.",
+    "d": "`REGEXP_SUBSTR` extracts a single matching substring rather than returning the modified transcript with masked text."
+   },
+   "references": [
+    {
+     "title": "REGEXP_REPLACE (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/regexp-replace-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/regexp-replace-transact-sql",
+     "quote": "which means all occurrences of the"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/regexp-replace-transact-sql",
+     "quote": "where n is 1 through 9, to indicate that the source substring matching"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q035",
+   "status": "verified",
+   "note": "REGEXP_MATCHES returns one row per match with its start position and no row without a match, so CROSS APPLY excludes posts without hashtags.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`REGEXP_SPLIT_TO_TABLE` splits the string around `#` delimiters and returns surrounding prose text rather than matched hashtags or positions.",
+    "b": "`REGEXP_SUBSTR` returns at most one scalar occurrence per row and does not emit one row per hashtag with its start position.",
+    "c": "`OUTER APPLY` preserves rows from `dbo.SocialPosts` that contain zero hashtags instead of excluding non-matching posts."
+   },
+   "references": [
+    {
+     "title": "REGEXP_MATCHES (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/regexp-matches-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/regexp-matches-transact-sql",
+     "quote": "If no match is found, the function returns no row."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/regexp-matches-transact-sql",
+     "quote": "Starting index position."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q036",
+   "status": "corrected",
+   "note": "return_option is documented only as 0 for the beginning and 1 for the end. The stem and explanation claimed the position after the last character, which the page does not state, so they now ask for the end position.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "In Azure SQL Database, dbo.ReleaseLogs contains a Notes column formatted like 'Build v12.4.18 deployed after v12.4.17 to EastUS'. You need to find the 1-based character index immediately after the second occurrence of a semantic version pattern v\\d+\\.\\d+\\.\\d+ so you can slice the trailing text cleanly with SUBSTRING. Which REGEXP_INSTR call returns that exact position?",
+     "to": "In Azure SQL Database, dbo.ReleaseLogs contains a Notes column formatted like 'Build v12.4.18 deployed after v12.4.17 to EastUS'. You need the end position, not the start position, of the second occurrence of a semantic version pattern v\\d+\\.\\d+\\.\\d+ so you can slice the trailing text with SUBSTRING. Which REGEXP_INSTR call returns it?",
+     "reason": "The documentation describes return_option 1 as returning the end of the match, not the position after it."
+    },
+    {
+     "field": "explanation",
+     "from": "The signature of REGEXP_INSTR is (string_expression, pattern_expression, start, occurrence, return_option, ...). Setting start = 1, occurrence = 2, and return_option = 1 locates the second match from the beginning of Notes and returns the position of the character immediately following the end of the matched substring. Passing return_option = 0 returns the start position of the match instead, swapping start and occurrence searches from index 2 for the first match, and return_option = 2 is invalid.",
+     "to": "The signature of REGEXP_INSTR is (string_expression, pattern_expression, start, occurrence, return_option, ...). Setting start = 1, occurrence = 2, and return_option = 1 locates the second match from the beginning of Notes and returns the position for the end of the matched substring instead of its beginning. Passing return_option = 0 returns the start position instead. Passing 2 as start and 1 as occurrence searches from character position 2 for the first match, which in this string is still the first version. A return_option of 2 raises an error.",
+     "reason": "Aligned with the documented meaning of return_option. The sentence about the other three calls was garbled."
+    }
+   ],
+   "patch": {
+    "stem": "In Azure SQL Database, dbo.ReleaseLogs contains a Notes column formatted like 'Build v12.4.18 deployed after v12.4.17 to EastUS'. You need the end position, not the start position, of the second occurrence of a semantic version pattern v\\d+\\.\\d+\\.\\d+ so you can slice the trailing text with SUBSTRING. Which REGEXP_INSTR call returns it?",
+    "explanation": "The signature of REGEXP_INSTR is (string_expression, pattern_expression, start, occurrence, return_option, ...). Setting start = 1, occurrence = 2, and return_option = 1 locates the second match from the beginning of Notes and returns the position for the end of the matched substring instead of its beginning. Passing return_option = 0 returns the start position instead. Passing 2 as start and 1 as occurrence searches from character position 2 for the first match, which in this string is still the first version. A return_option of 2 raises an error."
+   },
+   "optionNotes": {
+    "a": "Setting `return_option` to `0` returns the starting position of the second version tag, not its end position.",
+    "c": "Passing `2, 1` searches starting at character position 2 for the first occurrence instead of the second occurrence.",
+    "d": "The `return_option` argument accepts only `0` (beginning) or `1` (end), so `2` is an error."
+   },
+   "references": [
+    {
+     "title": "REGEXP_INSTR (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/regexp-instr-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/regexp-instr-transact-sql",
+     "quote": "Use 0 for the beginning, and 1 for the end."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/regexp-instr-transact-sql",
+     "quote": "The query returns error for any other value."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q037",
+   "status": "verified",
+   "note": "EDIT_DISTANCE_SIMILARITY returns an integer from 0 to 100 and rejects max types; it is generally available from SQL Server 2025 CU11 (preview on earlier builds).",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`EDIT_DISTANCE` returns the raw edit count rather than a normalized 0-to-100 percentage, and high counts indicate dissimilarity.",
+    "c": "T-SQL fuzzy string matching functions do not support `varchar(max)` or `nvarchar(max)` LOB parameters.",
+    "d": "Because `100` represents an exact match in `EDIT_DISTANCE_SIMILARITY`, values `<= 15` return mostly unrelated names."
+   },
+   "references": [
+    {
+     "title": "EDIT_DISTANCE_SIMILARITY (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/edit-distance-similarity-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/edit-distance-similarity-transact-sql",
+     "quote": "Otherwise, the function returns an integer value from 0 to 100."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/edit-distance-similarity-transact-sql",
+     "quote": "The character expression can't be of type"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q038",
+   "status": "verified",
+   "note": "JARO_WINKLER_DISTANCE returns a float distance where small values mean close matches (Learn filters with <= .05); the 0-100 scale belongs to the SIMILARITY function.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Jaro-Winkler explicitly gives higher weight to matching prefixes, and an exact match produces a distance of `0.0`.",
+    "b": "The 0-to-100 integer scale belongs to `JARO_WINKLER_SIMILARITY`, whereas `JARO_WINKLER_DISTANCE` returns a `float` between `0.0` and `1.0`.",
+    "d": "`JARO_WINKLER_DISTANCE` supports both `varchar` and `nvarchar` non-MAX character expressions."
+   },
+   "references": [
+    {
+     "title": "JARO_WINKLER_DISTANCE (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/jaro-winkler-distance-transact-sql"
+    },
+    {
+     "title": "Fuzzy string matching overview",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/fuzzy-string-match/overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/fuzzy-string-match/overview",
+     "quote": "Find word pairs within a Jaro-Winkler distance threshold"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/fuzzy-string-match/overview",
+     "quote": "from 0 (indicating no match) to 100 (indicating full match)."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q039",
+   "status": "verified",
+   "note": "Tables in the arbitrary length pattern need FOR PATH and their attributes must be projected with graph path aggregates such as STRING_AGG.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "T-SQL has no `RECURSIVE_PATH` keyword, and columns from `FOR PATH` aliases cannot be projected without graph path aggregation.",
+    "b": "`WITH (GRAPH_PATH)` is invalid table hint syntax, and graph traversal patterns require `MATCH` rather than `INNER JOIN`.",
+    "c": "The starting anchor node `s1` must not be marked `FOR PATH`, whereas the repeated edge and target node must use `FOR PATH`."
+   },
+   "references": [
+    {
+     "title": "SHORTEST_PATH (SQL Graph)",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/graphs/sql-graph-shortest-path"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/graphs/sql-graph-shortest-path",
+     "quote": "FOR PATH must be used with any node or edge table name in the FROM clause, which participates in an arbitrary length pattern."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/graphs/sql-graph-shortest-path",
+     "quote": "To project attributes from these tables, graph path aggregate functions must be used."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q040",
+   "status": "verified",
+   "note": "A NULL returned by the NOT IN subquery makes the comparison UNKNOWN, so the correlated NOT EXISTS is the reliable rewrite.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`SELECT DISTINCT` still retains a single `NULL` row in the subquery result, causing `NOT IN` to return zero rows.",
+    "c": "The `<> ALL` comparison is semantically equivalent to `NOT IN` and also evaluates to `UNKNOWN` when `NULL` is present.",
+    "d": "The zero-row issue is caused by `NULL` values inside `m.ManagerId` from the subquery, not `e.EmployeeId`."
+   },
+   "references": [
+    {
+     "title": "IN (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/language-elements/in-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/language-elements/in-transact-sql",
+     "quote": "Any null values returned by subquery or expression that are compared to test_expression using IN or NOT IN return UNKNOWN."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/language-elements/in-transact-sql",
+     "quote": "Using null values in together with"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q041",
+   "status": "verified",
+   "note": "XACT_STATE -1 means the transaction can only be rolled back, so a full rollback followed by a parameterless THROW is correct.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Attempting `COMMIT TRANSACTION` when `XACT_STATE() = -1` fails, and `RAISERROR` replaces the original error context.",
+    "b": "Disabling `XACT_ABORT` inside `CATCH` cannot make an already doomed transaction (`XACT_STATE() = -1`) committable.",
+    "d": "Savepoints cannot be created or rolled back to when `XACT_STATE()` is `-1`, leaving the transaction doomed."
+   },
+   "references": [
+    {
+     "title": "XACT_STATE (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/xact-state-transact-sql"
+    },
+    {
+     "title": "THROW (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/language-elements/throw-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/xact-state-transact-sql",
+     "quote": "it can only request a full rollback of the transaction."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q042",
+   "status": "corrected",
+   "note": "Keeping secrets out of scripts and instruction files and using Entra ID or @env() is right. The explanation claimed every open file is sent to the model and committed to source control, which overstates it, so that sentence was softened.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o4",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Instruction files and open workspace files are automatically sent as prompt context to LLM backends and committed to source control, so credentials must never appear in them. Using Microsoft Entra ID passwordless authentication or externalizing connection strings via @env(...) (and Azure Key Vault in production) keeps secrets out of prompts and repositories. Storing secrets in another .instructions.md file still sends them to Copilot, Base64 is trivial decoding rather than security, and TLS cannot simply be disabled to bypass authentication.",
+     "to": "Instruction files are added to Copilot requests, open files can be used as prompt context, and either can end up in source control, so credentials must never appear in them. Using Microsoft Entra ID passwordless authentication or externalizing connection strings via @env(...) (and Azure Key Vault in production) keeps secrets out of prompts and repositories. Storing secrets in another .instructions.md file still sends them to Copilot, Base64 is trivial decoding rather than security, and TLS cannot simply be disabled to bypass authentication.",
+     "reason": "Open files are possible context, not automatically sent and committed."
+    }
+   ],
+   "patch": {
+    "explanation": "Instruction files are added to Copilot requests, open files can be used as prompt context, and either can end up in source control, so credentials must never appear in them. Using Microsoft Entra ID passwordless authentication or externalizing connection strings via @env(...) (and Azure Key Vault in production) keeps secrets out of prompts and repositories. Storing secrets in another .instructions.md file still sends them to Copilot, Base64 is trivial decoding rather than security, and TLS cannot simply be disabled to bypass authentication."
+   },
+   "optionNotes": {
+    "b": "Any `.instructions.md` file matching `applyTo` is injected directly into Copilot prompt context and tracked in the repository.",
+    "c": "Base64 encoding provides zero confidentiality and still leaks the underlying credential into prompts and source control.",
+    "d": "Azure SQL Database enforces TLS and authentication regardless, and disabling encryption would weaken transport security rather than protect secrets."
+   },
+   "references": [
+    {
+     "title": "Custom instructions for GitHub Copilot in SSMS",
+     "url": "https://learn.microsoft.com/en-us/ssms/github-copilot/custom-instructions"
+    },
+    {
+     "title": "SQL MCP Server quickstart for Visual Studio Code",
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/quickstart-visual-studio-code"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/ssms/github-copilot/custom-instructions",
+     "quote": "Use the custom instructions feature to automatically add customized, contextual details to your prompts."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/quickstart-visual-studio-code",
+     "quote": "environment variable in your terminal session before running the following commands."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q043",
+   "status": "corrected",
+   "note": "Copilot in Fabric is not supported on trial SKUs, needs F2 or P1 and higher, and needs cross-geo processing outside the listed regions. The claim that some workloads still need F64 is outdated and was removed from the option and explanation.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o4",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "d: The workspace must be assigned to a paid Fabric capacity (F2 or higher, depending on workload) rather than a Trial capacity, and cross-geo Azure OpenAI data processing must be enabled if the capacity region lacks local Azure OpenAI support.",
+     "to": "d: The workspace must be assigned to a paid Fabric capacity (F2 or higher) rather than a Trial capacity, and cross-geo Azure OpenAI data processing must be enabled if the capacity region lacks local Azure OpenAI support.",
+     "reason": "Copilot no longer has a higher capacity threshold for particular workloads."
+    },
+    {
+     "field": "explanation",
+     "from": "Copilot in Microsoft Fabric is not supported on Trial capacities and requires a paid Fabric capacity (F2 or higher for SQL database, and F64 or higher for certain workloads). Additionally, if the Fabric capacity resides in a geographic region without local Azure OpenAI capacity, the tenant administrator must enable the setting allowing data sent to Azure OpenAI to be processed outside the capacity's geographic region. Neither GitHub Copilot licenses nor SSMS installations govern Fabric's built-in Copilot, and RLS does not disable Copilot.",
+     "to": "Copilot in Microsoft Fabric is not supported on Trial capacities and requires a paid Fabric capacity (F2 or higher, or a Power BI Premium P1 or higher). Additionally, if the Fabric capacity resides in a geographic region without local Azure OpenAI capacity, the tenant administrator must enable the setting allowing data sent to Azure OpenAI to be processed outside the capacity's geographic region. Neither GitHub Copilot licenses nor SSMS installations govern Fabric's built-in Copilot, and RLS does not disable Copilot.",
+     "reason": "Learn lists F2/P1 as the requirement with no F64 tier."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Copilot in Fabric requires every developer to hold an individual GitHub Copilot Enterprise license."
+     },
+     {
+      "id": "b",
+      "text": "Fabric SQL databases only support Copilot when row-level security (RLS) is disabled on every table."
+     },
+     {
+      "id": "c",
+      "text": "Developers must install SQL Server Management Studio (SSMS) locally before Fabric web-editor Copilot features activate."
+     },
+     {
+      "id": "d",
+      "text": "The workspace must be assigned to a paid Fabric capacity (F2 or higher) rather than a Trial capacity, and cross-geo Azure OpenAI data processing must be enabled if the capacity region lacks local Azure OpenAI support."
+     }
+    ],
+    "explanation": "Copilot in Microsoft Fabric is not supported on Trial capacities and requires a paid Fabric capacity (F2 or higher, or a Power BI Premium P1 or higher). Additionally, if the Fabric capacity resides in a geographic region without local Azure OpenAI capacity, the tenant administrator must enable the setting allowing data sent to Azure OpenAI to be processed outside the capacity's geographic region. Neither GitHub Copilot licenses nor SSMS installations govern Fabric's built-in Copilot, and RLS does not disable Copilot."
+   },
+   "optionNotes": {
+    "a": "Copilot in Microsoft Fabric is billed against Fabric capacity rather than requiring individual GitHub Copilot Enterprise seats.",
+    "b": "Row-level security policies in Fabric SQL databases do not disable the availability of Copilot in the query editor.",
+    "c": "Copilot in Fabric operates inside the browser-based Fabric portal and has no dependency on local SSMS installations."
+   },
+   "references": [
+    {
+     "title": "Enable Copilot in Microsoft Fabric",
+     "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/copilot-enable-fabric"
+    },
+    {
+     "title": "Privacy, security, and responsible use of Copilot in Fabric",
+     "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/copilot-privacy-security"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/copilot-privacy-security",
+     "quote": "Only paid SKUs (F2 or higher, or P1 or higher) are supported."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/copilot-fabric-overview",
+     "quote": "Copilot is disabled by default unless your Fabric admin enables the"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q044",
+   "status": "verified",
+   "note": "The SSMS page names exactly this setting under Tools, Options, GitHub, Copilot, Copilot Chat.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o4",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "T-SQL IntelliSense settings control local syntax completion popups and do not govern GitHub Copilot instruction files.",
+    "c": "Query Store is a database engine telemetry feature and does not affect how SSMS loads repository Copilot files.",
+    "d": "Switching to SQL Server Authentication does not influence whether SSMS reads `.github/copilot-instructions.md`."
+   },
+   "references": [
+    {
+     "title": "Custom instructions for GitHub Copilot in SSMS",
+     "url": "https://learn.microsoft.com/en-us/ssms/github-copilot/custom-instructions"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/ssms/github-copilot/custom-instructions",
+     "quote": "Enable custom instructions to be loaded from .github/copilot-instructions.md files and added to requests"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q045",
+   "status": "verified",
+   "note": "Scoped .instructions.md files under .github/instructions use applyTo globs relative to the workspace root, alongside the repository-wide file.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "GitHub Copilot looks for repository-wide instructions in `.github/copilot-instructions.md`, not arbitrary subfolders.",
+    "b": "User-level `%USERPROFILE%/copilot-instructions.md` applies globally across every project for one user rather than scoping to `db/migrations/`.",
+    "d": "The `.vscode/mcp.json` file configures MCP server processes and endpoints, not Copilot markdown instructions."
+   },
+   "references": [
+    {
+     "title": "Use custom instructions in VS Code (source)",
+     "url": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agent-customization/custom-instructions.md"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agent-customization/custom-instructions.md",
+     "quote": "Use `applyTo` to specify which files the instructions apply to:"
+    },
+    {
+     "url": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agent-customization/custom-instructions.md",
+     "quote": "It is relative to the workspace or project root, not the"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q046",
+   "status": "corrected",
+   "note": "Model picker, tool selection and approval prompts are confirmed, but current VS Code documentation keeps the Configure Tools button only for the deprecated Local harness. The option and explanation no longer name that menu or rely on Ask mode behavior.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o4",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "a: Select a higher-reasoning chat model from the model picker and use the **Configure Tools** menu to uncheck destructive MCP tools and keep confirmation enabled for tool calls.",
+     "to": "a: Select a higher-reasoning chat model from the model picker and use tool selection to turn off destructive MCP tools and keep confirmation enabled for tool calls.",
+     "reason": "The menu name depends on the agent harness."
+    },
+    {
+     "field": "explanation",
+     "from": "In VS Code GitHub Copilot Chat, the model picker lets you choose a model suited for complex reasoning in the current session, and the **Configure Tools** button in Agent mode lets you selectively enable or disable individual MCP tools and require explicit user approval before execution. Copilot instruction markdown files do not control model selection or tool auto-approval via YAML keys, Ask mode does not invoke Agent mode MCP tools, and deleting dab-config.json breaks the SQL MCP server.",
+     "to": "In VS Code, the model picker lets you choose a model suited to complex reasoning, tool selection controls which MCP tools the agent can use, and approval prompts let you review a call before it runs. Copilot instruction Markdown files do not select the model or auto-approve tools through YAML keys, switching to a question-answering mode is not a way to run write tools silently, and deleting dab-config.json breaks the SQL MCP server instead of limiting its tools.",
+     "reason": "Removed version-specific menu and Ask mode claims that current documentation does not support."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Select a higher-reasoning chat model from the model picker and use tool selection to turn off destructive MCP tools and keep confirmation enabled for tool calls."
+     },
+     {
+      "id": "b",
+      "text": "Edit .github/copilot-instructions.md to set model: \"gpt-mini\" and autoApproveAllTools: true."
+     },
+     {
+      "id": "c",
+      "text": "Switch Copilot Chat to **Ask** mode so it can run MCP write tools silently in the background."
+     },
+     {
+      "id": "d",
+      "text": "Delete dab-config.json from the workspace after starting VS Code so Copilot cannot inspect database schemas."
+     }
+    ],
+    "explanation": "In VS Code, the model picker lets you choose a model suited to complex reasoning, tool selection controls which MCP tools the agent can use, and approval prompts let you review a call before it runs. Copilot instruction Markdown files do not select the model or auto-approve tools through YAML keys, switching to a question-answering mode is not a way to run write tools silently, and deleting dab-config.json breaks the SQL MCP server instead of limiting its tools."
+   },
+   "optionNotes": {
+    "b": "Markdown instruction files cannot override the active chat model or enable tool auto-approval with YAML flags.",
+    "c": "Running write tools without review is the opposite of the requirement, and a question-answering mode is not a safeguard for tool use.",
+    "d": "Deleting `dab-config.json` disables the Data API builder SQL MCP server entirely instead of configuring tool permissions."
+   },
+   "references": [
+    {
+     "title": "Use tools with agents in VS Code (source)",
+     "url": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/run/tools.md"
+    },
+    {
+     "title": "Language models in VS Code (source)",
+     "url": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agent-customization/language-models.md"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agent-customization/language-models.md",
+     "quote": "Use the language model picker in the chat input field to change the model for chat conversations"
+    },
+    {
+     "url": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/run/tools.md",
+     "quote": "session and turn optional tools on or off."
+    },
+    {
+     "url": "https://raw.githubusercontent.com/microsoft/vscode-docs/main/docs/agents/run/tools.md",
+     "quote": "If an approval prompt appears, review the tool's inputs and the command, file, or destination it will act on."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q047",
+   "status": "verified",
+   "note": "The quickstart shows this stdio mcp.json entry and states that stdio needs MCP enabled in dab-config.json; DAB only exposes what the role is permitted to access.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Granting `db_owner` violates least privilege, and Data API builder requires explicit entity entries and permissions in `dab-config.json`.",
+    "d": "Copilot instruction files provide prompt guidance only and cannot launch or register an MCP server with VS Code."
+   },
+   "references": [
+    {
+     "title": "SQL MCP Server quickstart for Visual Studio Code",
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/quickstart-visual-studio-code"
+    },
+    {
+     "title": "SQL MCP Server overview",
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/quickstart-visual-studio-code",
+     "quote": "The stdio transport requires \"mcp\": { \"enabled\": true }"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/overview",
+     "quote": "only exposes the entities and operations the current role is permitted to access."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q048",
+   "status": "corrected",
+   "note": "The local Fabric MCP Server has OneLake tools for files and tables. No Learn or repository page confirmed a hosted OneLake MCP server or an endpoint discovery API, and a local server does not serve Microsoft Foundry agents, so those claims were removed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o4",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Your data engineering team wants an AI agent in Visual Studio Code and Microsoft Foundry to discover Microsoft Fabric workspaces, browse OneLake files, and inspect Delta table schemas in a Fabric Lakehouse using natural language without writing custom REST wrappers. How should you connect the AI client to the Fabric Lakehouse?",
+     "to": "Your data engineering team wants an AI agent in Visual Studio Code to discover Microsoft Fabric workspaces, browse OneLake files, and inspect Delta table schemas in a Fabric Lakehouse using natural language without writing custom REST wrappers. How should you connect the AI client to the Fabric Lakehouse?",
+     "reason": "The documented OneLake tools come from a server that runs locally."
+    },
+    {
+     "field": "options",
+     "from": "d: Connect the AI client to the Fabric OneLake MCP server (discovered via the OneLake endpoint discovery API or local/hosted OneLake MCP configuration) using Microsoft Entra ID authentication.",
+     "to": "d: Add the local Fabric MCP Server to the AI client and authenticate with Microsoft Entra ID.",
+     "reason": "The hosted server and endpoint discovery API could not be confirmed."
+    },
+    {
+     "field": "explanation",
+     "from": "Microsoft Fabric provides local and hosted OneLake MCP servers (alongside the OneLake endpoint discovery API) that authenticate with Microsoft Entra ID and expose standardized MCP tools for listing workspaces, browsing OneLake items and files, and inspecting Fabric Lakehouse table schemas. Exporting CSVs breaks live schema access, LINKED SERVER is not an MCP endpoint for AI agents, and Fabric workspaces cannot bypass Microsoft Entra ID authentication for anonymous access.",
+     "to": "The open-source Fabric MCP Server (local) provides OneLake tools that list workspaces and items, browse files and retrieve table definitions, running with the Microsoft Entra identity you configure, such as an Azure CLI sign-in or a service principal. Exporting CSV files loses live schema access, a linked server is not an MCP endpoint for AI agents, and Fabric does not allow anonymous access to the workspace data.",
+     "reason": "Replaced unconfirmed claims about hosted OneLake MCP servers and a discovery API."
+    }
+   ],
+   "patch": {
+    "stem": "Your data engineering team wants an AI agent in Visual Studio Code to discover Microsoft Fabric workspaces, browse OneLake files, and inspect Delta table schemas in a Fabric Lakehouse using natural language without writing custom REST wrappers. How should you connect the AI client to the Fabric Lakehouse?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Export all Lakehouse Delta tables to local CSV files and point Copilot Chat to the local folder."
+     },
+     {
+      "id": "b",
+      "text": "Create a SQL Server LINKED SERVER from an on-premises SQL Server instance to the OneLake ABFSS path and query it via OPENQUERY."
+     },
+     {
+      "id": "c",
+      "text": "Disable Microsoft Entra ID authentication on the Fabric workspace so the agent can read OneLake over anonymous HTTP."
+     },
+     {
+      "id": "d",
+      "text": "Add the local Fabric MCP Server to the AI client and authenticate with Microsoft Entra ID."
+     }
+    ],
+    "explanation": "The open-source Fabric MCP Server (local) provides OneLake tools that list workspaces and items, browse files and retrieve table definitions, running with the Microsoft Entra identity you configure, such as an Azure CLI sign-in or a service principal. Exporting CSV files loses live schema access, a linked server is not an MCP endpoint for AI agents, and Fabric does not allow anonymous access to the workspace data."
+   },
+   "optionNotes": {
+    "a": "Exporting static CSV snapshots decouples the agent from live Lakehouse metadata and defeats MCP integration.",
+    "b": "An on-premises SQL Server linked server does not expose MCP tools or work natively with OneLake ABFSS paths for AI agents.",
+    "c": "Microsoft Fabric requires Microsoft Entra ID authentication and does not support anonymous unauthenticated OneLake access."
+   },
+   "references": [
+    {
+     "title": "Fabric MCP Server (local) overview",
+     "url": "https://learn.microsoft.com/en-us/rest/api/fabric/articles/mcp-servers/pro-dev-local/overview-local-mcp-server"
+    },
+    {
+     "title": "Fabric MCP Server README",
+     "url": "https://raw.githubusercontent.com/microsoft/mcp/main/servers/Fabric.Mcp.Server/README.md"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/rest/api/fabric/articles/mcp-servers/pro-dev-local/overview-local-mcp-server",
+     "quote": "Read and write OneLake files and directories, or inspect OneLake tables."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/rest/api/fabric/articles/mcp-servers/pro-dev-local/overview-local-mcp-server",
+     "quote": "such as your Azure CLI sign-in or a service principal"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q049",
+   "status": "verified",
+   "note": "Microsoft guidance for indirect prompt injection relies on least privilege and human approval of risky actions rather than prompt wording alone, matching option b.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o4",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Natural-language instructions cannot prevent a tricked model from invoking destructive tools if the underlying connection holds `db_owner` rights.",
+    "c": "Auto-approving all MCP tools removes the human confirmation safeguard and increases the impact of prompt injection.",
+    "d": "Making `CommentText` unreadable prevents the team and agent from performing their intended complaint investigation."
+   },
+   "references": [
+    {
+     "title": "Defend against indirect prompt injection attacks",
+     "url": "https://learn.microsoft.com/en-us/security/zero-trust/sfi/defend-indirect-prompt-injection"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/security/zero-trust/sfi/defend-indirect-prompt-injection",
+     "quote": "Give agents only the minimal number of short-lived privileges needed to complete their tasks"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/security/zero-trust/sfi/defend-indirect-prompt-injection",
+     "quote": "The last line of defense against an attack is to verify risky actions with the user"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q050",
+   "status": "corrected",
+   "note": "Copilot generates, explains and fixes T-SQL from schema metadata. The documentation lists table, view and column names plus primary and foreign keys, not data types, so that item was removed from the explanation.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o4",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Copilot in the Microsoft Fabric Data Warehouse and SQL database editor leverages database schema metadata—such as table names, columns, data types, and relationships—to generate T-SQL from natural language, explain queries, and suggest fixes for syntax errors before the user chooses to run them. It does not auto-execute destructive statements silently, does not require .bak uploads, and natively generates T-SQL for Data Warehouse and SQL database items.",
+     "to": "Copilot in the Microsoft Fabric Data Warehouse and SQL database editor leverages database schema metadata—such as table and view names, column names, primary keys and foreign keys—to generate T-SQL from natural language, explain queries, and suggest fixes for syntax errors before the user chooses to run them. It does not auto-execute destructive statements silently, does not require .bak uploads, and natively generates T-SQL for Data Warehouse and SQL database items.",
+     "reason": "Data types are not among the documented metadata."
+    }
+   ],
+   "patch": {
+    "explanation": "Copilot in the Microsoft Fabric Data Warehouse and SQL database editor leverages database schema metadata—such as table and view names, column names, primary keys and foreign keys—to generate T-SQL from natural language, explain queries, and suggest fixes for syntax errors before the user chooses to run them. It does not auto-execute destructive statements silently, does not require .bak uploads, and natively generates T-SQL for Data Warehouse and SQL database items."
+   },
+   "optionNotes": {
+    "b": "Copilot presents suggested T-SQL in the chat or editor for review and does not silently commit destructive changes.",
+    "c": "Copilot reads workspace item schema metadata automatically and does not accept or require `.bak` backup uploads.",
+    "d": "Copilot for Fabric Data Warehouse and SQL database specifically generates and explains T-SQL queries."
+   },
+   "references": [
+    {
+     "title": "Copilot for Fabric Data Warehouse",
+     "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/copilot"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/copilot",
+     "quote": "uses table and view names, column names, primary key, and foreign key metadata to generate T-SQL code."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q051",
+   "status": "corrected",
+   "note": "Learn says DAB fails to start in stdio mode when the mcp block is missing or disabled, and @env() reads the environment, so the key stands. The stem had a typo in the connection-string property name.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o4",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "You configured .vscode/mcp.json to launch Data API builder (dab start --mcp-stdio role:readonly --config ${workspaceFolder}/dab-config.json), and dab-config.json uses \":connection-string\": \"@env('MSSQL_CONNECTION_STRING')\". When Copilot Chat tries to start the SQL MCP Server, it immediately fails to connect or exposes zero MCP tools. What most commonly causes this failure?",
+     "to": "You configured .vscode/mcp.json to launch Data API builder (dab start --mcp-stdio role:readonly --config ${workspaceFolder}/dab-config.json), and dab-config.json uses \"connection-string\": \"@env('MSSQL_CONNECTION_STRING')\". When Copilot Chat tries to start the SQL MCP Server, it immediately fails to connect or exposes zero MCP tools. What most commonly causes this failure?",
+     "reason": "The property is connection-string, without a leading colon."
+    }
+   ],
+   "patch": {
+    "stem": "You configured .vscode/mcp.json to launch Data API builder (dab start --mcp-stdio role:readonly --config ${workspaceFolder}/dab-config.json), and dab-config.json uses \"connection-string\": \"@env('MSSQL_CONNECTION_STRING')\". When Copilot Chat tries to start the SQL MCP Server, it immediately fails to connect or exposes zero MCP tools. What most commonly causes this failure?"
+   },
+   "optionNotes": {
+    "a": "Instruction markdown files guide Copilot formatting and do not control MCP server connectivity or tool registration.",
+    "b": "SQL MCP Server operates over standard T-SQL entities regardless of whether tables use rowstore or columnstore indexes.",
+    "c": "The `--mcp-stdio` flag communicates over standard input/output and requires `\"type\": \"stdio\"` in `.vscode/mcp.json`."
+   },
+   "references": [
+    {
+     "title": "stdio transport for SQL MCP Server",
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/stdio-transport"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/stdio-transport",
+     "quote": "or the mcp block is missing, DAB fails to start in stdio mode."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q052",
+   "status": "corrected",
+   "note": "Overlapping paths in FOR are rejected, so the key is right. The sample query searched an array with $.tags, but JSON_CONTAINS needs an array wildcard, so the stem now uses $.tags[*].",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "In SQL Server 2025, you create a table dbo.CatalogDocs (DocId int IDENTITY PRIMARY KEY, Payload json NOT NULL) and frequently run queries with JSON_CONTAINS(Payload, @Tag, '$.tags') = 1. When you try to run CREATE JSON INDEX IX_Catalog_Tags ON dbo.CatalogDocs (Payload) FOR ('$.tags', '$.tags[0]') WITH (OPTIMIZE_FOR_ARRAY_SEARCH = ON);, the statement fails. Why does the index creation fail and how should you fix it?",
+     "to": "In SQL Server 2025, you create a table dbo.CatalogDocs (DocId int IDENTITY PRIMARY KEY, Payload json NOT NULL) and frequently run queries with JSON_CONTAINS(Payload, @Tag, '$.tags[*]') = 1. When you try to run CREATE JSON INDEX IX_Catalog_Tags ON dbo.CatalogDocs (Payload) FOR ('$.tags', '$.tags[0]') WITH (OPTIMIZE_FOR_ARRAY_SEARCH = ON);, the statement fails. Why does the index creation fail and how should you fix it?",
+     "reason": "JSON_CONTAINS requires a wildcard when the path resolves to an array."
+    }
+   ],
+   "patch": {
+    "stem": "In SQL Server 2025, you create a table dbo.CatalogDocs (DocId int IDENTITY PRIMARY KEY, Payload json NOT NULL) and frequently run queries with JSON_CONTAINS(Payload, @Tag, '$.tags[*]') = 1. When you try to run CREATE JSON INDEX IX_Catalog_Tags ON dbo.CatalogDocs (Payload) FOR ('$.tags', '$.tags[0]') WITH (OPTIMIZE_FOR_ARRAY_SEARCH = ON);, the statement fails. Why does the index creation fail and how should you fix it?"
+   },
+   "optionNotes": {
+    "a": "`CREATE JSON INDEX` requires the native `json` data type and cannot be built directly on `nvarchar(max)`.",
+    "b": "Tables with a `CREATE JSON INDEX` require a clustered primary key, not a nonclustered primary key.",
+    "d": "`CREATE JSON INDEX` only supports `ONLINE = OFF` and does not require or permit `ONLINE = ON`."
+   },
+   "references": [
+    {
+     "title": "CREATE JSON INDEX (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-json-index-transact-sql"
+    },
+    {
+     "title": "JSON_CONTAINS (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/json-contains-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-json-index-transact-sql",
+     "quote": "For example, $.a and $.a.b raise an error, since the path"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/json-contains-transact-sql",
+     "quote": "path points to an array then wildcard is required in the SQL/JSON path expression."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q053",
+   "status": "verified",
+   "note": "Learn requires an existing empty target in the same filegroup with corresponding indexes there too, matching option b.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The target table of a `SWITCH PARTITION` out operation must be completely empty and on the exact same filegroup as the source partition.",
+    "c": "Partitioned tables retain their clustered and partition-aligned nonclustered indexes during `SWITCH PARTITION` as long as the target table defines matching indexes.",
+    "d": "Temporal system versioning is not required for partitioning and imposes restrictions rather than enabling `SWITCH PARTITION`."
+   },
+   "references": [
+    {
+     "title": "ALTER TABLE (Transact-SQL), SWITCH",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-table-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-table-transact-sql",
+     "quote": "the target table must already exist and it must be empty. Both the source table or partition, and the target table or partition, must be located in the same filegroup."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q054",
+   "status": "corrected",
+   "note": "Indexed view requirements and the inline TVF rewrite are confirmed. The explanation implied the 100-row guess always applies, although interleaved execution (compatibility level 140 and higher) can replace it, so that was qualified.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Creating an indexed view in T-SQL requires WITH SCHEMABINDING, two-part object names, deterministic expressions, and COUNT_BIG(*) whenever GROUP BY is used. Meanwhile, multi-statement TVFs use table variables whose fixed cardinality guess (typically 100 rows in modern compatibility levels) often causes poor join plans and tempdb spills; converting the logic to an inline TVF allows the query optimizer to expand the query tree and derive accurate cardinality estimates from base table statistics.",
+     "to": "Creating an indexed view in T-SQL requires WITH SCHEMABINDING, two-part object names, deterministic expressions, and COUNT_BIG(*) whenever GROUP BY is used. Meanwhile, multi-statement TVFs use table variables whose fixed cardinality guess of 100 rows (where interleaved execution does not apply) often causes poor join plans and tempdb spills; converting the logic to an inline TVF allows the query optimizer to expand the query tree and derive accurate cardinality estimates from base table statistics.",
+     "reason": "Interleaved execution uses actual row counts for eligible multi-statement TVFs."
+    }
+   ],
+   "patch": {
+    "explanation": "Creating an indexed view in T-SQL requires WITH SCHEMABINDING, two-part object names, deterministic expressions, and COUNT_BIG(*) whenever GROUP BY is used. Meanwhile, multi-statement TVFs use table variables whose fixed cardinality guess of 100 rows (where interleaved execution does not apply) often causes poor join plans and tempdb spills; converting the logic to an inline TVF allows the query optimizer to expand the query tree and derive accurate cardinality estimates from base table statistics."
+   },
+   "optionNotes": {
+    "a": "Removing `WITH SCHEMABINDING` prevents creating any clustered index on a view because schema binding is mandatory.",
+    "c": "`MAXRECURSION` only controls recursive CTE depth and cannot be used to fix MSTVF cardinality estimation."
+   },
+   "references": [
+    {
+     "title": "Create indexed views",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/views/create-indexed-views"
+    },
+    {
+     "title": "Intelligent query processing: interleaved execution",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/intelligent-query-processing-details"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/views/create-indexed-views",
+     "quote": "The view must be created by using the WITH SCHEMABINDING option."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/intelligent-query-processing-details",
+     "quote": "MSTVFs have a fixed cardinality guess of 100 starting with SQL Server 2014"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/intelligent-query-processing-details",
+     "quote": "With interleaved execution, the actual row counts from the function are used"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q055",
+   "status": "verified",
+   "note": "Triggers fire once for multi-row statements, so set-based INSERT ... SELECT is needed, and SET NOCOUNT ON stops the extra row-count messages.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d1",
+   "objectiveId": "dp-800-d1-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`INSTEAD OF` triggers still execute once per statement rather than per row and suppress the base DML action unless re-issued.",
+    "b": "`RECURSIVE_TRIGGERS` controls whether a trigger can re-fire itself on updates to its own table, not multi-row `INSERTED` processing.",
+    "d": "`WHILE @@ROWCOUNT > 0` does not iterate through rows in `INSERTED` and would create an infinite loop if `@@ROWCOUNT` stayed positive."
+   },
+   "references": [
+    {
+     "title": "Create DML triggers to handle multiple rows of data",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/triggers/create-dml-triggers-to-handle-multiple-rows-of-data"
+    },
+    {
+     "title": "SET NOCOUNT (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/set-nocount-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/triggers/create-dml-triggers-to-handle-multiple-rows-of-data",
+     "quote": "consider that the statement that causes the trigger to fire can be a single statement that affects multiple rows of data"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/set-nocount-transact-sql",
+     "quote": "messages to the client for each statement in a stored procedure."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q056",
+   "status": "verified",
+   "note": "Without enclaves only deterministic encryption supports equality lookups and joins; TDE and masking do not hide plaintext from administrators.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`RANDOMIZED` encryption produces different ciphertext each time and cannot be used for standard equality lookups or joins.",
+    "c": "Transparent Data Encryption (TDE) only encrypts data at rest on disk and allows DBAs to view plaintext when querying tables.",
+    "d": "Dynamic Data Masking only obscures output for non-privileged users; DBAs and object owners still see unmasked plaintext values."
+   },
+   "references": [
+    {
+     "title": "Always Encrypted",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-database-engine"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-database-engine",
+     "quote": "you can perform point lookups, equality joins, grouping, and indexing on encrypted columns."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q057",
+   "status": "corrected",
+   "note": "VBS enclaves with randomized encryption support LIKE and range comparisons and protect against DBAs, but Learn says they give no protection from privileged accounts on the host. The stem no longer requires protection from Azure operators. The explanation now also states the BIN2 or UTF-8 collation requirement.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "An AI-powered CRM application stores sensitive FullName and CreditScore columns in Azure SQL Database using Always Encrypted. A new feature requires running LIKE '%Smith%' pattern searches and CreditScore > 750 range filters directly in T-SQL without downloading entire tables to the client. How can you support these operations while keeping plaintext inaccessible to DBAs and Azure operators?",
+     "to": "An AI-powered CRM application stores sensitive FullName and CreditScore columns in Azure SQL Database using Always Encrypted. A new feature requires running LIKE '%Smith%' pattern searches and CreditScore > 750 range filters directly in T-SQL without downloading entire tables to the client. How can you support these operations while keeping plaintext inaccessible to database administrators?",
+     "reason": "VBS enclaves do not protect against privileged host accounts, so the operator requirement was not met by the keyed option."
+    },
+    {
+     "field": "explanation",
+     "from": "Always Encrypted with secure enclaves delegates cryptographic operations on randomized encrypted columns to a trusted Virtualization-based Security (VBS) enclave inside Azure SQL Database memory, supporting rich computations such as LIKE pattern matching and range comparisons (>) without exposing plaintext to DBAs. Deterministic encryption only supports equality comparisons, TDE only protects storage at rest, and server-side ENCRYPTBYPASSPHRASE exposes keys and plaintext inside SQL memory.",
+     "to": "Always Encrypted with secure enclaves delegates cryptographic operations on randomized encrypted columns to a trusted Virtualization-based Security (VBS) enclave inside Azure SQL Database memory, supporting rich computations such as LIKE pattern matching and range comparisons (>) without exposing plaintext to DBAs. A character column such as FullName also needs a BIN2 or UTF-8 collation for these enclave queries. Deterministic encryption only supports equality comparisons, TDE only protects storage at rest, and server-side ENCRYPTBYPASSPHRASE exposes keys and plaintext inside SQL memory.",
+     "reason": "It now states the collation requirement for enclave queries on character columns, as dp-800-q107 does."
+    }
+   ],
+   "patch": {
+    "stem": "An AI-powered CRM application stores sensitive FullName and CreditScore columns in Azure SQL Database using Always Encrypted. A new feature requires running LIKE '%Smith%' pattern searches and CreditScore > 750 range filters directly in T-SQL without downloading entire tables to the client. How can you support these operations while keeping plaintext inaccessible to database administrators?",
+    "explanation": "Always Encrypted with secure enclaves delegates cryptographic operations on randomized encrypted columns to a trusted Virtualization-based Security (VBS) enclave inside Azure SQL Database memory, supporting rich computations such as LIKE pattern matching and range comparisons (>) without exposing plaintext to DBAs. A character column such as FullName also needs a BIN2 or UTF-8 collation for these enclave queries. Deterministic encryption only supports equality comparisons, TDE only protects storage at rest, and server-side ENCRYPTBYPASSPHRASE exposes keys and plaintext inside SQL memory."
+   },
+   "optionNotes": {
+    "a": "`DETERMINISTIC` Always Encrypted without secure enclaves supports only equality comparisons and cannot evaluate `LIKE` or range operators.",
+    "b": "Server-side `ENCRYPTBYPASSPHRASE` and `DECRYPTBYPASSPHRASE` expose keys and plaintext in SQL Server memory to privileged DBAs.",
+    "c": "Customer-managed TDE encrypts physical database pages on storage and does not prevent DBAs from viewing plaintext in memory or query output."
+   },
+   "references": [
+    {
+     "title": "Plan for Always Encrypted with secure enclaves in Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/always-encrypted-enclaves-plan"
+    },
+    {
+     "title": "Always Encrypted with secure enclaves",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-enclaves"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/always-encrypted-enclaves-plan",
+     "quote": "protection for data in use from high-privileged users in the customer"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-enclaves",
+     "quote": "in-place encryption and richer confidential queries"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-enclaves",
+     "quote": "require the column uses a binary-code point (_BIN2) collation or a UTF-8 collation"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q058",
+   "status": "verified",
+   "note": "Separate certificates and symmetric keys with ENCRYPTBYKEY give per-unit key isolation inside one table; TDE has one database encryption key and masking does not encrypt.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Transparent Data Encryption uses a single database encryption key for the entire database and cannot isolate decryption between business units.",
+    "c": "Dynamic Data Masking only formats output at query time and does not provide cryptographic key isolation per business unit.",
+    "d": "Using a single shared Column Encryption Key allows any client authorized for that key to decrypt rows belonging to both business units."
+   },
+   "references": [
+    {
+     "title": "Encrypt a column of data",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/encrypt-a-column-of-data"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/encrypt-a-column-of-data",
+     "quote": "CREATE SYMMETRIC KEY CreditCards_Key11"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/encrypt-a-column-of-data",
+     "quote": "DECRYPTION BY CERTIFICATE Sales09;"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q059",
+   "status": "verified",
+   "note": "email() produces aXXX@XXXX.com and UNMASK can be granted at table level to a database role.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The `default()` masking function replaces string values with `xxxx` instead of `aXXX@XXXX.com`, and `CONTROL` grants excessive administrative rights.",
+    "b": "Transparent Data Encryption protects data at rest and does not obfuscate query output, nor does `VIEW DEFINITION` bypass masks.",
+    "d": "Always Encrypted requires client-side decryption keys and does not respond to the `UNMASK` permission or Dynamic Data Masking rules."
+   },
+   "references": [
+    {
+     "title": "Dynamic data masking",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/dynamic-data-masking"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/dynamic-data-masking",
+     "quote": "exposes the first letter of an email address and the constant suffix"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/dynamic-data-masking",
+     "quote": "permission at the database-level, schema-level, table-level or at the column-level"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q060",
+   "status": "corrected",
+   "note": "Learn confirms masking does not stop inference through predicates. Row-level security filters rows rather than hiding a column value from someone who can see the row, so it was removed as a fix in the option and explanation.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "b: Dynamic Data Masking only obfuscates returned output and does not block WHERE predicate inference; protect the column with Always Encrypted, Row-Level Security, or column-level DENY SELECT.",
+     "to": "b: Dynamic Data Masking only obfuscates returned output and does not block WHERE predicate inference; protect the column with Always Encrypted or column-level DENY SELECT.",
+     "reason": "Row-Level Security does not protect a column value in rows the user can read."
+    },
+    {
+     "field": "explanation",
+     "from": "Dynamic Data Masking (DDM) only masks values returned in result sets; SQL Server still evaluates WHERE predicates (LIKE, =, BETWEEN, CAST) against the underlying unmasked values, enabling inference attacks by users who can run ad-hoc queries. Protecting against inference requires enforcing Row-Level Security, Always Encrypted, or denying SELECT access on sensitive columns.",
+     "to": "Dynamic Data Masking (DDM) only masks values returned in result sets; SQL Server still evaluates WHERE predicates (LIKE, =, BETWEEN, CAST) against the underlying unmasked values, enabling inference attacks by users who can run ad-hoc queries. Protecting against inference requires Always Encrypted or denying SELECT access on the sensitive columns.",
+     "reason": "Row-Level Security filters rows, not column values."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "The partial() mask evaluates before WHERE filters only when COMPATIBILITY_LEVEL is below 150; raise compatibility level to 160."
+     },
+     {
+      "id": "b",
+      "text": "Dynamic Data Masking only obfuscates returned output and does not block WHERE predicate inference; protect the column with Always Encrypted or column-level DENY SELECT."
+     },
+     {
+      "id": "c",
+      "text": "The reporting user must have inherited UNMASK through the public database role; execute REVOKE UNMASK FROM public."
+     },
+     {
+      "id": "d",
+      "text": "LIKE predicates bypass Dynamic Data Masking only on nvarchar columns; change the column type to varchar(11)."
+     }
+    ],
+    "explanation": "Dynamic Data Masking (DDM) only masks values returned in result sets; SQL Server still evaluates WHERE predicates (LIKE, =, BETWEEN, CAST) against the underlying unmasked values, enabling inference attacks by users who can run ad-hoc queries. Protecting against inference requires Always Encrypted or denying SELECT access on the sensitive columns."
+   },
+   "optionNotes": {
+    "a": "DDM predicate evaluation occurs against underlying data regardless of `COMPATIBILITY_LEVEL`; compatibility level `150` does not block `WHERE` inference.",
+    "c": "The `public` role does not hold `UNMASK` by default, and having `UNMASK` would display plaintext directly rather than masked output.",
+    "d": "Inference through `WHERE` predicates affects masked columns of any data type, not only `nvarchar` columns."
+   },
+   "references": [
+    {
+     "title": "Dynamic data masking",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/dynamic-data-masking"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/dynamic-data-masking",
+     "quote": "This demonstrates that dynamic data masking shouldn't be used alone to fully secure sensitive data from users running ad hoc queries"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/dynamic-data-masking",
+     "quote": "but doesn't protect against malicious intent to infer the underlying data."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q061",
+   "status": "verified",
+   "note": "A security policy with filter and block predicates reading SESSION_CONTEXT covers reads and writes for a shared service principal; the other options leave writes or reads open.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`SUSER_SNAME()` returns the shared service principal name for all tenants, and a `FILTER PREDICATE` alone does not prevent inserting rows for another tenant.",
+    "b": "A view without `WITH CHECK OPTION` does not block cross-tenant writes or prevent direct queries against the base table.",
+    "c": "`BEFORE DELETE` and `AFTER DELETE` block predicates only govern deletions and do not restrict `SELECT`, `INSERT`, or `UPDATE` statements."
+   },
+   "references": [
+    {
+     "title": "Row-level security",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/row-level-security"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/row-level-security",
+     "quote": "Filter predicates silently filter the rows available to read operations"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/row-level-security",
+     "quote": "Block predicates explicitly block write operations"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q062",
+   "status": "verified",
+   "note": "With the same owner for both schemas, ownership chaining lets the procedures read sales tables while the user has only EXECUTE on the ai schema.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Granting `SELECT` on `SCHEMA::sales` lets `svc_ai_app` query underlying sales tables directly outside the approved stored procedures.",
+    "c": "`db_datareader` grants `SELECT` permission across every table and view in the entire database, violating the requirement.",
+    "d": "`CONTROL` and `ALTER` are high-privilege administrative permissions that allow modifying or dropping objects across both schemas."
+   },
+   "references": [
+    {
+     "title": "EXECUTE AS clause (ownership chaining rules)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/execute-as-clause-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/execute-as-clause-transact-sql",
+     "quote": "This means if the owners of the calling and called objects are the same, no permissions are checked on the underlying objects."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q063",
+   "status": "verified",
+   "note": "Entra-only authentication disables SQL authentication, and the managed identity needs a database user from the external provider with reader and writer roles.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Using a SQL login with a rotated secret still relies on SQL authentication rather than passwordless Microsoft Entra authentication.",
+    "b": "Creating the user in `master` with `db_owner` does not grant data-plane access inside the target user database and violates least privilege.",
+    "d": "Azure RBAC control-plane roles such as `SQL DB Contributor` manage Azure resources and do not authorize T-SQL `SELECT` or `INSERT` operations inside the database."
+   },
+   "references": [
+    {
+     "title": "Microsoft Entra-only authentication",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication"
+    },
+    {
+     "title": "Configure Microsoft Entra authentication",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-aad-configure"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication",
+     "quote": "When you enable Microsoft Entra-only authentication, you disable SQL authentication in the Azure SQL environment"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-aad-configure",
+     "quote": "CREATE USER [<Microsoft_Entra_principal_name>] FROM EXTERNAL PROVIDER;"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q064",
+   "status": "verified",
+   "note": "ActiveDirectoryDefault uses DefaultAzureCredential, which includes workload identity for Kubernetes and developer sign-ins, and each principal still needs a database user.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`Integrated Security=SSPI` relies on Windows Kerberos or NTLM authentication and does not authenticate Linux AKS pods or Microsoft Entra-only Azure SQL databases.",
+    "d": "`sp_configure` is not available in Azure SQL Database, and Microsoft Entra users do not need the `contained database authentication` option."
+   },
+   "references": [
+    {
+     "title": "Microsoft Entra authentication with mssql-python",
+     "url": "https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/entra-authentication"
+    },
+    {
+     "title": "Configure Microsoft Entra authentication",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-aad-configure"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/entra-authentication",
+     "quote": "mode uses DefaultAzureCredential from the Azure Identity SDK"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/entra-authentication",
+     "quote": "Workload identity for Kubernetes."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q065",
+   "status": "corrected",
+   "note": "Auditing can write to Log Analytics without storage keys. Learn describes immutability only for storage with an immutability policy, and managed identity is a storage authentication type, so those claims were removed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "A regulated fintech database on Azure SQL Database requires immutable audit logs covering all data reads, writes, and schema changes retained for 365 days, with KQL alerting on anomalous activity. You must configure the audit pipeline without storing storage account access keys. Which configuration meets these requirements?",
+     "to": "A regulated fintech database on Azure SQL Database requires audit logs covering all data reads, writes, and schema changes retained for 365 days, with KQL alerting on anomalous activity. You must configure the audit pipeline without storing storage account access keys. Which configuration meets these requirements?",
+     "reason": "A Log Analytics workspace is not documented as an immutable store."
+    },
+    {
+     "field": "options",
+     "from": "b: Enable Azure SQL Auditing using Managed Identity authentication, send audit logs to a Log Analytics workspace with 365-day retention, and query AzureDiagnostics (SQLSecurityAuditEvents) with KQL alerts.",
+     "to": "b: Enable Azure SQL Auditing with a Log Analytics workspace as the destination, set 365-day retention, and query the SQLSecurityAuditEvents records with KQL alerts.",
+     "reason": "Managed identity applies to the storage destination, not to Log Analytics."
+    },
+    {
+     "field": "explanation",
+     "from": "Enabling Azure SQL Auditing with Managed Identity authentication removes the need for storage account access keys, and routing SQLSecurityAuditEvents to a Log Analytics workspace configured with 365-day retention provides immutable audit logs and KQL-based alerting via the AzureDiagnostics table. Query Store tracks plan performance rather than security audits, SAS tokens violate key-avoidance goals, and DMVs do not retain historical audit trails.",
+     "to": "Azure SQL Auditing can write directly to a Log Analytics workspace, so no storage account access keys are involved, and with retention set to 365 days the SQLSecurityAuditEvents records can be queried and alerted on with KQL. If the records must also be immutable, add a storage destination that has an immutability policy. Query Store tracks query performance rather than security audits, a SAS token is a shared secret, and DMVs do not keep a historical audit trail.",
+     "reason": "Removed the immutability claim for Log Analytics."
+    }
+   ],
+   "patch": {
+    "stem": "A regulated fintech database on Azure SQL Database requires audit logs covering all data reads, writes, and schema changes retained for 365 days, with KQL alerting on anomalous activity. You must configure the audit pipeline without storing storage account access keys. Which configuration meets these requirements?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Enable Query Store with QUERY_CAPTURE_MODE = ALL and retain plans for 365 days."
+     },
+     {
+      "id": "b",
+      "text": "Enable Azure SQL Auditing with a Log Analytics workspace as the destination, set 365-day retention, and query the SQLSecurityAuditEvents records with KQL alerts."
+     },
+     {
+      "id": "c",
+      "text": "Configure an Extended Events session writing .xel files to Azure Blob Storage authenticated with a SAS token."
+     },
+     {
+      "id": "d",
+      "text": "Enable Dynamic Data Masking on sensitive columns and periodically snapshot sys.dm_exec_query_stats."
+     }
+    ],
+    "explanation": "Azure SQL Auditing can write directly to a Log Analytics workspace, so no storage account access keys are involved, and with retention set to 365 days the SQLSecurityAuditEvents records can be queried and alerted on with KQL. If the records must also be immutable, add a storage destination that has an immutability policy. Query Store tracks query performance rather than security audits, a SAS token is a shared secret, and DMVs do not keep a historical audit trail."
+   },
+   "optionNotes": {
+    "a": "Query Store captures execution plans and runtime metrics, not security audit events, user identities, or schema modifications.",
+    "c": "Writing Extended Events `.xel` files using a SAS token still depends on shared secrets and lacks direct Log Analytics KQL integration.",
+    "d": "Dynamic Data Masking and `sys.dm_exec_query_stats` do not record a 365-day audit trail of data writes or DDL changes."
+   },
+   "references": [
+    {
+     "title": "Auditing for Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/auditing-overview"
+    },
+    {
+     "title": "Manage data retention in a Log Analytics workspace",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-retention-configure"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/auditing-overview",
+     "quote": "writes them to an audit log in your Azure storage account, Log Analytics workspace, or Event Hubs."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/auditing-overview",
+     "quote": "To configure an immutable log store for the server or database-level audit events"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q066",
+   "status": "corrected",
+   "note": "A Managed Identity database scoped credential plus the Cognitive Services OpenAI User role is documented for keyless model calls. The stem used the old name Azure AI Foundry, now Microsoft Foundry.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "An Azure SQL Database uses CREATE EXTERNAL MODEL and AI_GENERATE_EMBEDDINGS to generate vector embeddings from an Azure OpenAI deployment in Azure AI Foundry. Security policy prohibits placing API keys in DATABASE SCOPED CREDENTIAL definitions, and you have enabled a system-assigned Managed Identity on the SQL logical server. Which configuration enables secure passwordless model calls?",
+     "to": "An Azure SQL Database uses CREATE EXTERNAL MODEL and AI_GENERATE_EMBEDDINGS to generate vector embeddings from an Azure OpenAI deployment in Microsoft Foundry. Security policy prohibits placing API keys in DATABASE SCOPED CREDENTIAL definitions, and you have enabled a system-assigned Managed Identity on the SQL logical server. Which configuration enables secure passwordless model calls?",
+     "reason": "Azure AI Foundry has been renamed to Microsoft Foundry."
+    }
+   ],
+   "patch": {
+    "stem": "An Azure SQL Database uses CREATE EXTERNAL MODEL and AI_GENERATE_EMBEDDINGS to generate vector embeddings from an Azure OpenAI deployment in Microsoft Foundry. Security policy prohibits placing API keys in DATABASE SCOPED CREDENTIAL definitions, and you have enabled a system-assigned Managed Identity on the SQL logical server. Which configuration enables secure passwordless model calls?"
+   },
+   "optionNotes": {
+    "a": "Using `SHARED ACCESS SIGNATURE` relies on static secrets instead of Managed Identity, and `SQL Server Contributor` does not grant OpenAI inference permissions.",
+    "b": "The Azure `Reader` role grants read access to control-plane metadata only, not data-plane embedding inference, and `SESSION_CONTEXT` does not authenticate `EXTERNAL MODEL`.",
+    "c": "Transparent Data Encryption protects database storage at rest, and `CREATE EXTERNAL MODEL` authenticates via a `CREDENTIAL` rather than an `Authentication` string flag."
+   },
+   "references": [
+    {
+     "title": "CREATE EXTERNAL MODEL (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-external-model-transact-sql"
+    },
+    {
+     "title": "sp_invoke_external_rest_endpoint",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-invoke-external-rest-endpoint-transact-sql",
+     "quote": "given the Managed Identity the Cognitive Services OpenAI User role in Azure OpenAI service."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-external-model-transact-sql",
+     "quote": "WITH IDENTITY = 'Managed Identity'"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q067",
+   "status": "verified",
+   "note": "A private endpoint with public access disabled and the privatelink.openai.azure.com zone keeps calls on private paths; IP allowlisting still uses the public endpoint.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Adding an outbound IP to the Azure OpenAI firewall still routes inference requests through the resource's public endpoint IP.",
+    "c": "`Allow Azure services and resources to access this server` applies to inbound connections to Azure SQL Database and does not isolate outbound REST calls to Azure OpenAI.",
+    "d": "Dynamic Data Masking obfuscates tabular query output and provides no network transport isolation for REST endpoints."
+   },
+   "references": [
+    {
+     "title": "Azure private endpoint DNS zones",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+    },
+    {
+     "title": "Configure virtual networks for Foundry Tools",
+     "url": "https://learn.microsoft.com/en-us/azure/ai-services/cognitive-services-virtual-networks"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns",
+     "quote": "privatelink.openai.azure.com for openai.azure.com"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/ai-services/cognitive-services-virtual-networks",
+     "quote": "which eliminates exposure from the public internet."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q068",
+   "status": "verified",
+   "note": "EntraID validates tokens and a SalesRep permission with read and create, without anonymous, is the right config; callers select a custom role with the X-MS-API-ROLE header.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Using `\"Unauthenticated\"` leaves the REST and GraphQL endpoints open to unauthorized callers who bypass the client UI.",
+    "b": "Granting `authenticated` with `[\"*\"]` permits every signed-in user to read, create, update, and delete `Order` rows regardless of `SalesRep` membership.",
+    "d": "The `execute` action is for stored procedures rather than table `GET`/`POST` operations, and CORS headers do not enforce authentication."
+   },
+   "references": [
+    {
+     "title": "Authorization in Data API builder",
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/concept/security/authorization-overview"
+    },
+    {
+     "title": "Data API builder runtime configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/configuration/runtime"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/concept/security/authorization-overview",
+     "quote": "To use a role other than Anonymous or Authenticated, the X-MS-API-ROLE header is required."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/configuration/runtime",
+     "quote": "Microsoft Entra ID (Azure AD)"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q069",
+   "status": "verified",
+   "note": "Token authentication on the endpoint, per-role permissions in DAB and a least-privilege managed identity user give layered protection that prompts alone cannot.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "System prompt instructions can be bypassed via prompt injection, and `db_owner` lets the MCP connection execute destructive DDL or writes.",
+    "c": "Disabling authentication on the MCP endpoint allows any network client with access to invoke tools directly without caller verification.",
+    "d": "High-privilege SQL logins bypass Dynamic Data Masking and violate least-privilege isolation if the MCP host is compromised."
+   },
+   "references": [
+    {
+     "title": "SQL MCP Server overview",
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/overview",
+     "quote": "Role-based constraints apply at every step of agent interaction."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/overview",
+     "quote": "only exposes the entities and operations the current role is permitted to access."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q070",
+   "status": "verified",
+   "note": "Business Critical includes readable secondaries at no extra cost and ApplicationIntent=ReadOnly redirects connections to one.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The `Basic` DTU tier does not include Read Scale-Out replicas and lacks the compute capacity for high-throughput transactional workloads.",
+    "b": "`ALLOW_SNAPSHOT_ISOLATION` reduces lock contention on the primary database, but all `SELECT` queries still execute on the primary's CPU.",
+    "c": "Setting `MAXDOP = 1` limits query parallelism on the primary replica instead of routing read workloads to a secondary replica."
+   },
+   "references": [
+    {
+     "title": "Use read-only replicas (read scale-out)",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/read-scale-out"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/read-scale-out",
+     "quote": "the application is redirected to a read-only replica of that database or managed instance."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/read-scale-out",
+     "quote": "applications could gain performance benefits using this additional capacity at no extra cost."
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q071",
+   "status": "verified",
+   "note": "PSP optimization needs compatibility level 160 or higher and keeps multiple cached plans for one parameterized statement without code changes.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`AUTO_SHRINK` introduces severe I/O overhead and index fragmentation, and `MAXDOP = 0` does not address parameter-sniffing plan reuse.",
+    "c": "Lowering `COMPATIBILITY_LEVEL` to `120` disables SQL Server 2022/Azure SQL Intelligent Query Processing features, including PSP optimization.",
+    "d": "`LEGACY_CARDINALITY_ESTIMATION = ON` reverts cardinality estimation to older heuristics and does not maintain multiple plans per parameter distribution."
+   },
+   "references": [
+    {
+     "title": "Parameter sensitive plan optimization",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/parameter-sensitive-plan-optimization"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/parameter-sensitive-plan-optimization",
+     "quote": "PSP optimization automatically enables multiple, active cached plans for a single parameterized statement."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/parameter-sensitive-plan-optimization",
+     "quote": "To enable PSP optimization, use database compatibility level 160 or higher"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q072",
+   "status": "corrected",
+   "note": "ADR is always enabled in Azure SQL Managed Instance, so the original scenario could not occur there. The stem now uses SQL Server 2025, where ADR is off by default and the keyed statement applies.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "A vector ingestion job updates 2 million rows in a single transaction on Azure SQL Managed Instance. When an application timeout forces a rollback, recovery takes over 45 minutes and prevents transaction log truncation during that period. Which database configuration enables near-instantaneous rollback and aggressive log truncation?",
+     "to": "A vector ingestion job updates 2 million rows in a single transaction on SQL Server 2025. When an application timeout forces a rollback, recovery takes over 45 minutes and prevents transaction log truncation during that period. Which database configuration enables near-instantaneous rollback and aggressive log truncation?",
+     "reason": "Accelerated Database Recovery cannot be off on Azure SQL Managed Instance."
+    },
+    {
+     "field": "explanation",
+     "from": "Enabling Accelerated Database Recovery (ACCELERATED_DATABASE_RECOVERY = ON) uses a Persisted Version Store (PVS) and sLog to provide near-instantaneous rollback regardless of active transaction size and allows aggressive transaction log truncation. Changing recovery models is unsupported for Azure SQL Managed Instance HA/backups, while MAXDOP and async stats updates do not speed up rollback or log truncation.",
+     "to": "Accelerated Database Recovery (ACCELERATED_DATABASE_RECOVERY = ON) uses a persisted version store and a secondary log stream to make rollback near-instantaneous regardless of transaction size and to allow aggressive log truncation. It is off by default in SQL Server and always on in Azure SQL Database and Azure SQL Managed Instance. Switching the recovery model, raising MAXDOP or updating statistics asynchronously does not make rollback instantaneous.",
+     "reason": "Matched the explanation to SQL Server."
+    }
+   ],
+   "patch": {
+    "stem": "A vector ingestion job updates 2 million rows in a single transaction on SQL Server 2025. When an application timeout forces a rollback, recovery takes over 45 minutes and prevents transaction log truncation during that period. Which database configuration enables near-instantaneous rollback and aggressive log truncation?",
+    "explanation": "Accelerated Database Recovery (ACCELERATED_DATABASE_RECOVERY = ON) uses a persisted version store and a secondary log stream to make rollback near-instantaneous regardless of transaction size and to allow aggressive log truncation. It is off by default in SQL Server and always on in Azure SQL Database and Azure SQL Managed Instance. Switching the recovery model, raising MAXDOP or updating statistics asynchronously does not make rollback instantaneous."
+   },
+   "optionNotes": {
+    "a": "Changing to the `SIMPLE` recovery model breaks the log backup chain and does not make a long rollback instantaneous.",
+    "b": "`MAXDOP` governs parallel query execution threads, not transaction rollback speed or log space reuse.",
+    "d": "`AUTO_UPDATE_STATISTICS_ASYNC` updates query optimizer statistics asynchronously and has no effect on transaction log truncation or recovery time."
+   },
+   "references": [
+    {
+     "title": "Accelerated database recovery",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/accelerated-database-recovery-concepts"
+    },
+    {
+     "title": "Manage accelerated database recovery",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/accelerated-database-recovery-management"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/accelerated-database-recovery-management",
+     "quote": "ADR is off by default and available starting with SQL Server 2019"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/accelerated-database-recovery-concepts",
+     "quote": "ADR is always enabled in Azure SQL Database, Azure SQL Managed Instance"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q073",
+   "status": "corrected",
+   "note": "DiskANN vector index and VECTOR_SEARCH are generally available in Azure SQL Database. The integer primary key rule is listed only for the earlier index version, and the current version is queried with TOP (N) WITH APPROXIMATE. Moved to the vector search objective.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d3",
+   "objectiveId": "dp-800-d3-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "b: Ensure the table has a single-column integer primary key, run CREATE VECTOR INDEX ... ON dbo.DocumentChunks(Embedding) WITH (METRIC = 'cosine', TYPE = 'DISKANN'), and query using VECTOR_SEARCH(...).",
+     "to": "b: Run CREATE VECTOR INDEX ... ON dbo.DocumentChunks(Embedding) WITH (METRIC = 'cosine', TYPE = 'DiskANN'), and query with VECTOR_SEARCH using SELECT TOP (10) WITH APPROXIMATE.",
+     "reason": "The primary key prerequisite belongs to the earlier index version and the query syntax changed."
+    },
+    {
+     "field": "explanation",
+     "from": "Approximate nearest neighbor (ANN) vector search in Azure SQL Database uses a DiskANN index created via CREATE VECTOR INDEX ... ON dbo.DocumentChunks(Embedding) WITH (METRIC = 'cosine', TYPE = 'DISKANN') (with a single-column integer primary key prerequisite) and queried with the VECTOR_SEARCH table-valued function. B-tree indexes, Full-Text indexes, and range partitioning do not index high-dimensional VECTOR embeddings for cosine similarity.",
+     "to": "Approximate nearest neighbor search in Azure SQL Database uses a DiskANN index created with CREATE VECTOR INDEX ... ON dbo.DocumentChunks(Embedding) WITH (METRIC = 'cosine', TYPE = 'DiskANN') and queried through the VECTOR_SEARCH function; with the latest index version the query requests approximate results with SELECT TOP (N) WITH APPROXIMATE. B-tree indexes, full-text indexes and partitioning do not index vector embeddings for similarity search.",
+     "reason": "Updated to the current vector index version."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Create a standard nonclustered B-tree index on Embedding and keep querying with VECTOR_DISTANCE('cosine', Embedding, @queryVec)."
+     },
+     {
+      "id": "b",
+      "text": "Run CREATE VECTOR INDEX ... ON dbo.DocumentChunks(Embedding) WITH (METRIC = 'cosine', TYPE = 'DiskANN'), and query with VECTOR_SEARCH using SELECT TOP (10) WITH APPROXIMATE."
+     },
+     {
+      "id": "c",
+      "text": "Create a Full-Text catalog on dbo.DocumentChunks(Embedding) and query with CONTAINSTABLE."
+     },
+     {
+      "id": "d",
+      "text": "Partition dbo.DocumentChunks by the Embedding column and add OPTION (HASH JOIN) to VECTOR_DISTANCE queries."
+     }
+    ],
+    "explanation": "Approximate nearest neighbor search in Azure SQL Database uses a DiskANN index created with CREATE VECTOR INDEX ... ON dbo.DocumentChunks(Embedding) WITH (METRIC = 'cosine', TYPE = 'DiskANN') and queried through the VECTOR_SEARCH function; with the latest index version the query requests approximate results with SELECT TOP (N) WITH APPROXIMATE. B-tree indexes, full-text indexes and partitioning do not index vector embeddings for similarity search."
+   },
+   "optionNotes": {
+    "a": "Standard nonclustered B-tree indexes cannot be created on `VECTOR` columns or accelerate cosine similarity searches.",
+    "c": "Full-Text catalogs and `CONTAINSTABLE` index linguistic text tokens rather than high-dimensional floating-point embedding vectors.",
+    "d": "`VECTOR` columns cannot be used as partition keys, and `HASH JOIN` hints do not create an approximate nearest neighbor index structure."
+   },
+   "references": [
+    {
+     "title": "CREATE VECTOR INDEX (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-vector-index-transact-sql"
+    },
+    {
+     "title": "VECTOR_SEARCH (Transact-SQL)",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-search-transact-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-vector-index-transact-sql",
+     "quote": "are generally available (GA) in Azure SQL Database"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/vector-search-transact-sql",
+     "quote": "approximate vector search must use the"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q074",
+   "status": "corrected",
+   "note": "READ_COMMITTED_SNAPSHOT is on by default in Azure SQL Database and is the right check. NOLOCK on an UPDATE target is ignored and deprecated rather than invalid, so that wording was fixed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o2",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "READ_COMMITTED_SNAPSHOT ON (RCSI) is enabled by default in Azure SQL Database and causes READ COMMITTED queries to read committed row versions instead of taking shared locks, eliminating reader-writer and writer-reader blocking without code changes. SERIALIZABLE increases locking and deadlocks, NOLOCK is invalid on UPDATE targets and causes dirty reads, and LOCK_TIMEOUT 0 aborts blocked queries rather than preventing blocking.",
+     "to": "READ_COMMITTED_SNAPSHOT ON (RCSI) is enabled by default in Azure SQL Database and causes READ COMMITTED queries to read committed row versions instead of taking shared locks, eliminating reader-writer and writer-reader blocking without code changes. SERIALIZABLE increases locking and deadlocks, NOLOCK is ignored on the target table of an UPDATE (a deprecated usage) and allows dirty reads, and LOCK_TIMEOUT 0 aborts blocked queries rather than preventing blocking.",
+     "reason": "Learn says the hint is ignored for the UPDATE target, not rejected as invalid."
+    }
+   ],
+   "patch": {
+    "explanation": "READ_COMMITTED_SNAPSHOT ON (RCSI) is enabled by default in Azure SQL Database and causes READ COMMITTED queries to read committed row versions instead of taking shared locks, eliminating reader-writer and writer-reader blocking without code changes. SERIALIZABLE increases locking and deadlocks, NOLOCK is ignored on the target table of an UPDATE (a deprecated usage) and allows dirty reads, and LOCK_TIMEOUT 0 aborts blocked queries rather than preventing blocking."
+   },
+   "optionNotes": {
+    "b": "`SERIALIZABLE` acquires key-range locks across scans, dramatically increasing blocking and deadlock frequency.",
+    "c": "`NOLOCK` on the target table of an `UPDATE` is ignored (and deprecated), so it does not stop writers from blocking readers, and on reads it allows dirty data.",
+    "d": "`SET LOCK_TIMEOUT 0` immediately fails any request that encounters a lock instead of allowing concurrent non-blocking reads."
+   },
+   "references": [
+    {
+     "title": "SET TRANSACTION ISOLATION LEVEL",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/set-transaction-isolation-level-transact-sql"
+    },
+    {
+     "title": "Table hints",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/hints-transact-sql-table"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/set-transaction-isolation-level-transact-sql",
+     "quote": "READ_COMMITTED_SNAPSHOT ON is the default on Azure SQL Database and SQL database in Microsoft Fabric."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/hints-transact-sql-table",
+     "quote": "ignores the READUNCOMMITTED and NOLOCK hints in the FROM clause"
+    }
+   ]
+  },
+  {
+   "id": "dp-800-q075",
+   "status": "verified",
+   "note": "Snapshot update conflicts must be retried by the application, and update locks or an atomic conditional UPDATE under READ COMMITTED avoid them without overselling.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-800-d2",
+   "objectiveId": "dp-800-d2-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`READ UNCOMMITTED` reads uncommitted data and allows two sessions to read the same stale stock count and oversell inventory.",
+    "c": "`WITH (NOLOCK)` makes the stock check read uncommitted data and does nothing to prevent the update conflict or overselling."
+   },
+   "references": [
+    {
+     "title": "Transaction locking and row versioning guide",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide"
+    },
+    {
+     "title": "Table hints",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/hints-transact-sql-table"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide",
+     "quote": "Update conflicts must be handled and retried by the application."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/hints-transact-sql-table",
+     "quote": "Specifies that update locks are to be taken and held until the transaction completes."
+    }
+   ]
+  }
+ ]
+}

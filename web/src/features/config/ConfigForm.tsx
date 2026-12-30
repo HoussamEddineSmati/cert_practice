@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { AttemptMode, CertificationDetail, Domain } from '../../../../shared/contract.ts';
 import { StartFailure } from '../../components/StartFailure.tsx';
@@ -14,6 +14,7 @@ export function ConfigForm({ detail }: { detail: CertificationDetail }) {
   const { start, busy, failure } = useStartAttempt();
   const check = checkConfig(draft, detail);
   const empty = detail.eligibleQuestions === 0;
+  const emptyReason = useId();
 
   const modes: AttemptMode[] = [
     'full',
@@ -50,9 +51,11 @@ export function ConfigForm({ detail }: { detail: CertificationDetail }) {
       <div className="config-form card">
         <h2>Your practice session</h2>
         <UnfinishedSessions examCode={detail.examCode} />
-        <Notice>There is no question bank for this exam yet, so it cannot be started.</Notice>
-        <button type="button" className="button button-primary" disabled>
-          Start exam
+        <div id={emptyReason}>
+          <Notice>There are no practice questions for this exam yet, so it cannot be started.</Notice>
+        </div>
+        <button type="button" className="button" disabled aria-describedby={emptyReason}>
+          Coming soon
         </button>
       </div>
     );

@@ -10,7 +10,8 @@ import type {
   SampleQuestion,
   SampleQuiz,
 } from '../../../shared/contract.js';
-import type { Samples } from '../content/model.js';
+import { canonical } from '../content/integrity.js';
+import type { LoadedContent } from '../content/model.js';
 import { sampleProblem } from '../content/samples.js';
 import { notFound } from '../errors.js';
 import type { StoredGroup, StoredQuestion } from '../repo/bank.js';
@@ -29,7 +30,8 @@ export class CatalogService {
 
   constructor(
     private readonly services: Pick<Services, 'bank' | 'certifications' | 'clock'>,
-    private readonly samples: Samples,
+    /** The deployed content, which the stored bank of a hosted server can be older than. */
+    private readonly content: Pick<LoadedContent, 'samples' | 'questions' | 'groups'>,
   ) {}
 
   /** Forgets everything, after a change to the bank. */
@@ -98,7 +100,7 @@ export class CatalogService {
 
   /** Null when the exam has no sample, or nothing of it may be shown at the moment. */
   sample(examCode: string): Promise<SampleQuiz | null> {
-    const entries = this.samples.get(examCode);
+    const entries = this.content.samples.get(examCode);
     const certification = this.services.certifications.get(examCode);
     if (!entries || !certification) return Promise.resolve(null);
     return this.remember(`sample:${examCode}`, () => this.buildSample(certification, entries));
@@ -114,9 +116,25 @@ export class CatalogService {
     return counts.filter((count) => count > 0).length;
   }
 
-  private async buildSample(certification: Certification, entries: NonNullable<ReturnType<Samples['get']>>): Promise<SampleQuiz | null> {
+  private async buildSample(
+    certification: Certification,
+    entries: NonNullable<ReturnType<LoadedContent['samples']['get']>>,
+  ): Promise<SampleQuiz | null> {
     const { examCode } = certification;
     const stored = await this.services.bank.findMany(entries.map((e) => e.id));
+    // What was listed for publishing is the question as the content has it now: approved there, and shown
+    // with the same text, answer and explanations. A stored one that differs, or comes with other
+    // background, was not.
+    const listed = new Set(entries.map((e) => e.id));
+    const deployed = new Map(
+      this.content.questions.flatMap(({ question, problems }) => {
+        if (!listed.has(question.id)) return [];
+        const own: StoredQuestion = { question, hasProblems: problems.length > 0, managedBy: 'content' };
+        const published = sampleQuestion(own, question.groupId, certification);
+        return published ? [[question.id, canonical(published)] as const] : [];
+      }),
+    );
+    const background = new Map(this.content.groups.map(({ group }) => [group.id, canonical(publicGroup(group))]));
     // Groups of which a question cannot be shown; none of their questions are.
     const incomplete = new Set<string>();
     const groups = new Map<string, StoredGroup['group']>();
@@ -124,16 +142,17 @@ export class CatalogService {
 
     for (const { id, groupId } of entries) {
       const group = groupId === null ? null : stored.groups.get(groupId);
-      const groupServable = group === null || (group?.managedBy === 'content' && group.examCode === examCode);
+      const groupServable =
+        group === null ||
+        (group?.managedBy === 'content' &&
+          group.examCode === examCode &&
+          canonical(publicGroup(group.group)) === background.get(group.group.id));
       const question = groupServable ? sampleQuestion(stored.questions.get(id), groupId, certification) : null;
-      if (!question) {
+      if (!question || canonical(question) !== deployed.get(id)) {
         if (groupId !== null) incomplete.add(groupId);
         continue;
       }
-      if (group) {
-        const { id: key, kind, title, sections } = group.group;
-        groups.set(key, { id: key, kind, title, sections: sections.map((s) => ({ title: s.title, body: s.body })) });
-      }
+      if (group) groups.set(group.group.id, publicGroup(group.group));
       shown.push(question);
     }
 
@@ -159,6 +178,14 @@ export class CatalogService {
     return value;
   }
 }
+
+/** A group as the public sees it, built field by field. */
+const publicGroup = ({ id, kind, title, sections }: StoredGroup['group']): StoredGroup['group'] => ({
+  id,
+  kind,
+  title,
+  sections: sections.map((s) => ({ title: s.title, body: s.body })),
+});
 
 /**
  * A stored question as the public sees it, or null when it may not be shown: it has to come from a

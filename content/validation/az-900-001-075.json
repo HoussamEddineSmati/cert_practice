@@ -1,0 +1,2823 @@
+{
+  "examCode": "AZ-900",
+  "entries": [
+    {
+      "id": "az-900-q001",
+      "status": "verified",
+      "note": "Checked the definition of cloud computing against the current training unit; only option a describes delivery of services over the internet. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Hosting virtualized servers on company-owned hardware in a colocation facility describes traditional on-premises or colocation hosting rather than cloud computing.",
+        "c": "Cloud computing eliminates the need for manual bare-metal procurement and multi-year hardware purchase cycles by offering self-service provisioning.",
+        "d": "Running software locally on laptops without internet access is the opposite of delivering hosted computing services over the internet."
+      },
+      "references": [
+        {
+          "title": "What is cloud computing - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/3-what-cloud-compute"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/3-what-cloud-compute",
+          "quote": "Cloud computing is the delivery of computing services over the internet."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q002",
+      "status": "verified",
+      "note": "The shared responsibility article (updated 2026-12) lists data, endpoints, accounts and access management as always retained; a, c and d are Microsoft duties. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Physical datacenter security is always the sole responsibility of Microsoft across all Azure cloud service types.",
+        "c": "Managing and patching physical virtualization hosts is always handled by the cloud provider in `IaaS`, `PaaS`, and `SaaS`.",
+        "d": "Physical network infrastructure inside and between Azure datacenters is always maintained by Microsoft."
+      },
+      "references": [
+        {
+          "title": "Shared responsibility in the cloud - Microsoft Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+          "quote": "You're responsible for protecting client devices and endpoints that access your cloud services"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+          "quote": "Managing and maintaining the physical servers that host cloud services."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q003",
+      "status": "verified",
+      "note": "Checked that in IaaS the customer installs, patches and maintains the guest operating system. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Microsoft secures the physical host and hypervisor, but does not automatically assume ownership of guest OS administration on customer `IaaS` VMs.",
+        "b": "Operating system management is not a shared layer in `IaaS`; it falls squarely on the customer.",
+        "d": "While customers can enable tools like `Azure Update Manager`, configuring and enforcing OS patching remains the customer's responsibility."
+      },
+      "references": [
+        {
+          "title": "Describe Infrastructure as a Service - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/2-describe-infrastructure-service"
+        },
+        {
+          "title": "Shared responsibility in the cloud - Microsoft Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/2-describe-infrastructure-service",
+          "quote": "Operating system installation, configuration, and maintenance"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+          "quote": "You manage virtual machines, operating systems, and applications."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q004",
+      "status": "corrected",
+      "note": "The current responsibility matrix no longer has an identity-infrastructure row and lists identities as the customer's, while a training unit still calls identity shared. Option d now names network controls, which is unambiguously shared in PaaS.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "options.d",
+          "from": "Identity and directory infrastructure configuration and maintenance.",
+          "to": "Network controls, such as restricting which traffic can reach the application.",
+          "reason": "The current matrix on the shared responsibility article has no 'identity and directory infrastructure' row and lists identities as customer-owned, so the old option d is disputed between Microsoft pages; network controls are shared in PaaS without dispute."
+        },
+        {
+          "field": "explanation",
+          "from": "In a PaaS deployment, responsibility for identity and directory infrastructure, applications, and network controls is shared between Microsoft and the customer. Microsoft operates the underlying Microsoft Entra ID platform and Azure App Service runtime, while the customer configures authentication policies, role assignments, and application-level security.",
+          "to": "In the shared responsibility matrix for PaaS, applications and network controls are shared: Microsoft provides baseline network security, and the customer configures application-level network controls such as access restrictions. Customer data and identities stay the customer's responsibility, and the physical datacenter and hosts are Microsoft's.",
+          "reason": "Updated to match the corrected option d and the current responsibility matrix."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Physical datacenter access controls and environmental cooling."
+          },
+          {
+            "id": "b",
+            "text": "Information and data classification within the customer database."
+          },
+          {
+            "id": "c",
+            "text": "Physical host firmware and server hardware replacement."
+          },
+          {
+            "id": "d",
+            "text": "Network controls, such as restricting which traffic can reach the application."
+          }
+        ],
+        "explanation": "In the shared responsibility matrix for PaaS, applications and network controls are shared: Microsoft provides baseline network security, and the customer configures application-level network controls such as access restrictions. Customer data and identities stay the customer's responsibility, and the physical datacenter and hosts are Microsoft's."
+      },
+      "optionNotes": {
+        "a": "Physical datacenter security and environmental controls are exclusively Microsoft's responsibility in `PaaS`.",
+        "b": "Information and data governance always remains exclusively the customer's responsibility across every cloud model.",
+        "c": "Physical host hardware and firmware maintenance are exclusively handled by Microsoft in all cloud service models."
+      },
+      "references": [
+        {
+          "title": "Shared responsibility in the cloud - Microsoft Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+          "quote": "In PaaS, Microsoft provides baseline network security, but you configure application-level network controls."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+          "quote": "Some responsibilities are shared between you and Microsoft, with the division varying by service model"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q005",
+      "status": "verified",
+      "note": "Checked that physical datacenters and physical hosts are Microsoft's in every service type, while endpoints and accounts are retained by the customer. Key confirmed; note b reworded because the matrix marks client devices as shared in SaaS.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Protecting endpoints is a responsibility the customer always retains; even in SaaS Microsoft only offers some device management capabilities, so this is never Microsoft's alone.",
+        "c": "Managing user accounts, access rights, and authentication policies in `Microsoft Entra ID` always belongs to the customer."
+      },
+      "references": [
+        {
+          "title": "Shared responsibility in the cloud - Microsoft Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+          "quote": "Securing datacenters, including facilities, physical access controls, and environmental controls."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+          "quote": "Managing and maintaining the physical servers that host cloud services."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q006",
+      "status": "verified",
+      "note": "Checked the public cloud definition; only option b is shared, third-party infrastructure open to the public. Note d was corrected because disconnected sovereign deployments are not limited to government or defense.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A private cloud is dedicated to a single organization and typically requires significant capital investment and direct hardware management.",
+        "c": "On-premises colocation requires the organization to purchase and maintain its own physical server equipment inside a rented facility.",
+        "d": "A disconnected sovereign cloud runs cut off from public cloud connectivity to meet strict sovereignty or security needs, for example in government, healthcare or finance; it is not a shared service delivered over the internet."
+      },
+      "references": [
+        {
+          "title": "Define cloud models - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models"
+        },
+        {
+          "title": "Disconnected operations for Azure Local overview - Azure Local",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models",
+          "quote": "A public cloud is built, controlled, and maintained by a third-party cloud provider."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-overview",
+          "quote": "In sectors like government, healthcare, and finance, you have data residency and sovereign requirements"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q007",
+      "status": "verified",
+      "note": "Checked that a private cloud is dedicated to one organization while still delivering cloud services; the other options use shared infrastructure. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Standard public cloud virtual machines run on multi-tenant physical hosts shared across customers, violating the single-tenant isolation mandate.",
+        "b": "A community `SaaS` deployment shares application and infrastructure resources across multiple organizations rather than isolating a single entity.",
+        "d": "Serverless public cloud services execute on provider-managed multi-tenant infrastructure and do not provide dedicated single-organization hardware."
+      },
+      "references": [
+        {
+          "title": "Define cloud models - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models",
+          "quote": "A private cloud is a cloud environment used by a single entity."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models",
+          "quote": "delivering IT services over the internet while keeping resources dedicated to one organization."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q008",
+      "status": "verified",
+      "note": "Checked that bursting from a private environment into public cloud capacity is the hybrid model. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "A public-cloud-only model would require migrating the legacy database out of the on-premises datacenter, which violates the licensing constraint.",
+        "c": "A private-cloud-only model would force the hospital to purchase and maintain enough on-premises hardware to handle rare tenfold traffic spikes.",
+        "d": "A disconnected edge cloud cannot connect to Azure public capacity to absorb dynamic web portal bursts."
+      },
+      "references": [
+        {
+          "title": "Define cloud models - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models",
+          "quote": "allow a private cloud to surge for increased, temporary demand by deploying public cloud resources."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q009",
+      "status": "verified",
+      "note": "Checked that running AWS, Azure and on-premises together is hybrid and multicloud, and that Azure Arc projects non-Azure resources into Azure Resource Manager. Key confirmed; note a reworded for the current Azure Local description.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Azure Local` runs Azure capabilities on customer-owned infrastructure; it is not a single control plane spanning AWS and other third-party public clouds.",
+        "b": "`Azure Virtual Desktop` is a desktop and application virtualization service and does not govern multicloud infrastructure.",
+        "c": "`Azure Bastion` provides browser-based RDP/SSH connectivity to Azure virtual machines rather than cross-cloud governance."
+      },
+      "references": [
+        {
+          "title": "Azure Arc overview - Azure Arc",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-arc/overview"
+        },
+        {
+          "title": "Define cloud models - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models"
+        },
+        {
+          "title": "What Is Azure Local? Overview and Key Benefits - Azure Local",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-local/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-arc/overview",
+          "quote": "Azure Arc simplifies governance and management by delivering a consistent multicloud and on-premises management platform."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models",
+          "quote": "in a multicloud environment you deal with two (or more) public cloud providers"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q010",
+      "status": "verified",
+      "note": "Checked that consumption-based cloud spending is operational expenditure rather than up-front capital expenditure. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Cloud adoption does the exact opposite: it replaces upfront capital purchases with ongoing usage-based operational costs.",
+        "c": "Monthly cloud usage bills are recorded as operational expenses (`OpEx`), not capitalized hardware assets.",
+        "d": "The consumption-based model removes the requirement to purchase physical server hardware upfront."
+      },
+      "references": [
+        {
+          "title": "Describe the consumption-based model - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/6-describe-consumption-based-model"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/6-describe-consumption-based-model",
+          "quote": "Because you pay for cloud services as you consume them, cloud computing is classified as an operational expense."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/6-describe-consumption-based-model",
+          "quote": "CapEx refers to up-front spending on physical infrastructure"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q011",
+      "status": "verified",
+      "note": "Checked that a deallocated VM is not billed for compute while disks and networking can still incur charges. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Fixed hardware depreciation is a drawback of `CapEx` on-premises ownership, not a benefit of cloud consumption billing.",
+        "b": "While compute charges stop when a VM is deallocated, persistent `Azure Managed Disks` and reserved public IPs still incur storage or IP charges.",
+        "d": "Cloud subscriptions rent computing capacity as a service and never transfer ownership of physical datacenter hardware to customers."
+      },
+      "references": [
+        {
+          "title": "States and billing status - Azure Virtual Machines",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing"
+        },
+        {
+          "title": "Describe the consumption-based model - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/6-describe-consumption-based-model"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing",
+          "quote": "The virtual machine has released the lease on the underlying hardware."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/6-describe-consumption-based-model",
+          "quote": "You pay only for what you use, not for idle capacity."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q012",
+      "status": "verified",
+      "note": "Checked that reservations give up to 72% off pay-as-you-go and deeper discounts than savings plans for a fixed size and region; the Dsv5 family has no announced retirement on the VM lifecycle page. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Pay-As-You-Go offers maximum flexibility with no commitment, but carries the highest per-hour compute rate for continuous 24/7 workloads.",
+        "c": "Free tier credits are limited in duration and quota and cannot sustain production enterprise claims-processing VMs for three years.",
+        "d": "Per-second serverless billing applies to services like `Azure Functions`, not continuously running `Standard_D4s_v5` `IaaS` virtual machines."
+      },
+      "references": [
+        {
+          "title": "What are Azure Reservations? - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/save-compute-costs-reservations"
+        },
+        {
+          "title": "What are savings plans? - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/savings-plan-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/save-compute-costs-reservations",
+          "quote": "Reservations can significantly reduce your resource costs by up to 72% from pay-as-you-go prices."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/savings-plan-overview",
+          "quote": "Reservations lock in savings for a specific resource, size, and region. They offer deeper discounts"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q013",
+      "status": "verified",
+      "note": "Checked that compute savings plans apply an hourly spend commitment across eligible services and regions, including VMs, Container Instances and Functions Premium. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Reserved Virtual Machine Instances` target specific VM instance families and regions, offering less cross-service and cross-region flexibility than a savings plan.",
+        "b": "Pay-As-You-Go provides flexibility but delivers zero commitment-based pricing discounts on steady compute spend.",
+        "c": "`Azure Spot Virtual Machines` can be evicted at any time when Azure needs capacity back, making them unsuitable for all production tiers."
+      },
+      "references": [
+        {
+          "title": "What are savings plans? - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/savings-plan-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/savings-plan-overview",
+          "quote": "Savings plans are based on a dollar-per-hour spend commitment and automatically apply across eligible services and regions"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/savings-plan-overview",
+          "quote": "Savings plans for compute apply to infrastructure costs from a broad set of Azure compute services"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q014",
+      "status": "verified",
+      "note": "Checked Spot eviction behaviour, suitability for interruptible batch jobs and the up-to-90% discount claim. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "3-year reservations require a multi-year continuous commitment and are cost-ineffective for intermittent nightly batch runs.",
+        "c": "`Azure Dedicated Host` reserves an entire physical server for a single customer at a premium price, which is unnecessary for fault-tolerant batch jobs.",
+        "d": "Standard Pay-As-You-Go with `Ultra Disk` significantly increases cost without taking advantage of the workload's tolerance for eviction."
+      },
+      "references": [
+        {
+          "title": "About Azure Spot Virtual Machines - Azure Virtual Machines",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/spot-vms"
+        },
+        {
+          "title": "Build Workloads with Azure Spot Virtual Machines - Azure Architecture Center",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/spot/spot-eviction"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/spot-vms",
+          "quote": "Azure Spot Virtual Machines are great for workloads that can handle interruptions like batch processing jobs"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/spot/spot-eviction",
+          "quote": "Spot VMs can be up to 90% cheaper than regular pay-as-you-go VMs."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q015",
+      "status": "verified",
+      "note": "Checked that Azure serverless hosting scales to zero on events and bills for execution. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Serverless platforms completely abstract the underlying OS and server management; customers never patch guest operating systems.",
+        "d": "Serverless platforms manage the servers for you, so customers get no root SSH or RDP access to the physical hosts."
+      },
+      "references": [
+        {
+          "title": "Describe Azure functions - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-compute-networking-services/6-functions"
+        },
+        {
+          "title": "Azure Functions Flex Consumption plan hosting",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-compute-networking-services/6-functions",
+          "quote": "Azure Functions runs your code when it's triggered and automatically deallocates resources when the function finishes."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-compute-networking-services/6-functions",
+          "quote": "Functions scale automatically based on demand"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q016",
+      "status": "corrected",
+      "note": "Azure Functions is the right service, but Python runs only on Linux and the Linux Consumption plan is retiring on 30 September 2028, so the explanation no longer points to that plan.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Azure Functions is an event-driven serverless compute service that executes small pieces of code (such as Python scripts) in response to triggers like Azure Blob Storage uploads. On the Consumption or Flex Consumption plan, Azure handles all provisioning and scaling automatically and bills only when the function runs.",
+          "to": "Azure Functions is an event-driven serverless compute service that runs small pieces of code, such as a Python script, in response to triggers like a Blob Storage upload. On the Flex Consumption plan, the recommended serverless plan, Azure handles provisioning and scaling, and with no always-ready instances configured you pay only when the function runs. The older Consumption plan is legacy, and its Linux option is being retired.",
+          "reason": "The explanation offered the legacy Consumption plan for a Python function; Python needs Linux, and Linux Consumption is retiring on 30 September 2028."
+        }
+      ],
+      "patch": {
+        "explanation": "Azure Functions is an event-driven serverless compute service that runs small pieces of code, such as a Python script, in response to triggers like a Blob Storage upload. On the Flex Consumption plan, the recommended serverless plan, Azure handles provisioning and scaling, and with no always-ready instances configured you pay only when the function runs. The older Consumption plan is legacy, and its Linux option is being retired."
+      },
+      "optionNotes": {
+        "a": "`Azure Virtual Machines` is an `IaaS` service requiring customers to provision, patch, and manage VMs even when no photos are being uploaded.",
+        "b": "`Azure Dedicated Host` provides dedicated physical servers for `IaaS` VMs and is the opposite of a lightweight serverless event trigger.",
+        "d": "`Azure Virtual Desktop` delivers hosted Windows desktops and applications to end users rather than running event-driven backend code."
+      },
+      "references": [
+        {
+          "title": "Describe Azure functions - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-compute-networking-services/6-functions"
+        },
+        {
+          "title": "Azure Functions Flex Consumption plan hosting",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan"
+        },
+        {
+          "title": "Azure Functions Consumption plan hosting (legacy)",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-compute-networking-services/6-functions",
+          "quote": "Azure Functions is an event-driven, serverless compute option"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan",
+          "quote": "The option to host function apps on Linux in a Consumption plan is retiring on 30 September 2028."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q017",
+      "status": "verified",
+      "note": "Checked that availability zones are separate datacenters with independent power, cooling and networking that protect against a single-datacenter failure. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Vertical scaling adds capacity to a single virtual machine, which remains a single point of failure if its datacenter goes offline.",
+        "c": "The `Azure Pricing Calculator` estimates expected monthly cloud spending and does not protect workloads from datacenter outages.",
+        "d": "`Azure Management Groups` organize subscriptions for governance and access policies rather than providing datacenter fault isolation."
+      },
+      "references": [
+        {
+          "title": "Describe Azure physical infrastructure - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure",
+          "quote": "Each availability zone is made up of one or more datacenters equipped with independent power, cooling, and networking."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure",
+          "quote": "If one zone goes down, the other continues working."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q018",
+      "status": "verified",
+      "note": "Checked that adding and removing instances is horizontal scaling and that Virtual Machine Scale Sets do it automatically. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Vertical scaling changes the CPU and memory of a single VM, requires a reboot during resize, and eventually hits hardware size ceilings.",
+        "b": "`Azure Archive Storage` is an offline cold storage tier for rarely accessed blobs and does not scale web compute workloads.",
+        "c": "Consolidating onto a single larger VM describes vertical scaling and reduces redundancy rather than scaling horizontally."
+      },
+      "references": [
+        {
+          "title": "Azure Virtual Machine Scale Sets overview - Azure Virtual Machine Scale Sets",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview"
+        },
+        {
+          "title": "Describe the benefits of high availability and scalability in the cloud - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/2-high-availability-scalability-cloud"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview",
+          "quote": "The number of VM instances can automatically increase or decrease in response to demand or a defined schedule."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/2-high-availability-scalability-cloud",
+          "quote": "Horizontal scaling is adding or subtracting the number of resources."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q019",
+      "status": "verified",
+      "note": "Checked the definition of reliability as recovering from failures and continuing to function. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Elasticity refers to automatically adding or removing compute resources in response to workload demand fluctuations, not recovering from failures.",
+        "c": "Multi-tenancy describes sharing physical cloud hardware securely across multiple customers rather than disaster recovery resilience.",
+        "d": "Depreciation is an accounting concept associated with `CapEx` physical assets and is not a cloud architectural benefit."
+      },
+      "references": [
+        {
+          "title": "Describe the benefits of reliability and predictability in the cloud - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/3-reliability-predictability-cloud"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/3-reliability-predictability-cloud",
+          "quote": "Reliability is the ability of a system to recover from failures and continue to function."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q020",
+      "status": "verified",
+      "note": "Checked that predictability covers both cost and performance, with autoscaling and load balancing supporting performance. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Agility focuses on rapid deployment and innovation rather than financial cost forecasting and steady-state performance guarantees.",
+        "c": "Data sovereignty addresses legal jurisdiction over data residency, not cost estimation or load-balanced performance.",
+        "d": "Merging virtual networks into a single subnet is an unrelated networking choice and is not a cloud benefit category in AZ-900."
+      },
+      "references": [
+        {
+          "title": "Describe the benefits of reliability and predictability in the cloud - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/3-reliability-predictability-cloud"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/3-reliability-predictability-cloud",
+          "quote": "Predictability can be focused on performance predictability or cost predictability."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/3-reliability-predictability-cloud",
+          "quote": "Autoscaling, load balancing, and high availability are just some of the cloud concepts that support performance predictability."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q021",
+      "status": "verified",
+      "note": "Checked that Azure Policy enforces allowed locations and tags (governance) and that templates and CLI are manageability tools. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "High availability addresses uptime during failures and vertical scaling resizes individual resources; neither enforces regional compliance or IaC automation.",
+        "b": "Serverless execution runs event-driven code and `CapEx` relates to upfront hardware purchases, not policy compliance or CLI automation.",
+        "c": "Disaster recovery restores workloads after major outages and multi-tenancy shares underlying hardware; neither governs tags or template-driven provisioning."
+      },
+      "references": [
+        {
+          "title": "Overview of Azure Policy - Azure Policy",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+        },
+        {
+          "title": "Describe the benefits of manageability in the cloud - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/5-manageability-cloud"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview",
+          "quote": "Ensure your team deploys Azure resources only to allowed regions."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/5-manageability-cloud",
+          "quote": "Deploy resources based on a preconfigured template, removing the need for manual configuration."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview",
+          "quote": "Enforce the consistent application of taxonomic tags."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q022",
+      "status": "verified",
+      "note": "Checked that spreading instances across availability zones delivers high availability; the other options name unrelated benefits. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Vertical scalability increases compute power on a single instance rather than surviving a datacenter power outage.",
+        "c": "Cost predictability involves forecasting and budgeting cloud expenses, not keeping workloads online during hardware failures.",
+        "d": "Governance enforces organizational policies, compliance, and standards rather than providing physical fault tolerance."
+      },
+      "references": [
+        {
+          "title": "Describe the benefits of high availability and scalability in the cloud - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/2-high-availability-scalability-cloud"
+        },
+        {
+          "title": "Describe Azure physical infrastructure - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/2-high-availability-scalability-cloud",
+          "quote": "High availability focuses on ensuring maximum availability, regardless of disruptions or events that may occur."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure",
+          "quote": "If one zone goes down, the other continues working."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q023",
+      "status": "verified",
+      "note": "Checked that adding CPU and RAM to one VM is vertical scaling up. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Horizontal scaling adds additional VM instances to distribute load rather than upgrading the size of a single VM.",
+        "c": "Geo-redundant scaling is not a cloud scaling model; geo-redundancy refers to replicating data across regions for durability.",
+        "d": "Serverless consumption scaling applies to event-driven platforms like `Azure Functions`, not manually resizing a VM SKU."
+      },
+      "references": [
+        {
+          "title": "Describe the benefits of high availability and scalability in the cloud - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/2-high-availability-scalability-cloud"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/2-high-availability-scalability-cloud",
+          "quote": "you could vertically scale up to add more CPUs or RAM to the virtual machine."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q024",
+      "status": "verified",
+      "note": "Checked that autoscale rules on a scale set add and remove instances, which is horizontal scaling. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Vertical scaling changes the size of a single VM and does not automatically add and remove instances in a scale set.",
+        "b": "Disaster recovery focuses on recovering from catastrophic outages rather than handling routine traffic bursts.",
+        "d": "`Azure Virtual Machine Scale Sets` is an IaaS compute service billed on consumption, not a per-seat SaaS application."
+      },
+      "references": [
+        {
+          "title": "Azure Virtual Machine Scale Sets overview - Azure Virtual Machine Scale Sets",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview"
+        },
+        {
+          "title": "Describe the benefits of high availability and scalability in the cloud - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/2-high-availability-scalability-cloud"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview",
+          "quote": "The number of VM instances can automatically increase or decrease in response to demand or a defined schedule."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/2-high-availability-scalability-cloud",
+          "quote": "Horizontal scaling is adding or subtracting the number of resources."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q025",
+      "status": "corrected",
+      "note": "Key d is right, but Azure Storage has no configurable automated failover: failover is customer-managed or, in extreme cases, initiated by Microsoft. The stem was reworded.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "A logistics provider stores shipment manifests in Azure and requires the system to recover rapidly and preserve data integrity if a natural disaster takes an entire Azure region offline. The team configures geo-redundant storage (GRS) and automated failover to a paired secondary region. Which cloud benefit is primarily demonstrated by the system's ability to recover from this failure and continue functioning?",
+          "to": "A logistics provider stores shipment manifests in Azure and requires the system to recover rapidly and preserve data integrity if a natural disaster takes an entire Azure region offline. The team configures geo-redundant storage (GRS) and prepares a tested procedure to fail over to the paired secondary region. Which cloud benefit is primarily demonstrated by the system's ability to recover from this failure and continue functioning?",
+          "reason": "Automated failover is not a setting a customer can configure for a GRS storage account; failover is customer-managed or Microsoft-managed."
+        }
+      ],
+      "patch": {
+        "stem": "A logistics provider stores shipment manifests in Azure and requires the system to recover rapidly and preserve data integrity if a natural disaster takes an entire Azure region offline. The team configures geo-redundant storage (GRS) and prepares a tested procedure to fail over to the paired secondary region. Which cloud benefit is primarily demonstrated by the system's ability to recover from this failure and continue functioning?"
+      },
+      "optionNotes": {
+        "a": "Manageability in the cloud refers to the tools used to interact with Azure, such as the Azure portal, CLI, or PowerShell.",
+        "b": "Vertical elasticity refers to resizing compute capacity up or down on a single instance, not recovering from a regional disaster.",
+        "c": "Cloud shifts spending from CapEx to OpEx, which is a financial model rather than a fault-recovery capability."
+      },
+      "references": [
+        {
+          "title": "Azure storage disaster recovery planning and failover - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-disaster-recovery-guidance"
+        },
+        {
+          "title": "Describe the benefits of reliability and predictability in the cloud - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/3-reliability-predictability-cloud"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-disaster-recovery-guidance",
+          "quote": "Customers can manage storage account failover if there's an unexpected service outage."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/3-reliability-predictability-cloud",
+          "quote": "Reliability is the ability of a system to recover from failures and continue to function."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q026",
+      "status": "verified",
+      "note": "Checked that autoscaling, load balancing and high availability are the examples given for performance predictability. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Autoscaling increases instance counts during peaks, which raises usage-based spend rather than capping monthly bills.",
+        "c": "`Azure Load Balancer` distributes network traffic for availability and performance; it does not enforce compliance governance.",
+        "d": "Standard `Azure App Service` tiers run on shared underlying physical infrastructure unless dedicated isolated hardware is explicitly purchased."
+      },
+      "references": [
+        {
+          "title": "Describe the benefits of reliability and predictability in the cloud - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/3-reliability-predictability-cloud"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/3-reliability-predictability-cloud",
+          "quote": "Performance predictability focuses on predicting the resources needed to deliver a positive experience for your customers."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/3-reliability-predictability-cloud",
+          "quote": "Autoscaling, load balancing, and high availability are just some of the cloud concepts that support performance predictability."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q027",
+      "status": "verified",
+      "note": "Checked that Azure Policy and templates enforce region and tag rules as a governance benefit. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Serverless execution runs event-driven code without managing servers and does not enforce subscription-wide tagging or region policies.",
+        "c": "Horizontal compute scaling adjusts instance counts for workload demand rather than enforcing regulatory or tagging requirements.",
+        "d": "Network peering connects virtual networks for low-latency routing and does not govern resource compliance or tags."
+      },
+      "references": [
+        {
+          "title": "Describe the benefits of security and governance in the cloud - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/4-security-governance-cloud"
+        },
+        {
+          "title": "Overview of Azure Policy - Azure Policy",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/4-security-governance-cloud",
+          "quote": "Tools such as templates help ensure that deployed resources meet your technical standards and regulatory requirements."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview",
+          "quote": "Ensure your team deploys Azure resources only to allowed regions."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q028",
+      "status": "corrected",
+      "note": "Key c is right, but the explanation overstated the default DDoS protection; it defends against common network-layer attacks, with DDoS Protection tiers for tuned protection.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Cloud security benefits include built-in infrastructure DDoS protection that absorbs volumetric attacks at massive network scale, along with automated patching and maintenance of the physical servers and hypervisor layer by Microsoft. This frees the publisher's staff to focus on securing application code, identities, and data.",
+          "to": "Cloud security benefits include default infrastructure-level DDoS protection, which defends against common network-layer attacks, and Microsoft's maintenance of the physical servers and hypervisor layer. Azure DDoS Protection tiers can be added for protection tuned to specific resources. The publisher still secures its application code, identities and data.",
+          "reason": "The free infrastructure-level protection defends against common network-layer attacks; it is not a promise to absorb volumetric attacks on every application."
+        }
+      ],
+      "patch": {
+        "explanation": "Cloud security benefits include default infrastructure-level DDoS protection, which defends against common network-layer attacks, and Microsoft's maintenance of the physical servers and hypervisor layer. Azure DDoS Protection tiers can be added for protection tuned to specific resources. The publisher still secures its application code, identities and data."
+      },
+      "optionNotes": {
+        "a": "Azure does not automatically rewrite customer application source code, and identity management via `Microsoft Entra ID` remains essential.",
+        "b": "Under the shared responsibility model, the customer always retains responsibility for data classification and user accounts.",
+        "d": "Azure allows public-facing web apps to serve internet traffic securely rather than restricting them exclusively to on-premises VPNs."
+      },
+      "references": [
+        {
+          "title": "Azure DDoS Protection Overview",
+          "url": "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview"
+        },
+        {
+          "title": "Shared responsibility in the cloud - Microsoft Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview",
+          "quote": "the default infrastructure-level DDoS protection applies, which defends against common network-layer attacks."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+          "quote": "Managing and maintaining the physical servers that host cloud services."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q029",
+      "status": "verified",
+      "note": "Checked the training split between management of the cloud (templates, autoscale, health, alerts) and management in the cloud (portal, CLI, APIs, PowerShell). Both keys confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Accessing Azure through the web portal is an example of management in the cloud (the interface used to administer Azure).",
+        "c": "Running commands via the Azure CLI is an example of management in the cloud rather than automated management of cloud resources."
+      },
+      "references": [
+        {
+          "title": "Describe the benefits of manageability in the cloud - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/5-manageability-cloud"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/5-manageability-cloud",
+          "quote": "Management of the cloud speaks to managing your cloud resources."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/5-manageability-cloud",
+          "quote": "Receive automatic alerts based on configured metrics"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/5-manageability-cloud",
+          "quote": "Management in the cloud speaks to how you're able to manage your cloud environment and resources."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q030",
+      "status": "corrected",
+      "note": "The arithmetic is right, but current Microsoft guidance says multiplying SLAs gives only an approximate upper limit and is not a composite SLA. Option d and the explanation were reworded; the key stays d.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "options.d",
+          "from": "The composite SLA of dependent services is the product of their individual SLAs (99.95% × 99.99% ≈ 99.94%), which is lower than either component alone",
+          "to": "Because every request needs both services, the estimated combined availability is at most about the product of the two figures (99.95% × 99.99% ≈ 99.94%), which is lower than either one alone",
+          "reason": "Option d called the product \"the composite SLA\"; Microsoft advises against treating multiplied SLAs as a composite SLA."
+        },
+        {
+          "field": "explanation",
+          "from": "When an application depends synchronously on multiple independent services, a failure in either component causes the workflow to fail. The resulting composite SLA is calculated by multiplying the individual SLAs (0.9995 × 0.9999 = 0.99940005, or ~99.94%), which is lower than the individual SLAs unless you introduce redundancy or asynchronous decoupling such as a message queue.",
+          "to": "When every request depends synchronously on both services, a failure of either one fails the request, so the combined availability is lower than each individual figure: 0.9995 × 0.9999 is about 99.94%. Treat this product as a rough upper estimate for design purposes, not as an SLA that Microsoft offers; redundancy or asynchronous decoupling can improve the real result.",
+          "reason": "States that the product is an estimate and not a contractual SLA."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Azure SLAs apply only to IaaS virtual machines and are not offered for PaaS services like Azure SQL Database"
+          },
+          {
+            "id": "b",
+            "text": "The composite SLA is always equal to the arithmetic average of the individual service SLAs"
+          },
+          {
+            "id": "c",
+            "text": "Using two PaaS services together automatically upgrades both components to a 99.999% SLA"
+          },
+          {
+            "id": "d",
+            "text": "Because every request needs both services, the estimated combined availability is at most about the product of the two figures (99.95% × 99.99% ≈ 99.94%), which is lower than either one alone"
+          }
+        ],
+        "explanation": "When every request depends synchronously on both services, a failure of either one fails the request, so the combined availability is lower than each individual figure: 0.9995 × 0.9999 is about 99.94%. Treat this product as a rough upper estimate for design purposes, not as an SLA that Microsoft offers; redundancy or asynchronous decoupling can improve the real result."
+      },
+      "optionNotes": {
+        "a": "Microsoft provides financially backed SLAs for PaaS services including `Azure App Service` and `Azure SQL Database`.",
+        "b": "Serial dependencies are not averaged: either failure breaks the request, so the combined estimate is lower than each figure, not between them.",
+        "c": "Combining dependent services introduces additional failure points rather than upgrading the SLA to 99.999%."
+      },
+      "references": [
+        {
+          "title": "How to Read a Service-Level Agreement (SLA)",
+          "url": "https://learn.microsoft.com/en-us/azure/reliability/concept-service-level-agreements"
+        },
+        {
+          "title": "Architecture strategies for defining reliability targets - Microsoft Azure Well-Architected Framework",
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/metrics"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/reliability/concept-service-level-agreements",
+          "quote": "This calculation can provide an approximate maximum limit, but it's unreliable in practice."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/well-architected/reliability/metrics",
+          "quote": "A composite SLO value is a product distribution of the contributing factors."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q031",
+      "status": "corrected",
+      "note": "The Azure TCO Calculator has been retired, so option a and the explanation now use an Azure Migrate (now Azure Catalyst) business case for the on-premises comparison. The key stays a.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o2",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "options.a",
+          "from": "The Azure Pricing Calculator to estimate monthly resource costs and the Total Cost of Ownership (TCO) Calculator to compare on-premises versus Azure expenses",
+          "to": "The Azure Pricing Calculator to estimate monthly resource costs and an Azure Migrate (now Azure Catalyst) business case to compare on-premises and Azure total cost of ownership",
+          "reason": "Option a relied on the retired TCO Calculator."
+        },
+        {
+          "field": "explanation",
+          "from": "Cost predictability lets organizations forecast cloud spending accurately before deploying resources. The Azure Pricing Calculator models estimated monthly charges for specific Azure SKUs and usage patterns, while the TCO Calculator compares the multi-year cost of running workloads on-premises against running them in Azure.",
+          "to": "Cost predictability lets organizations forecast cloud spending before deploying. The Azure Pricing Calculator estimates monthly charges for chosen Azure services and usage, and an Azure Migrate (now Azure Catalyst) business case compares on-premises and Azure total cost of ownership over several years. The older Total Cost of Ownership (TCO) Calculator has been retired.",
+          "reason": "The explanation described the retired TCO Calculator as an available tool."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "The Azure Pricing Calculator to estimate monthly resource costs and an Azure Migrate (now Azure Catalyst) business case to compare on-premises and Azure total cost of ownership"
+          },
+          {
+            "id": "b",
+            "text": "Azure Advisor and Azure Service Health to inspect live hardware maintenance events"
+          },
+          {
+            "id": "c",
+            "text": "Microsoft Defender for Cloud and Azure Policy to evaluate regulatory posture"
+          },
+          {
+            "id": "d",
+            "text": "Azure Load Balancer and Azure Front Door to balance global HTTP requests"
+          }
+        ],
+        "explanation": "Cost predictability lets organizations forecast cloud spending before deploying. The Azure Pricing Calculator estimates monthly charges for chosen Azure services and usage, and an Azure Migrate (now Azure Catalyst) business case compares on-premises and Azure total cost of ownership over several years. The older Total Cost of Ownership (TCO) Calculator has been retired."
+      },
+      "optionNotes": {
+        "b": "`Azure Advisor` optimizes already-deployed resources and `Azure Service Health` tracks outages, rather than modeling pre-migration TCO.",
+        "c": "`Microsoft Defender for Cloud` and `Azure Policy` address security posture and governance compliance rather than financial forecasting.",
+        "d": "`Azure Load Balancer` and `Azure Front Door` provide traffic routing and performance predictability, not cost estimation."
+      },
+      "references": [
+        {
+          "title": "Explore the pricing calculator - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/3-compare-pricing-total-cost-of-ownership-calculators"
+        },
+        {
+          "title": "Business case in Azure Migrate (now Azure Catalyst)",
+          "url": "https://learn.microsoft.com/en-us/azure/migrate/concepts-business-case-calculation"
+        },
+        {
+          "title": "About Azure Migrate (now Azure Catalyst)",
+          "url": "https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/3-compare-pricing-total-cost-of-ownership-calculators",
+          "quote": "The Total Cost of Ownership (TCO) calculator has been retired."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/migrate/concepts-business-case-calculation",
+          "quote": "estimating total cost of ownership (TCO), potential savings, and sustainability impact for your applications and workloads."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview",
+          "quote": "Azure Catalyst (formerly Azure Migrate) is a service that helps you decide on, plan, and execute your migration to Azure."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q032",
+      "status": "verified",
+      "note": "Checked that lift-and-shift with full operating system control is the IaaS scenario. Key confirmed; note c reworded because Managed Instance on App Service now allows some registry customization.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "SaaS delivers finished vendor-managed software and does not let customers host custom legacy ERP binaries or kernel drivers.",
+        "c": "PaaS platforms manage the operating system for you and don't give the full administrative control needed to install third-party kernel drivers.",
+        "d": "Serverless functions execute short, stateless event-driven code and cannot host a monolithic Windows Server ERP application."
+      },
+      "references": [
+        {
+          "title": "Describe Infrastructure as a Service - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/2-describe-infrastructure-service"
+        },
+        {
+          "title": "Managed Instance on App Service overview - Azure App Service",
+          "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-managed-instance"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/2-describe-infrastructure-service",
+          "quote": "It provides the maximum amount of control for your cloud resources."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/2-describe-infrastructure-service",
+          "quote": "You set up cloud resources similar to your on-premises datacenter, and then move your workloads to the IaaS infrastructure."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q033",
+      "status": "verified",
+      "note": "Checked that in PaaS the provider maintains operating systems and middleware while the customer focuses on code and data. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "IaaS still requires the customer to patch, configure, and maintain the guest operating system and web server middleware.",
+        "b": "An on-premises private cloud requires the organization to own and maintain physical hardware, virtualization, and OS patching.",
+        "d": "SaaS offers ready-to-use applications for end users rather than a hosting platform for deploying custom Python REST APIs."
+      },
+      "references": [
+        {
+          "title": "Describe Platform as a Service - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/3-describe-platform-service"
+        },
+        {
+          "title": "Overview of Azure App Service - Azure App Service",
+          "url": "https://learn.microsoft.com/en-us/azure/app-service/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/3-describe-platform-service",
+          "quote": "They also maintain the operating systems, middleware, development tools, and analytics services that make up a cloud solution."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/app-service/overview",
+          "quote": "You want broad runtime flexibility with automatic OS/runtime management and patching."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q034",
+      "status": "verified",
+      "note": "Checked that a ready-to-use productivity suite subscribed per user is SaaS. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Deploying Exchange on IaaS VMs requires extensive installation, licensing, patching, and ongoing server administration.",
+        "b": "Building a custom webmail and video conferencing suite on PaaS is impractical within days and defeats using turnkey productivity software.",
+        "c": "A hybrid `Azure ExpressRoute` deployment requires on-premises servers and networking teams that the agency does not have."
+      },
+      "references": [
+        {
+          "title": "Describe Software as a Service - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/4-describe-software-service"
+        },
+        {
+          "title": "Shared responsibility in the cloud - Microsoft Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/4-describe-software-service",
+          "quote": "With SaaS, you're essentially renting or using a fully developed application."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+          "quote": "Examples include Microsoft 365, Dynamics 365, and other cloud applications."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q035",
+      "status": "verified",
+      "note": "Checked that guest OS patching on VMs is the customer's job while Azure SQL Database patches its own engine and operating system. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Customers do not have access to or responsibility for patching the underlying operating system of `Azure SQL Database`.",
+        "c": "While Azure offers tooling like `Azure Update Manager`, applying guest OS patches on IaaS VMs remains a customer responsibility.",
+        "d": "Physical servers and hypervisor hosts are always patched and maintained solely by Microsoft across all cloud models."
+      },
+      "references": [
+        {
+          "title": "What is the Azure SQL Database service? - Azure SQL Database",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/sql-database-paas-overview"
+        },
+        {
+          "title": "Describe Infrastructure as a Service - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/2-describe-infrastructure-service"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/sql-database-paas-overview",
+          "quote": "Microsoft handles all patching and updating of the SQL and operating system code."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/2-describe-infrastructure-service",
+          "quote": "including operating systems, patching, configuration, and many security controls."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q036",
+      "status": "verified",
+      "note": "Checked that PaaS leaves operating system and database patching to the provider and the customer keeps code, data and access. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Even in PaaS, the customer remains responsible for securing their data, managing identities, and configuring access controls.",
+        "c": "PaaS specifically abstracts away the physical hardware and OS layer, so customers never receive root SSH access to host blades.",
+        "d": "PaaS services are billed on ongoing compute, storage, and tier consumption rather than becoming free after schema creation."
+      },
+      "references": [
+        {
+          "title": "Describe Platform as a Service - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/3-describe-platform-service"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/3-describe-platform-service",
+          "quote": "In a PaaS scenario, you don't have to worry about the licensing or patching for operating systems and databases."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/3-describe-platform-service",
+          "quote": "You focus on your application code, data, and access controls."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q037",
+      "status": "corrected",
+      "note": ".NET 8 reached end of support on 10 November 2026, so the stem now uses .NET 10. The PaaS plus IaaS split is still the only fitting answer for a custom TCP protocol.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o3",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "An enterprise is migrating two internal applications to Azure: App 1 is a modern .NET 8 stateless web API with standard HTTPS endpoints, while App 2 is an older Windows desktop licensing service that relies on a custom proprietary TCP protocol and local Windows services. Management wants to minimize ongoing OS maintenance wherever possible without rewriting App 2. Which deployment strategy is most appropriate?",
+          "to": "An enterprise is migrating two internal applications to Azure: App 1 is a modern .NET 10 stateless web API with standard HTTPS endpoints, while App 2 is an older Windows desktop licensing service that relies on a custom proprietary TCP protocol and local Windows services. Management wants to minimize ongoing OS maintenance wherever possible without rewriting App 2. Which deployment strategy is most appropriate?",
+          "reason": ".NET 8 is out of support since 10 November 2026; a new migration should not present it as the modern runtime."
+        }
+      ],
+      "patch": {
+        "stem": "An enterprise is migrating two internal applications to Azure: App 1 is a modern .NET 10 stateless web API with standard HTTPS endpoints, while App 2 is an older Windows desktop licensing service that relies on a custom proprietary TCP protocol and local Windows services. Management wants to minimize ongoing OS maintenance wherever possible without rewriting App 2. Which deployment strategy is most appropriate?"
+      },
+      "optionNotes": {
+        "a": "SaaS is for vendor-supplied applications like `Microsoft 365`, not for hosting proprietary internal .NET or licensing binaries.",
+        "b": "Putting App 1 on IaaS adds guest OS patching and VM maintenance that PaaS avoids, since App Service hosts .NET 10 web APIs natively.",
+        "d": "`Azure App Service` hosts web apps over HTTP/HTTPS; even Managed Instance on App Service, which can install Windows services, does not support custom TCP listeners."
+      },
+      "references": [
+        {
+          "title": "Managed Instance on App Service overview - Azure App Service",
+          "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-managed-instance"
+        },
+        {
+          "title": ".NET releases, patches, and support - .NET",
+          "url": "https://learn.microsoft.com/en-us/dotnet/core/releases-and-support"
+        },
+        {
+          "title": "Describe Platform as a Service - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/3-describe-platform-service"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/dotnet/core/releases-and-support",
+          "quote": ".NET 10 (Long Term Support) - supported until November 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-managed-instance",
+          "quote": "Web apps only (no WebJobs, TCP/NetPipes)"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/3-describe-platform-service",
+          "quote": "the cloud provider manages the physical infrastructure and platform components such as operating systems"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q038",
+      "status": "corrected",
+      "note": "Keys b and c are right, but the explanation called client devices the customer's sole responsibility, while the current matrix marks them shared in SaaS.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o3",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Across every cloud service type—including PaaS—the customer always retains sole responsibility for their information and data, client devices, and accounts and identities. Physical datacenters, server hardware, and the underlying operating system in PaaS are managed by Microsoft.",
+          "to": "In every cloud service type, including PaaS, the customer keeps responsibility for its information and data and for its accounts, identities and access. Physical datacenters, server hardware and, in PaaS, the underlying operating system are managed by Microsoft.",
+          "reason": "'Sole responsibility' for client devices in every service type conflicts with the current matrix, which shows them as shared in SaaS."
+        }
+      ],
+      "patch": {
+        "explanation": "In every cloud service type, including PaaS, the customer keeps responsibility for its information and data and for its accounts, identities and access. Physical datacenters, server hardware and, in PaaS, the underlying operating system are managed by Microsoft."
+      },
+      "optionNotes": {
+        "a": "Physical datacenter security and physical host hardware are always Microsoft's responsibility across IaaS, PaaS, and SaaS.",
+        "d": "In PaaS, Microsoft manages and patches the underlying operating system so the customer does not have to."
+      },
+      "references": [
+        {
+          "title": "Shared responsibility in the cloud - Microsoft Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+          "quote": "You're responsible for your data, including data classification, data protection, encryption decisions"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+          "quote": "You're responsible for managing user accounts, including creating, managing, and removing user access."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q039",
+      "status": "verified",
+      "note": "Checked that rapidly creating and removing dev/test environments with full control is a listed IaaS scenario. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "SaaS delivers prebuilt end-user software and does not provide custom OS builds or configurable virtual network firewalls.",
+        "b": "Procuring on-premises bare-metal servers involves long lead times and high upfront CapEx, making it unsuitable for short-lived QA tests.",
+        "c": "A managed database service alone cannot supply full Windows and Linux OS environments for reproducing operating-system-specific bugs."
+      },
+      "references": [
+        {
+          "title": "Describe Infrastructure as a Service - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/2-describe-infrastructure-service"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/2-describe-infrastructure-service",
+          "quote": "You need to rapidly replicate established configurations for development and test environments."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q040",
+      "status": "verified",
+      "note": "Checked that identities, access management, endpoints and data remain the customer's in SaaS and that Conditional Access covers Microsoft 365. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Customer responsibility for identity and endpoint governance applies across all client operating systems and devices equally.",
+        "c": "In SaaS, Microsoft manages physical datacenters, networks, hosts, OS, and the application software itself—not the customer.",
+        "d": "`Microsoft Entra ID` MFA and Conditional Access directly protect SaaS applications including `Microsoft 365`."
+      },
+      "references": [
+        {
+          "title": "Shared responsibility in the cloud - Microsoft Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
+        },
+        {
+          "title": "Microsoft Entra Conditional Access: Zero Trust Policy Engine - Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility",
+          "quote": "You're responsible for implementing and managing access controls, including role-based access control (RBAC), multifactor authentication"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview",
+          "quote": "If a user wants to access an application or service like Microsoft 365, then they must perform multifactor authentication"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q041",
+      "status": "corrected",
+      "note": "Key confirmed. The Consumption plan is now a legacy plan with no announced retirement on Windows, and the explanation now points to Flex Consumption for new apps.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Serverless computing—such as Azure Functions on the Consumption plan—excels at stateless, event-driven workloads (Workload X) because it automatically provisions compute on demand, scales to zero when idle, and bills only for actual execution time. Because instances spin down during idle periods and enforce execution timeouts, continuous stateful ultra-low-latency engines (Workload Y) suffer cold starts and are better suited to dedicated PaaS/container or IaaS compute.",
+          "to": "Serverless computing—such as Azure Functions on the Consumption plan—excels at stateless, event-driven workloads (Workload X) because it automatically provisions compute on demand, scales to zero when idle, and bills only for actual execution time. Because instances spin down during idle periods and enforce execution timeouts, continuous stateful ultra-low-latency engines (Workload Y) suffer cold starts and are better suited to dedicated PaaS/container or IaaS compute. Note that the Consumption plan is now a legacy hosting plan; Microsoft recommends the Flex Consumption plan for new serverless function apps.",
+          "reason": "Added that the plan named in the question is now legacy."
+        }
+      ],
+      "patch": {
+        "explanation": "Serverless computing—such as Azure Functions on the Consumption plan—excels at stateless, event-driven workloads (Workload X) because it automatically provisions compute on demand, scales to zero when idle, and bills only for actual execution time. Because instances spin down during idle periods and enforce execution timeouts, continuous stateful ultra-low-latency engines (Workload Y) suffer cold starts and are better suited to dedicated PaaS/container or IaaS compute. Note that the Consumption plan is now a legacy hosting plan; Microsoft recommends the Flex Consumption plan for new serverless function apps."
+      },
+      "optionNotes": {
+        "a": "`Azure Functions` natively supports event triggers from `Azure Blob Storage`, queues, HTTP endpoints, and timers.",
+        "c": "Consumption-based serverless plans bill per execution and resource-seconds rather than charging a fixed monthly physical server fee.",
+        "d": "Automatic event-driven scaling is a core defining strength of `Azure Functions` on the Consumption plan."
+      },
+      "references": [
+        {
+          "title": "Azure Functions Scale and Hosting",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale"
+        },
+        {
+          "title": "Azure Functions Consumption plan hosting (legacy)",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale",
+          "quote": "Apps can scale to zero when idle, meaning some requests might have more latencies at startup."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan",
+          "quote": "Apps running on Windows in a Consumption plan aren't currently affected."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale",
+          "quote": "The Consumption plan is a legacy hosting plan. For new serverless function apps, use the Flex Consumption plan."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q042",
+      "status": "verified",
+      "note": "Checked that keeping records on-premises while bursting to public cloud is the hybrid model. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Moving primary patient records to the public cloud violates the hospital's legal requirement to retain those records on-premises.",
+        "b": "Buying permanent on-premises hardware solely for a one-month annual peak wastes CapEx on servers that sit idle most of the year.",
+        "d": "`Microsoft 365` is a productivity SaaS suite and cannot execute custom high-performance genomic batch compute jobs."
+      },
+      "references": [
+        {
+          "title": "Define cloud models - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models",
+          "quote": "A hybrid cloud is a computing environment that uses both public and private clouds in an inter-connected environment."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models",
+          "quote": "allow a private cloud to surge for increased, temporary demand by deploying public cloud resources."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q043",
+      "status": "verified",
+      "note": "Checked that the region chosen at deployment determines where resources are located. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "A resource group is a logical container for lifecycle management and does not restrict the physical location of the resources placed inside it.",
+        "c": "An Azure subscription acts as a billing and access boundary rather than a geographic boundary for datacenter placement.",
+        "d": "A management group organizes subscriptions for governance and policy inheritance, not physical datacenter location."
+      },
+      "references": [
+        {
+          "title": "Describe Azure physical infrastructure - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure",
+          "quote": "When you deploy a resource in Azure, you'll often need to choose the region where you want your resource deployed."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure",
+          "quote": "A region is a geographical area on the planet that contains at least one, but potentially multiple datacenters"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q044",
+      "status": "corrected",
+      "note": "Key b is right. The current reliability article says Azure strives to stagger updates across region pairs, so the explanation's guarantee wording was softened.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Azure region pairs are separated by at least 300 miles (when possible) and receive planned Azure system updates sequentially, ensuring that only one region in a pair is updated at a time. In the event of a broad outage, recovery of one region in every pair is prioritized to help restore services faster.",
+          "to": "Azure staggers planned system updates across region pairs, so both regions of a pair aren't normally updated at the same time, which reduces the impact of a faulty update. In a geography-wide outage, one region in every pair is prioritized for recovery. Paired regions sit in the same geography, usually hundreds of miles apart.",
+          "reason": "Microsoft says it strives to stagger updates; it does not guarantee that only one region of a pair is ever updated at a time."
+        }
+      ],
+      "patch": {
+        "explanation": "Azure staggers planned system updates across region pairs, so both regions of a pair aren't normally updated at the same time, which reduces the impact of a faulty update. In a geography-wide outage, one region in every pair is prioritized for recovery. Paired regions sit in the same geography, usually hundreds of miles apart."
+      },
+      "optionNotes": {
+        "a": "Region pairs do not automatically replicate live VM memory; workload replication must be configured using services like Azure Site Recovery or GRS.",
+        "c": "Availability zones exist within a single region and cannot span two separate geographic regions.",
+        "d": "Paired regions still receive regular platform updates; Microsoft sequences them rather than exempting them."
+      },
+      "references": [
+        {
+          "title": "Azure Region Pairs and Nonpaired Regions",
+          "url": "https://learn.microsoft.com/en-us/azure/reliability/regions-paired"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/reliability/regions-paired",
+          "quote": "Azure strives to stagger any planned system updates across region pairs."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/reliability/regions-paired",
+          "quote": "one region in every region pair is prioritized for recovery."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q045",
+      "status": "corrected",
+      "note": "Key c is right, but classified data does not belong in Azure Government (up to IL5); it needs Azure Government Secret. The stem now mentions only CUI.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "A United States federal defense contractor needs to host classified and Controlled Unclassified Information (CUI) workloads in Azure. The contract mandates physically and logically isolated cloud instances operated exclusively by screened U.S. personnel. Which Azure environment should the contractor select?",
+          "to": "A United States federal defense contractor needs to host Controlled Unclassified Information (CUI) workloads in Azure. The contract mandates physically and logically isolated cloud instances where potential access to systems that process customer data is limited to screened U.S. persons. Which Azure environment should the contractor select?",
+          "reason": "Classified workloads require Azure Government Secret or Top Secret, not the Azure Government environment the key names. Microsoft commits to limiting potential access to screened US persons, not to operation exclusively by screened personnel."
+        },
+        {
+          "field": "explanation",
+          "from": "Azure Government is a sovereign cloud offering physically and logically isolated instances of Azure dedicated to U.S. federal, state, and local government agencies and their partners. It meets strict compliance standards such as FedRAMP High and DoD Impact Levels and is operated exclusively by screened U.S. citizens.",
+          "to": "Azure Government is a sovereign cloud offering physically and logically isolated instances of Azure dedicated to U.S. federal, state, and local government agencies and their partners. It meets strict compliance standards such as FedRAMP High and DoD Impact Levels and limits potential access to systems processing customer data to screened U.S. persons.",
+          "reason": "Aligned with the documented screening commitment."
+        }
+      ],
+      "patch": {
+        "stem": "A United States federal defense contractor needs to host Controlled Unclassified Information (CUI) workloads in Azure. The contract mandates physically and logically isolated cloud instances where potential access to systems that process customer data is limited to screened U.S. persons. Which Azure environment should the contractor select?",
+        "explanation": "Azure Government is a sovereign cloud offering physically and logically isolated instances of Azure dedicated to U.S. federal, state, and local government agencies and their partners. It meets strict compliance standards such as FedRAMP High and DoD Impact Levels and limits potential access to systems processing customer data to screened U.S. persons."
+      },
+      "optionNotes": {
+        "a": "Standard Azure public regions are multitenant commercial environments that do not provide the dedicated sovereign isolation required here.",
+        "b": "Azure China 21Vianet is a sovereign cloud operated by 21Vianet specifically for regulatory compliance within mainland China.",
+        "d": "Azure Arc extends Azure management to hybrid and multi-cloud infrastructure rather than providing a U.S. sovereign cloud environment."
+      },
+      "references": [
+        {
+          "title": "Department of Defense Impact Level 6 - Azure Compliance",
+          "url": "https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-dod-il6"
+        },
+        {
+          "title": "Azure Government Overview - Azure Government",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-government/documentation-government-welcome"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-dod-il6",
+          "quote": "Azure Government Secret is the first and only classified cloud service offering (CSO)"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-government/documentation-government-welcome",
+          "quote": "Azure Government uses physically isolated datacenters and networks located in the US only."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-government/documentation-government-welcome",
+          "quote": "limiting potential access to systems processing customer data to"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q046",
+      "status": "verified",
+      "note": "Checked that availability zones are separate datacenters that isolate a whole-datacenter failure, which availability sets don't. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Resource groups are logical organizational containers and provide no physical redundancy or fault isolation.",
+        "b": "Availability sets protect against rack-level power or network failures within a single datacenter, not an entire datacenter outage.",
+        "c": "Management groups provide subscription-level governance and policy hierarchy rather than physical high availability."
+      },
+      "references": [
+        {
+          "title": "Describe Azure physical infrastructure - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure"
+        },
+        {
+          "title": "Availability sets overview - Azure Virtual Machines",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure",
+          "quote": "If one zone goes down, the other continues working."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overview",
+          "quote": "Availability sets are still susceptible to certain shared infrastructure failures, such as datacenter-level network outages"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q047",
+      "status": "verified",
+      "note": "Checked the training statement that every zone-enabled region has at least three zones, and that zonal resources don't replicate automatically. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Not every Azure region supports Availability Zones, and those that do always have at least three zones rather than two.",
+        "c": "Zone-redundant services replicate automatically across zones, whereas zonal services are pinned to a single specific zone.",
+        "d": "The 300-mile separation guideline applies to Azure region pairs, not Availability Zones within the same region."
+      },
+      "references": [
+        {
+          "title": "Describe Azure physical infrastructure - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure"
+        },
+        {
+          "title": "What Are Azure Availability Zones?",
+          "url": "https://learn.microsoft.com/en-us/azure/reliability/availability-zones-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure",
+          "quote": "a minimum of three separate availability zones are present in all availability zone-enabled regions."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/reliability/availability-zones-overview",
+          "quote": "Zonal deployments don't automatically provide resiliency to availability zone outages."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q048",
+      "status": "verified",
+      "note": "Checked that datacenters are physical facilities with dedicated power, cooling and networking, grouped into regions and zones. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Microsoft abstracts exact datacenter locations for physical security; customers select regions and optional Availability Zones instead.",
+        "c": "An Azure datacenter is real physical infrastructure, not a software emulation layer inside a subscription.",
+        "d": "Global identity and authentication are handled by Microsoft Entra ID, not defined as an Azure datacenter."
+      },
+      "references": [
+        {
+          "title": "Describe Azure physical infrastructure - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure",
+          "quote": "These datacenters are facilities with servers arranged in racks, with dedicated power, cooling, and networking infrastructure"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure",
+          "quote": "datacenters are grouped into Azure Regions and Azure Availability Zones"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q049",
+      "status": "verified",
+      "note": "Checked one resource group per resource, no nesting, and that resources may be in other regions than the group. Both keys confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Azure does not support nesting resource groups; hierarchical organization above subscriptions is achieved using management groups.",
+        "c": "Resources inside a resource group are not restricted to the resource group's metadata region and can span multiple regions."
+      },
+      "references": [
+        {
+          "title": "What is Azure Resource Manager? - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview"
+        },
+        {
+          "title": "Describe Azure management infrastructure - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/6-describe-azure-management-infrastructure"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview",
+          "quote": "Each resource can exist in only one resource group."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview",
+          "quote": "The resources in a resource group can be located in different regions than the resource group"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/6-describe-azure-management-infrastructure",
+          "quote": "Resource groups can't be nested, and they can't be renamed after creation"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q050",
+      "status": "verified",
+      "note": "Checked that deleting a resource group deletes all resources in it. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Resource tags are useful for cost reporting and filtering, but deleting a tag does not delete the associated Azure resources.",
+        "b": "An Availability Set only groups virtual machines for hardware fault tolerance and cannot contain VNets or load balancers.",
+        "d": "Management groups contain subscriptions and other management groups, not individual Azure resources."
+      },
+      "references": [
+        {
+          "title": "What is Azure Resource Manager? - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview",
+          "quote": "When you delete a resource group, all resources in the resource group are also deleted."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview",
+          "quote": "All resources in your resource group should share the same lifecycle."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q051",
+      "status": "corrected",
+      "note": "Key d is right. The stem asks for a separate billing unit with its own limits and access policies, and under a Microsoft Customer Agreement invoices follow billing profiles, so no separate invoices are promised.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "A corporation uses a single Microsoft Entra ID tenant for all employees. The finance department requires completely separate monthly Azure invoices and distinct administrative boundaries for the Research division and the Retail division. Which Azure construct should the company create for each division?",
+          "to": "A corporation uses a single Microsoft Entra ID tenant for all employees. The Research division and the Retail division must each be a separate unit of Azure billing, with its own spending limits and its own access-management policies. Which Azure construct should the company create for each division?",
+          "reason": "Creating subscriptions alone does not produce separate invoices under a Microsoft Customer Agreement. The requirement is now a separate billing unit with its own limits and access policies, which resource groups cannot provide."
+        },
+        {
+          "field": "explanation",
+          "from": "An Azure subscription serves as both a billing boundary and an access control boundary, generating its own separate billing report and invoice. A single Microsoft Entra ID tenant can be associated with multiple Azure subscriptions to cleanly separate departmental billing and administration.",
+          "to": "An Azure subscription is a unit of management, billing and scale, and an access-control boundary, so each division can have its own costs, spending limits and access policies, and one Microsoft Entra ID tenant can hold several subscriptions. Under a Microsoft Customer Agreement, invoices are generated per billing profile, so separate invoices also require separate billing profiles.",
+          "reason": "The old explanation said each subscription generates its own invoice. Matched the explanation to the requirements in the stem."
+        }
+      ],
+      "patch": {
+        "stem": "A corporation uses a single Microsoft Entra ID tenant for all employees. The Research division and the Retail division must each be a separate unit of Azure billing, with its own spending limits and its own access-management policies. Which Azure construct should the company create for each division?",
+        "explanation": "An Azure subscription is a unit of management, billing and scale, and an access-control boundary, so each division can have its own costs, spending limits and access policies, and one Microsoft Entra ID tenant can hold several subscriptions. Under a Microsoft Customer Agreement, invoices are generated per billing profile, so separate invoices also require separate billing profiles."
+      },
+      "optionNotes": {
+        "a": "Resource groups can scope access and help show costs, but they stay inside one subscription's billing unit, so a division in a resource group is not billed as its own unit.",
+        "b": "Virtual networks isolate network traffic and IP address spaces, not billing or access management.",
+        "c": "Availability Zones provide datacenter-level physical redundancy and have no relationship to departmental billing."
+      },
+      "references": [
+        {
+          "title": "Describe Azure management infrastructure - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/6-describe-azure-management-infrastructure"
+        },
+        {
+          "title": "Get started with Microsoft Customer Agreement billing account - Azure - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/understand/mca-overview"
+        },
+        {
+          "title": "What is Azure Resource Manager?",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/6-describe-azure-management-infrastructure",
+          "quote": "subscriptions are a unit of management, billing, and scale."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/understand/mca-overview",
+          "quote": "A monthly invoice is generated at the beginning of the month for each billing profile in your account."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/6-describe-azure-management-infrastructure",
+          "quote": "another for production, each with different spending limits and access rules."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q052",
+      "status": "verified",
+      "note": "Checked that subscriptions are a unit of scale with their own limits and quotas, such as resource groups and regional vCPUs. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Virtual networks in separate subscriptions remain isolated by default unless explicitly connected via VNet peering or VPN.",
+        "c": "Additional subscriptions provide separate quota allocations, but each subscription still has its own Azure limits and regional capacity constraints.",
+        "d": "Creating another commercial subscription stays within the same public cloud environment and does not use sovereign datacenters."
+      },
+      "references": [
+        {
+          "title": "Describe Azure management infrastructure - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/6-describe-azure-management-infrastructure"
+        },
+        {
+          "title": "Azure subscription and service limits, quotas, and constraints - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/6-describe-azure-management-infrastructure",
+          "quote": "subscriptions are a unit of management, billing, and scale."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits",
+          "quote": "You then request an increase in vCPU quotas for the amounts and regions that you want."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q053",
+      "status": "verified",
+      "note": "Checked that policy assigned on a management group is inherited by its subscriptions, including ones placed there later. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Assigning policies to individual resource groups creates high administrative overhead and does not automatically cover newly created subscriptions.",
+        "c": "Virtual networks control network routing and segmentation and cannot enforce Azure Policy regional deployment rules across subscriptions.",
+        "d": "A storage account is an individual resource and cannot serve as a governance parent for subscriptions."
+      },
+      "references": [
+        {
+          "title": "Describe Azure management infrastructure - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/6-describe-azure-management-infrastructure"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/6-describe-azure-management-infrastructure",
+          "quote": "All subscriptions under that management group inherit the policy, which applies to all VMs in those subscriptions."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/6-describe-azure-management-infrastructure",
+          "quote": "All subscriptions in a management group automatically inherit those conditions"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q054",
+      "status": "verified",
+      "note": "Checked the management group depth limit of six levels, excluding the root and subscription levels. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure supports six levels of nested management groups below the root, not three.",
+        "b": "Nesting depth is strictly capped at six levels beneath the root to ensure predictable policy and RBAC evaluation.",
+        "d": "Resource groups reside beneath subscriptions and are not counted as management group levels, and the cap is six rather than ten."
+      },
+      "references": [
+        {
+          "title": "Describe Azure management infrastructure - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/6-describe-azure-management-infrastructure"
+        },
+        {
+          "title": "Organize your resources with management groups - Azure Governance - Azure governance",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/6-describe-azure-management-infrastructure",
+          "quote": "Management groups can be nested up to six levels deep (not counting the root level or the subscription level)"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q055",
+      "status": "verified",
+      "note": "Checked the scope order and that role assignments are inherited and additive, giving Contributor on the web app. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Management groups sit above subscriptions, not below them, and the `Contributor` role on `Sub-Web` is inherited downward.",
+        "b": "Subscriptions sit above resource groups, and permissions are inherited from parent scopes even without direct resource assignments.",
+        "c": "This reverses the Azure hierarchy order, and neither `Reader` nor `Contributor` grants `Owner` permissions."
+      },
+      "references": [
+        {
+          "title": "Understand scope for Azure RBAC",
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/scope-overview"
+        },
+        {
+          "title": "What is Azure role-based access control (Azure RBAC)?",
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/scope-overview",
+          "quote": "Lower levels inherit role permissions from higher levels."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview",
+          "quote": "Azure RBAC is an additive model, so your effective permissions are the sum of your role assignments."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q056",
+      "status": "corrected",
+      "note": "Azure Functions is right, but Python cannot use the Windows-only Consumption plan and the Linux one is retiring, so the explanation now points to Flex Consumption.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Azure Functions is an event-driven, serverless compute service ideal for short-lived code triggered by events such as blob uploads, HTTP requests, or queue messages. On the Consumption plan, Azure automatically scales compute instances and bills only for execution time and memory consumed.",
+          "to": "Azure Functions is an event-driven, serverless compute service suited to short-lived code triggered by blob uploads, HTTP requests or queue messages. On the Flex Consumption plan, the recommended serverless plan, Azure scales instances automatically and bills on-demand execution time and memory; optional always-ready instances are billed separately.",
+          "reason": "The explanation pointed a Python workload to the legacy Consumption plan, whose Linux option is retiring."
+        }
+      ],
+      "patch": {
+        "explanation": "Azure Functions is an event-driven, serverless compute service suited to short-lived code triggered by blob uploads, HTTP requests or queue messages. On the Flex Consumption plan, the recommended serverless plan, Azure scales instances automatically and bills on-demand execution time and memory; optional always-ready instances are billed separately."
+      },
+      "optionNotes": {
+        "b": "Azure Virtual Machines require ongoing OS management and incur compute charges continuously while running, even when idle.",
+        "c": "Azure Virtual Desktop provides virtualized Windows desktops for end users rather than event-driven backend code execution.",
+        "d": "Azure Dedicated Host allocates an entire physical server to a single customer, which is costly and unsuitable for sporadic micro-tasks."
+      },
+      "references": [
+        {
+          "title": "Describe Azure functions - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-compute-networking-services/6-functions"
+        },
+        {
+          "title": "Azure Functions Consumption plan hosting (legacy)",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan"
+        },
+        {
+          "title": "Azure Functions Flex Consumption plan hosting",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-compute-networking-services/6-functions",
+          "quote": "Azure charges you only for the CPU time used while your function runs."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan",
+          "quote": "The option to host function apps on Linux in a Consumption plan is retiring on 30 September 2028."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan",
+          "quote": "Flex Consumption is a Linux-based Azure Functions hosting plan"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q057",
+      "status": "verified",
+      "note": "Checked that containers share the host kernel while VMs boot their own full operating system. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Containers rely on the host operating system kernel for isolation and system calls rather than running without an OS.",
+        "c": "Azure DNS resolves domain names to IP addresses and does not store or cache container images.",
+        "d": "Containers still use virtual network interfaces and IP addresses to communicate with other services."
+      },
+      "references": [
+        {
+          "title": "Containers vs. virtual machines",
+          "url": "https://learn.microsoft.com/en-us/virtualization/windowscontainers/about/containers-vs-vm"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/virtualization/windowscontainers/about/containers-vs-vm",
+          "quote": "Containers build on top of the host operating system's kernel"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/virtualization/windowscontainers/about/containers-vs-vm",
+          "quote": "Runs the user mode portion of an operating system, and can be tailored to contain just the needed services for your app"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q058",
+      "status": "verified",
+      "note": "Checked that only a VM gives the full operating system control needed for kernel drivers and registry access. Key confirmed; note b reworded because Managed Instance on App Service now permits some OS customization.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Functions abstracts away the underlying OS and does not allow installing custom kernel drivers or modifying a Windows Registry.",
+        "b": "`Azure App Service` is built for web apps and manages the operating system for you; it isn't a host for a legacy ERP that needs kernel drivers and administrative control of the guest OS.",
+        "d": "Azure Container Instances runs isolated containers without giving full guest OS kernel driver control for legacy monolithic apps."
+      },
+      "references": [
+        {
+          "title": "Describe Infrastructure as a Service - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/2-describe-infrastructure-service"
+        },
+        {
+          "title": "Managed Instance on App Service overview - Azure App Service",
+          "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-managed-instance"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/2-describe-infrastructure-service",
+          "quote": "You set up cloud resources similar to your on-premises datacenter, and then move your workloads to the IaaS infrastructure."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/2-describe-infrastructure-service",
+          "quote": "It provides the maximum amount of control for your cloud resources."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q059",
+      "status": "verified",
+      "note": "Checked that Virtual Machine Scale Sets run load-balanced instances that scale with demand. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Availability sets distribute pre-provisioned VMs across fault and update domains for resiliency but do not perform automatic scaling.",
+        "b": "Azure Virtual Desktop delivers remote desktop and app sessions to end users rather than auto-scaling web server fleets.",
+        "c": "Azure Site Recovery orchestrates disaster recovery failover to a secondary region rather than elastic horizontal scaling."
+      },
+      "references": [
+        {
+          "title": "Azure Virtual Machine Scale Sets overview - Azure Virtual Machine Scale Sets",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview",
+          "quote": "Azure Virtual Machine Scale Sets let you create and manage a group of load balanced virtual machines (VM) instances."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview",
+          "quote": "The number of VM instances can automatically increase or decrease in response to demand or a defined schedule."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q060",
+      "status": "verified",
+      "note": "Checked that availability sets spread VMs across fault and update domains, mainly for regions without zones. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "A resource lock prevents accidental administrative deletion in Azure Resource Manager but does not protect against hardware failures or host reboots.",
+        "c": "Azure VPN Gateway provides encrypted hybrid network connectivity and has no effect on VM rack placement.",
+        "d": "Azure ExpressRoute provides dedicated private WAN connectivity to on-premises networks rather than VM hardware fault isolation."
+      },
+      "references": [
+        {
+          "title": "Availability sets overview - Azure Virtual Machines",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overview",
+          "quote": "Availability sets distribute VMs across multiple fault domains, improving reliability."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overview",
+          "quote": "only one update domain is restarted at a time."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overview",
+          "quote": "This configuration is especially useful in regions that don't support availability zones."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q061",
+      "status": "verified",
+      "note": "Checked that Windows Enterprise multi-session is supported for production only in Azure Virtual Desktop. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure App Service hosts web applications and REST APIs rather than full Windows desktop environments.",
+        "c": "Azure Bastion provides secure browser-based RDP/SSH administrative access to Azure VMs, not a managed multi-session VDI service for end users.",
+        "d": "Azure Container Apps runs serverless containerized microservices rather than end-user Windows desktops."
+      },
+      "references": [
+        {
+          "title": "Windows Enterprise multi-session FAQ - Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/windows-multisession-faq"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/windows-multisession-faq",
+          "quote": "We don't allow customers to run Windows Enterprise multi-session in production environments outside of the Azure Virtual Desktop service."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-desktop/windows-multisession-faq",
+          "quote": "allows multiple concurrent interactive sessions."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q062",
+      "status": "corrected",
+      "note": "Checked that a VM needs a NIC on a virtual network and an OS disk, and that a public IP is only sometimes used. Both keys confirmed; the explanation now notes the ephemeral OS disk exception.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Every Azure virtual machine requires a Virtual Network with a subnet, a Network Interface (NIC) that attaches the VM to that subnet, and an Operating System managed disk to boot from (along with a containing resource group). Public IP addresses and Load Balancers are optional and unnecessary for private-only VMs.",
+          "to": "Every Azure virtual machine requires a Virtual Network with a subnet, a Network Interface (NIC) that attaches the VM to that subnet, and an operating system disk to boot from, normally a managed disk (ephemeral OS disks are the exception) (along with a containing resource group). Public IP addresses and Load Balancers are optional and unnecessary for private-only VMs.",
+          "reason": "Not every VM has a managed OS disk, because ephemeral OS disks live on local VM storage."
+        }
+      ],
+      "patch": {
+        "explanation": "Every Azure virtual machine requires a Virtual Network with a subnet, a Network Interface (NIC) that attaches the VM to that subnet, and an operating system disk to boot from, normally a managed disk (ephemeral OS disks are the exception) (along with a containing resource group). Public IP addresses and Load Balancers are optional and unnecessary for private-only VMs."
+      },
+      "optionNotes": {
+        "a": "A Public IP address is optional and is omitted when a VM only needs private internal communication.",
+        "d": "An Azure Load Balancer is optional and used only when distributing network traffic across multiple backend instances."
+      },
+      "references": [
+        {
+          "title": "Overview of virtual machines in Azure - Azure Virtual Machines",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/overview"
+        },
+        {
+          "title": "Ephemeral OS disks - Azure Virtual Machines",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/ephemeral-os-disks"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/overview",
+          "quote": "All new virtual machines have an operating system disk and a local disk."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/overview",
+          "quote": "A private IP address and sometimes a public IP address."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/overview",
+          "quote": "For connecting to the virtual network"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q063",
+      "status": "verified",
+      "note": "Checked that App Service offers managed patching, GitHub Actions deployment, staging slots and autoscale. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Virtual Machines require the customer to manage OS patching, web server configuration, and scaling setups manually.",
+        "b": "Azure Virtual Network Gateway routes encrypted cross-premises network traffic and does not host web applications.",
+        "d": "Azure Dedicated Host provides physical server isolation for VMs and still requires full IaaS OS management."
+      },
+      "references": [
+        {
+          "title": "Overview of Azure App Service - Azure App Service",
+          "url": "https://learn.microsoft.com/en-us/azure/app-service/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/app-service/overview",
+          "quote": "You want broad runtime flexibility with automatic OS/runtime management and patching."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/app-service/overview",
+          "quote": "with GitHub Actions, Azure Pipelines, and more."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q064",
+      "status": "verified",
+      "note": "Checked that Container Instances runs isolated containers without VMs or an orchestrator and bills by the second. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Kubernetes Service is designed for orchestrating complex multi-container applications and introduces cluster management overhead unnecessary for a single nightly job.",
+        "b": "Azure Virtual Machine Scale Sets manage full virtual machine fleets rather than lightweight serverless container executions.",
+        "c": "Azure Service Fabric is a heavy distributed systems platform suited for complex stateful microservices, not simple isolated batch containers."
+      },
+      "references": [
+        {
+          "title": "Serverless containers in Azure - Azure Container Instances",
+          "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview",
+          "quote": "without having to manage any virtual machines and without having to adopt a higher-level service."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-overview",
+          "quote": "You pay based on what you need and get billed by the second"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q065",
+      "status": "verified",
+      "note": "Checked that AKS is managed Kubernetes with an Azure-managed control plane, suited to container fleets. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Azure Container Instances is designed for simple, isolated containers and lacks full Kubernetes cluster orchestration and native manifest scheduling.",
+        "c": "Azure Functions runs event-driven serverless functions rather than managing a 45-service Kubernetes container cluster.",
+        "d": "Azure Virtual Desktop hosts Windows desktop sessions for end users and is not a container orchestrator."
+      },
+      "references": [
+        {
+          "title": "What is Azure Kubernetes Service (AKS)? - Azure Kubernetes Service",
+          "url": "https://learn.microsoft.com/en-us/azure/aks/what-is-aks"
+        },
+        {
+          "title": "Describe Azure containers - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-compute-networking-services/5-containers"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/aks/what-is-aks",
+          "quote": "The Azure platform manages the AKS control plane"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-compute-networking-services/5-containers",
+          "quote": "When you're deploying a fleet of containers, AKS can make fleet management simpler and more efficient."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q066",
+      "status": "verified",
+      "note": "Checked that network security groups can be associated per subnet, so one subnet per tier gives separate rules. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Subscriptions are billing and governance boundaries and do not subdivide a single Virtual Network's IP address space.",
+        "c": "Azure DNS zones map domain names to IP addresses rather than partitioning virtual network address ranges.",
+        "d": "Availability sets distribute VMs across physical datacenter racks and do not provide network segmentation."
+      },
+      "references": [
+        {
+          "title": "How Network Security Groups Filter Network Traffic in Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-group-how-it-works"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-group-how-it-works",
+          "quote": "you can associate a network security group with each virtual network subnet and network interface in a virtual machine."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q067",
+      "status": "verified",
+      "note": "Checked that global peering connects regions over the Microsoft backbone without gateways or public internet. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure ExpressRoute connects on-premises networks to Azure via a private telecom provider circuit rather than connecting two Azure VNets directly.",
+        "b": "Azure Public DNS resolves internet-facing domain names and does not route private traffic between virtual networks.",
+        "d": "Point-to-Site VPN connects individual remote client computers to an Azure VNet over the public internet."
+      },
+      "references": [
+        {
+          "title": "Azure Virtual Network Peering",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview",
+          "quote": "Connect virtual networks across Azure regions."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview",
+          "quote": "No public internet, gateways, or encryption are required in the communication between the virtual networks."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q068",
+      "status": "verified",
+      "note": "Checked that peering is non-transitive, so spokes need their own peering or routing through the hub. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A single Virtual Network can maintain hundreds of concurrent peering connections, which is how hub-and-spoke topologies work.",
+        "b": "Peering allows private TCP/UDP communication natively without requiring an ExpressRoute circuit.",
+        "c": "Peered virtual networks communicate over private IP addresses and do not require public IPs."
+      },
+      "references": [
+        {
+          "title": "Create, Change, or Delete Azure Virtual Network Peering",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering"
+        },
+        {
+          "title": "Hub-Spoke Network Topology in Azure - Azure Architecture Center",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering",
+          "quote": "Peerings by themselves aren't transitive."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke",
+          "quote": "If you need spoke virtual networks to connect to each other, add a peering connection between those spokes"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q069",
+      "status": "verified",
+      "note": "Checked that Azure Public DNS uses anycast and can't itself sell domain names. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Azure DNS neither purchases domain names nor serves web application HTML files.",
+        "c": "Azure VPN Gateway establishes encrypted network tunnels and does not host authoritative public DNS zones.",
+        "d": "Azure Private Link provides private connectivity to Azure PaaS services and has no domain registration functionality."
+      },
+      "references": [
+        {
+          "title": "What is Azure Public DNS?",
+          "url": "https://learn.microsoft.com/en-us/azure/dns/public-dns-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/dns/public-dns-overview",
+          "quote": "You can't use Azure Public DNS to buy a domain name."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/dns/public-dns-overview",
+          "quote": "Azure Public DNS uses anycast networking."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q070",
+      "status": "verified",
+      "note": "Checked that ExpressRoute is a private connection that does not cross the public internet. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A Site-to-Site VPN Gateway sends IPsec-encrypted traffic across the public internet, which violates the bank's compliance rule.",
+        "c": "Virtual Network peering connects two Azure Virtual Networks to each other rather than linking an on-premises datacenter to Azure.",
+        "d": "Point-to-Site VPN connects individual remote workstations to Azure over the public internet."
+      },
+      "references": [
+        {
+          "title": "Azure ExpressRoute Overview: Connect over a private connection",
+          "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction",
+          "quote": "Because ExpressRoute connections don't go over the public internet"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction",
+          "quote": "ExpressRoute lets you extend your on-premises networks into the Microsoft cloud over a private connection"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q071",
+      "status": "verified",
+      "note": "Checked that a private endpoint gives a PaaS resource a private IP address from the virtual network. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Assigning public IP addresses to VMs and using public DNS increases internet exposure rather than isolating traffic privately.",
+        "b": "A Site-to-Site VPN Gateway connects on-premises networks to Azure VNets and does not assign private VNet IPs to PaaS resources.",
+        "d": "Availability sets apply exclusively to Azure Virtual Machines for rack-level resiliency and cannot contain SQL Database or Storage accounts."
+      },
+      "references": [
+        {
+          "title": "What is a private endpoint? - Azure Private Link",
+          "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview",
+          "quote": "A private endpoint is a network interface that uses a private IP address from your virtual network."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview",
+          "quote": "By enabling a private endpoint, you're bringing the service into your virtual network."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q072",
+      "status": "corrected",
+      "note": "Azure Queue Storage does not guarantee message ordering, so the order-of-arrival requirement was removed from the stem. The key stays a.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o3",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "A media startup needs to decouple an order-intake web app from backend video-processing workers so that sudden traffic spikes do not drop incoming jobs. Each job payload is a small JSON message under 64 KB that must be processed asynchronously in order of arrival. Which Azure Storage service should the startup use?",
+          "to": "A media startup needs to decouple an order-intake web app from backend video-processing workers so that sudden traffic spikes do not drop incoming jobs. Each job payload is a small JSON message under 64 KB that must be processed asynchronously. Which Azure Storage service should the startup use?",
+          "reason": "Storage queues have no ordering guarantee, so a requirement to process in order of arrival could not be met by the keyed service."
+        },
+        {
+          "field": "explanation",
+          "from": "Azure Queue Storage stores large numbers of small messages (up to 64 KB each) for reliable asynchronous communication and decoupling between application components. Azure Blob Storage is designed for unstructured object data, Azure Files provides managed SMB/NFS file shares, and Azure Table Storage stores structured NoSQL key-attribute datasets rather than message queues.",
+          "to": "Azure Queue Storage stores large numbers of small messages (up to 64 KB each) for asynchronous processing and decoupling between application components. It does not guarantee ordering; strict first-in-first-out delivery needs Service Bus queues with sessions. Blob Storage holds object data, Azure Files provides file shares, and Table Storage holds NoSQL key-attribute data.",
+          "reason": "The explanation now states the ordering limitation."
+        }
+      ],
+      "patch": {
+        "stem": "A media startup needs to decouple an order-intake web app from backend video-processing workers so that sudden traffic spikes do not drop incoming jobs. Each job payload is a small JSON message under 64 KB that must be processed asynchronously. Which Azure Storage service should the startup use?",
+        "explanation": "Azure Queue Storage stores large numbers of small messages (up to 64 KB each) for asynchronous processing and decoupling between application components. It does not guarantee ordering; strict first-in-first-out delivery needs Service Bus queues with sessions. Blob Storage holds object data, Azure Files provides file shares, and Table Storage holds NoSQL key-attribute data."
+      },
+      "optionNotes": {
+        "b": "Azure Blob Storage is for unstructured objects such as files and media, not for queuing jobs between application components.",
+        "c": "Azure Files delivers shared network file systems over SMB and NFS rather than lightweight message queuing between microservices.",
+        "d": "Azure Table Storage is a NoSQL key-value data store for semi-structured records and lacks native message visibility timeouts or queue semantics."
+      },
+      "references": [
+        {
+          "title": "Compare Azure Storage queues and Service Bus queues - Azure Service Bus",
+          "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-azure-and-service-bus-queues-compared-contrasted"
+        },
+        {
+          "title": "Introduction to Azure Queue Storage - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/queues/storage-queues-introduction"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-azure-and-service-bus-queues-compared-contrasted",
+          "quote": "Messages in Storage queues are typically first-in-first-out, but sometimes they can be out of order."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/queues/storage-queues-introduction",
+          "quote": "A queue message can be up to 64 KB in size."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q073",
+      "status": "verified",
+      "note": "Checked that the cold tier is online with a 90-day minimum and lower storage cost than hot and cool, while archive is offline. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The `Hot` tier is optimized for frequently accessed data and carries higher per-gigabyte storage costs than `Cool` or `Cold`.",
+        "c": "The `Archive` tier is an offline tier, so a blob must be rehydrated, which can take hours, before it can be read.",
+        "d": "The `Premium` performance tier uses SSD-backed storage for high-transaction, low-latency workloads and is the most expensive option."
+      },
+      "references": [
+        {
+          "title": "Access tiers for blob data - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+          "quote": "An online tier optimized for storing data that is rarely accessed or modified, but still requires fast retrieval."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+          "quote": "The cold tier has lower storage costs and higher access costs compared to the cool tier."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q074",
+      "status": "verified",
+      "note": "Checked that archived blobs are offline and must be rehydrated to hot, cool or cold, with the quoted priority timings. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Soft delete protects against accidental deletion or overwrites and does not make an offline `Archive` blob directly readable.",
+        "b": "Changing storage redundancy replicates data to another region but does not move a blob out of the offline `Archive` tier.",
+        "d": "Public access levels control anonymous authorization and cannot bypass the offline state of an `Archive`-tier blob."
+      },
+      "references": [
+        {
+          "title": "Blob rehydration from the archive tier",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview",
+          "quote": "To access its data, first rehydrate the blob to an online tier: hot, cool, or cold."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview",
+          "quote": "might take up to 15 hours to complete for objects under 10 GB in size."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview",
+          "quote": "might complete in less than one hour for objects under 10 GB in size."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q075",
+      "status": "verified",
+      "note": "Checked that ZRS copies data synchronously across availability zones in the primary region, while GRS and GZRS copy to a secondary region. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`LRS` keeps three synchronous copies within a single datacenter in the primary region, so a datacenter-wide outage impacts availability.",
+        "b": "`GRS` replicates data asynchronously to a paired secondary region, which violates the requirement to keep data within the primary region.",
+        "c": "`GZRS` combines zone redundancy with cross-region replication to a secondary region, breaching the single-region residency constraint."
+      },
+      "references": [
+        {
+          "title": "Data redundancy - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy",
+          "quote": "copies your data synchronously across three or more Azure availability zones in the primary region."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy",
+          "quote": "It then copies your data asynchronously to the secondary region."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2904 @@
+{
+ "examCode": "AZ-700",
+ "entries": [
+  {
+   "id": "az-700-q076",
+   "status": "verified",
+   "note": "Confirmed that integrated NVAs are Marketplace managed applications sized in NVA Infrastructure Units (2 to 80) that peer with the hub router; only selected partner NVAs can be deployed in a hub.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Virtual WAN hubs are Microsoft-managed virtual networks where customers cannot deploy arbitrary IaaS VMs or place NICs in a `GatewaySubnet`.",
+    "b": "ExpressRoute Global Reach connects physical ExpressRoute circuits and is not used to integrate an SD-WAN NVA into a virtual hub.",
+    "c": "The Virtual Hub Router is a core managed component of the virtual hub and cannot be deleted or replaced by a third-party appliance."
+   },
+   "references": [
+    {
+     "title": "About Network Virtual Appliances - Virtual WAN hub - Azure Virtual WAN",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/about-nva-hub"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/about-nva-hub",
+     "quote": "The NVA offer is published to Azure Marketplace as a managed application, and customers can deploy the offer directly from Azure Marketplace."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/about-nva-hub",
+     "quote": "NVA solutions peer with the Virtual WAN hub router and participate in the Virtual WAN routing decision process similarly to Microsoft Gateways."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q077",
+   "status": "verified",
+   "note": "Confirmed that an NVA in a connected spoke can peer over BGP with the virtual hub router, and that Route Server to hub router peering is not supported.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o4",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "You cannot deploy Azure Route Server inside a Virtual WAN hub; the Virtual Hub Router natively provides BGP peering (`BgpConnection`) for spoke NVAs.",
+    "b": "`PropagateDefaultRoute` only advertises a `0.0.0.0/0` default route from the hub to the spoke; it does not learn dynamic partner routes from the spoke NVA.",
+    "d": "A Virtual WAN Site-to-Site VPN site connects to external on-premises public IP endpoints over IPsec rather than peering with a private IP NVA inside a connected spoke VNet."
+   },
+   "references": [
+    {
+     "title": "About BGP peering with a virtual hub - Azure Virtual WAN",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/scenario-bgp-peering-hub"
+    },
+    {
+     "title": "Configure BGP peering to an NVA: Azure portal - Azure Virtual WAN",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/create-bgp-peering-hub-portal"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/scenario-bgp-peering-hub",
+     "quote": "NVA or a BGP end point provisioned in a virtual network connected to a virtual hub, can directly peer with the virtual hub router"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/scenario-bgp-peering-hub",
+     "quote": "Configuring BGP peering between an Azure Route Server and the virtual hub router isn't supported."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q078",
+   "status": "verified",
+   "note": "Confirmed the global tier load balancer (formerly cross-region) gives a static anycast IP with instant regional failover and takes regional load balancers as backends.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Traffic Manager operates at the DNS layer and depends on client and resolver DNS TTL caching for failover rather than providing a single anycast IP.",
+    "c": "Azure Front Door is a Layer 7 HTTP/HTTPS application delivery service and cannot load balance arbitrary TCP or UDP gaming protocols.",
+    "d": "A regional Azure Load Balancer cannot load balance backend resources located in a different Azure region."
+   },
+   "references": [
+    {
+     "title": "Global load balancer - Azure Load Balancer",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/cross-region-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/cross-region-overview",
+     "quote": "The backend pool of global load balancer contains one or more regional load balancers."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/cross-region-overview",
+     "quote": "Instant global failover to the next optimal regional deployment."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q079",
+   "status": "corrected",
+   "note": "Key confirmed. The explanation called HA ports exclusive to internal Standard load balancers, but Gateway Load Balancer also uses HA ports rules.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "High Availability (HA) Ports is a feature exclusive to internal Standard Azure Load Balancers that lets a single load balancing rule (protocol All, port 0) load balance all TCP and UDP flows across active-active NVAs while maintaining bidirectional flow stickiness. Separate port 0 rules without HA Ports are invalid, and inbound NAT rules do not load balance transit traffic.",
+     "to": "High Availability (HA) Ports rules are available on internal load balancers, not public ones. A single rule on an internal Standard Load Balancer with protocol All and port 0 load balances all TCP and UDP flows across active-active NVAs while maintaining flow symmetry. Separate port 0 rules without HA Ports are invalid, and inbound NAT rules do not load balance transit traffic.",
+     "reason": "HA ports rules are not exclusive to the Standard SKU: Gateway Load Balancer also routes with HA ports rules."
+    }
+   ],
+   "patch": {
+    "explanation": "High Availability (HA) Ports rules are available on internal load balancers, not public ones. A single rule on an internal Standard Load Balancer with protocol All and port 0 load balances all TCP and UDP flows across active-active NVAs while maintaining flow symmetry. Separate port 0 rules without HA Ports are invalid, and inbound NAT rules do not load balance transit traffic."
+   },
+   "optionNotes": {
+    "b": "Standard load balancing rules cannot use port `0` unless High Availability (`HA`) Ports is enabled with protocol set to `All`.",
+    "c": "Inbound NAT rules map specific frontend ports to backend VM ports for direct access rather than load balancing transit flows across NVAs.",
+    "d": "Outbound rules manage egress SNAT for backend instances and cannot distribute internal east-west spoke traffic across NVAs."
+   },
+   "references": [
+    {
+     "title": "High availability ports overview in Azure - Azure Load Balancer",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-ha-ports-overview"
+    },
+    {
+     "title": "Gateway load balancer - Azure Load Balancer",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/gateway-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-ha-ports-overview",
+     "quote": "The HA ports load-balancing rules are configured when you set the frontend and backend ports to 0 and the protocol to All."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/gateway-overview",
+     "quote": "routes traffic to the backend instances by using the HA ports rule"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q080",
+   "status": "verified",
+   "note": "Confirmed outbound rules with manual port allocation, 64,000 SNAT ports per frontend IP, public IP prefix support and the need for disableOutboundSnat when the frontend is shared.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Enabling `Floating IP` changes destination IP rewriting for inbound Direct Server Return and does not increase outbound SNAT port capacity.",
+    "b": "Keeping a single public IP with default SNAT allocation limits total SNAT ports to 64,000 across all 40 instances regardless of `TCP Reset`.",
+    "d": "A VM network interface cannot gain additional SNAT ports simply by duplicating backend pool associations under the same single frontend IP."
+   },
+   "references": [
+    {
+     "title": "Outbound Rules for Azure Load Balancer",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/outbound-rules"
+    },
+    {
+     "title": "Source Network Address Translation (SNAT) for outbound connections - Azure Load Balancer",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-outbound-connections"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/outbound-rules",
+     "quote": "Each of the IP addresses within public IP prefix provides an extra 64,000 ephemeral ports per IP address for load balancer to use as SNAT ports."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/outbound-rules",
+     "quote": "To change the SNAT port allocation of an address also used for inbound, the disableOutboundSnat parameter must be set to true."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q081",
+   "status": "verified",
+   "note": "Confirmed chaining a Standard public load balancer frontend to a Gateway Load Balancer needs no UDRs, keeps flow symmetry and uses VXLAN (default ports 10800 and 10801).",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "An internal `Standard` Load Balancer with `HA` Ports requires custom UDRs on consumer subnets to steer traffic through the NVA appliances.",
+    "b": "Azure Application Gateway is a Layer 7 reverse proxy that terminates HTTP/HTTPS connections and cannot chain transparently behind an existing public IP without DNS/IP changes.",
+    "c": "Attaching a public IP directly to NVA interfaces bypasses transparent bump-in-the-wire chaining and breaks the existing web tier load balancer frontend."
+   },
+   "references": [
+    {
+     "title": "Gateway load balancer - Azure Load Balancer",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/gateway-overview"
+    },
+    {
+     "title": "Tutorial: Create a gateway load balancer - Azure Load Balancer",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/tutorial-gateway-cli"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/gateway-overview",
+     "quote": "After you chain the Gateway Load Balancer to a consumer resource, you don't need any other configuration, such as UDRs"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/tutorial-gateway-cli",
+     "quote": "Leave the default of 10800."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q082",
+   "status": "verified",
+   "note": "Confirmed a backend-pool inbound NAT rule preallocates a frontend port per instance from a range. Narrowed the option d note, which limited HA ports to the Standard SKU.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A load balancing rule on port `22` distributes SSH connections arbitrarily across healthy instances instead of addressing a specific instance deterministically.",
+    "c": "Outbound rules control egress SNAT traffic from VMs to the internet and cannot forward inbound SSH connections.",
+    "d": "HA Ports rules are available only on internal load balancers, not public ones, and they do not map a frontend port to a specific instance."
+   },
+   "references": [
+    {
+     "title": "Inbound NAT rules - Azure Load Balancer",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/inbound-nat-rules"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/inbound-nat-rules",
+     "quote": "A range of frontend ports are preallocated based on the rule settings of Frontend port range start and Maximum number of machines in the backend pool."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q083",
+   "status": "verified",
+   "note": "Confirmed Floating IP with a guest loopback configuration is the pattern used for Always On availability group listeners behind Azure Load Balancer.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The `disableOutboundSnat` property applies to outbound internet SNAT on public load balancers and does not affect internal destination IP mapping.",
+    "c": "Changing session persistence only alters load distribution hashing and still rewrites the destination IP to the VM NIC IP unless `Floating IP` is enabled.",
+    "d": "Enabling `TCP Reset` sends RST packets when idle timeouts expire and does not change how packets are delivered to the SQL listener IP."
+   },
+   "references": [
+    {
+     "title": "Azure Load Balancer Floating IP configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-floating-ip"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-floating-ip",
+     "quote": "One example that is currently available is the Configure one or more Always On availability group listeners configuration."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-floating-ip",
+     "quote": "you must also configure your virtual machine's Guest OS in order to use Floating IP"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q084",
+   "status": "verified",
+   "note": "Confirmed a region can be assigned to only one endpoint in a Geographic profile, there is no failover to another mapping, and nested profiles provide the ordered failover.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The `Performance` routing method selects endpoints strictly by lowest network latency and cannot enforce strict country-level data residency boundaries.",
+    "b": "A `Geographic` Traffic Manager profile does not allow assigning multiple endpoints directly to the same geographic region (`Germany`).",
+    "d": "Using `Priority` at the parent level routes all global users to the highest-priority endpoint regardless of their geographic location."
+   },
+   "references": [
+    {
+     "title": "Azure Traffic Manager - FAQ",
+     "url": "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-faqs"
+    },
+    {
+     "title": "Traffic Manager Routing Methods",
+     "url": "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-routing-methods"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-faqs",
+     "quote": "A region can be assigned to only one endpoint within a profile if it's using the geographic routing method."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-routing-methods",
+     "quote": "If you want to define a preferred failover sequence, use nested Traffic Manager profiles."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q085",
+   "status": "verified",
+   "note": "Confirmed the global load balancer uses a global tier public IP and regional load balancers as backends, and that internal load balancers cannot be added.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Cross-region Azure Load Balancer backend pools do not support internal load balancers; only regional `Standard` public load balancers are supported.",
+    "c": "Individual VM NICs and Virtual Machine Scale Sets cannot be added directly to a cross-region load balancer backend pool."
+   },
+   "references": [
+    {
+     "title": "Global load balancer - Azure Load Balancer",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/cross-region-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/cross-region-overview",
+     "quote": "You can't add a private or internal load balancer to the backend pool of a global load balancer."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/cross-region-overview",
+     "quote": "You can only deploy your global load balancer or Public IP in Global tier in one of the listed home regions."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q086",
+   "status": "verified",
+   "note": "Confirmed weighted routing uses weights 1 to 1000 and that external endpoints cover services hosted on-premises alongside Azure endpoints.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The `Priority` routing method sends 100% of traffic to the primary endpoint unless it fails and cannot perform a 90/10 percentage split.",
+    "b": "The `Subnet` routing method maps specific client IP CIDR ranges to endpoints rather than splitting traffic proportionally, and on-premises targets require `External` endpoints.",
+    "c": "The `MultiValue` routing method returns multiple healthy IP addresses in a single DNS response and does not support weighted percentage distribution."
+   },
+   "references": [
+    {
+     "title": "Traffic Manager Routing Methods",
+     "url": "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-routing-methods"
+    },
+    {
+     "title": "Traffic Manager Endpoint Types",
+     "url": "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-endpoint-types"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-routing-methods",
+     "quote": "The weight is an integer from 1 to 1000."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-endpoint-types",
+     "quote": "External endpoints are used for IPv4/IPv6 addresses, FQDNs, or for services hosted outside Azure."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q087",
+   "status": "verified",
+   "note": "Confirmed v2 autoscaling with static VIP, and zone-redundant deployment by default where availability zones exist.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Deploying in `Manual` mode with 2 fixed instances in a single zone cannot handle 15x spikes automatically and lacks zone redundancy.",
+    "b": "Manual scaling via runbooks introduces delay during unannounced flash sales and incurs unnecessary idle cost compared to native `Autoscale`.",
+    "d": "An internal Azure Load Balancer cannot sit in front of public Application Gateways to provide zone-redundant public ingress."
+   },
+   "references": [
+    {
+     "title": "What is Azure Application Gateway v2?",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/overview-v2"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/overview-v2",
+     "quote": "Application Gateway or WAF deployments span multiple Availability Zones by default"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/overview-v2",
+     "quote": "Application Gateway or WAF deployments under the autoscaling SKU can scale out or in based on changing traffic load patterns."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q088",
+   "status": "verified",
+   "note": "Confirmed rule priority runs from 1 (highest) to 20000 and that multi-site listeners should be processed before a basic listener.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Increasing the numeric priority value to `300` lowers the rule's precedence further, causing the priority `100` basic rule to continue matching first.",
+    "c": "Converting the catch-all listener to a redirect would break all other host names that are supposed to reach the catch-all backend pool.",
+    "d": "The `HTTP/2` setting controls transport protocol negotiation and does not change the routing rule priority evaluation order."
+   },
+   "references": [
+    {
+     "title": "Hosting multiple sites on Azure Application Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/multiple-site-overview"
+    },
+    {
+     "title": "Azure Application Gateway request routing rules configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/configuration-request-routing-rules"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/multiple-site-overview",
+     "quote": "You can specify an integer value from 1 to 20000 with 1 being the highest priority and 20000 being the lowest priority."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/multiple-site-overview",
+     "quote": "It is highly recommended to configure multi-site listeners first prior to configuring a basic listener."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q089",
+   "status": "verified",
+   "note": "Confirmed path-based rules bind one listener to a URL path map with a default pool, and a listener attaches to one rule.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Application Gateway listeners match frontend IP, port, protocol, and host name; they cannot contain URL path filters or share the same host name on port `443`.",
+    "c": "Rewriting the `Host` header does not select different backend pools unless a path-based routing rule is configured.",
+    "d": "A single listener on Application Gateway can be associated with only one routing rule."
+   },
+   "references": [
+    {
+     "title": "Azure Application Gateway URL-based content routing overview",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/url-route-overview"
+    },
+    {
+     "title": "Application gateway components",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-components"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/url-route-overview",
+     "quote": "DefaultServerPool is selected if none of the path patterns match."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-components",
+     "quote": "One listener can be attached to one rule."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q090",
+   "status": "verified",
+   "note": "Confirmed v2 needs the private CA root in trusted root certificates and checks the backend setting host name against the certificate.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Uploading individual leaf authentication certificates is a legacy Application Gateway v1 pattern; v2 SKUs require the trusted root CA certificate.",
+    "b": "Switching the backend protocol to `HTTP` breaks the end-to-end TLS encryption requirement and causes protocol mismatch on port `443`.",
+    "c": "Attaching a trusted CA certificate to a listener's SSL Profile configures mutual TLS (mTLS) client certificate verification rather than backend server certificate trust."
+   },
+   "references": [
+    {
+     "title": "Enabling end to end TLS on Azure Application Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/ssl-overview"
+    },
+    {
+     "title": "Troubleshoot backend health issues in Azure Application Gateway - Azure",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-backend-health-troubleshooting"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/ssl-overview",
+     "quote": "If the backend server certificate is self-signed, or signed by unknown CA/intermediaries, then to enable end to end TLS in Application Gateway v2 a trusted root certificate must be uploaded."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/ssl-overview",
+     "quote": "Application Gateway v2 also validates if the Host setting specified in the backend http setting matches that of the common name (CN)"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q091",
+   "status": "verified",
+   "note": "Confirmed the default probe treats only 200 to 399 as healthy and that a custom probe is needed to use a different URL.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "The default health probe is not directly editable, and health probes are bound to Backend Settings rather than listeners.",
+    "c": "Cookie-based affinity pins client browser sessions to a backend server and has no effect on Application Gateway health probes.",
+    "d": "Rewrite rule sets apply to client traffic responses and do not alter how Application Gateway evaluates backend health probe responses."
+   },
+   "references": [
+    {
+     "title": "Health monitoring overview for Azure Application Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-probe-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-probe-overview",
+     "quote": "By default, an HTTP(S) response with status code between 200 and 399 is considered healthy."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-probe-overview",
+     "quote": "If you need to configure the health probe to go to a custom URL or modify any other settings, you must use custom probes."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q092",
+   "status": "verified",
+   "note": "Confirmed the documented Location header rewrite for App Service redirects using {http_resp_Location_1} and {http_resp_Location_2}.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Pick host name from backend target` still sends `contoso-web.azurewebsites.net` as the `Host` header to the App Service, so redirects will continue exposing the default domain.",
+    "b": "Health probes only check backend availability and cannot modify HTTP response headers returned to end users.",
+    "d": "A listener redirection rule only matches requests arriving at the Application Gateway and never intercepts requests that a browser sends directly to `azurewebsites.net`."
+   },
+   "references": [
+    {
+     "title": "Rewrite HTTP headers and URL with Azure Application Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/rewrite-http-headers-url"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/rewrite-http-headers-url",
+     "quote": "Create a rewrite rule with a condition that checks if the location header in the response contains azurewebsites.net."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/rewrite-http-headers-url",
+     "quote": "For a response header capture, you must use {http_resp_headerName_groupNumber}."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q093",
+   "status": "verified",
+   "note": "Confirmed mutual TLS is configured with trusted client CA certificates in an SSL profile that is associated with a specific listener.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Trusted root certificates in a Backend Setting validate the backend server's certificate during end-to-end TLS, not client certificates from callers.",
+    "c": "A global TLS policy controls TLS protocol versions and cipher suites for the entire gateway and does not configure per-listener mTLS client CA verification.",
+    "d": "WAF custom rules cannot perform cryptographic TLS client certificate handshake validation or chain verification against a trusted client CA."
+   },
+   "references": [
+    {
+     "title": "Overview of mutual authentication on Azure Application Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/mutual-authentication-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/mutual-authentication-overview",
+     "quote": "Associate this SSL profile with a listener to enforce mutual authentication."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q094",
+   "status": "corrected",
+   "note": "GatewayManager ports 65200-65535 confirmed, but network-isolated private deployments no longer need that rule, so the stem and explanation now say this gateway is not network isolated.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "You deploy an internal-only Azure Application Gateway Standard_v2 configured with only a private frontend IP address in a dedicated subnet. After applying a restrictive Network Security Group (NSG) to the Application Gateway subnet that only permits corporate RFC 1918 inbound traffic on TCP port 443, configuration updates and provisioning operations begin failing. Which NSG inbound rule must be added to the Application Gateway subnet?",
+     "to": "You deploy an internal-only Azure Application Gateway Standard_v2 configured with only a private frontend IP address in a dedicated subnet. The gateway is not a network-isolated (Private Application Gateway) deployment. After applying a restrictive Network Security Group (NSG) to the Application Gateway subnet that only permits corporate RFC 1918 inbound traffic on TCP port 443, configuration updates and provisioning operations begin failing. Which NSG inbound rule must be added to the Application Gateway subnet?",
+     "reason": "Private deployment network isolation is generally available and removes the GatewayManager requirement, so the stem must state it is not used."
+    },
+    {
+     "field": "explanation",
+     "from": "Application Gateway v2 SKUs require uninterrupted Azure control-plane access on TCP ports 65200-65535 from the GatewayManager service tag on the Application Gateway subnet NSG—even for private-only deployments without a public frontend IP. Blocking this range breaks management updates, autoscaling, and health monitoring.",
+     "to": "An Application Gateway v2 that is not deployed with private deployment network isolation needs inbound TCP 65200-65535 from the GatewayManager service tag on its subnet NSG, even when it has only a private frontend IP. Blocking this range breaks management operations. Network-isolated (Private Application Gateway) deployments no longer require this rule.",
+     "reason": "The claim that private-only deployments always need the GatewayManager rule is no longer true."
+    }
+   ],
+   "patch": {
+    "stem": "You deploy an internal-only Azure Application Gateway Standard_v2 configured with only a private frontend IP address in a dedicated subnet. The gateway is not a network-isolated (Private Application Gateway) deployment. After applying a restrictive Network Security Group (NSG) to the Application Gateway subnet that only permits corporate RFC 1918 inbound traffic on TCP port 443, configuration updates and provisioning operations begin failing. Which NSG inbound rule must be added to the Application Gateway subnet?",
+    "explanation": "An Application Gateway v2 that is not deployed with private deployment network isolation needs inbound TCP 65200-65535 from the GatewayManager service tag on its subnet NSG, even when it has only a private frontend IP. Blocking this range breaks management operations. Network-isolated (Private Application Gateway) deployments no longer require this rule."
+   },
+   "optionNotes": {
+    "a": "An internal-only Application Gateway with only a private frontend IP does not require public `Internet` inbound traffic on ports `80` and `443`.",
+    "b": "TCP ports `65503-65534` from `GatewayManager` applied to legacy v1 SKUs, whereas `v2` SKUs require TCP `65200-65535` from `GatewayManager` (and `AzureLoadBalancer` only handles probe traffic).",
+    "c": "UDP ports `10800-10801` are VXLAN tunnel interface ports used by Azure Gateway Load Balancer, not Application Gateway."
+   },
+   "references": [
+    {
+     "title": "Azure Application Gateway infrastructure configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/configuration-infrastructure"
+    },
+    {
+     "title": "Private Application Gateway deployment - Azure Application Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-private-deployment"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/configuration-infrastructure",
+     "quote": "Allow incoming requests from the source as the GatewayManager service tag and Any destination."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-private-deployment",
+     "quote": "network security groups associated with an Application Gateway subnet no longer require inbound rules for GatewayManager"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q095",
+   "status": "corrected",
+   "note": "Learn documents only a user-assigned managed identity for the Key Vault integration, with the Key Vault Secrets User role under Azure RBAC; the unsupported-claim about system-assigned identities was removed and b plus c remains the only documented pair.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Azure Application Gateway supports only user-assigned managed identities (not system-assigned managed identities) for Key Vault integration. Because Application Gateway reads the PFX certificate bundle including its private key as a Key Vault secret, the user-assigned managed identity must be granted the Key Vault Secrets User RBAC role on the Key Vault.",
+     "to": "The Key Vault integration that Application Gateway documents uses a user-assigned managed identity, which the gateway uses to retrieve the certificate on your behalf; you create one or reuse an existing one. With the Azure RBAC permission model, assign that identity the Key Vault Secrets User role on the Key Vault, because the listener references the certificate through a secret identifier.",
+     "reason": "The explanation said system-assigned identities are not supported; Learn only describes the user-assigned identity and states no such restriction."
+    }
+   ],
+   "patch": {
+    "explanation": "The Key Vault integration that Application Gateway documents uses a user-assigned managed identity, which the gateway uses to retrieve the certificate on your behalf; you create one or reuse an existing one. With the Azure RBAC permission model, assign that identity the Key Vault Secrets User role on the Key Vault, because the listener references the certificate through a secret identifier."
+   },
+   "optionNotes": {
+    "a": "The documented Key Vault integration does not use a system-assigned identity; it has you create or reuse a user-assigned managed identity.",
+    "d": "The `Key Vault Reader` role only grants read access to Key Vault metadata and cannot retrieve secret values or certificate private keys."
+   },
+   "references": [
+    {
+     "title": "TLS termination with Azure Key Vault certificates",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/key-vault-certs"
+    },
+    {
+     "title": "Grant permission to applications to access an Azure key vault using Azure RBAC",
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/key-vault-certs",
+     "quote": "Application Gateway uses a managed identity to retrieve certificates from Key Vault on your behalf."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/key-vault-certs",
+     "quote": "You can either create a new user-assigned managed identity or reuse an existing one with the integration."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/key-vault-certs",
+     "quote": "assign the user-assigned managed identity the Key Vault Secrets User role to the Azure Key Vault"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q096",
+   "status": "verified",
+   "note": "Confirmed Private Link origins, Microsoft-managed rule sets and bot protection are Premium only. Front Door (classic) retires on March 31, 2027 and appears only as a wrong option.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Azure Front Door `Standard` does not support Private Link origins, managed WAF rule sets, or bot protection.",
+    "c": "Azure Front Door (classic) is the legacy tier scheduled for retirement and does not support Private Link integration with origins.",
+    "d": "Adding Azure Traffic Manager to Front Door `Standard` does not unlock Private Link origin connectivity or managed WAF rule sets."
+   },
+   "references": [
+    {
+     "title": "Comparison Between Azure Front Door and Azure Content Delivery Network",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-cdn-comparison"
+    },
+    {
+     "title": "Secure your Origin with Private Link in Azure Front Door Premium",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/private-link"
+    },
+    {
+     "title": "What Is Azure Web Application Firewall on Azure Front Door?",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview",
+     "quote": "For Azure Front Door Standard, only custom rules are supported."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/private-link",
+     "quote": "Azure Front Door Premium can connect to your origin using Private Link."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q097",
+   "status": "verified",
+   "note": "Confirmed origin priority 1 to 5 with lower values preferred, weights 1 to 1000, and lower priority origins used only when higher ones are unavailable.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Origin weights in Azure Front Door must be between `1` and `1000`; a weight of `0` is invalid.",
+    "c": "Higher numeric priority values have lower precedence in Azure Front Door, so setting `app-secondary` to `1` would route all normal traffic to the secondary origin.",
+    "d": "With equal priorities and `0` ms additional latency, Front Door routes users to whichever origin has the lowest latency from each edge POP, resulting in active-active traffic."
+   },
+   "references": [
+    {
+     "title": "Traffic Routing Methods for Origins - Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/routing-methods"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/routing-methods",
+     "quote": "If no origin at that priority is available, Front Door routes requests to healthy origins at the next priority level."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/routing-methods",
+     "quote": "The weight is an integer between 1 and 1,000, with a default value of 50."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q098",
+   "status": "needs-review",
+   "note": "Current docs say Front Door checks the certificate against the origin host name and uses it as SNI, while the key fixes only the origin host header; the pages do not settle whether that fix works.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Front Door rejects self-signed certificates on origins and requires certificates issued by a trusted public CA such as DigiCert.",
+    "b": "Front Door fully supports `HTTPS only` forwarding to Application Gateway origins when the origin certificate and SNI host header match.",
+    "d": "Azure Front Door trusts standard public root CAs automatically and does not provide a mechanism to upload custom root CA certificates to an origin group."
+   },
+   "references": [
+    {
+     "title": "TLS encryption - Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/end-to-end-tls"
+    },
+    {
+     "title": "Troubleshoot common issues - Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/troubleshoot-issues"
+    },
+    {
+     "title": "Origins and origin groups - Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/origin"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/end-to-end-tls",
+     "quote": "Azure Front Door expects your origin to present a certificate from a valid certificate authority (CA) with a subject name that matches the origin hostname."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/troubleshoot-issues",
+     "quote": "Azure Front Door uses the origin host name as the SNI header during the SSL handshake."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/origin",
+     "quote": "Azure Front Door validates if the request host name matches the host name in the certificate provided by the origin."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q099",
+   "status": "verified",
+   "note": "Confirmed compression depends on caching being enabled on the route and that query strings can be included or ignored by name in the cache key.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Front Door edge compression only works when caching is enabled on the route; disabling caching also disables compression.",
+    "b": "Using `Use query string` includes every unique `utm_campaign` value in the cache key, drastically lowering the cache hit ratio.",
+    "c": "Using `Ignore query strings` ignores `lang`, causing users requesting different languages to receive the wrong cached language version."
+   },
+   "references": [
+    {
+     "title": "Improve performance by compressing files - Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/standard-premium/how-to-compression"
+    },
+    {
+     "title": "Caching - Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-caching"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/standard-premium/how-to-compression",
+     "quote": "Only when you Enable Caching, can you take advantage of compression in Azure Front Door."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-caching",
+     "quote": "you can configure Azure Front Door to include or exclude specified parameters when the cache key is generated."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q100",
+   "status": "verified",
+   "note": "Confirmed URL rewrite is applied at the edge and that Preserve unmatched path set to Yes appends the remaining path to the destination.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A `URL redirect` returns an HTTP `301` response to the client, exposing the new path and forcing an additional round trip.",
+    "c": "Setting `Preserve unmatched path` to `No` strips `items/42` and rewrites every matching request to `/legacy-api/catalog/`, breaking item-specific API calls.",
+    "d": "Modifying the `Referer` header does not change the request URI path sent to the backend origin."
+   },
+   "references": [
+    {
+     "title": "URL Rewrite - Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-url-rewrite"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-url-rewrite",
+     "quote": "By setting preserve unmatched path to Yes, the remaining path is appended to the new path."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q101",
+   "status": "verified",
+   "note": "Confirmed an internal load balancer origin is reached through a Private Link service from a Premium origin, and the private endpoint connection must be approved.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Front Door is a globally distributed multi-tenant service and does not support VNet peering with customer virtual networks.",
+    "b": "Adding a public IP violates the requirement to keep the virtual network isolated from the public internet without public IP addresses.",
+    "d": "Private Link connectivity from Front Door initiates outbound from Front Door's managed network to a Private Link Service or supported PaaS resource; you do not create a Private Endpoint pointing to Front Door."
+   },
+   "references": [
+    {
+     "title": "Connect Azure Front Door Premium to an internal load balancer origin with Private Link - Azure Private Link",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/standard-premium/how-to-enable-private-link-internal-load-balancer"
+    },
+    {
+     "title": "Secure your Origin with Private Link in Azure Front Door Premium",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/private-link"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/standard-premium/how-to-enable-private-link-internal-load-balancer",
+     "quote": "how to configure Azure Front Door Premium to connect to your internal load balancer origin using the Azure Private Link service"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/private-link",
+     "quote": "You must approve the private endpoint connection before traffic can pass to the origin privately."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q102",
+   "status": "verified",
+   "note": "Confirmed split TCP with reused connections to the origin and that no-store responses are never cached. Fixed the option d note, which implied Front Door serves browsers over QUIC.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Front Door honors `Cache-Control: no-store` directives and does not cache non-cacheable API payloads.",
+    "c": "Azure Front Door is a global Layer 7 reverse proxy and CDN edge network; it does not replicate or host App Service compute workloads at edge POPs.",
+    "d": "Azure Front Door serves browsers over HTTP or HTTPS, including HTTP/2, and does not wrap TCP packets in VXLAN-encapsulated UDP datagrams."
+   },
+   "references": [
+    {
+     "title": "Traffic acceleration - Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-traffic-acceleration"
+    },
+    {
+     "title": "Caching - Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-caching"
+    },
+    {
+     "title": "Azure Front Door Frequently Asked Questions (FAQ)",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-faq"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-traffic-acceleration",
+     "quote": "can be pre-established and then reused across other end users requests"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-caching",
+     "quote": "These values include private, no-cache, and no-store."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-faq",
+     "quote": "Azure Front Door supports HTTP, HTTPS, and HTTP/2."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q103",
+   "status": "corrected",
+   "note": "Checked that apex domains use an alias record, _dnsauth validation and AFD managed certificates with automatic renewal. Key confirmed; the explanation now states the renewal conditions.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o3",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "DNS RFCs forbid CNAME records at a zone apex (@), so Azure DNS Alias records are used to point contoso.com dynamically to an Azure Front Door endpoint. Selecting AFD managed certificates with _dnsauth TXT validation provides automated zero-touch issuance and renewal without requiring Azure Key Vault.",
+     "to": "DNS RFCs forbid CNAME records at a zone apex (@), so Azure DNS Alias records are used to point contoso.com dynamically to an Azure Front Door endpoint. With AFD managed certificates, you validate the domain once with a _dnsauth TXT record, and Front Door then issues and automatically renews the certificate without Azure Key Vault. Renewal relies on validation traffic reaching Front Door, with DNS TXT revalidation as the fallback.",
+     "reason": "Issuance needs a TXT record and renewal has conditions, so it is not unconditionally zero-touch."
+    }
+   ],
+   "patch": {
+    "explanation": "DNS RFCs forbid CNAME records at a zone apex (@), so Azure DNS Alias records are used to point contoso.com dynamically to an Azure Front Door endpoint. With AFD managed certificates, you validate the domain once with a _dnsauth TXT record, and Front Door then issues and automatically renews the certificate without Azure Key Vault. Renewal relies on validation traffic reaching Front Door, with DNS TXT revalidation as the fallback."
+   },
+   "optionNotes": {
+    "a": "Standard DNS prohibits placing a `CNAME` record at the zone apex alongside `SOA` and `NS` records, and Front Door does not accept direct PFX uploads without Key Vault.",
+    "b": "Hardcoding a resolved IPv4 `A` record breaks when Front Door edge anycast IP assignments change, and BYOC requires managing certificates in Azure Key Vault.",
+    "c": "Azure Front Door managed certificates support apex domains directly via `_dnsauth` validation without requiring a third-party wildcard certificate."
+   },
+   "references": [
+    {
+     "title": "Apex domains in Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/apex-domain"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/apex-domain",
+     "quote": "Azure Front Door Standard and Premium support automatic renewal of managed TLS certificates for apex domains"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/apex-domain",
+     "quote": "You can point a zone apex record to an Azure Front Door profile that has public endpoints."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/apex-domain",
+     "quote": "automatic renewal of managed TLS certificates for apex domains by using HTTP file-token validation when traffic reaches Front Door."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q104",
+   "status": "verified",
+   "note": "Confirmed the AzureFrontDoor.Backend tag is shared by all profiles and the origin should also check the X-Azure-FDID header.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d3",
+   "objectiveId": "az-700-d3-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`AzureFrontDoor.Frontend` represents the client-facing edge anycast IP space, not the outbound IP ranges Front Door uses to connect to origins.",
+    "c": "Private Link origins are supported only in Azure Front Door `Premium`, not in Azure Front Door `Standard`.",
+    "d": "`X-Forwarded-For` contains the client's IP address and can be spoofed by any other Front Door profile, whereas `X-Azure-FDID` is injected authoritatively by Front Door per profile."
+   },
+   "references": [
+    {
+     "title": "Secure traffic to origins - Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security",
+     "quote": "reject requests where the value doesn't match your Front Door profile's identifier"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security",
+     "quote": "The AzureFrontDoor.Backend service tag provides a list of the IP addresses that Front Door uses to connect to your origins."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q105",
+   "status": "verified",
+   "note": "Confirmed each storage service needs its own private endpoint and the blob and file private DNS zone names.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A private endpoint for the `blob` subresource only provides private connectivity to Blob Storage and does not cover Azure Files shares.",
+    "c": "Azure Storage requires targeting specific group IDs (subresources), and creating a private DNS zone for `core.windows.net` breaks resolution for other public Azure services.",
+    "d": "`privatelink.storage.azure.net` is not a valid Azure Private Link DNS zone name for Blob or File storage endpoints."
+   },
+   "references": [
+    {
+     "title": "Use private endpoints - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints",
+     "quote": "You need a separate private endpoint for each storage resource that you need to access"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints",
+     "quote": "privatelink.file.core.windows.net"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q106",
+   "status": "verified",
+   "note": "Confirmed service endpoints cannot be used by on-premises traffic.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Service endpoints can coexist in VNets connected via ExpressRoute private peering, though they do not route on-premises traffic through the service endpoint.",
+    "c": "Azure SQL Database fully supports `Microsoft.Sql` service endpoints for Azure VNet workloads without requiring SQL Managed Instance.",
+    "d": "Service endpoints do not assign an RFC 1918 private IP address to the PaaS resource; traffic still targets the service's public IP address."
+   },
+   "references": [
+    {
+     "title": "Azure virtual network service endpoints",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview",
+     "quote": "Endpoints can't be used for traffic from your on-premises services to Azure services."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q107",
+   "status": "corrected",
+   "note": "Policy setting confirmed. A UDR acts on the source subnet and must be as specific as the VNet address space to override the /32 route, so the stem and explanation were fixed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "You deploy an Azure Private Endpoint for an Azure Key Vault into snet-pe. You associate a Network Security Group (NSG) and a route table containing a user-defined route (UDR) that forwards traffic to an Azure Firewall NVA for deep inspection, yet flow logs show traffic to the private endpoint bypasses both the NSG and the UDR. Which subnet setting must you change on snet-pe?",
+     "to": "You deploy an Azure Private Endpoint for an Azure Key Vault into snet-pe. You associate a Network Security Group (NSG) with snet-pe, and in the route table of the client subnets you add a user-defined route (UDR), with a prefix equal to the virtual network address space, that forwards traffic to an Azure Firewall for deep inspection. Traffic to the private endpoint still bypasses both the NSG and the UDR. Which subnet setting must you change on snet-pe?",
+     "reason": "A route table on snet-pe does not steer traffic sent to the private endpoint; the UDR belongs on the client subnets and needs a specific enough prefix."
+    },
+    {
+     "field": "explanation",
+     "from": "By default, PrivateEndpointNetworkPolicies is set to Disabled on subnets, which causes Azure to ignore NSGs and UDRs for Private Endpoint network interfaces. Setting PrivateEndpointNetworkPolicies to Enabled (or specifically enabling NetworkSecurityGroupEnabled and RouteTableEnabled) enforces both NSG rules and UDR routing on Private Endpoint traffic in snet-pe.",
+     "to": "Private endpoint network policies are disabled by default on a subnet, so NSG rules do not apply to private endpoint traffic and UDRs do not override the /32 route that the private endpoint creates. Setting PrivateEndpointNetworkPolicies to Enabled on snet-pe (or NetworkSecurityGroupEnabled and RouteTableEnabled) applies the NSG and lets a UDR on the client subnet override the /32 route, provided its prefix is at least as specific as the virtual network address space; 0.0.0.0/0 does not.",
+     "reason": "Added where the UDR applies and the prefix length needed to override the private endpoint route."
+    }
+   ],
+   "patch": {
+    "stem": "You deploy an Azure Private Endpoint for an Azure Key Vault into snet-pe. You associate a Network Security Group (NSG) with snet-pe, and in the route table of the client subnets you add a user-defined route (UDR), with a prefix equal to the virtual network address space, that forwards traffic to an Azure Firewall for deep inspection. Traffic to the private endpoint still bypasses both the NSG and the UDR. Which subnet setting must you change on snet-pe?",
+    "explanation": "Private endpoint network policies are disabled by default on a subnet, so NSG rules do not apply to private endpoint traffic and UDRs do not override the /32 route that the private endpoint creates. Setting PrivateEndpointNetworkPolicies to Enabled on snet-pe (or NetworkSecurityGroupEnabled and RouteTableEnabled) applies the NSG and lets a UDR on the client subnet override the /32 route, provided its prefix is at least as specific as the virtual network address space; 0.0.0.0/0 does not."
+   },
+   "optionNotes": {
+    "a": "`PrivateLinkServiceNetworkPolicies` governs subnets hosting NAT IPs for an Azure Private Link service, not subnets hosting Private Endpoints.",
+    "b": "Enabling a `Microsoft.KeyVault` service endpoint does not activate NSG or UDR enforcement on Private Endpoint network interfaces.",
+    "d": "`DisableBgpRoutePropagation` only stops BGP routes from VPN or ExpressRoute gateways from propagating to the subnet and does not enable UDR or NSG policies on Private Endpoints."
+   },
+   "references": [
+    {
+     "title": "Manage network policies for private endpoints - Azure Private Link",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/disable-private-endpoint-network-policy"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/disable-private-endpoint-network-policy",
+     "quote": "By default, network policies are disabled for a subnet in a virtual network."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/disable-private-endpoint-network-policy",
+     "quote": "user-defined routes must have a prefix size that is equal to or smaller than the virtual network address space"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q108",
+   "status": "verified",
+   "note": "Confirmed service endpoint policies restrict egress to listed storage accounts, resource groups or subscriptions and deny all others.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure NSGs operate at Layer 4 using IP prefixes and service tags and do not support filtering outbound rules by individual storage account FQDNs.",
+    "b": "Configuring the firewall on the corporate storage accounts only controls inbound access to those accounts and does not prevent VMs from writing to external personal storage accounts.",
+    "c": "A `0.0.0.0/0` UDR is less specific than the system routes created by the `Microsoft.Storage` service endpoint, so storage traffic would still bypass the `None` route."
+   },
+   "references": [
+    {
+     "title": "Azure virtual network service endpoint policies",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoint-policies-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoint-policies-overview",
+     "quote": "Access to all other storage accounts is denied."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoint-policies-overview",
+     "quote": "Endpoint policies allow you to specify the Azure Storage accounts that are allowed virtual network outbound access"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q109",
+   "status": "corrected",
+   "note": "Standard load balancer and disabled network policy confirmed. The docs do not say the load balancer must be internal as an absolute rule, so the explanation and notes c and d were reworded.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "An Azure Private Link service must reference the frontend IP configuration of a Standard SKU Internal Load Balancer. In addition, the subnet providing NAT IP addresses for the Private Link service must have PrivateLinkServiceNetworkPolicies set to Disabled so Azure can manage source NAT allocation for consumer traffic.",
+     "to": "A standard Azure Private Link service is attached to the frontend IP configuration of a Standard SKU Load Balancer (an internal one here, so the API is not also published publicly), with a backend pool configured by NIC. The subnet that provides the NAT IP addresses must have privateLinkServiceNetworkPolicies set to Disabled.",
+     "reason": "Documentation requires a Standard Load Balancer; it does not state that only an internal one is allowed."
+    }
+   ],
+   "patch": {
+    "explanation": "A standard Azure Private Link service is attached to the frontend IP configuration of a Standard SKU Load Balancer (an internal one here, so the API is not also published publicly), with a backend pool configured by NIC. The subnet that provides the NAT IP addresses must have privateLinkServiceNetworkPolicies set to Disabled."
+   },
+   "optionNotes": {
+    "b": "Basic SKU Load Balancers are not supported by Azure Private Link service, and `PrivateEndpointNetworkPolicies` does not control Private Link service NAT subnets.",
+    "c": "A public frontend with VNet peering to every customer is unnecessary: Private Link service connects consumers privately without any peering.",
+    "d": "This design uses a public frontend and creates no Private Link service, and Service Endpoint Policies apply only to Azure Storage."
+   },
+   "references": [
+    {
+     "title": "What is Azure Private Link service?",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview"
+    },
+    {
+     "title": "Disable network policies for Azure Private Link service source IP address",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/disable-private-link-service-network-policy"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview",
+     "quote": "Supported only on Standard Load Balancer. Not supported on Basic Load Balancer."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/disable-private-link-service-network-policy",
+     "quote": "the explicit setting privateLinkServiceNetworkPolicies must be disabled on the subnet"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q110",
+   "status": "verified",
+   "note": "Confirmed a Key Vault service endpoint needs a matching virtual network rule on the vault firewall as well as the endpoint on the subnet.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`privatelink.vaultcore.azure.net` is used for Azure Private Endpoints, whereas Service Endpoints continue to resolve the public Key Vault DNS name.",
+    "b": "Enabling the `Microsoft.KeyVault` service endpoint automatically injects the required system routes, so a manual UDR with next hop `Internet` is unnecessary and counterproductive.",
+    "d": "`Network Contributor` manages networking resources and does not override Key Vault firewall restrictions or grant data-plane secret read permissions."
+   },
+   "references": [
+    {
+     "title": "Configure network security for Azure Key Vault",
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/network-security"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/network-security",
+     "quote": "allow traffic from the specific virtual network and subnet to access your key vault"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/key-vault/general/network-security",
+     "quote": "Then use Add-AzKeyVaultNetworkRule to add the virtual network rule."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q111",
+   "status": "corrected",
+   "note": "Docs require on-premises conditional forwarding of the public zone database.windows.net, not the privatelink zone, so option a and the explanation were corrected.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "a: Configure a conditional forwarder on the on-premises DNS servers for privatelink.database.windows.net pointing to the Azure DNS Private Resolver inbound endpoint IP.",
+     "to": "a: Configure a conditional forwarder on the on-premises DNS servers for database.windows.net pointing to the Azure DNS Private Resolver inbound endpoint IP.",
+     "reason": "Microsoft states the conditional forwarder must target the public DNS zone, not the privatelink zone."
+    },
+    {
+     "field": "explanation",
+     "from": "When an on-premises client queries sqlprod01.database.windows.net, public DNS returns the CNAME sqlprod01.privatelink.database.windows.net. Forwarding privatelink.database.windows.net to the Azure DNS Private Resolver inbound endpoint in vnet-hub—which is linked to the privatelink.database.windows.net Private DNS zone—returns 10.10.2.4 while allowing other non-private database.windows.net servers to resolve publicly.",
+     "to": "Microsoft guidance is to conditionally forward the public DNS zone (database.windows.net), not privatelink.database.windows.net, to a resolver in Azure. The on-premises DNS servers send these queries to the Azure DNS Private Resolver inbound endpoint in vnet-hub. Because vnet-hub is linked to the privatelink.database.windows.net private DNS zone, sqlprod01 resolves through its CNAME to 10.10.2.4, while servers without private endpoints still resolve to their public addresses.",
+     "reason": "Matches the corrected option a."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Configure a conditional forwarder on the on-premises DNS servers for database.windows.net pointing to the Azure DNS Private Resolver inbound endpoint IP."
+     },
+     {
+      "id": "b",
+      "text": "Configure a conditional forwarder on the on-premises DNS servers for database.windows.net pointing directly to Azure's 168.63.129.16 IP address."
+     },
+     {
+      "id": "c",
+      "text": "Create a Virtual Network link connecting vnet-hub to the privatelink.database.windows.net Azure Private DNS zone containing the sqlprod01 A record."
+     },
+     {
+      "id": "d",
+      "text": "Disable public DNS recursion on the on-premises DNS servers and create a primary database.windows.net zone locally."
+     }
+    ],
+    "explanation": "Microsoft guidance is to conditionally forward the public DNS zone (database.windows.net), not privatelink.database.windows.net, to a resolver in Azure. The on-premises DNS servers send these queries to the Azure DNS Private Resolver inbound endpoint in vnet-hub. Because vnet-hub is linked to the privatelink.database.windows.net private DNS zone, sqlprod01 resolves through its CNAME to 10.10.2.4, while servers without private endpoints still resolve to their public addresses."
+   },
+   "optionNotes": {
+    "b": "168.63.129.16 is an Azure platform address that on-premises servers cannot reach; queries must go to a DNS endpoint inside the virtual network such as the resolver inbound endpoint.",
+    "d": "Hosting an authoritative `database.windows.net` zone on-premises creates split-brain management overhead and breaks resolution for any Azure SQL servers not manually entered."
+   },
+   "references": [
+    {
+     "title": "Azure Private Endpoint DNS Integration Scenarios",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration",
+     "quote": "The conditional forwarding must be made to the recommended public DNS zone forwarder."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration",
+     "quote": "database.windows.net instead of privatelink.database.windows.net."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration",
+     "quote": "DNS queries for private endpoints must originate from the virtual network that is linked to the private DNS zone."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q112",
+   "status": "verified",
+   "note": "Confirmed service endpoint routes are longer than 0.0.0.0/0 and cannot be overridden. Reworded the option a note, which overstated the UDR precedence rule.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A 0.0.0.0/0 UDR does not win here: Azure picks the longest matching prefix first, and the service endpoint routes are more specific.",
+    "c": "Azure does not drop traffic due to coexistence of service endpoint system routes and a default `0.0.0.0/0` UDR; standard longest prefix match applies.",
+    "d": "Azure routing does not hairpin packets through an NVA and back to the originating subnet's service endpoint."
+   },
+   "references": [
+    {
+     "title": "Azure virtual network traffic routing",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+     "quote": "Traffic to the service doesn't route to the next hop type in a route with the 0.0.0.0/0 address prefix."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q113",
+   "status": "verified",
+   "note": "Confirmed Private Link service source NAT and that proxy protocol v2 carries the consumer source IP and LinkID.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Internal Load Balancers do not use outbound SNAT rules for Private Link ingress, and Private Link service NAT cannot be disabled.",
+    "b": "`AutoApproval` only automates Private Endpoint connection acceptance and has no effect on packet headers or source IP translation.",
+    "c": "Enabling `PrivateLinkServiceNetworkPolicies` applies NSGs/UDRs to the subnet but does not disable Private Link source NAT or expose original client IPs."
+   },
+   "references": [
+    {
+     "title": "What is Azure Private Link service?",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview",
+     "quote": "If your application needs an actual source IP address from the consumer side, you can enable proxy protocol on your service"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview",
+     "quote": "representing the LINKID of the private endpoint"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q114",
+   "status": "corrected",
+   "note": "Key confirmed. Current docs describe Microsoft.Storage as covering the same region only, not same and paired region, so the explanation was corrected.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "The standard Microsoft.Storage service endpoint only provides connectivity to Azure Storage accounts in the same Azure region and its paired region. To extend service endpoint connectivity from a subnet to Azure Storage accounts in any Azure region globally, you must enable Microsoft.Storage.Global on the subnet.",
+     "to": "The standard Microsoft.Storage service endpoint provides connectivity to storage accounts in the same region as the virtual network. To reach storage accounts in any other Azure region over a service endpoint, enable the cross-region endpoint Microsoft.Storage.Global on the subnet; only one of the two can be associated with a subnet.",
+     "reason": "The documented scope of Microsoft.Storage is the same region as the virtual network."
+    }
+   ],
+   "patch": {
+    "explanation": "The standard Microsoft.Storage service endpoint provides connectivity to storage accounts in the same region as the virtual network. To reach storage accounts in any other Azure region over a service endpoint, enable the cross-region endpoint Microsoft.Storage.Global on the subnet; only one of the two can be associated with a subnet."
+   },
+   "optionNotes": {
+    "b": "`Microsoft.Storage.CrossRegion` is not a valid Azure service endpoint provider name.",
+    "c": "Azure service endpoints do not use region-suffixed names such as `Microsoft.Storage.WestEurope`.",
+    "d": "`Microsoft.StorageSync` is an unrelated Azure File Sync resource provider namespace, not a cross-region storage service endpoint."
+   },
+   "references": [
+    {
+     "title": "Firewall rules and network access for Azure Blob, Data Lake, Queue, and Table Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security",
+     "quote": "Provides connectivity to storage accounts in the same region as the virtual network."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security",
+     "quote": "Provides connectivity to storage accounts in any region."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q115",
+   "status": "verified",
+   "note": "Confirmed the Cloud Adoption Framework design: DeployIfNotExists policies create DNS zone groups using a managed identity with Private DNS Zone Contributor on the central zones.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "VNet link auto-registration only registers Azure VM DNS records and does not register Private Endpoint A records.",
+    "b": "Private DNS zones cannot be peered, and duplicating identical `privatelink.*` zones across spokes causes split-brain DNS failures across the hub-and-spoke topology.",
+    "d": "Deploying DNS Private Resolvers in every spoke adds unnecessary cost and does not register Private Endpoint DNS records into the central Private DNS zones."
+   },
+   "references": [
+    {
+     "title": "Private Link and DNS Integration at Scale - Cloud Adoption Framework",
+     "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/private-link-and-dns-integration-at-scale"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/private-link-and-dns-integration-at-scale",
+     "quote": "assign the Private DNS Zone Contributor role to the managed identity created by the DeployIfNotExists policy assignment"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q116",
+   "status": "needs-review",
+   "note": "Storage-only scope is confirmed, but current docs do not document the /services/Azure alias in keyed option b and say service endpoint policies deny managed storage accounts and do not support managed services.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Service Endpoint Policies do not support `Microsoft.Sql` and can only define definitions for Azure Storage.",
+    "c": "Service Endpoint Policies are associated with Virtual Network subnets, not applied on a Storage Account firewall."
+   },
+   "references": [
+    {
+     "title": "Azure virtual network service endpoint policies",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoint-policies-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoint-policies-overview",
+     "quote": "Managed Storage Accounts aren't supported with service endpoint policies. If configured, policies deny access to all Managed Storage Accounts, by default."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoint-policies-overview",
+     "quote": "allow you to filter egress virtual network traffic to Azure Storage accounts over service endpoint"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q117",
+   "status": "verified",
+   "note": "Confirmed visibility can be limited to chosen subscriptions, consumers connect with the alias, and only auto-approval subscriptions skip manual approval.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Setting Visibility and `AutoApproval` to `*` exposes the service to any Azure subscriber and bypasses manual review, and consumers connect via alias or resource ID rather than an internal LB IP.",
+    "b": "Granting `Network Contributor` violates the requirement to avoid granting Azure RBAC permissions in your subscription.",
+    "c": "VNet peering is unnecessary for Private Link service connectivity and introduces IP overlap and trust-boundary concerns."
+   },
+   "references": [
+    {
+     "title": "What is Azure Private Link service?",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview",
+     "quote": "Your customers can use this alias to request a connection to your service."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview",
+     "quote": "The subscriptions specified in the auto-approval list are approved automatically"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q118",
+   "status": "corrected",
+   "note": "The Redirect connection policy uses ports 11000-11999 from inside Azure, so allowing only TCP 1433 can still fail; option c and the explanation now include that range.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "c: Add an outbound Allow rule targeting the Sql.<Region> (or Sql) service tag on TCP port 1433 at a priority higher than 4000.",
+     "to": "c: Add an outbound Allow rule targeting the Sql.<Region> (or Sql) service tag on TCP ports 1433 and 11000-11999 with a priority number lower than 4000.",
+     "reason": "Azure clients redirected to the database node connect on ports 11000-11999, which the deny rule would still block."
+    },
+    {
+     "field": "explanation",
+     "from": "Even when a service endpoint is enabled, traffic to Azure SQL Database still targets public IP addresses covered by the Internet service tag. A custom outbound Deny rule for Internet therefore blocks the connection unless you create a higher-priority (lower number) outbound Allow rule for the Sql.<Region> (or Sql) service tag on TCP port 1433.",
+     "to": "Even with a service endpoint, traffic to Azure SQL Database still targets public IP addresses covered by the Internet service tag, so the custom Deny rule blocks it. Add an outbound Allow rule for the Sql.<Region> (or Sql) service tag with a priority number lower than 4000. Port 1433 reaches the gateway; under the Redirect connection policy a client inside Azure then connects directly to the database node on a port in the 11000-11999 range, so that range must be allowed too.",
+     "reason": "Added the Redirect port range."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Add an outbound Allow rule for the VirtualNetwork service tag on TCP port 1433 at priority 300."
+     },
+     {
+      "id": "b",
+      "text": "Remove the Microsoft.Sql service endpoint so NSGs no longer evaluate outbound traffic to Azure SQL."
+     },
+     {
+      "id": "c",
+      "text": "Add an outbound Allow rule targeting the Sql.<Region> (or Sql) service tag on TCP ports 1433 and 11000-11999 with a priority number lower than 4000."
+     },
+     {
+      "id": "d",
+      "text": "Add an inbound Allow rule from the Sql service tag on TCP port 1433 at priority 300."
+     }
+    ],
+    "explanation": "Even with a service endpoint, traffic to Azure SQL Database still targets public IP addresses covered by the Internet service tag, so the custom Deny rule blocks it. Add an outbound Allow rule for the Sql.<Region> (or Sql) service tag with a priority number lower than 4000. Port 1433 reaches the gateway; under the Redirect connection policy a client inside Azure then connects directly to the database node on a port in the 11000-11999 range, so that range must be allowed too."
+   },
+   "optionNotes": {
+    "a": "Azure SQL Database public endpoints are not part of the `VirtualNetwork` service tag, so allowing `VirtualNetwork` will not permit the connection.",
+    "b": "NSGs always evaluate outbound traffic regardless of whether a service endpoint is enabled, and removing the endpoint would break the SQL VNet firewall rule.",
+    "d": "Because Azure NSGs are stateful, return traffic for an established outbound connection is allowed automatically; the block occurs on the outbound request."
+   },
+   "references": [
+    {
+     "title": "Ports beyond 1433 - Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/adonet-v12-develop-direct-route-ports"
+    },
+    {
+     "title": "Connectivity Architecture - Azure SQL Database and SQL database in Fabric",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-architecture"
+    },
+    {
+     "title": "Virtual Network Endpoints and Rules for Azure SQL Database - Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/vnet-service-endpoint-rule-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/adonet-v12-develop-direct-route-ports",
+     "quote": "The dynamically identified port number is in the range of 11000-11999."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-architecture",
+     "quote": "With the Redirect connection policy, clients must reach a wider set of IP addresses."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/vnet-service-endpoint-rule-overview",
+     "quote": "You must open network security groups (NSGs) to SQL Database IPs to allow connectivity."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q119",
+   "status": "verified",
+   "note": "Confirmed private endpoints can join application security groups and that network policies must be enabled for NSG rules to apply to them.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Service Endpoint Policies only apply to `Microsoft.Storage` virtual network service endpoints and do not govern Private Endpoints or Key Vault/Cosmos DB.",
+    "c": "Private DNS Zone Groups manage DNS record synchronization and do not support NSG attachment or traffic filtering.",
+    "d": "Azure Load Balancer NAT rules cannot be placed in front of PaaS Private Endpoints to enforce subnet-level microsegmentation."
+   },
+   "references": [
+    {
+     "title": "Configure an application security group with a private endpoint - Azure Private Link",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/configure-asg-private-endpoint"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/configure-asg-private-endpoint",
+     "quote": "Azure Private Link private endpoints support application security groups (ASGs) for network security."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/configure-asg-private-endpoint",
+     "quote": "they must be enabled for the network security group rules that reference the application security group to apply to the private endpoint"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q120",
+   "status": "corrected",
+   "note": "Service endpoints have no extra charge and private endpoints bill per GB, but the newer standard service endpoint is paid, so the explanation now says classic.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Virtual Network Service Endpoints have no hourly or per-GB data processing fees, route traffic optimally over the Azure backbone, and integrate directly with Storage Account virtual network firewall rules. In contrast, Azure Private Endpoints incur both hourly and per-GB inbound/outbound data processing charges, which would be costly at 600 TB/month when private IP addressing and on-premises access are not required.",
+     "to": "Classic virtual network service endpoints have no extra charge (the separate standard service endpoint is a paid feature), keep traffic on the Azure backbone, and work with storage account virtual network rules. Private endpoints are billed per hour plus per GB of data processed in each direction, which would be significant at 600 TB per month when neither a private IP address nor on-premises access is required.",
+     "reason": "A paid standard service endpoint now exists, so the no-charge statement applies to classic service endpoints."
+    }
+   ],
+   "patch": {
+    "explanation": "Classic virtual network service endpoints have no extra charge (the separate standard service endpoint is a paid feature), keep traffic on the Azure backbone, and work with storage account virtual network rules. Private endpoints are billed per hour plus per GB of data processed in each direction, which would be significant at 600 TB per month when neither a private IP address nor on-premises access is required."
+   },
+   "optionNotes": {
+    "a": "Azure Private Endpoints charge per-GB data processing fees on top of hourly endpoint costs, violating the zero per-GB charge requirement.",
+    "c": "Azure Private Link service is used to publish custom IaaS/load-balanced services, not native Azure Storage accounts, and also incurs data processing fees.",
+    "d": "Azure NAT Gateway incurs per-GB data processing charges and routes outbound traffic via public NAT IPs rather than extending VNet identity via service endpoints."
+   },
+   "references": [
+    {
+     "title": "Azure virtual network service endpoints",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview"
+    },
+    {
+     "title": "Networking considerations for Azure Files",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-networking-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview",
+     "quote": "There's no extra charge for using service endpoints."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-networking-overview",
+     "quote": "Standard service endpoints are a paid feature, charged for each virtual network."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q121",
+   "status": "verified",
+   "note": "Confirmed a static private IP can only be set when the private endpoint is created, using the resource group ID and member name, and that Azure reserves five addresses per subnet.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Private Endpoint NIC IP configurations are read-only for IP allocation changes after deployment; you cannot convert a dynamic Private Endpoint to static in place.",
+    "c": "Static IP allocation works with `PrivateEndpointNetworkPolicies` enabled and does not require a dedicated `/29` subnet per Private Endpoint.",
+    "d": "Azure reserves the first four IPs (`.0`–`.3`) and the last IP in every subnet, so `.1`–`.3` cannot be assigned, and `member-name` is required in the static IP configuration."
+   },
+   "references": [
+    {
+     "title": "Manage Azure private endpoints - Azure Private Link",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/manage-private-endpoint"
+    },
+    {
+     "title": "Quickstart: Create a private endpoint - Azure CLI",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/create-private-endpoint-cli"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/manage-private-endpoint",
+     "quote": "The static IP address must be assigned when the private endpoint is created."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/manage-private-endpoint",
+     "quote": "You need the GroupId and MemberName values to configure a static IP address"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/configuration-infrastructure",
+     "quote": "They're the first four addresses and the last IP addresses."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q122",
+   "status": "verified",
+   "note": "Confirmed endpoints are enabled per subnet and that inspecting endpoint traffic with Azure Firewall means enabling the endpoint on the firewall subnet.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "VNet peering never propagates service endpoints transitively to peered VNets, even when an Azure Firewall is deployed in the hub.",
+    "b": "Azure Firewall does not create Private Endpoint tunnels; it inspects and SNATs traffic exiting through `AzureFirewallSubnet`'s service endpoint.",
+    "c": "Storage Account firewall virtual network rules evaluate the exact originating subnet ID and do not implicitly trust peered VNets."
+   },
+   "references": [
+    {
+     "title": "Azure Firewall FAQ",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/firewall-faq"
+    },
+    {
+     "title": "Azure virtual network service endpoints",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/firewall-faq",
+     "quote": "you need to enable the corresponding service endpoint in the Azure Firewall subnet instead and disable them on the subnet of the actual client"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview",
+     "quote": "enable service endpoints on each of the subnets independently"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q123",
+   "status": "verified",
+   "note": "Confirmed Private Link service NAT removes address conflicts between consumer and provider, so overlapping networks can consume the service through a private endpoint.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d4",
+   "objectiveId": "az-700-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "There is no `Microsoft.Network` service endpoint, and ExpressRoute route filters apply to Microsoft peering rather than private peering.",
+    "b": "Azure VNet peering cannot be established between VNets with overlapping address spaces, nor does `UseRemoteGateways` perform IP translation.",
+    "d": "Azure Bastion provides interactive RDP/SSH access rather than application-level API connectivity, and ExpressRoute Microsoft peering does not advertise RFC 1918 private prefixes."
+   },
+   "references": [
+    {
+     "title": "What is Azure Private Link service?",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview",
+     "quote": "This NAT ensures that there's no IP conflict between source (consumer side) and destination (service provider) address space."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q124",
+   "status": "verified",
+   "note": "Confirmed NSG priorities 100 to 4096, lower numbers first, with processing stopping at the first match.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A higher priority number such as `400` has lower precedence and is evaluated even later after `AllowHttpsAll` has already matched.",
+    "c": "Default NSG rules such as `AllowVnetInBound` cannot be deleted and only apply to virtual network traffic rather than `Internet` sources.",
+    "d": "NSGs are stateful, so return traffic for an allowed inbound connection is automatically permitted regardless of outbound deny rules."
+   },
+   "references": [
+    {
+     "title": "Azure network security groups overview",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview",
+     "quote": "Rules are processed in priority order, with lower numbers processed before higher numbers because lower numbers have higher priority."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview",
+     "quote": "Once traffic matches a rule, processing stops."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q125",
+   "status": "verified",
+   "note": "Confirmed inbound traffic is evaluated by the subnet NSG and then the NIC NSG, and both must allow it.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The rule on `nsg-nic` is already at priority `100`, and NIC NSG rules cannot bypass a deny decision already enforced by the subnet NSG.",
+    "b": "NSGs are stateful for return traffic, and adding an outbound rule does not permit the initial inbound connection blocked by `nsg-subnet`.",
+    "d": "IP forwarding allows a NIC to route packets not addressed to its own IP and does not change the subnet-then-NIC NSG evaluation order."
+   },
+   "references": [
+    {
+     "title": "How Network Security Groups Filter Network Traffic in Azure",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-group-how-it-works"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-group-how-it-works",
+     "quote": "To permit port 80 to the virtual machine, both NSG1 and NSG2 must include a rule that allows port 80 from the internet."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q126",
+   "status": "verified",
+   "note": "Confirmed all network interfaces in an application security group must be in the same virtual network.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A single network interface can be associated with multiple ASGs simultaneously, provided all associated ASGs are used within the same virtual network.",
+    "c": "ASGs are always associated with VM network interfaces (IP configurations), never directly with subnets.",
+    "d": "Being in the same region or resource group does not lift the requirement that all NICs in an ASG belong to the same virtual network."
+   },
+   "references": [
+    {
+     "title": "Azure Application Security Groups Overview",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups",
+     "quote": "You can't add network interfaces from different virtual networks to the same application security group."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q127",
+   "status": "verified",
+   "note": "Confirmed the Storage service tag supports regional scope that narrows the prefixes to one region.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`AzureCloud.EastUS` grants access to all public Azure services in `East US`, violating least-privilege isolation for Azure Storage only.",
+    "b": "The unscoped `Storage` service tag allows connections to Azure Storage accounts in every Azure region rather than restricting to `East US`.",
+    "c": "Port `445` is used for SMB (Azure Files) rather than HTTPS blob/storage APIs, and `VirtualNetwork` does not cover public Azure Storage endpoints."
+   },
+   "references": [
+    {
+     "title": "Azure service tags overview",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview",
+     "quote": "the service tag Storage represents Azure Storage for the entire cloud, but Storage.WestUS narrows the range to only the storage IP address ranges"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q128",
+   "status": "verified",
+   "note": "Confirmed the Microsoft.Insights registration, same-region standard storage account and that Traffic Analytics stores processed logs in Log Analytics.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "VNet flow logs target virtual networks, subnets, or NICs directly without requiring NSGs on every subnet, and they write raw logs to a Storage account rather than directly to Event Hubs.",
+    "c": "VNet flow logs are captured at the Azure network platform layer by Network Watcher and do not require guest OS agents or Data Collection Rules.",
+    "d": "Azure Firewall is not required for VNet flow logs, and the target storage account must reside in the same region as the logged virtual network."
+   },
+   "references": [
+    {
+     "title": "Manage Virtual Network Flow Logs - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-manage"
+    },
+    {
+     "title": "Virtual Network Flow Logs - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview"
+    },
+    {
+     "title": "Traffic Analytics Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-manage",
+     "quote": "Microsoft.Insights provider must be registered to successfully log traffic in a virtual network."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview",
+     "quote": "The storage account must be in the same region as the virtual network."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics",
+     "quote": "then stored in a Log Analytics workspace"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q129",
+   "status": "corrected",
+   "note": "Field order and states confirmed. The stem timestamp is now in milliseconds, and the explanation now says C and E counters count since the previous record.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "While investigating database connectivity in Azure Virtual Network flow logs, you inspect the following comma-separated entry inside the flowTuples array of a flowGroups object: \"1735549200,10.2.1.4,10.2.2.10,51234,1433,6,I,B,NX,0,0,0,0\". How should you interpret this flow tuple?",
+     "to": "While investigating database connectivity in Azure Virtual Network flow logs, you inspect the following comma-separated entry inside the flowTuples array of a flowGroups object: \"1735549200000,10.2.1.4,10.2.2.10,51234,1433,6,I,B,NX,0,0,0,0\". How should you interpret this flow tuple?",
+     "reason": "Virtual network flow log records carry the timestamp in epoch milliseconds."
+    },
+    {
+     "field": "explanation",
+     "from": "In Virtual Network flow logs, tuple fields represent timestamp, source IP, destination IP, source port, destination port, L4 protocol (6 = TCP, 17 = UDP), traffic direction (I = Inbound, O = Outbound), flow state (B = Begin, C = Continuing, E = End), flow encryption (NX = not encrypted by VNet encryption, X = encrypted), followed by four packet/byte counters. Because B indicates the start of the flow, Azure reports 0 for packet and byte counters in the Begin record and populates cumulative counts in Continuing (C) and End (E) records.",
+     "to": "In Virtual Network flow logs, tuple fields represent timestamp, source IP, destination IP, source port, destination port, L4 protocol (6 = TCP, 17 = UDP), traffic direction (I = Inbound, O = Outbound), flow state (B = Begin, C = Continuing, E = End), flow encryption (NX = not encrypted by VNet encryption, X = encrypted), followed by four packet/byte counters. Because B indicates the start of the flow, Azure reports 0 for packet and byte counters in the Begin record; in Continuing (C) and End (E) records the counters cover the traffic since the flow's previous tuple record, not a running total.",
+     "reason": "C and E counters are counts since the previous record, not cumulative totals."
+    }
+   ],
+   "patch": {
+    "stem": "While investigating database connectivity in Azure Virtual Network flow logs, you inspect the following comma-separated entry inside the flowTuples array of a flowGroups object: \"1735549200000,10.2.1.4,10.2.2.10,51234,1433,6,I,B,NX,0,0,0,0\". How should you interpret this flow tuple?",
+    "explanation": "In Virtual Network flow logs, tuple fields represent timestamp, source IP, destination IP, source port, destination port, L4 protocol (6 = TCP, 17 = UDP), traffic direction (I = Inbound, O = Outbound), flow state (B = Begin, C = Continuing, E = End), flow encryption (NX = not encrypted by VNet encryption, X = encrypted), followed by four packet/byte counters. Because B indicates the start of the flow, Azure reports 0 for packet and byte counters in the Begin record; in Continuing (C) and End (E) records the counters cover the traffic since the flow's previous tuple record, not a running total."
+   },
+   "optionNotes": {
+    "a": "Protocol number `6` denotes TCP (not UDP, which is `17`), and `B` stands for flow state Begin rather than Blocked.",
+    "b": "Field 7 (`I`) indicates Inbound traffic from `10.2.1.4` to `10.2.2.10`, and `NX` simply indicates VNet encryption is not active on the flow rather than a failure.",
+    "d": "`I` represents Inbound direction and `B` represents the Begin flow state; flow tuples do not indicate route-table bypasses or asymmetric loops."
+   },
+   "references": [
+    {
+     "title": "Virtual Network Flow Logs - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview",
+     "quote": "State of the flow. Possible states are B (Begin), C (Continuing), E (End), and D (Deny)."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview",
+     "quote": "\"1663146003599,10.0.0.6,192.0.2.180,23956,443,6,O,B,NX,0,0,0,0\","
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview",
+     "quote": "byte and packet counts are aggregate counts from the time of the previous flow's tuple record."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q130",
+   "status": "verified",
+   "note": "Confirmed IP flow verify tests only NSG and Virtual Network Manager admin rules, not routing or firewalls.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`IP flow verify` evaluates both inbound and outbound NSG rules when the respective direction is selected.",
+    "b": "`IP flow verify` queries the live effective security rules on the NIC rather than a 24-hour cache, so restarting the VM will not change the result.",
+    "c": "`IP flow verify` does evaluate Azure Virtual Network Manager security admin rules, and `VPN troubleshoot` is for VPN gateways rather than ExpressRoute routing."
+   },
+   "references": [
+    {
+     "title": "IP Flow Verify Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/ip-flow-verify-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/ip-flow-verify-overview",
+     "quote": "by checking network security group (NSG) rules and Azure Virtual Network Manager admin rules"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q131",
+   "status": "verified",
+   "note": "Confirmed the required inbound 443 from GatewayManager and outbound 22 and 3389 rules on AzureBastionSubnet.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "End users connect to Azure Bastion over HTTPS (`443`), never directly via RDP (`3389`) or SSH (`22`) from the `Internet`.",
+    "d": "Azure Bastion explicitly requires outbound TCP port `443` to `AzureCloud` for diagnostics, logging, and Azure control-plane communication; denying it breaks Bastion."
+   },
+   "references": [
+    {
+     "title": "Configure NSG rules for Azure Bastion",
+     "url": "https://learn.microsoft.com/en-us/azure/bastion/bastion-nsg"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/bastion/bastion-nsg",
+     "quote": "Ingress from GatewayManager (port 443): Enable port 443 inbound from the GatewayManager service tag."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/bastion/bastion-nsg",
+     "quote": "Egress to target VMs (ports 3389, 22): Enable outbound traffic to target VM subnets on ports 3389 and 22 over private IP."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q132",
+   "status": "verified",
+   "note": "Confirmed security admin rules run before NSG rules, Allow still lets NSGs decide, and Deny and Always Allow end evaluation.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`AlwaysAllow` immediately permits traffic and completely bypasses subsequent NSG evaluation, preventing isolated workload NSGs from denying TCP `443`.",
+    "c": "Using `Allow` on TCP `22` fails to block SSH, and `AlwaysAllow` on TCP `443` prevents workload NSGs from denying the scanner traffic.",
+    "d": "AVNM security admin rules are always evaluated prior to NSG rules, and hub NSGs do not govern traffic entering spoke subnets directly."
+   },
+   "references": [
+    {
+     "title": "Security admin rules in Azure Virtual Network Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network-manager/concept-security-admins"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network-manager/concept-security-admins",
+     "quote": "When you create an Allow rule, it's evaluated first, followed by network security group rules."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network-manager/concept-security-admins",
+     "quote": "If you create an Always Allow or Deny rule, traffic evaluation terminates after the security admin rule is evaluated."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q133",
+   "status": "verified",
+   "note": "Confirmed TLS inspection, IDPS and URL filtering are Premium only and that a Premium policy requires the Premium SKU.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Firewall `Basic` is designed for SMB workloads up to 250 Mbps, does not support TLS inspection, IDPS, or URL filtering, and cannot use a `Premium` policy.",
+    "b": "Azure Firewall `Standard` supports IP/FQDN-based Threat Intelligence, not signature-based IDPS, TLS inspection, or URL path filtering.",
+    "d": "Application Gateway `WAF_v2` inspects inbound HTTP/HTTPS traffic to web backends and cannot act as an outbound TLS-inspecting IDPS forward firewall."
+   },
+   "references": [
+    {
+     "title": "Azure Firewall features by SKU",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/features-by-sku"
+    },
+    {
+     "title": "Azure Firewall Premium features implementation guide",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/premium-features"
+    },
+    {
+     "title": "Azure Firewall Manager policy overview",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall-manager/policy-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/features-by-sku",
+     "quote": "URL filtering (full path - including SSL termination)"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/premium-features",
+     "quote": "URL filtering: Extends FQDN filtering to consider the entire URL, including any additional path."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall-manager/policy-overview",
+     "quote": "All Standard feature support, plus:"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q134",
+   "status": "verified",
+   "note": "Confirmed forced tunneling needs AzureFirewallManagementSubnet (/26) with its own public IP. The option d note wrongly said NAT Gateway cannot be associated with AzureFirewallSubnet and was fixed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A `/26` prefix is sufficient for `AzureFirewallSubnet`, and attaching an NSG to `AzureFirewallSubnet` is not supported.",
+    "c": "Azure Route Server is not required to pass forced-tunneling deployment validation for Azure Firewall.",
+    "d": "Azure NAT Gateway can be associated with AzureFirewallSubnet to add SNAT ports, but it does not provide the management subnet and public IP that forced tunneling requires."
+   },
+   "references": [
+    {
+     "title": "Azure Firewall Management NIC",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/management-nic"
+    },
+    {
+     "title": "Scale SNAT ports with Azure NAT Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/integrate-with-nat-gateway"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/management-nic",
+     "quote": "the firewall routes its management traffic through the AzureFirewallManagementSubnet (minimum subnet size /26) with its associated public IP address"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/integrate-with-nat-gateway",
+     "quote": "When you associate a NAT gateway with AzureFirewallSubnet, outbound internet traffic from the firewall uses"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q135",
+   "status": "verified",
+   "note": "Confirmed network rules are processed before application rules regardless of priority and that rules are terminating.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Application rules inspect HTTPS (`443`) using the TLS Server Name Indication (SNI) header without requiring full TLS decryption.",
+    "b": "Wildcard FQDNs are specifically supported in application rules (and in network rules only when DNS Proxy is configured, where they are still less preferred for HTTP/HTTPS).",
+    "c": "Threat Intelligence mode operates independently of explicit application deny rules."
+   },
+   "references": [
+    {
+     "title": "Azure Firewall rule processing logic",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/rule-processing"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/rule-processing",
+     "quote": "The system always processes application rules after network rules"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/rule-processing",
+     "quote": "The rules are terminating, so rule processing stops on a match."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q136",
+   "status": "verified",
+   "note": "Confirmed FQDNs in network rules need DNS proxy and clients using the firewall as DNS server to avoid resolution mismatches.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Application rules support only HTTP, HTTPS, and MSSQL protocols, not SSH/SFTP on TCP port `22`.",
+    "c": "A Private DNS zone for an external vendor domain would override public DNS resolution and require manually maintaining rotating vendor IP addresses.",
+    "d": "Adding public IPs to Azure Firewall scales outbound SNAT port capacity and does not synchronize DNS resolution between spoke VMs and the firewall."
+   },
+   "references": [
+    {
+     "title": "Azure Firewall FQDN filtering in network rules",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/fqdn-filtering-network-rules"
+    },
+    {
+     "title": "Azure Firewall DNS settings",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/dns-settings"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/fqdn-filtering-network-rules",
+     "quote": "To use FQDNs in your network rules, you must enable DNS Proxy."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/dns-settings",
+     "quote": "configure client virtual machines to use Azure Firewall as their DNS proxy"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q137",
+   "status": "verified",
+   "note": "Confirmed disabling gateway route propagation on the spoke route table keeps learned on-premises prefixes out so the default UDR applies.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Disabling `Use remote gateways` breaks connectivity if the hub gateway still needs to advertise spoke prefixes to on-premises, and does not follow standard hub-and-spoke firewall routing.",
+    "b": "Routing `10.0.1.0/26` (the firewall subnet) to the gateway would break reachability to the firewall itself rather than inspecting `172.16.0.0/16`.",
+    "d": "Attaching a `0.0.0.0/0` UDR to `GatewaySubnet` is unsupported and disrupts ExpressRoute Gateway control plane and return routing."
+   },
+   "references": [
+    {
+     "title": "Deploy and configure Azure Firewall in a hybrid network by using the Azure portal",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/tutorial-hybrid-portal"
+    },
+    {
+     "title": "About ExpressRoute virtual network gateways",
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-virtual-network-gateways"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/tutorial-hybrid-portal",
+     "quote": "Disabling this option prevents route distribution to the spoke subnets, so learned routes can't conflict with your UDR."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-virtual-network-gateways",
+     "quote": "User-defined routes with a 0.0.0.0/0 destination and network security groups (NSGs) on the gateway subnet are not supported."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q138",
+   "status": "verified",
+   "note": "Confirmed user-assigned identity, Key Vault secret and client trust of the CA. Made the option a note name the documented Get and List secret permissions.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Firewall uses a user-assigned managed identity (not a system-assigned one) with Get and List secret permissions, and clients must trust the CA in their trusted root store.",
+    "c": "Azure Firewall Premium retrieves CA certificates strictly from Azure Key Vault rather than embedding private keys inline in policy JSON, and `.cer` files do not contain private keys.",
+    "d": "Outbound TLS inspection requires an intermediate CA certificate capable of signing dynamic leaf certificates for arbitrary external domains, not a single public leaf certificate."
+   },
+   "references": [
+    {
+     "title": "Azure Firewall Premium certificates",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/premium-certificates"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/premium-certificates",
+     "quote": "define access policies in the key vault to grant the managed identity Get and List permissions under Secret Permissions"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/premium-certificates",
+     "quote": "must trust your organization Root CA certificate or intermediate CA certificate for this procedure to work"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q139",
+   "status": "corrected",
+   "note": "Parent and child policies must be in the same region, so an East US parent with a West Europe child was impossible; the stem, option a and explanation were fixed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Your enterprise security team uses Azure Firewall Manager to manage a base (parent) Firewall Policy fwpol-global-base in East US. A regional networking team in a separate subscription in West Europe creates a child policy fwpol-eu-child that inherits from fwpol-global-base. fwpol-global-base defines a network rule collection group at priority 500, while fwpol-eu-child defines a network rule collection group at priority 100. How does Azure Firewall evaluate these rules?",
+     "to": "Your enterprise security team uses Azure Firewall Manager to manage a base (parent) Firewall Policy fwpol-global-base in East US. A regional networking team in a separate subscription creates a child policy fwpol-eu-child, also in East US, that inherits from fwpol-global-base and is used by firewalls in West Europe. fwpol-global-base defines a network rule collection group at priority 500, while fwpol-eu-child defines a network rule collection group at priority 100. How does Azure Firewall evaluate these rules?",
+     "reason": "A child policy cannot be in a different region from its parent."
+    },
+    {
+     "field": "options",
+     "from": "a: Policy inheritance fails because parent and child Firewall Policies must reside in the same Azure region and subscription.",
+     "to": "a: Policy inheritance fails because parent and child Firewall Policies must reside in the same subscription.",
+     "reason": "The old distractor was partly true: the same region is required."
+    },
+    {
+     "field": "explanation",
+     "from": "Azure Firewall Manager supports hierarchical policy inheritance across regions and subscriptions within the same Microsoft Entra ID tenant. Within each rule type (DNAT, Network, Application), all rule collection groups inherited from the parent policy always take precedence over child policy rule collection groups, regardless of numerical priority values.",
+     "to": "Firewall Policy inheritance works across subscriptions, but parent and child policies must be in the same region; a policy can still be associated with firewalls in any region. Rule collection groups inherited from the parent policy take precedence over child policy groups of the same rule type, regardless of their priority values.",
+     "reason": "The explanation claimed inheritance works across regions."
+    }
+   ],
+   "patch": {
+    "stem": "Your enterprise security team uses Azure Firewall Manager to manage a base (parent) Firewall Policy fwpol-global-base in East US. A regional networking team in a separate subscription creates a child policy fwpol-eu-child, also in East US, that inherits from fwpol-global-base and is used by firewalls in West Europe. fwpol-global-base defines a network rule collection group at priority 500, while fwpol-eu-child defines a network rule collection group at priority 100. How does Azure Firewall evaluate these rules?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Policy inheritance fails because parent and child Firewall Policies must reside in the same subscription."
+     },
+     {
+      "id": "b",
+      "text": "The child policy's network rule collection group at priority 100 is evaluated first because 100 is numerically lower than 500."
+     },
+     {
+      "id": "c",
+      "text": "Child policy rules completely replace inherited parent policy rules of the same rule collection type."
+     },
+     {
+      "id": "d",
+      "text": "All network rule collection groups in fwpol-global-base (including priority 500) are evaluated before any network rule collection groups in fwpol-eu-child (including priority 100)."
+     }
+    ],
+    "explanation": "Firewall Policy inheritance works across subscriptions, but parent and child policies must be in the same region; a policy can still be associated with firewalls in any region. Rule collection groups inherited from the parent policy take precedence over child policy groups of the same rule type, regardless of their priority values."
+   },
+   "optionNotes": {
+    "a": "Parent and child policies can be in different subscriptions. What must match is the region of the two policies, and both are in East US here.",
+    "b": "Priority numbers are only compared within the same policy level; inherited parent rules always run before child rules of the same category.",
+    "c": "Child policies extend parent policies rather than replacing them, preserving centralized corporate security baselines."
+   },
+   "references": [
+    {
+     "title": "Azure Firewall Manager policy overview",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall-manager/policy-overview"
+    },
+    {
+     "title": "Azure Firewall rule processing logic",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/rule-processing"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall-manager/policy-overview",
+     "quote": "Both the parent and child policies must reside in the same region."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall-manager/policy-overview",
+     "quote": "Policies work across regions and subscriptions."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/rule-processing",
+     "quote": "rule collection groups in the parent policy always take precedence regardless of the priority of a child policy"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q140",
+   "status": "corrected",
+   "note": "Routing intent with both policies confirmed. It writes static routes to defaultRouteTable, not noneRouteTable, so the explanation was corrected.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "In a Secured Virtual Hub, configuring Routing Intent and Routing Policies automatically programs the Virtual WAN hub route tables (defaultRouteTable and noneRouteTable) to send Internet traffic (0.0.0.0/0) and/or Private RFC 1918 traffic (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) through the hub's Azure Firewall, eliminating manual UDR management on spokes.",
+     "to": "In a secured virtual hub, configuring Routing Intent with Internet Traffic and Private Traffic policies makes Virtual WAN manage the hub routing (static routes in the defaultRouteTable), so Internet-bound traffic and traffic between virtual networks and branches go through the hub Azure Firewall with no UDRs to maintain on spoke subnets.",
+     "reason": "Routing intent does not program routes into noneRouteTable."
+    }
+   ],
+   "patch": {
+    "explanation": "In a secured virtual hub, configuring Routing Intent with Internet Traffic and Private Traffic policies makes Virtual WAN manage the hub routing (static routes in the defaultRouteTable), so Internet-bound traffic and traffic between virtual networks and branches go through the hub Azure Firewall with no UDRs to maintain on spoke subnets."
+   },
+   "optionNotes": {
+    "b": "Manually maintaining UDRs on every spoke subnet is unnecessary with Virtual WAN Routing Intent and violates the operational requirement.",
+    "c": "Azure Virtual WAN `Basic` supports only Site-to-Site VPN and does not support Secured Virtual Hubs or Azure Firewall integration.",
+    "d": "Direct propagation between spoke connections bypasses the hub Azure Firewall instead of inspecting private traffic."
+   },
+   "references": [
+    {
+     "title": "How to configure Virtual WAN Hub routing policies - Azure Virtual WAN",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/how-to-routing-policies"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/how-to-routing-policies",
+     "quote": "Routing intent changes the static routes in the defaultRouteTable."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/how-to-routing-policies",
+     "quote": "all branch-to-branch, branch-to-virtual network, virtual network-to-branch, and inter-hub traffic is sent via Azure Firewall"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q141",
+   "status": "corrected",
+   "note": "Azure Firewall SNATs public ranges used privately to its private IP, not its public IP, so the stem was fixed; the explanation now also names RFC 6598 and the network-rule limit.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o2",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Your spoke VMs communicate through an Azure Firewall to an internal corporate partner network using the non-RFC 1918 address block 198.18.0.0/15 over ExpressRoute. The partner's intrusion detection logs show connections arriving from the Azure Firewall's public IP address instead of the originating spoke VM private IP addresses. How should you preserve the original VM source IP addresses for this traffic?",
+     "to": "Your spoke VMs communicate through an Azure Firewall to an internal corporate partner network using the non-RFC 1918 address block 198.18.0.0/15 over ExpressRoute. The partner's intrusion detection logs show connections arriving from an Azure Firewall private IP address in AzureFirewallSubnet instead of the originating spoke VM private IP addresses. How should you preserve the original VM source IP addresses for this traffic?",
+     "reason": "For registered ranges used privately, Azure Firewall SNATs to one of its private IP addresses, not its public IP."
+    },
+    {
+     "field": "explanation",
+     "from": "By default, Azure Firewall performs SNAT on outbound traffic destined for any IP address outside IANA RFC 1918 private ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16). Adding 198.18.0.0/15 to SNAT private IP address ranges instructs Azure Firewall not to SNAT traffic destined for that prefix, preserving the original spoke VM private source IP.",
+     "to": "By default, Azure Firewall does not SNAT network rule traffic to IANA RFC 1918 or RFC 6598 destinations, but it does SNAT other destinations, such as 198.18.0.0/15, to one of the firewall's private IP addresses. Adding 198.18.0.0/15 to the SNAT private IP address ranges, while keeping the IANA defaults in the list, preserves the spoke VM source IP. The setting applies to network rules only; application rules always SNAT.",
+     "reason": "Added RFC 6598, the source address used, and that application rules always SNAT."
+    }
+   ],
+   "patch": {
+    "stem": "Your spoke VMs communicate through an Azure Firewall to an internal corporate partner network using the non-RFC 1918 address block 198.18.0.0/15 over ExpressRoute. The partner's intrusion detection logs show connections arriving from an Azure Firewall private IP address in AzureFirewallSubnet instead of the originating spoke VM private IP addresses. How should you preserve the original VM source IP addresses for this traffic?",
+    "explanation": "By default, Azure Firewall does not SNAT network rule traffic to IANA RFC 1918 or RFC 6598 destinations, but it does SNAT other destinations, such as 198.18.0.0/15, to one of the firewall's private IP addresses. Adding 198.18.0.0/15 to the SNAT private IP address ranges, while keeping the IANA defaults in the list, preserves the spoke VM source IP. The setting applies to network rules only; application rules always SNAT."
+   },
+   "optionNotes": {
+    "a": "DNAT rules translate destination addresses for inbound connections from the Internet and do not control outbound SNAT behavior.",
+    "b": "Forced tunneling redirects outbound traffic to a downstream NVA rather than selectively disabling SNAT for specific non-RFC 1918 ranges.",
+    "d": "Assigning public IPs to spoke VMs exposes them unnecessarily and does not stop Azure Firewall from SNATing routed traffic to non-RFC 1918 ranges."
+   },
+   "references": [
+    {
+     "title": "Azure Firewall SNAT private IP address ranges",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/snat-private-range"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/snat-private-range",
+     "quote": "Azure Firewall SNATs the traffic to one of the firewall's private IP addresses in AzureFirewallSubnet."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/snat-private-range",
+     "quote": "The private address range configuration only applies to network rules. Application rules always use SNAT."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q142",
+   "status": "verified",
+   "note": "Confirmed Front Door Standard supports only custom WAF rules, so managed rule sets and Bot Manager at the edge need Premium.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Front Door `Standard` supports only custom WAF rules and does not support Microsoft-managed rule sets or Bot Manager.",
+    "c": "Application Gateway `WAF_v2` is a regional service and does not provide global anycast edge termination across multiple continents.",
+    "d": "Azure DDoS Network Protection and NSGs operate at Layers 3/4 and do not provide L7 OWASP inspection, bot management, or HTTP rate limiting."
+   },
+   "references": [
+    {
+     "title": "What Is Azure Web Application Firewall on Azure Front Door?",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview",
+     "quote": "For Azure Front Door Standard, only custom rules are supported."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview",
+     "quote": "Azure Web Application Firewall is natively integrated with Azure Front Door Premium with full capabilities."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q143",
+   "status": "verified",
+   "note": "Confirmed Detection mode logs without blocking and is recommended for tuning before switching to Prevention.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Enabling `Prevention` immediately risks breaking legitimate users on other rule groups, and disabling the entire SQLi group leaves a major security gap.",
+    "b": "`Standard_v2` does not run the WAF engine or generate WAF firewall rule-match logs needed to discover false positives.",
+    "c": "A custom `Allow` rule at priority `1` terminates WAF evaluation before managed rules run, so no managed rule matches would ever be logged."
+   },
+   "references": [
+    {
+     "title": "Best Practices for Azure Web Application Firewall (WAF) on Application Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/best-practices"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/best-practices",
+     "quote": "consider using detection mode, which logs requests and the actions the WAF would normally take, but doesn't actually block any traffic."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/best-practices",
+     "quote": "After you tune your WAF, configure it to run in prevention mode."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q144",
+   "status": "corrected",
+   "note": "RemoteAddr is usually read from the client-supplied X-Forwarded-For header, so an Allow rule on it can be spoofed; option a and the explanation now use SocketAddr.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o3",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "a: Add a WAF custom MatchRule matching RemoteAddr equals 198.51.100.25/32 AND RequestUri begins with /api/v1/webhooks with the action set to Allow.",
+     "to": "a: Add a WAF custom MatchRule that IP-matches SocketAddr against 198.51.100.25/32 AND matches RequestUri contains /api/v1/webhooks, with the action set to Allow.",
+     "reason": "An allow rule keyed on RemoteAddr could be bypassed with a forged X-Forwarded-For header."
+    },
+    {
+     "field": "explanation",
+     "from": "WAF custom rules are always evaluated in priority order before managed rule sets. Creating a narrowly scoped custom rule that matches both the partner IP (198.51.100.25/32) and URI path (/api/v1/webhooks) with action Allow bypasses managed rule evaluation strictly for that trusted webhook while keeping rule 942100 active for all other traffic.",
+     "to": "Custom rules are evaluated in priority order before managed rule sets, and a matching Allow rule stops further evaluation. Matching the partner address on SocketAddr, the source IP the WAF sees, rather than RemoteAddr, which is usually taken from the X-Forwarded-For header, and also requiring the webhook path, limits the bypass to that caller. Rule 942100 stays active for all other traffic; the allowed requests skip the managed rules.",
+     "reason": "Matches the corrected option a."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Add a WAF custom MatchRule that IP-matches SocketAddr against 198.51.100.25/32 AND matches RequestUri contains /api/v1/webhooks, with the action set to Allow."
+     },
+     {
+      "id": "b",
+      "text": "Disable managed rule 942100 across the entire Microsoft_DefaultRuleSet 2.1 rule set."
+     },
+     {
+      "id": "c",
+      "text": "Switch the WAF policy mode from Prevention to Detection for the entire Front Door profile."
+     },
+     {
+      "id": "d",
+      "text": "Add a managed rule override changing rule 942100 from Block to Log globally."
+     }
+    ],
+    "explanation": "Custom rules are evaluated in priority order before managed rule sets, and a matching Allow rule stops further evaluation. Matching the partner address on SocketAddr, the source IP the WAF sees, rather than RemoteAddr, which is usually taken from the X-Forwarded-For header, and also requiring the webhook path, limits the bypass to that caller. Rule 942100 stays active for all other traffic; the allowed requests skip the managed rules."
+   },
+   "optionNotes": {
+    "b": "Disabling rule `942100` globally exposes all endpoints and untrusted clients on `api.contoso.com` to SQL injection attacks.",
+    "c": "Switching the entire policy to `Detection` disables blocking for every managed and custom rule across the domain.",
+    "d": "Overriding rule `942100` to `Log` globally still leaves all other clients and endpoints unprotected against that SQL injection signature."
+   },
+   "references": [
+    {
+     "title": "Configure an IP restriction WAF Rule For Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/waf-front-door-configure-ip-restriction"
+    },
+    {
+     "title": "What Is Azure Web Application Firewall on Azure Front Door?",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/waf-front-door-configure-ip-restriction",
+     "quote": "The RemoteAddr variable is the original client IP that's usually sent through the X-Forwarded-For request header."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/waf-front-door-configure-ip-restriction",
+     "quote": "The SocketAddr variable is the source IP address the WAF sees."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview",
+     "quote": "Custom rules are always applied before rules in the Default Rule Set are evaluated."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q145",
+   "status": "corrected",
+   "note": "Rule 942430 is Warning severity (3), not Critical, and RequestBodyJsonArgNames is a Front Door variable; stem, options a and c and the explanation were fixed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o3",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Users submitting checkout forms to an Application Gateway WAF_v2 running Microsoft_DefaultRuleSet 2.1 in Prevention mode receive HTTP 403 Forbidden. Querying AGWFirewallLogs reveals that a base64-encoded JSON field named session_blob consistently matches rule 942430 (Restricted SQL Character Anomaly Detection), adding a Critical anomaly score of 5 that meets the blocking threshold. You must resolve the false positive with minimal reduction in security coverage. What should you configure?",
+     "to": "Users submitting checkout forms to an Application Gateway WAF_v2 running Microsoft_DefaultRuleSet 2.1 in Prevention mode receive HTTP 403 Forbidden. Querying AGWFirewallLogs reveals that an encoded token in a JSON field named session_blob consistently matches rule 942450 (SQL Hex Encoding Identified), adding a Critical anomaly score of 5 that meets the blocking threshold. You must resolve the false positive with minimal reduction in security coverage. What should you configure?",
+     "reason": "Rule 942430 adds only a Warning score of 3, which does not reach the blocking threshold."
+    },
+    {
+     "field": "options",
+     "from": "a: Create a global WAF exclusion ignoring RequestBodyJsonArgNames for session_blob across all managed rule groups.",
+     "to": "a: Create a global WAF exclusion ignoring RequestArgValues for session_blob across all managed rule groups.",
+     "reason": "Application Gateway WAF has no RequestBodyJsonArgNames match variable; JSON fields are request args."
+    },
+    {
+     "field": "options",
+     "from": "c: Configure a per-rule exclusion scoped specifically to rule 942430 in REQUEST-942-APPLICATION-ATTACK-SQLI where RequestBodyJsonArgNames equals session_blob.",
+     "to": "c: Configure a per-rule exclusion scoped to rule 942450 in the SQLI rule group where RequestArgValues equals session_blob.",
+     "reason": "Application Gateway WAF has no RequestBodyJsonArgNames match variable; JSON fields are request args."
+    },
+    {
+     "field": "explanation",
+     "from": "Application Gateway WAF_v2 with DRS 2.1 supports per-rule exclusions, allowing you to exclude a specific match variable (RequestBodyJsonArgNames = session_blob) solely for the offending rule (942430). This preserves XSS, RCE, and all other SQLi inspections on session_blob as well as full rule 942430 inspection on every other JSON property.",
+     "to": "Application Gateway WAF with DRS 2.1 supports per-rule exclusions. Excluding the argument session_blob (match variable RequestArgValues, which covers JSON body fields) from rule 942450 only keeps every other SQL injection, XSS and command injection rule inspecting that field, and keeps rule 942450 active for all other fields.",
+     "reason": "Matches the corrected rule and match variable."
+    }
+   ],
+   "patch": {
+    "stem": "Users submitting checkout forms to an Application Gateway WAF_v2 running Microsoft_DefaultRuleSet 2.1 in Prevention mode receive HTTP 403 Forbidden. Querying AGWFirewallLogs reveals that an encoded token in a JSON field named session_blob consistently matches rule 942450 (SQL Hex Encoding Identified), adding a Critical anomaly score of 5 that meets the blocking threshold. You must resolve the false positive with minimal reduction in security coverage. What should you configure?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Create a global WAF exclusion ignoring RequestArgValues for session_blob across all managed rule groups."
+     },
+     {
+      "id": "b",
+      "text": "Set requestBodyCheck to false in the WAF policy settings so JSON payloads are no longer inspected."
+     },
+     {
+      "id": "c",
+      "text": "Configure a per-rule exclusion scoped to rule 942450 in the SQLI rule group where RequestArgValues equals session_blob."
+     },
+     {
+      "id": "d",
+      "text": "Add a custom rule allowing all POST requests with Content-Type: application/json."
+     }
+    ],
+    "explanation": "Application Gateway WAF with DRS 2.1 supports per-rule exclusions. Excluding the argument session_blob (match variable RequestArgValues, which covers JSON body fields) from rule 942450 only keeps every other SQL injection, XSS and command injection rule inspecting that field, and keeps rule 942450 active for all other fields."
+   },
+   "optionNotes": {
+    "a": "A global exclusion skips all managed rules (including XSS and command injection) for `session_blob`, unnecessarily widening the attack surface.",
+    "b": "Disabling `requestBodyCheck` stops WAF inspection of all request bodies across the application, leaving payloads completely uninspected.",
+    "d": "Allowing all JSON `POST` requests in a custom rule bypasses managed WAF inspection for every API payload."
+   },
+   "references": [
+    {
+     "title": "WAF Exclusion Lists in Azure Application Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/application-gateway-waf-configuration"
+    },
+    {
+     "title": "Application Gateway WAF CRS and DRS rule groups and rules",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/application-gateway-crs-rulegroups-rules"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/application-gateway-waf-configuration",
+     "quote": "Per-rule exclusions are available when you use the OWASP (CRS) ruleset version 3.2 or later or Bot Manager ruleset version 1.0 or later."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/application-gateway-waf-configuration",
+     "quote": "Request attribute name (args) can be added as an exclusion element"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/application-gateway-crs-rulegroups-rules",
+     "quote": "SQL Hex Encoding Identified"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q146",
+   "status": "verified",
+   "note": "Confirmed the documented pair: allow only AzureFrontDoor.Backend in the gateway subnet NSG and check X-Azure-FDID with a WAF custom rule.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Neither Front Door `Standard` nor `Premium` uses a single static backend IP, and downgrading to `Standard` removes managed WAF rule sets.",
+    "c": "`Detection` mode only logs matches and never blocks or redirects direct origin requests."
+   },
+   "references": [
+    {
+     "title": "Secure traffic to origins - Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security",
+     "quote": "Configure a network security group rule to allow inbound access on ports 80 and 443 from the AzureFrontDoor.Backend service tag"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security",
+     "quote": "Use a custom Web Application Firewall (WAF) rule to check the X-Azure-FDID header value."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q147",
+   "status": "verified",
+   "note": "Confirmed the most specific policy wins: per-URI overrides per-site and global, without merging.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Application Gateway does not merge rules from global, per-site, and per-URI policies; only the single most specific policy executes.",
+    "c": "A per-URI policy completely supersedes the per-site listener policy for matching paths rather than running alongside it.",
+    "d": "Policy mode (`Detection` vs. `Prevention`) has no effect on scope precedence; per-URI always takes precedence over global."
+   },
+   "references": [
+    {
+     "title": "WAF Policy Overview",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/policy-overview"
+    },
+    {
+     "title": "Configure per-site WAF policies using PowerShell - Azure Web Application Firewall",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/per-site-policies"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/policy-overview",
+     "quote": "This means a per-URI policy on a URL path map overrides any per-site or global WAF policy above it."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/per-site-policies",
+     "quote": "The most specific policy takes precedent."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q148",
+   "status": "corrected",
+   "note": "Confirmed the 100 MB default and 4 GB maximum. The docs do not give 403 for size-limit blocks, so the stem no longer names a status code.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o3",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Users uploading 150 MB PDF documents via multipart/form-data to https://app.contoso.com/documents/upload behind an Application Gateway WAF_v2 in Prevention mode receive HTTP 403 errors. Diagnostic logs show the failure is triggered by the default 100 MB file upload limit (fileUploadLimitInMb). You must allow up to 250 MB uploads specifically for /documents/upload without relaxing upload limits for the rest of the site. What should you do?",
+     "to": "Users uploading 150 MB PDF documents via multipart/form-data to https://app.contoso.com/documents/upload behind an Application Gateway WAF_v2 in Prevention mode have their uploads rejected. Diagnostic logs show the failure is triggered by the default 100 MB file upload limit (fileUploadLimitInMb). You must allow up to 250 MB uploads specifically for /documents/upload without relaxing upload limits for the rest of the site. What should you do?",
+     "reason": "The documentation does not say a size-limit block returns HTTP 403."
+    }
+   ],
+   "patch": {
+    "stem": "Users uploading 150 MB PDF documents via multipart/form-data to https://app.contoso.com/documents/upload behind an Application Gateway WAF_v2 in Prevention mode have their uploads rejected. Diagnostic logs show the failure is triggered by the default 100 MB file upload limit (fileUploadLimitInMb). You must allow up to 250 MB uploads specifically for /documents/upload without relaxing upload limits for the rest of the site. What should you do?"
+   },
+   "optionNotes": {
+    "a": "maxRequestBodySizeInKb applies to request bodies excluding file uploads (maximum 2 MB when enforced), so 256000 is not a valid value and would not change the file upload limit.",
+    "b": "Raising `fileUploadLimitInMb` on the global policy relaxes the limit across every endpoint on the Application Gateway rather than scoping it to `/documents/upload`.",
+    "d": "Disabling WAF on the entire listener strips OWASP and custom-rule protection from the whole site."
+   },
+   "references": [
+    {
+     "title": "WAF Request Size Limits in Azure Application Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/application-gateway-waf-request-size-limits"
+    },
+    {
+     "title": "WAF Policy Overview",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/policy-overview"
+    },
+    {
+     "title": "Azure subscription and service limits, quotas, and constraints - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits",
+     "quote": "V2 (with CRS 3.2 or DRS) - 4 GB"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/application-gateway-waf-request-size-limits",
+     "quote": "it governs the maximum allowed file upload size"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/ag/policy-overview",
+     "quote": "or a path-based rule (per-URI) for them to take effect"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q149",
+   "status": "verified",
+   "note": "Confirmed bot manager rules block bad bots and rate limit rules count per socket IP over one or five minutes, within one Premium policy.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Microsoft_DefaultRuleSet` 2.1 covers OWASP vulnerabilities (such as SQLi and XSS) and does not provide bot classification or custom per-URI rate limiting.",
+    "b": "Checking only for an empty `User-Agent` header is trivially bypassed by bots, does not enforce a 50-requests/minute threshold, and disabling managed rules removes critical protections.",
+    "c": "Each Azure Front Door custom domain can be associated with only one WAF policy at a time; managed rules and custom rate-limit rules must reside in the same policy."
+   },
+   "references": [
+    {
+     "title": "WAF Rate Limiting for Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/waf-front-door-rate-limit"
+    },
+    {
+     "title": "Front Door WAF DRS rule groups and rules",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/waf-front-door-drs"
+    },
+    {
+     "title": "What Is Azure Web Application Firewall on Azure Front Door?",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/waf-front-door-rate-limit",
+     "quote": "within a time period of either one minute or five minutes"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/waf-front-door-drs",
+     "quote": "Protect against bad bots"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview",
+     "quote": "A web application delivered by Azure Front Door can have only one WAF policy associated with it at a time."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q150",
+   "status": "verified",
+   "note": "Confirmed one WAF policy can cover several domains and a domain takes one policy. Policies can now also be applied at profile or route scope, the most specific winning.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A 1:1 mapping is unnecessary; reusing `waf-storefront` across four domains and `waf-admin` across two domains simplifies management and is fully supported.",
+    "c": "Azure Front Door does not allow associating multiple WAF policies to the same custom domain or merging rules across policies.",
+    "d": "Front Door Security Policies bind WAF policies to frontend endpoints and custom domains, not to backend origin groups."
+   },
+   "references": [
+    {
+     "title": "What Is Azure Web Application Firewall on Azure Front Door?",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview"
+    },
+    {
+     "title": "Policy Settings for Web Application Firewall in Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/waf-front-door-policy-settings"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview",
+     "quote": "You can configure a WAF policy and associate that policy to one or more Azure Front Door domains for protection."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview",
+     "quote": "A web application delivered by Azure Front Door can have only one WAF policy associated with it at a time."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/waf-front-door-policy-settings",
+     "quote": "You can associate Azure Front Door WAF policies at profile, domain, and route scopes."
+    }
+   ]
+  }
+ ]
+}

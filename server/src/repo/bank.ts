@@ -14,8 +14,20 @@ import type {
 import { heldBack } from '../content/bundle.js';
 import { contentHash, questionProblems, type IntegrityContext } from '../content/integrity.js';
 import type { LoadedContent, LoadedGroup } from '../content/model.js';
-import { MIGRATIONS, sql, type Database, type Row, type Statement } from '../db/database.js';
+import { MIGRATIONS, sql, type Database, type Row, type Statement, type Value } from '../db/database.js';
 import type { Candidate } from '../domain/selection.js';
+import {
+  BANK_HELD,
+  builtFrom,
+  discardStage,
+  GROUP_COLUMNS,
+  isOvertaken,
+  QUESTION_COLUMNS,
+  updateBank,
+  type BankRows,
+  type GroupChanges,
+  type RowChanges,
+} from './bank-update.js';
 
 export type ManagedBy = 'content' | 'admin';
 
@@ -27,7 +39,7 @@ export interface StoredQuestion {
 
 export type StoredGroup = LoadedGroup & { managedBy: ManagedBy };
 
-/** What happened to admin imports when the bank was rebuilt. */
+/** What bringing the bank up to date did, and what happened to the admin imports. */
 export interface SeedReport {
   /** A content question with the same id is used instead; the import returns when it goes away. */
   shadowed: string[];
@@ -37,6 +49,45 @@ export interface SeedReport {
   heldBack: { id: string; reason: string }[];
   /** False when the stored bank was already up to date. */
   written: boolean;
+  /** Whether the fingerprint recorded in the database said, before this, that the bank was up to date. */
+  fingerprintMatched: boolean;
+  /**
+   * The bank was left as it is, because of `onlyIfEmpty`, although it was not built from this content. The
+   * lists above then say what an update would do, not what the stored bank holds.
+   */
+  stale: boolean;
+  /** How many question rows were written, only moved, or removed. */
+  rows: RowChanges;
+  groups: GroupChanges;
+}
+
+const differences = ({ rows, groups }: Pick<SeedReport, 'rows' | 'groups'>): number =>
+  rows.written + rows.moved + rows.removed + groups.written + groups.removed;
+
+/** What became of the admin imports that the content or the catalog stands against, in words. */
+export function describeImports({ shadowed, kept, heldBack }: SeedReport): { level: 'warn' | 'error'; text: string }[] {
+  return [
+    ...(shadowed.length > 0
+      ? [{ level: 'warn' as const, text: `Content files take precedence over admin-imported question(s): ${shadowed.join(', ')}` }]
+      : []),
+    ...(kept.length > 0
+      ? [{ level: 'error' as const, text: `Content entries with problems; the admin-imported question is used instead: ${kept.join(', ')}` }]
+      : []),
+    ...heldBack.map(({ id, reason }) => ({ level: 'error' as const, text: `Admin-imported question ${id} is held back: ${reason}` })),
+  ];
+}
+
+/** What a run that compared the stored rows (`seed` with `compare`) found, in words. */
+export function describeComparison(report: SeedReport): string {
+  const { written, fingerprintMatched, rows, groups } = report;
+  const compared = 'Compared every stored row with the content and the admin imports';
+  if (!written) return `${compared}: no difference`;
+  if (differences(report) === 0) return `${compared}: no difference; recorded the fingerprint, which was out of date`;
+  const found = fingerprintMatched ? 'REPAIRED a bank that was recorded as up to date' : 'updated the bank';
+  return (
+    `${compared}: ${found} (questions: ${rows.written} written, ${rows.moved} moved, ${rows.removed} removed; ` +
+    `groups: ${groups.written} written, ${groups.removed} removed)`
+  );
 }
 
 export interface QuestionFilter {
@@ -62,66 +113,98 @@ const toGroup = (row: Row): StoredGroup => ({
   managedBy: row.managed_by as ManagedBy,
 });
 
-const groupStatement = ({ examCode, group }: LoadedGroup, managedBy: ManagedBy): Statement =>
+const groupValues = ({ examCode, group }: LoadedGroup, managedBy: ManagedBy): Value[] => [
+  group.id,
+  examCode,
+  managedBy,
+  JSON.stringify(group),
+];
+
+const questionValues = (q: BankQuestion, hasProblems: boolean, managedBy: ManagedBy, seq: number | null): Value[] => [
+  q.id,
+  q.examCode,
+  seq,
+  q.type,
+  q.origin,
+  q.validation.status,
+  hasProblems ? 1 : 0,
+  q.domainId,
+  q.objectiveId,
+  q.difficulty,
+  q.topic,
+  q.stem,
+  q.groupId,
+  q.validation.corrections.length,
+  managedBy,
+  JSON.stringify(q),
+  contentHash(q),
+];
+
+const groupStatement = (loaded: LoadedGroup, managedBy: ManagedBy): Statement =>
   sql(
-    'INSERT OR REPLACE INTO question_groups (id, exam_code, managed_by, data) VALUES (?, ?, ?, ?)',
-    group.id,
-    examCode,
-    managedBy,
-    JSON.stringify(group),
+    `INSERT OR REPLACE INTO question_groups (${GROUP_COLUMNS.join(', ')}) VALUES (?, ?, ?, ?)`,
+    ...groupValues(loaded, managedBy),
   );
 
 /** A null `seq` keeps the position of a question already there, and puts a new one at the end. */
-const questionStatement = (q: BankQuestion, hasProblems: boolean, managedBy: ManagedBy, seq: number | null): Statement =>
-  sql(
-    `INSERT OR REPLACE INTO questions
-       (id, exam_code, seq, type, origin, seed_status, has_problems, domain_id, objective_id, difficulty, topic, stem,
-        group_id, corrections, managed_by, data, content_hash)
+const questionStatement = (q: BankQuestion, hasProblems: boolean, managedBy: ManagedBy, seq: number | null): Statement => {
+  const [id, examCode, position, ...rest] = questionValues(q, hasProblems, managedBy, seq);
+  return sql(
+    `INSERT OR REPLACE INTO questions (${QUESTION_COLUMNS.join(', ')})
      VALUES (?, ?,
        COALESCE(?, (SELECT seq FROM questions WHERE id = ?), (SELECT COALESCE(MAX(seq), -1) + 1 FROM questions)),
-       ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    q.id,
-    q.examCode,
-    seq,
-    q.id,
-    q.type,
-    q.origin,
-    q.validation.status,
-    hasProblems ? 1 : 0,
-    q.domainId,
-    q.objectiveId,
-    q.difficulty,
-    q.topic,
-    q.stem,
-    q.groupId,
-    q.validation.corrections.length,
-    managedBy,
-    JSON.stringify(q),
-    contentHash(q),
+       ${rest.map(() => '?').join(', ')})`,
+    id!,
+    examCode!,
+    position!,
+    id!,
+    ...rest,
   );
+};
+
+/** The rows of the content files alone. */
+function contentRows(content: LoadedContent): BankRows {
+  return {
+    groups: new Map(content.groups.map((loaded) => [loaded.group.id, groupValues(loaded, 'content')])),
+    questions: new Map(
+      content.questions.map(({ question, problems }, seq) => [
+        question.id,
+        questionValues(question, problems.length > 0, 'content', seq),
+      ]),
+    ),
+  };
+}
+
+const digest = ({ groups, questions }: BankRows): string =>
+  createHash('sha256')
+    .update(JSON.stringify([MIGRATIONS.length, [...groups.values()], [...questions.values()]]))
+    .digest('hex');
 
 /**
- * The statements that build the bank from the content files and the stored admin imports. Imports are
+ * The rows the bank should hold, built from the content files and the stored admin imports. Imports are
  * never deleted: content shadows one with the same id, unless only the import is free of problems.
  * Each import is checked again, because the catalog may have changed. Review decisions are untouched.
  */
 function planBank(content: LoadedContent, adminGroups: Row[], adminQuestions: Row[]) {
-  const report: Omit<SeedReport, 'written'> = { shadowed: [], kept: [], heldBack: [] };
-  const writes = [sql('DELETE FROM questions'), sql('DELETE FROM question_groups')];
+  const report: Pick<SeedReport, 'shadowed' | 'kept' | 'heldBack'> = { shadowed: [], kept: [], heldBack: [] };
+  const rows: BankRows = { questions: new Map(), groups: new Map() };
   const groups = new Map<string, LoadedGroup>();
   const addGroup = (loaded: LoadedGroup, managedBy: ManagedBy) => {
     groups.set(loaded.group.id, loaded);
-    writes.push(groupStatement(loaded, managedBy));
+    rows.groups.set(loaded.group.id, groupValues(loaded, managedBy));
   };
   for (const row of adminGroups) addGroup(toGroup(row), 'admin');
-  for (const group of content.groups) addGroup(group, 'content');
+  const own = contentRows(content);
+  for (const group of content.groups) {
+    groups.set(group.group.id, group);
+    rows.groups.set(group.group.id, own.groups.get(group.group.id)!);
+  }
 
   const fromContent = new Map<string, { hasProblems: boolean; seq: number }>();
   content.questions.forEach(({ question, problems }, seq) => {
-    const hasProblems = problems.length > 0;
-    fromContent.set(question.id, { hasProblems, seq });
-    writes.push(questionStatement(question, hasProblems, 'content', seq));
+    fromContent.set(question.id, { hasProblems: problems.length > 0, seq });
   });
+  for (const [id, values] of own.questions) rows.questions.set(id, values);
 
   const context: IntegrityContext = {
     certifications: new Map(content.certifications.map((c) => [c.examCode, c])),
@@ -139,48 +222,66 @@ function planBank(content: LoadedContent, adminGroups: Row[], adminQuestions: Ro
     const reason = problems.join('; ');
     if (reason !== '') report.heldBack.push({ id: question.id, reason });
     const seq = current?.seq ?? content.questions.length + Number(row.position);
-    writes.push(questionStatement(reason === '' ? question : heldBack(question, reason), reason !== '', 'admin', seq));
+    const stored = reason === '' ? question : heldBack(question, reason);
+    rows.questions.set(question.id, questionValues(stored, reason !== '', 'admin', seq));
   }
-  return { writes, report };
+  return { rows, report, contentDigest: digest(own) };
 }
+
+/** How often a server starts over when others keep writing the bank under it. */
+const SEED_ATTEMPTS = 5;
 
 export class BankRepository {
   constructor(private readonly db: Database) {}
 
   /**
-   * Brings the stored bank up to date, writing nothing when a fingerprint of everything it would write
-   * matches the stored one. The rewrite is one batch, so readers never see part of a bank.
+   * Brings the stored bank up to date, writing nothing when a fingerprint of the rows it should hold
+   * matches the stored one; that check takes one read. Otherwise only the differences are written, and
+   * readers see them all at once (see bank-update.ts). With `compare`, the stored rows are compared even
+   * when the fingerprints match, which repairs a bank that was changed without its fingerprint.
+   *
+   * With `onlyIfEmpty`, as a hosted server starts, a bank that holds anything is never written: the one
+   * read only tells whether it is `stale`. An empty one is filled.
    */
-  async seed(content: LoadedContent): Promise<SeedReport> {
+  async seed(
+    content: LoadedContent,
+    { compare = false, onlyIfEmpty = false }: { compare?: boolean; onlyIfEmpty?: boolean } = {},
+  ): Promise<SeedReport> {
     for (let attempt = 1; ; attempt++) {
-      const [state, adminGroups, adminQuestions] = await this.db.batch([
-        sql('SELECT key, value FROM bank_state'),
+      const [state, adminGroups, adminQuestions, bank] = await this.db.batch([
+        sql(`SELECT key, value FROM bank_state WHERE key IN ('fingerprint', 'admin-revision', 'built-from')`),
         sql('SELECT exam_code, data FROM admin_groups'),
         sql('SELECT position, data FROM admin_questions ORDER BY position'),
+        sql(`SELECT ${BANK_HELD} AS held`),
       ]);
       const stored = new Map(state!.rows.map((r) => [String(r.key), String(r.value)]));
-      const { writes, report } = planBank(content, adminGroups!.rows, adminQuestions!.rows);
-      const fingerprint = createHash('sha256').update(JSON.stringify([MIGRATIONS.length, writes])).digest('hex');
-      if (stored.get('fingerprint') === fingerprint) return { ...report, written: false };
+      const held = Number(bank!.rows[0]!.held) === 1;
+      const { rows, report, contentDigest } = planBank(content, adminGroups!.rows, adminQuestions!.rows);
+      const fingerprint = digest(rows);
+      const fingerprintMatched = stored.get('fingerprint') === fingerprint;
+      // An empty bank under a matching fingerprint was emptied by hand.
+      const fill = onlyIfEmpty && !held && rows.questions.size + rows.groups.size > 0;
+      if ((onlyIfEmpty && held) || (fingerprintMatched && !compare && !fill)) {
+        // Overtaken by another server: what this one had uploaded is not needed.
+        if (attempt > 1) await discardStage(this.db);
+        const stale = !fingerprintMatched && stored.get('built-from') !== builtFrom(contentDigest, stored.get('fingerprint'));
+        const unchanged = { rows: { written: 0, moved: 0, removed: 0 }, groups: { written: 0, removed: 0 } };
+        return { ...report, written: false, fingerprintMatched, stale, ...unchanged };
+      }
       try {
-        await this.db.batch([
-          // Fails, undoing the batch, if an admin import has arrived since the imports were read.
-          sql(
-            `INSERT INTO bank_state (key, value) SELECT 'guard', NULL
-             WHERE COALESCE((SELECT value FROM bank_state WHERE key = 'admin-revision'), '0') <> ?`,
-            stored.get('admin-revision') ?? '0',
-          ),
-          ...writes,
-          sql(
-            `INSERT INTO bank_state (key, value) VALUES ('fingerprint', ?)
-             ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
-            fingerprint,
-          ),
-        ]);
-        return { ...report, written: true };
+        const marks = { fingerprint, content: contentDigest };
+        const changes = await updateBank(this.db, rows, marks, stored.get('admin-revision') ?? '0', onlyIfEmpty);
+        const written = !fingerprintMatched || differences(changes) > 0;
+        return { ...report, written, fingerprintMatched, stale: false, ...changes };
       } catch (error) {
-        const overtaken = error instanceof Error && error.message.includes('NOT NULL constraint failed: bank_state');
-        if (!overtaken || attempt === 3) throw error;
+        if (!isOvertaken(error)) throw error;
+        if (attempt === SEED_ATTEMPTS) {
+          throw new Error(
+            `The question bank was not updated: another server or an admin import wrote to it during each of ` +
+              `${SEED_ATTEMPTS} attempts. Nothing from this update was applied. Try again when the other writes have stopped.`,
+            { cause: error },
+          );
+        }
       }
     }
   }
@@ -220,6 +321,15 @@ export class BankRepository {
          ON CONFLICT (key) DO UPDATE SET value = CAST(value AS INTEGER) + 1`,
       ),
     ]);
+  }
+
+  /** Stored content questions of each exam. Reads a bank of any schema version, and a database without one. */
+  async contentCounts(): Promise<Map<string, number>> {
+    if (!(await this.db.get(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'questions'`))) return new Map();
+    const rows = await this.db.all(
+      `SELECT exam_code, COUNT(*) AS n FROM questions WHERE managed_by = 'content' GROUP BY exam_code ORDER BY exam_code`,
+    );
+    return new Map(rows.map((r) => [String(r.exam_code), Number(r.n)]));
   }
 
   async eligible(examCode: string): Promise<Candidate[]> {

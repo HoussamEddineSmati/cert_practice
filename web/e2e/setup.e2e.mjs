@@ -1,6 +1,6 @@
 /** Catalog and session configuration. */
 import assert from 'node:assert/strict';
-import { attemptIdOf, becomes } from './helpers.mjs';
+import { attemptIdOf, becomes, emptyExams } from './helpers.mjs';
 
 export default function setup(scenario, env) {
   scenario('catalog: search, level filter, exams without questions, lower-case address', async () => {
@@ -21,11 +21,14 @@ export default function setup(scenario, env) {
     const fundamentals = catalog.filter((c) => c.level === 'Fundamentals').length;
     await becomes(() => page.locator('.cert').count(), fundamentals, 'the level filter');
 
-    const empty = page.locator('.cert', { hasText: 'AZ-900' });
-    await empty.getByText('No question bank yet').waitFor();
-    await empty.getByRole('link', { name: /View skills measured/ }).click();
-    await page.getByText('There is no question bank for this exam yet').waitFor();
-    assert.ok(await page.getByRole('button', { name: 'Start exam' }).isDisabled());
+    await page.getByRole('button', { name: 'All', exact: true }).click();
+    const [code] = await emptyExams(env.api);
+    const empty = page.locator('.cert', { has: page.locator(`.code:text-is("${code}")`) });
+    await empty.getByText('No questions yet').waitFor();
+    await empty.getByRole('link', { name: `Coming soon: ${code}, view skills measured`, exact: true }).click();
+    await page.getByText('There are no practice questions for this exam yet').waitFor();
+    assert.ok(await page.getByRole('button', { name: 'Coming soon', exact: true }).isDisabled());
+    assert.equal(await page.getByRole('button', { name: 'Start exam' }).count(), 0);
 
     await page.goto('/certifications/ai-200');
     await page.getByText('Developing AI Cloud Solutions on Azure', { exact: false }).first().waitFor();

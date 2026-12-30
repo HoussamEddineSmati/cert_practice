@@ -37,13 +37,13 @@ npm run check:content
 | `npm run build` | Compile the server and build `web/dist` |
 | `npm start` | Serve API and `web/dist` on http://127.0.0.1:4310 (build first) |
 | `npm test` | Server and web tests |
-| `npm run check:database` | Prepare and check the Turso database (see [Hosting on Vercel](#hosting-on-vercel-with-a-turso-database)) |
+| `npm run check:database` | Prepare and check the Turso database, and put the content of this checkout into its question bank (see [Releasing new content](#releasing-new-content)) |
 | `npm run test:e2e` | Build, then drive the built app in a browser (see below) |
-| `npm run import:docx` | Re-create `content/questions/*.imported.json` from the `.docx` files. Any mismatch aborts without writing |
+| `npm run import:docx` | Re-create `content/questions/*.imported.json` from the `.docx` files. An exam with neither of its two documents is skipped and named. A mismatch, a pair with only one document (the missing file is named) or no documents at all fails without writing |
 | `npm run check:content` | Full content report; exits non-zero on errors |
 | `npm run check:content -- --evidence` | Also fetch every evidence page and report quotes that are not there. Accepted: learn.microsoft.com, and raw.githubusercontent.com under `Azure/`, `Azure-Samples/`, `microsoft/`, `MicrosoftDocs/` and `pgvector/`. Pages are cached in `data/evidence-cache/`; delete it to fetch again |
 
-Content is read when the server starts, so restart it after changing anything under `content/`. The stored question bank is rewritten only when the result would differ.
+Content is read when the server starts, so restart it after changing anything under `content/`. The local server then updates its stored question bank when the result would differ, writing only the rows that differ. **The hosted server never does**: there the command in [Releasing new content](#releasing-new-content) does.
 
 ### Accounts
 
@@ -143,9 +143,9 @@ In PowerShell: `$env:PORT = '4400'; npm start`.
 { "examCode": "AZ-900", "groups": [], "questions": [ ] }
 ```
 
-Each question is a `BankQuestion` without `validation.history`, with `"origin": "generated"`, `"source": null`, an id such as `az-900-g001`, and a `validation` block whose `status` is `verified` once it has been checked. Scenario and case-study questions share a `groupId` defined in `groups`. The same file format can be imported at run time on the admin screen (`POST /api/admin/import?dryRun=true`). Imported bundles are stored in the database only. A content file with the same question or group id takes precedence while it exists; the import is kept and returns when the file entry goes. A content entry that has problems does not displace a sound import. Imports are checked against the catalog again at every start, and one that no longer fits is held back as `unreviewed`.
+Each question is a `BankQuestion` without `validation.history`, with `"origin": "generated"`, `"source": null`, an id such as `az-900-g001`, and a `validation` block whose `status` is `verified` once it has been checked. Scenario and case-study questions share a `groupId` defined in `groups`. The same file format can be imported at run time on the admin screen (`POST /api/admin/import?dryRun=true`). Imported bundles are stored in the database only. A content file with the same question or group id takes precedence while it exists; the import is kept and returns when the file entry goes. A content entry that has problems does not displace a sound import. Imports are checked against the catalog again whenever the bank is brought up to date (locally at every start, hosted by `check:database`), and one that no longer fits is held back as `unreviewed`.
 
-`check:content` warns about an ordering key in alphabetical id order and a matching key that pairs prompts and choices in order: mix them.
+`check:content` warns about an ordering key in alphabetical id order and a matching key that pairs prompts and choices in order: mix them. It also warns when a stem, explanation or option note names an option by letter ("Option A", "options B and C"): options are shuffled, so describe the option instead.
 
 **Imported questions.** After running the importer, each question needs an entry in `content/validation/<exam>-<range>.json` (format in `docs/CONTRACT.md`). Without one it stays `unreviewed`. To change the text or key, set status `corrected`, put the new value in `patch` and add a matching item to `corrections`.
 
@@ -171,12 +171,13 @@ Each exam may offer a few fixed questions, with their answers and explanations, 
 { "AI-200": ["ai-200-g016", "ai-200-g017", "ai-200-g018", "ai-200-g011"] }
 ```
 
-To change one, edit the list, run `npm run check:content` and restart or redeploy. Rules, enforced when the content is loaded and again when the sample is served:
+To change one, edit the list, run `npm run check:content` and restart, or [release](#releasing-new-content) it. Rules, enforced when the content is loaded and again when the sample is served:
 
 - **Only the project's own questions** (`"origin": "generated"`, from a content file). Imported questions have unclear publishing rights and are never shown publicly, and neither are bundles an administrator imported.
 - Choice types only (`single`, `multiple`, `true-false`, `yes-no`), of the same exam.
 - A scenario or case study is listed whole or not at all. It is also left out when an entry of it was skipped as unreadable, or ignored because its id is taken.
 - Only approved questions are shown. One an administrator sets to `needs-review` or `outdated` drops out, and its whole group with it.
+- Only a question as the content has it now is shown: it has to be `verified` or `corrected` in the deployed content, and the stored one has to show the same as that. While a hosted bank is older than the deployed content, a listed question that the bank does not hold, or holds with another stem, options, key, explanation, option note, reference or scenario text, is left out, with its group.
 
 An entry that breaks a rule is left out with a log line, and `check:content` reports it; the server still starts. An exam with nothing left has no sample. Everything in a sample is public for good once it has been online, so do not use questions you want to keep for exams only.
 
@@ -238,7 +239,7 @@ A "network" is an IPv4 address or an IPv6 /64, as reported by Vercel. Schools an
 3. Redeploy.
 4. In Sentry, under the project's **Security & Privacy** settings, turn on **Prevent Storing of IP Addresses**: reports from browsers reach Sentry straight from the visitor.
 
-The server reports unexpected errors (5xx) and failed starts, at most 10 a minute per instance, and nothing about who was asking: no headers, cookies, bodies, query strings or addresses. There is no tracing or profiling. Without `SENTRY_DSN` nothing is loaded or sent, and the local server never reports. The DSN is visible in the built pages, which is how Sentry is meant to work.
+The server reports unexpected errors (5xx), failed starts and a [question bank older than the deployed content](#releasing-new-content), at most 10 a minute per instance, and nothing about who was asking: no headers, cookies, bodies, query strings or addresses. There is no tracing or profiling. Without `SENTRY_DSN` nothing is loaded or sent, and the local server never reports. The DSN is visible in the built pages, which is how Sentry is meant to work.
 
 ## Search engines and launch
 
@@ -307,7 +308,7 @@ npm run install:all
 npm run check:database
 ```
 
-It connects, creates the tables, loads the question bank from `content/`, and verifies that a row can be written, read and rolled back. It is safe to run again from the same code and does not touch accounts or attempts. It does migrate and seed whichever database `.env` names (or the environment, which wins), so run it only from the code that is deployed or about to be deployed: any other checkout can rewrite the question bank production uses, or upgrade its schema. The local server ignores these two variables, so running it or developing afterwards cannot write to the hosted database.
+It connects, creates the tables, compares every row of the question bank with `content/` and the admin imports, writes whatever differs, says what it did, and verifies that a row can be written, read and rolled back. It exits with an error if any of that fails, and [refuses](#when-the-command-refuses) content that looks damaged. It is safe to run again from the same code and does not touch accounts or attempts. It does migrate and seed whichever database `.env` names (or the environment, which wins), so run it only from the code that is deployed or about to be deployed: any other checkout can change the question bank production uses, or upgrade its schema. The local server ignores these two variables, so running it or developing afterwards cannot write to the hosted database.
 
 ### 3. Set up Vercel
 
@@ -321,9 +322,51 @@ In the Vercel project, under **Settings → Environment Variables**, add these f
 
 Under **Settings → Functions**, set the function region to match the database. Then deploy (or redeploy: variables apply to new deployments only). Without any of the three, the function answers everything with `503`; it never falls back to a temporary database.
 
-Do not give preview deployments the same database: a preview with different content would rewrite the question bank that production uses, and one with a newer schema would upgrade it. Create a second database for previews if you need them.
+Do not give preview deployments the same database: a preview fills it if it is empty, one with a newer schema upgrades it, and admin actions there change what production serves. Create a second database for previews if you need them.
 
 The shared password comes before the accounts (only `/robots.txt` and `/vercel-output.txt` can be read without it): visitors enter it (any user name works), then sign up or sign in. No account becomes administrator by being first. To have an administrator, set up Google sign-in (with `PUBLIC_URL` set to the deployment's `https` address) and list your address in `ADMIN_EMAILS`.
+
+### Releasing new content
+
+A hosted server never brings a question bank that holds anything up to date with the content files (only an administrator's import adds to it while the server runs). When it starts it reads the database once and serves the stored bank as it is; if that was not built from the content it was deployed with, it logs a warning that names the command (also sent to Sentry, when set up). Only an empty bank is filled by a server. So **a push does not put new or changed questions live; `npm run check:database` does.** The command uses the database named in `.env`, and the content and code of your checkout.
+
+1. **Commit** the final content, after `npm run check:content`.
+2. **Run `npm run check:database`** from that commit, with nothing else changed in the checkout. The bank is new before the new code is. Skip this step if the release adds a database version (a new entry in `MIGRATIONS`): the command upgrades the schema, and the version still live would then fail to start.
+3. **Push**, and wait until the deployment is ready.
+4. **Run `npm run check:database` again** from the same commit. It puts right whatever was written in between and says what it found: `no difference` means the bank already matched.
+
+Running servers pick up the new bank by themselves; the public pages and samples follow within 60 seconds.
+
+#### When the command refuses
+
+The command writes nothing, does not upgrade the schema and exits with an error in two cases:
+
+- **The content has errors**, as `npm run check:content` reports them: a damaged catalog, question file or review file, for example. Each error is printed. No flag overrides this; fix the content.
+- **An exam would lose every content question** it has in the stored bank, which is what a missing file looks like. The exams and their stored question counts are named. If you do mean to remove them, run:
+
+  ```
+  npm run check:database --prefix server -- --allow-removals
+  ```
+
+  Keep `--prefix server`: the root script `npm run check:database -- --allow-removals` does not pass the flag on.
+
+Changing or removing single questions of an exam needs no flag, so check the counts the command prints.
+
+Between a push and the command, visitors get the stored questions: a new exam shows as coming soon, new questions are missing, removed ones are still asked, and a changed question keeps its old text. A [free sample](#free-sample) leaves out any listed question that differs from the deployed content. A release that changes domain or objective ids in `content/catalog.json` should be followed by the command at once, since stored questions still name the old ones.
+
+A new version of the code must therefore be able to read a bank written by the one before it.
+
+**Old deployments.** A deployment of a version from before this rule rewrites the bank with its own content every time one of its instances starts, and **any** request to its deployment address starts one, also a request without the password. Delete those deployments in Vercel, or protect their addresses (**Settings → Deployment Protection**), and run the command once more afterwards. A warning that the bank differs from the content, after a release was completed, is the sign that something else has written it.
+
+**Rolling back.** Roll back in Vercel (**Instant Rollback**), then check out the commit you went back to, run `npm run install:all` and `npm run check:database`. That puts its questions back; accounts, attempts, reviews and admin imports stay. If the commit you went back to lacks an exam altogether, the command [refuses](#when-the-command-refuses) until it is allowed to remove it (a commit from before this check has no flag and needs none). For the database version, see below.
+
+#### What the command does
+
+A server's start only compares a fingerprint recorded with the bank, so it does not notice rows that were changed without it, by hand for example. `check:database` compares the rows themselves and repairs them.
+
+The update is uploaded to a temporary table, `bank_stage_v1`, and then moved into the bank in one step, so visitors see the old questions or the new ones. If it is interrupted, the table stays and the next run carries on from it. If anything else writes to the bank while an update compares or uploads, the update starts over; after five such attempts it applies nothing and fails with a message saying so. To notice those writes, the first update adds triggers named `bank_watch_v1_…` to the two bank tables, which count changed rows in `bank_state`. They stay, and earlier versions work with them.
+
+#### Database versions
 
 A new version may upgrade the database's schema at its first start, after which an older deployment refuses to start on it.
 

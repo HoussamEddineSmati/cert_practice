@@ -1,29 +1,43 @@
 /**
  * Prepares the Turso database named by TURSO_DATABASE_URL and TURSO_AUTH_TOKEN (environment or root
- * .env) and checks that it works. Safe to repeat: the only rows it adds it removes again, and it never
- * touches accounts or attempts.
+ * .env), checks that it works, and compares every row of the question bank with the content files and
+ * admin imports, repairing any difference. Safe to repeat: it never touches accounts or attempts.
+ * It is the only thing that changes a hosted question bank: the hosted server only fills an empty one.
+ * It writes nothing when the content has errors, nor, without --allow-removals, when an exam would lose
+ * every question it has from the content.
  */
 import { randomUUID } from 'node:crypto';
 import { loadConfig, loadEnvFile } from '../config.js';
-import { loadContent } from '../content/loader.js';
 import { MIGRATIONS } from '../db/database.js';
 import { openHostedDatabase, tursoSettings } from '../db/hosted.js';
-import { BankRepository } from '../repo/bank.js';
+import { describeComparison, describeImports } from '../repo/bank.js';
+import { releaseBank } from '../services/release.js';
 
 const ensure = (passed: boolean, what: string): void => {
   if (!passed) throw new Error(`Check failed: ${what}`);
 };
 
+const args = process.argv.slice(2);
+const unknown = args.filter((a) => a !== '--allow-removals');
+if (unknown.length > 0) {
+  console.error(`Unknown argument(s): ${unknown.join(' ')}. Usage: npm run check:database [-- --allow-removals]`);
+  process.exit(2);
+}
+
 try {
   loadEnvFile();
   const turso = tursoSettings(process.env);
-  const db = await openHostedDatabase(turso);
+  const { db, content, report } = await releaseBank({
+    contentDir: loadConfig().contentDir,
+    openStored: () => openHostedDatabase(turso, { upgrade: false }),
+    open: () => openHostedDatabase(turso),
+    allowRemovals: args.includes('--allow-removals'),
+  });
   try {
     console.log(`Connected to ${URL.parse(turso.url)?.host ?? 'the database'}; schema version ${MIGRATIONS.length}`);
-
-    const content = loadContent(loadConfig().contentDir);
-    const { written } = await new BankRepository(db).seed(content);
-    console.log(`Question bank: ${content.questions.length} questions, ${written ? 'written' : 'already up to date'}`);
+    console.log(`Question bank: ${content.questions.length} questions in the content files`);
+    console.log(describeComparison(report));
+    for (const { text } of describeImports(report)) console.log(text);
 
     const key = `check-${randomUUID()}`;
     const read = async () => (await db.get('SELECT value FROM bank_state WHERE key = ?', key))?.value;

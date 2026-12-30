@@ -226,10 +226,12 @@ describe('the free sample', () => {
       entry('ai-200-g011'),
     ];
     const certifications = new Map(loadContent(h.contentDir).certifications.map((c) => [c.examCode, c]));
-    const service = new CatalogService({ bank: new BankRepository(db), certifications, clock: new FakeClock().now }, new Map([
+    const samples = new Map([
       [EXAM, unchecked],
       [OTHER, [entry('ai-200-g012')]], // another exam's question
-    ]));
+    ]);
+    const services = { bank: new BankRepository(db), certifications, clock: new FakeClock().now };
+    const service = new CatalogService(services, { ...loadContent(h.contentDir), samples });
     const quiz = await service.sample(EXAM);
     expect(quiz!.questions.map((q) => q.id)).toEqual(['ai-200-g011']);
     expect(quiz!.groups).toEqual([]);

@@ -47,6 +47,8 @@ export function hostedHandler(env: NodeJS.ProcessEnv = process.env) {
       password,
       monitor,
       database: () => openHostedDatabase(turso),
+      // Instances start at any time, earlier deployments included: none of them rewrites a stored bank.
+      bankUpdates: 'by-command',
     });
     await app.ready();
     return app;

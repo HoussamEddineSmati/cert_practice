@@ -1,7 +1,7 @@
 /** Every page at four widths, contrast of the current nav link, and the reduced preferences. */
 import assert from 'node:assert/strict';
 import { FIRST_DOMAIN } from './answering.e2e.mjs';
-import { becomes, config, contrast, correctAnswer, expectNoOverflow, goTo, wrongAnswer } from './helpers.mjs';
+import { becomes, config, contrast, correctAnswer, emptyExams, expectNoOverflow, goTo, wrongAnswer } from './helpers.mjs';
 
 const WIDTHS = [360, 768, 1024, 1280];
 
@@ -30,12 +30,13 @@ export default function layout(scenario, env) {
       });
     }
 
+    const [empty] = await emptyExams(env.api);
     const pages = [
       ['/', 'h1'],
       ['/certifications', '.cert'],
       ['/certifications/AI-200', '.unfinished'],
       ['/certifications/AI-200?mode=custom', '.domain-picker'],
-      ['/certifications/AZ-900', '.config-form'],
+      [`/certifications/${empty}`, '.config-form'],
       ['/dashboard', '.resume-list'],
       ['/history', 'table'],
       ['/admin', 'table.stack tbody tr'],

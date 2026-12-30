@@ -22,6 +22,17 @@ export async function becomes(read, expected, message) {
   await until(matches, { message }).catch(() => assert.equal(actual, expected, message));
 }
 
+/**
+ * The exams with no question to practise, as the server reports them now. The content changes, and
+ * a scenario may import into one of these, so none is named in the tests.
+ */
+export async function emptyExams(api) {
+  const { data } = await api('GET', '/certifications');
+  const codes = data.filter((c) => c.eligibleQuestions === 0).map((c) => c.examCode);
+  assert.ok(codes.length, 'these scenarios need an exam with no questions');
+  return codes;
+}
+
 export const attemptIdOf = (page) => /\/exam\/([^/?#]+)/.exec(page.url())?.[1];
 
 /** The exam has arrived in the page, so the test may change it behind its back. */

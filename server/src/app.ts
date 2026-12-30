@@ -17,7 +17,7 @@ import { AppError, RetryLater } from './errors.js';
 import type { Monitor } from './monitoring.js';
 import { AccountRepository, type UserRecord } from './repo/accounts.js';
 import { AttemptRepository } from './repo/attempts.js';
-import { BankRepository } from './repo/bank.js';
+import { BankRepository, describeImports } from './repo/bank.js';
 import { LimitRepository } from './repo/limits.js';
 import { apiRoutes } from './routes/api.js';
 import { authRoutes } from './routes/auth.js';
@@ -61,6 +61,12 @@ export interface AppOptions {
   hosted?: boolean;
   /** Opens a hosted database, which is then used instead of the SQLite file at `config.dbPath`. */
   database?: () => Promise<Database>;
+  /**
+   * Who brings a stored question bank up to date. `at-start`, the default: this server, when it starts.
+   * `by-command`, which the hosted entry point sets: only `npm run check:database`. A stored bank is then
+   * served as it is, with a warning if it is older than the content; only an empty one is filled.
+   */
+  bankUpdates?: 'at-start' | 'by-command';
   /** Used to reach Google; tests replace it. */
   fetch?: typeof fetch;
   /** Replaces the default limits, or some of them; tests use it. */
@@ -74,6 +80,9 @@ const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const BODY_LIMIT = 64 * 1024;
 const INTERNAL_MESSAGE = 'Something went wrong on the server';
+const STALE_BANK =
+  'The stored question bank differs from the deployed content and is served as it is. ' +
+  'To update it, run npm run check:database from the deployed commit.';
 
 function hostOf(url: string): string | null {
   try {
@@ -169,20 +178,26 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   app.addHook('onClose', () => db.close());
 
   const bank = new BankRepository(db);
-  const imports = await bank.seed(content).catch(async (error: unknown) => {
+  const onlyIfEmpty = options.bankUpdates === 'by-command';
+  const imports = await bank.seed(content, { onlyIfEmpty }).catch(async (error: unknown) => {
     await db.close();
     throw error;
   });
   for (const issue of content.issues) app.log[issue.level === 'error' ? 'error' : 'warn'](formatIssue(issue));
-  if (imports.shadowed.length > 0) {
-    app.log.warn(`Content files take precedence over admin-imported question(s): ${imports.shadowed.join(', ')}`);
+  // Of a bank left as it is, these would describe what an update is going to do, not what is served.
+  if (!imports.stale) {
+    for (const message of describeImports(imports)) app.log[message.level](message.text);
   }
-  if (imports.kept.length > 0) {
-    app.log.error(`Content entries with problems; the admin-imported question is used instead: ${imports.kept.join(', ')}`);
-  }
-  for (const { id, reason } of imports.heldBack) app.log.error(`Admin-imported question ${id} is held back: ${reason}`);
   const loaded = `Loaded ${content.certifications.length} certification(s) and ${content.questions.length} question(s)`;
-  app.log.info(`${loaded}; the stored bank was ${imports.written ? 'rebuilt' : 'already up to date'}`);
+  const { written, moved, removed } = imports.rows;
+  const update = `updated (${written} question(s) written, ${moved} moved, ${removed} removed)`;
+  const kept = imports.stale ? 'left as it is' : 'already up to date';
+  app.log.info(`${loaded}; the stored bank was ${imports.written ? update : kept}`);
+  if (imports.stale) {
+    app.log.warn(STALE_BANK);
+    const warning = Object.assign(new Error(STALE_BANK), { name: 'StaleQuestionBank' });
+    await options.monitor?.report(warning, { kind: 'startup' });
+  }
 
   const services: Services = {
     db,
@@ -196,8 +211,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const limits: Limits = { ...DEFAULT_LIMITS, exams: hosted ? EXAM_CAPS : null, ...options.limits };
   services.examCaps = limits.exams;
   const sessions = new SessionService(services);
-  const catalog = new CatalogService(services, content.samples);
-  const admin = new AdminService(services, () => catalog.clear());
+  const catalog = new CatalogService(services, content);
+  const admin = new AdminService(services, content, () => catalog.clear());
 
   const { googleClientId: clientId, googleClientSecret: clientSecret } = options.config;
   const publicUrl = options.config.publicUrl ?? (hosted ? null : `http://127.0.0.1:${options.config.port ?? DEFAULT_PORT}`);

@@ -111,7 +111,7 @@ export function checkConfig(draft: ConfigDraft, detail: CertificationDetail): Co
   if (available === 0) {
     errors.filters =
       detail.eligibleQuestions === 0
-        ? 'There is no question bank for this exam yet.'
+        ? 'There are no practice questions for this exam yet.'
         : 'No question matches these choices. Tick fewer filters.';
   }
 

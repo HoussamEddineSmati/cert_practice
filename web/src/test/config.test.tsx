@@ -67,12 +67,15 @@ describe('session configuration', () => {
     release();
   });
 
-  it('cannot start an exam that has no question bank', () => {
+  it('cannot start an exam that has no questions, and says why', () => {
     render(
       <MemoryRouter>
         <ConfigForm detail={{ ...detail, eligibleQuestions: 0, pool: [] }} />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('button', { name: 'Start exam' })).toBeDisabled();
+    const button = screen.getByRole('button', { name: 'Coming soon' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription(/no practice questions for this exam yet/);
+    expect(screen.queryByRole('button', { name: 'Start exam' })).not.toBeInTheDocument();
   });
 });

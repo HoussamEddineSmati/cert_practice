@@ -50,7 +50,7 @@ const main = () => within(screen.getByRole('main'));
 const loaded = () => screen.findByRole('heading', { level: 1, name: 'Azure AI Engineer' });
 const meta = () => document.querySelector('meta[name="description"]')?.getAttribute('content');
 const canonical = () => document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? null;
-const invitation = () => main().queryByRole('region', { name: /^(Practice AI-200|No practice questions yet)$/ });
+const invitation = () => main().queryByRole('region', { name: /^(Practice AI-200|Coming soon)$/ });
 
 describe('a certification page, signed out', () => {
   it('shows the facts, skills, weights and question counts', async () => {
@@ -99,7 +99,7 @@ describe('a certification page, signed out', () => {
     renderApp(PATH);
     await loaded();
     const box = within(invitation()!);
-    expect(box.getByRole('heading', { name: 'No practice questions yet' })).toBeInTheDocument();
+    expect(box.getByRole('heading', { name: 'Coming soon' })).toBeInTheDocument();
     expect(box.getByText(/There are no AI-200 practice questions yet/)).toBeInTheDocument();
     expect(box.queryByRole('link', { name: 'Create a free account' })).not.toBeInTheDocument();
     expect(box.queryByRole('link', { name: /free question/ })).not.toBeInTheDocument();
@@ -177,6 +177,38 @@ describe('signing in and out on a certification page', () => {
     expect(router.path).toBe(PATH);
     await loaded();
     expect(main().queryByRole('button', { name: 'Start exam' })).not.toBeInTheDocument();
+  });
+});
+
+describe('a library card', () => {
+  const card = async (examCode: string) => {
+    const code = await screen.findByText(examCode, { selector: '.code' });
+    return within(code.closest('li')!);
+  };
+  const library = (certifications: CertificationSummary[]) =>
+    server(false, {}, { 'GET /certifications': () => ({ body: certifications }) });
+
+  it('leads to setting up practice when the exam has questions', async () => {
+    library([summary({ eligibleQuestions: 12 })]);
+    renderApp('/certifications');
+    const found = await card('AI-200');
+    const link = found.getByRole('link', { name: /^Set up practice ?for AI-200$/ });
+    expect(link).toHaveAttribute('href', '/certifications/AI-200');
+    expect(link).toHaveClass('button-primary');
+    expect(found.getByText('12 questions')).toBeInTheDocument();
+    expect(found.queryByText('Coming soon')).not.toBeInTheDocument();
+  });
+
+  it('says coming soon when it has none, and still leads to the skills', async () => {
+    library([summary({ examCode: 'AZ-305', eligibleQuestions: 0 })]);
+    renderApp('/certifications');
+    const found = await card('AZ-305');
+    const link = found.getByRole('link', { name: 'Coming soon: AZ-305, view skills measured' });
+    expect(link).toHaveTextContent(/^Coming soon$/);
+    expect(link).toHaveAttribute('href', '/certifications/AZ-305');
+    expect(link).not.toHaveClass('button-primary');
+    expect(found.getByText('No questions yet')).toBeInTheDocument();
+    expect(found.queryByRole('link', { name: /Set up practice/ })).not.toBeInTheDocument();
   });
 });
 

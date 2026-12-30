@@ -1,0 +1,2818 @@
+{
+  "examCode": "AZ-900",
+  "entries": [
+    {
+      "id": "az-900-q076",
+      "status": "verified",
+      "note": "Redundancy article confirms GRS secondary data is not readable without failover, while RA-GRS keeps a readable secondary endpoint; LRS and ZRS have no secondary region.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`LRS` replicates data only within a single datacenter in the primary region and has no secondary regional endpoint.",
+        "c": "`ZRS` replicates synchronously across availability zones in one region and does not provide a secondary region.",
+        "d": "Blob versioning retains historical blob states for data protection but does not enable read access to the `GRS` secondary endpoint."
+      },
+      "references": [
+        {
+          "title": "Data redundancy - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy",
+          "quote": "For read access to the secondary region, configure your storage account to use read-access geo-redundant storage (RA-GRS)"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q077",
+      "status": "verified",
+      "note": "Storage account table lists premium file shares as the SSD account type for Azure Files with both SMB and NFS shares; premium block and page blob accounts do not hold file shares.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Standard general-purpose v2` provides HDD-backed storage for blobs, queues, tables, and `SMB`-only file shares, not SSD-backed `NFS` shares.",
+        "c": "`Premium block blobs` is optimized for high-transaction object storage and Azure Data Lake Storage, not shared `SMB`/`NFS` file systems.",
+        "d": "`Premium page blobs` is specialized for random read/write page blobs such as unmanaged VM disks rather than Azure Files."
+      },
+      "references": [
+        {
+          "title": "Storage Account Overview - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview"
+        },
+        {
+          "title": "Plan an Azure Files deployment",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-planning"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview",
+          "quote": "Use this account type if you want a storage account that supports both Server Message Block (SMB) and NFS file shares."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q078",
+      "status": "corrected",
+      "note": "AzCopy confirmed as the command-line transfer tool. The Data Box Heavy distractor and the explanation named a retired device, so both now refer to Azure Data Box.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o3",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "d: Azure Data Box Heavy",
+          "to": "d: Azure Data Box",
+          "reason": "Azure Data Box Heavy is retired and can no longer be ordered."
+        },
+        {
+          "field": "explanation",
+          "from": "AzCopy is a cross-platform command-line utility built specifically for high-performance, parallel, scriptable data transfers to and from Azure Blob Storage and Azure Files. Azure Storage Explorer is a desktop GUI, Azure File Sync requires Windows Server, and Azure Data Box Heavy is a physical appliance for offline transfers of hundreds of terabytes.",
+          "to": "AzCopy is a cross-platform command-line utility built specifically for high-performance, parallel, scriptable data transfers to and from Azure Blob Storage and Azure Files. Azure Storage Explorer is a desktop GUI, Azure File Sync requires Windows Server, and Azure Data Box is a physical device for offline bulk transfers.",
+          "reason": "Data Box Heavy is retired, so it should not be described as a current offering."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Azure Storage Explorer"
+          },
+          {
+            "id": "b",
+            "text": "Azure File Sync"
+          },
+          {
+            "id": "c",
+            "text": "AzCopy"
+          },
+          {
+            "id": "d",
+            "text": "Azure Data Box"
+          }
+        ],
+        "explanation": "AzCopy is a cross-platform command-line utility built specifically for high-performance, parallel, scriptable data transfers to and from Azure Blob Storage and Azure Files. Azure Storage Explorer is a desktop GUI, Azure File Sync requires Windows Server, and Azure Data Box is a physical device for offline bulk transfers."
+      },
+      "optionNotes": {
+        "a": "Azure Storage Explorer is a graphical desktop application designed for interactive management rather than headless Linux CI/CD scripting.",
+        "b": "Azure File Sync caches Azure Files shares on Windows Server machines and cannot run on a Linux CI/CD build agent.",
+        "d": "Azure Data Box is a physical device shipped by courier for offline bulk transfers, not a tool for nightly 200 GB uploads from a CI runner."
+      },
+      "references": [
+        {
+          "title": "Copy or move data to Azure Storage by using AzCopy v10",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azcopy-v10"
+        },
+        {
+          "title": "Microsoft Azure Data Box overview",
+          "url": "https://learn.microsoft.com/en-us/azure/databox/data-box-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azcopy-v10",
+          "quote": "AzCopy is a command-line utility that you can use to copy data to, from, or between storage accounts."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/databox/data-box-overview",
+          "quote": "Azure Data Box Heavy has been retired and is no longer available to order."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q079",
+      "status": "corrected",
+      "note": "Storage Explorer confirmed as the standalone app for Windows, macOS and Linux. Azure Migrate, a distractor here, has been renamed Azure Catalyst.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o3",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "c: Azure Migrate",
+          "to": "c: Azure Migrate (now Azure Catalyst)",
+          "reason": "Microsoft renamed Azure Migrate to Azure Catalyst; the old name is kept alongside the new one because the AZ-900 study guide still uses it."
+        },
+        {
+          "field": "explanation",
+          "from": "Azure Storage Explorer is a free, standalone cross-platform desktop GUI for Windows, macOS, and Linux that lets users browse and manage Azure Blob Storage, Azure Files, Azure Queues, and Azure Tables across subscriptions. AzCopy is CLI-only, Azure File Sync syncs Windows file servers, and Azure Migrate assesses and migrates workloads.",
+          "to": "Azure Storage Explorer is a free, standalone cross-platform desktop GUI for Windows, macOS, and Linux that lets users browse and manage Azure Blob Storage, Azure Files, Azure Queues, and Azure Tables across subscriptions. AzCopy is CLI-only, Azure File Sync syncs Windows file servers, and Azure Migrate (now Azure Catalyst) assesses and migrates workloads.",
+          "reason": "Microsoft renamed Azure Migrate to Azure Catalyst; the old name is kept alongside the new one because the AZ-900 study guide still uses it."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "AzCopy"
+          },
+          {
+            "id": "b",
+            "text": "Azure File Sync"
+          },
+          {
+            "id": "c",
+            "text": "Azure Migrate (now Azure Catalyst)"
+          },
+          {
+            "id": "d",
+            "text": "Azure Storage Explorer"
+          }
+        ],
+        "explanation": "Azure Storage Explorer is a free, standalone cross-platform desktop GUI for Windows, macOS, and Linux that lets users browse and manage Azure Blob Storage, Azure Files, Azure Queues, and Azure Tables across subscriptions. AzCopy is CLI-only, Azure File Sync syncs Windows file servers, and Azure Migrate (now Azure Catalyst) assesses and migrates workloads."
+      },
+      "optionNotes": {
+        "a": "`AzCopy` is strictly a command-line tool for copying data and does not offer a graphical interface for browsing tables or queues.",
+        "b": "Azure File Sync is a Windows Server synchronization agent rather than a cross-platform desktop storage management client.",
+        "c": "Azure Migrate (now Azure Catalyst) is for discovering, assessing and migrating workloads, not for day-to-day storage browsing."
+      },
+      "references": [
+        {
+          "title": "Get started with Storage Explorer",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/storage-explorer/vs-azure-tools-storage-manage-with-storage-explorer"
+        },
+        {
+          "title": "What's new in Azure Migrate (now Azure Catalyst)",
+          "url": "https://learn.microsoft.com/en-us/azure/migrate/whats-new"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/storage-explorer/vs-azure-tools-storage-manage-with-storage-explorer",
+          "quote": "Microsoft Azure Storage Explorer is a standalone app that makes it easy to work with Azure Storage data on Windows, macOS, and Linux."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/migrate/whats-new",
+          "quote": "Azure Migrate is now Azure Catalyst."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q080",
+      "status": "verified",
+      "note": "File Sync overview confirms cloud tiering caches frequently used files on Windows Server, tiers the rest to Azure and recalls them on access.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Azure Data Box Disk is a one-time offline physical transfer device and does not provide ongoing file caching or on-demand recall.",
+        "c": "Immutable storage policies enforce write-once-read-many (WORM) compliance on blobs rather than synchronizing Windows file servers.",
+        "d": "Azure Queue Storage stores small asynchronous messages for applications and does not manage shared Windows file systems."
+      },
+      "references": [
+        {
+          "title": "What is Azure File Sync?",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-introduction"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-introduction",
+          "quote": "Cache only frequently accessed files locally; tier infrequently used files to Azure."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q081",
+      "status": "corrected",
+      "note": "The service and its discover, assess and migrate role are confirmed, but Azure Migrate is now named Azure Catalyst, so the option and explanation show both names.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o3",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "b: Azure Migrate",
+          "to": "b: Azure Migrate (now Azure Catalyst)",
+          "reason": "Microsoft renamed Azure Migrate to Azure Catalyst; the old name is kept alongside the new one because the AZ-900 study guide still uses it."
+        },
+        {
+          "field": "explanation",
+          "from": "Azure Migrate provides a unified hub for discovering on-premises servers, databases, and web apps, assessing migration readiness and right-sizing costs, and executing migrations to Azure. Azure File Sync only synchronizes file shares, while Azure Resource Graph and Azure Policy query and govern existing Azure resources.",
+          "to": "Azure Migrate (now Azure Catalyst) provides a unified hub for discovering on-premises servers, databases, and web apps, assessing migration readiness and right-sizing costs, and executing migrations to Azure. Azure File Sync only synchronizes file shares, while Azure Resource Graph and Azure Policy query and govern existing Azure resources.",
+          "reason": "Microsoft renamed Azure Migrate to Azure Catalyst; the old name is kept alongside the new one because the AZ-900 study guide still uses it."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Azure File Sync"
+          },
+          {
+            "id": "b",
+            "text": "Azure Migrate (now Azure Catalyst)"
+          },
+          {
+            "id": "c",
+            "text": "Azure Resource Graph"
+          },
+          {
+            "id": "d",
+            "text": "Azure Policy"
+          }
+        ],
+        "explanation": "Azure Migrate (now Azure Catalyst) provides a unified hub for discovering on-premises servers, databases, and web apps, assessing migration readiness and right-sizing costs, and executing migrations to Azure. Azure File Sync only synchronizes file shares, while Azure Resource Graph and Azure Policy query and govern existing Azure resources."
+      },
+      "optionNotes": {
+        "a": "Azure File Sync synchronizes Windows Server file shares with Azure Files and cannot discover or migrate VMs or databases.",
+        "c": "Azure Resource Graph queries existing Azure resources at scale and does not discover or assess on-premises VMware infrastructure.",
+        "d": "Azure Policy enforces compliance rules on Azure resources rather than providing workload discovery and migration tooling."
+      },
+      "references": [
+        {
+          "title": "About Azure Migrate (now Azure Catalyst)",
+          "url": "https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview"
+        },
+        {
+          "title": "What's new in Azure Migrate (now Azure Catalyst)",
+          "url": "https://learn.microsoft.com/en-us/azure/migrate/whats-new"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview",
+          "quote": "Azure Catalyst (formerly Azure Migrate) is a service that helps you decide on, plan, and execute your migration to Azure."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/migrate/whats-new",
+          "quote": "Azure Migrate is now Azure Catalyst."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q082",
+      "status": "corrected",
+      "note": "65 TB at 50 Mbps takes about four months, so offline Data Box is right. The explanation presented 80 TB as the only capacity, but next-generation 120 TB and 525 TB devices exist and the 80 TB device is being retired in some regions.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o3",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Transferring 65 TB over a 50 Mbps link would take several months even at full utilization, making online transfers impractical. Azure Data Box (up to 80 TB usable capacity) lets the lab copy data locally over high-speed LAN onto an encrypted Microsoft-supplied appliance and ship it to an Azure datacenter for fast ingestion.",
+          "to": "Transferring 65 TB over a 50 Mbps link would take several months even at full utilization, making online transfers impractical. Azure Data Box (80 TB, 120 TB, or 525 TB usable capacity, depending on the model available in the region) lets the lab copy data locally over high-speed LAN onto an encrypted Microsoft-supplied appliance and ship it to an Azure datacenter for fast ingestion.",
+          "reason": "Data Box is no longer limited to the 80 TB device, which is being retired in regions that get next-generation devices."
+        }
+      ],
+      "patch": {
+        "explanation": "Transferring 65 TB over a 50 Mbps link would take several months even at full utilization, making online transfers impractical. Azure Data Box (80 TB, 120 TB, or 525 TB usable capacity, depending on the model available in the region) lets the lab copy data locally over high-speed LAN onto an encrypted Microsoft-supplied appliance and ship it to an Azure datacenter for fast ingestion."
+      },
+      "optionNotes": {
+        "a": "`AzCopy` relies on network bandwidth and cannot move 65 TB over a constrained 50 Mbps internet link within two weeks.",
+        "b": "Azure File Sync transfers data over the network to Azure Files and would still be bottlenecked by the 50 Mbps WAN connection.",
+        "d": "Azure Storage Explorer uploads over the same limited internet connection and is unsuitable for 65 TB offline-scale transfers."
+      },
+      "references": [
+        {
+          "title": "Microsoft Azure Data Box overview",
+          "url": "https://learn.microsoft.com/en-us/azure/databox/data-box-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/databox/data-box-overview",
+          "quote": "the Azure Data Box 80 TB device will be retired in those areas"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/databox/data-box-overview",
+          "quote": "having a maximum usable storage capacity of 120 TB and 525 TB respectively"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q083",
+      "status": "verified",
+      "note": "Access tiers article confirms Archive is offline, needs rehydration, has a 180-day minimum with early deletion charges, and cannot be used in premium block blob accounts.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o3",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Archived blobs are offline and immutable to direct data writes; they must be rehydrated to an online tier before modification.",
+        "d": "The `Archive` tier is not supported on `Premium block blobs` accounts and does not provide sub-millisecond read latency."
+      },
+      "references": [
+        {
+          "title": "Access tiers for blob data - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+          "quote": "Data must remain in the archive tier for at least 180 days or be subject to an early deletion charge."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+          "quote": "While a blob is in the archive tier, it can't be read or modified."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+          "quote": "Data stored in a premium block blob storage account cannot be tiered to hot, cool, cold or archive"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q084",
+      "status": "verified",
+      "note": "Confirmed Microsoft Entra ID is the cloud identity and access management service and supports OpenID Connect, OAuth 2.0 and SAML sign-in.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Virtual Network provides private network isolation and routing for Azure resources rather than user identity authentication.",
+        "b": "Azure Key Vault securely stores cryptographic keys, secrets, and certificates rather than acting as a user directory and SSO provider.",
+        "c": "Azure Bastion provides browser-based RDP and SSH connectivity to Azure VMs and does not manage SaaS user identities."
+      },
+      "references": [
+        {
+          "title": "What is Microsoft Entra? - Microsoft Entra",
+          "url": "https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra"
+        },
+        {
+          "title": "What is single sign-on in Microsoft Entra ID? - Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/what-is-single-sign-on"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra",
+          "quote": "cloud-based identity and access management service that provides authentication"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/what-is-single-sign-on",
+          "quote": "A modern protocol built on OAuth 2.0 that uses JSON-based tokens."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q085",
+      "status": "verified",
+      "note": "Domain Services overview confirms managed domain join, Group Policy, LDAP and Kerberos/NTLM without deploying or patching domain controllers.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Microsoft Entra ID Free is a cloud identity provider using `OAuth`/`SAML` and does not natively support `LDAP`, `NTLM`, or `GPO`.",
+        "c": "Microsoft Entra External ID manages guest and customer identities for external applications rather than legacy Active Directory domain join.",
+        "d": "Microsoft Entra Conditional Access enforces policy-based access controls during sign-in and does not provide managed domain controllers."
+      },
+      "references": [
+        {
+          "title": "Overview of Microsoft Entra Domain Services - Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/domain-services/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/identity/domain-services/overview",
+          "quote": "provides managed domain services such as domain join, group policy, lightweight directory access protocol (LDAP), and Kerberos/NTLM authentication"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q086",
+      "status": "verified",
+      "note": "SSO article confirms one sign-in with one set of credentials across assigned apps; the other options are network controls.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Bastion secures RDP and SSH sessions to virtual machines without unifying authentication across SaaS applications.",
+        "c": "Network security groups filter inbound and outbound network traffic by IP, port, and protocol rather than managing user sign-ins.",
+        "d": "Azure Private Link routes traffic to Azure services over private IP addresses and does not provide federated application login."
+      },
+      "references": [
+        {
+          "title": "What is single sign-on in Microsoft Entra ID? - Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/what-is-single-sign-on"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/what-is-single-sign-on",
+          "quote": "With SSO, users sign in with one set of credentials. They can then open every assigned application without signing in again."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q087",
+      "status": "verified",
+      "note": "MFA article confirms factors must come from different categories; only the password plus Authenticator number match combines knowledge and possession.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Both a password and a security question belong to the same 'something you know' category, so together they are not true `MFA`.",
+        "b": "A memorized PIN and a passphrase are both knowledge factors and do not provide a second independent authentication factor.",
+        "d": "A username and email address are public user identifiers rather than secret or physical authentication factors."
+      },
+      "references": [
+        {
+          "title": "Microsoft Entra multifactor authentication overview - Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mfa-howitworks"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mfa-howitworks",
+          "quote": "Microsoft Entra multifactor authentication works by requiring two or more of the following authentication methods:"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mfa-howitworks",
+          "quote": "Something you have, such as a trusted device that's not easily duplicated, like a phone or hardware key."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q088",
+      "status": "corrected",
+      "note": "The stem asks for phishing-resistant passwordless sign-in, but Authenticator phone sign-in is not phishing-resistant; passkeys in Authenticator are. Option d and the explanation now say so and no longer claim only three passwordless methods.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "d: Windows Hello for Business, Microsoft Authenticator, and FIDO2 security keys",
+          "to": "d: Windows Hello for Business, passkeys in Microsoft Authenticator, and FIDO2 security keys",
+          "reason": "Microsoft Authenticator without qualification includes phone sign-in, which is not phishing-resistant as the stem requires."
+        },
+        {
+          "field": "explanation",
+          "from": "Microsoft Entra ID supports three primary passwordless authentication methods: Windows Hello for Business (bound to a corporate Windows device with biometric or PIN unlock), the Microsoft Authenticator app (phone sign-in), and FIDO2 security keys (such as hardware USB/NFC keys or passkeys). The other options are either weak knowledge/SMS methods or non-user resource credentials.",
+          "to": "Microsoft Entra ID supports phishing-resistant, passwordless sign-in with Windows Hello for Business (bound to a Windows device and unlocked with biometrics or a PIN), passkeys in Microsoft Authenticator, and FIDO2 security keys. Other passwordless or phishing-resistant options also exist, such as Platform Credential for macOS and certificate-based authentication. Authenticator phone sign-in is passwordless but is not classed as phishing-resistant. The other options are phishable methods or non-user resource credentials.",
+          "reason": "Entra ID has more than three passwordless methods, and Authenticator phone sign-in is not phishing-resistant."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "SMS text codes, security questions, and email one-time passcodes"
+          },
+          {
+            "id": "b",
+            "text": "Shared access signatures (SAS), storage account keys, and connection strings"
+          },
+          {
+            "id": "c",
+            "text": "NTLM hashes, static API keys, and basic HTTP authentication"
+          },
+          {
+            "id": "d",
+            "text": "Windows Hello for Business, passkeys in Microsoft Authenticator, and FIDO2 security keys"
+          }
+        ],
+        "explanation": "Microsoft Entra ID supports phishing-resistant, passwordless sign-in with Windows Hello for Business (bound to a Windows device and unlocked with biometrics or a PIN), passkeys in Microsoft Authenticator, and FIDO2 security keys. Other passwordless or phishing-resistant options also exist, such as Platform Credential for macOS and certificate-based authentication. Authenticator phone sign-in is passwordless but is not classed as phishing-resistant. The other options are phishable methods or non-user resource credentials."
+      },
+      "optionNotes": {
+        "a": "SMS codes and security questions are not considered phishing-resistant enterprise passwordless methods in Microsoft Entra ID.",
+        "b": "Shared access signatures and storage keys authorize programmatic access to Azure Storage rather than interactive human sign-in.",
+        "c": "NTLM hashes and basic HTTP authentication are legacy password-based mechanisms that passwordless authentication is meant to replace."
+      },
+      "references": [
+        {
+          "title": "Microsoft Authenticator authentication method - Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-authenticator-app"
+        },
+        {
+          "title": "Overview of Conditional Access Authentication Strengths - Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths"
+        },
+        {
+          "title": "Microsoft Entra authentication overview - Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-methods"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-authenticator-app",
+          "quote": "Users can sign in with a passkey in the Authenticator app and complete phishing-resistant authentication"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-methods",
+          "quote": "Platform Credential for macOS"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q089",
+      "status": "verified",
+      "note": "B2B collaboration article confirms partners sign in with their own work or social identities and you manage no passwords for them.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Microsoft Entra Domain Services provides managed Active Directory domain join for VMs rather than federated guest access for external partners.",
+        "c": "Azure Virtual Desktop delivers virtualized Windows desktops and apps, not external identity federation for partner collaboration.",
+        "d": "A local network gateway represents an on-premises VPN device for site-to-site networking rather than external user identity management."
+      },
+      "references": [
+        {
+          "title": "What is Microsoft Entra B2B collaboration? - Microsoft Entra External ID",
+          "url": "https://learn.microsoft.com/en-us/entra/external-id/what-is-b2b"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/external-id/what-is-b2b",
+          "quote": "Guest users sign in to your apps and services with their own work, school, or social identities."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/external-id/what-is-b2b",
+          "quote": "You don't need to manage external accounts or passwords."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q090",
+      "status": "verified",
+      "note": "Conditional Access confirmed to use IP location and risk signals to require MFA or block. Microsoft also mandates MFA for Azure portal sign-in, which does not change the answer about which feature applies these rules.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Resource Locks (`CanNotDelete` or `ReadOnly`) prevent accidental modification of Azure resources rather than controlling user sign-ins.",
+        "c": "Azure DDoS Protection mitigates volumetric and protocol network floods at the network perimeter rather than enforcing identity sign-in policies.",
+        "d": "Azure Firewall filters virtual network traffic by IP, port, and FQDN and does not evaluate Microsoft Entra user risk or trigger `MFA`."
+      },
+      "references": [
+        {
+          "title": "Microsoft Entra Conditional Access: Zero Trust Policy Engine - Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview",
+          "quote": "Microsoft Entra Conditional Access brings signals together, to make decisions, and enforce organizational policies."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview",
+          "quote": "Real-time and calculated risk detection"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q091",
+      "status": "verified",
+      "note": "Built-in role definition confirms Contributor manages all resources but cannot assign Azure RBAC roles, unlike Owner.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The `Owner` role grants full resource management plus the ability to assign roles to other users, exceeding the requirement.",
+        "b": "The `Reader` role allows viewing resources only and does not permit creating, modifying, or deleting infrastructure.",
+        "d": "The `User Access Administrator` role allows managing user access to Azure resources rather than creating or modifying VMs and web apps."
+      },
+      "references": [
+        {
+          "title": "Azure built-in roles for Privileged - Azure RBAC",
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged",
+          "quote": "Grants full access to manage all resources, but does not allow you to assign roles in Azure RBAC"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q092",
+      "status": "verified",
+      "note": "RBAC overview confirms assignments are additive across scopes, so inherited Reader plus group Contributor on rg-web gives Contributor access there.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Parent scope roles do not restrict broader permissions granted at a child scope unless an explicit Azure Deny Assignment is present.",
+        "b": "Azure RBAC never cancels out overlapping allow roles; instead, it combines all granted actions into a union of permissions.",
+        "c": "Combining `Reader` and `Contributor` never grants `Owner` actions such as `Microsoft.Authorization/roleAssignments/write`."
+      },
+      "references": [
+        {
+          "title": "What is Azure role-based access control (Azure RBAC)?",
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview",
+          "quote": "Azure RBAC is an additive model, so your effective permissions are the sum of your role assignments."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q093",
+      "status": "corrected",
+      "note": "Azure and AZ-900 training pages list verify explicitly, least privilege and assume breach. Newer Zero Trust guidance calls the third one assume compromise, which the explanation now mentions; key unchanged.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Microsoft's Zero Trust model is built on three foundational principles: verify explicitly using all available signals, use least privilege access (such as Just-In-Time and Just-Enough-Access), and assume breach to minimize blast radius and segment access. Trusting corporate networks or relying on static passwords contradicts Zero Trust.",
+          "to": "Microsoft's Zero Trust model is built on three foundational principles: verify explicitly using all available signals, use least privilege access (such as Just-In-Time and Just-Enough-Access), and assume breach (newer guidance calls this assume compromise) to minimize blast radius and segment access. Trusting corporate networks or relying on static passwords contradicts Zero Trust.",
+          "reason": "Added the newer name of the third principle."
+        }
+      ],
+      "patch": {
+        "explanation": "Microsoft's Zero Trust model is built on three foundational principles: verify explicitly using all available signals, use least privilege access (such as Just-In-Time and Just-Enough-Access), and assume breach (newer guidance calls this assume compromise) to minimize blast radius and segment access. Trusting corporate networks or relying on static passwords contradicts Zero Trust."
+      },
+      "optionNotes": {
+        "b": "Implicitly trusting corporate networks is the legacy perimeter model that Zero Trust specifically eliminates.",
+        "c": "Static passwords and blanket blocks on cloud traffic do not represent Zero Trust identity and risk-based access verification.",
+        "d": "While physical security and key rotation are helpful practices, they are not the three guiding principles of Zero Trust."
+      },
+      "references": [
+        {
+          "title": "Describe Zero Trust model - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-identity-access-security/7-describe-zero-trust-model"
+        },
+        {
+          "title": "Zero Trust as a security foundation",
+          "url": "https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-identity-access-security/7-describe-zero-trust-model",
+          "quote": "Always authenticate and authorize based on all available data points."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-identity-access-security/7-describe-zero-trust-model",
+          "quote": "Limit the potential impact and segment access."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview",
+          "quote": "Assume compromise (previously referred to as assume breach)"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q094",
+      "status": "verified",
+      "note": "Defense-in-depth unit confirms layered controls from physical through data, so that a breached layer is backed by the next.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Eliminating single points of failure is a high-availability and reliability design goal rather than a layered security control model.",
+        "c": "Under the shared responsibility model, customers cannot offload data encryption or application-layer security in IaaS/PaaS to Microsoft.",
+        "d": "Horizontal autoscaling adds or removes compute instances to handle load and does not describe multi-layered security controls."
+      },
+      "references": [
+        {
+          "title": "Describe defense-in-depth - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-identity-access-security/8-describe-defense-depth"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-azure-identity-access-security/8-describe-defense-depth",
+          "quote": "Each layer provides protection so that if one layer is breached, a subsequent layer is already in place to prevent further exposure."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q095",
+      "status": "verified",
+      "note": "Defender for Cloud pages confirm secure score, coverage of Azure, AWS and on-premises workloads, server threat detection and SQL injection alerts.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Advisor surfaces cost, reliability, performance, and basic security recommendations, but it does not provide multicloud threat detection.",
+        "b": "Azure Monitor Logs collects and queries telemetry data and does not generate a `Secure Score` or built-in workload threat protection.",
+        "d": "Microsoft Entra ID Protection detects identity-based risks like leaked credentials rather than VM process anomalies or SQL injection."
+      },
+      "references": [
+        {
+          "title": "Cloud Secure Score in Microsoft Defender for Cloud - Microsoft Defender for Cloud",
+          "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/secure-score-security-controls"
+        },
+        {
+          "title": "Microsoft Defender for Cloud Overview - Microsoft Defender for Cloud",
+          "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction"
+        },
+        {
+          "title": "Benefits and Features of Defender for Azure SQL Databases - Microsoft Defender for Cloud",
+          "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-sql-introduction"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/secure-score-security-controls",
+          "quote": "The secure score aggregates security findings into a single score so that you can assess, at a glance, your current security situation."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction",
+          "quote": "Provides threat detection and advanced defenses for Windows and Linux machines"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-sql-introduction",
+          "quote": "Potential SQL injection attacks"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q096",
+      "status": "verified",
+      "note": "Roles comparison confirms Microsoft Entra roles manage directory objects at tenant or administrative unit scope, while Azure roles manage resources at four scope levels.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure RBAC and Microsoft Entra roles are separate authorization systems, so subscription `Owner` confers no `Global Administrator` directory rights.",
+        "c": "Azure RBAC best practices explicitly encourage assigning roles to Microsoft Entra security groups and managed identities, not just individual users."
+      },
+      "references": [
+        {
+          "title": "Azure roles, Microsoft Entra roles, and classic subscription administrator roles",
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles"
+        },
+        {
+          "title": "What is Azure role-based access control (Azure RBAC)?",
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles",
+          "quote": "Microsoft Entra roles are used to manage Microsoft Entra resources in a directory such as create or edit users"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles",
+          "quote": "Scope can be specified at multiple levels (management group, subscription, resource group, resource)"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview",
+          "quote": "You can assign a role to any of these security principals."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q097",
+      "status": "verified",
+      "note": "Resource Manager overview confirms the group location only holds metadata, resources may be elsewhere, and a regional outage can affect control operations but not data access in other regions.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure explicitly allows a resource group to contain resources deployed in any Azure region, independent of the resource group's metadata location.",
+        "b": "Data-plane availability of a storage account in `West Europe` does not depend on the health of the resource group's metadata region in `East US`.",
+        "c": "Deleting a resource group deletes every resource contained inside it regardless of which Azure regions those resources are deployed in."
+      },
+      "references": [
+        {
+          "title": "What is Azure Resource Manager? - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview",
+          "quote": "The resources in a resource group can be located in different regions than the resource group"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview",
+          "quote": "When you specify a location for the resource group, you're also specifying where that metadata is stored."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview",
+          "quote": "Data plane access to resources deployed into unavailable regions is affected regardless of where its resource group is located."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q098",
+      "status": "verified",
+      "note": "Management group overview confirms six levels of depth excluding root and subscription levels, and a single parent for each group and subscription.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Azure enforces a strict single-parent tree model where each subscription or management group can have only one direct parent.",
+        "c": "Management groups and subscriptions are tenant-wide logical containers and are not bound to any single Azure region.",
+        "d": "Resource groups sit below subscriptions in the hierarchy, whereas management groups sit above subscriptions."
+      },
+      "references": [
+        {
+          "title": "Organize your resources with management groups - Azure Governance - Azure governance",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview",
+          "quote": "A management group tree can support up to six levels of depth."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview",
+          "quote": "Each management group and subscription can support only one parent."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q099",
+      "status": "verified",
+      "note": "Networking FAQ confirms peering is not transitive, so the two spokes need direct peering or routing through an appliance or gateway in the hub.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Bidirectional VNet peering permits traffic initiated from either peered virtual network, not just from the hub.",
+        "c": "ExpressRoute connects on-premises networks to Azure and is not required for routing between Azure Virtual Networks.",
+        "d": "VNet peering works seamlessly across different resource groups, subscriptions, and even regions (global VNet peering)."
+      },
+      "references": [
+        {
+          "title": "Azure Virtual Network FAQ",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq"
+        },
+        {
+          "title": "Hub-Spoke Network Topology in Azure - Azure Architecture Center",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq",
+          "quote": "Transitive peering is not supported."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke",
+          "quote": "which are nontransitive, low-latency connections between virtual networks"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q100",
+      "status": "corrected",
+      "note": "Private endpoint is the only option giving a private IP from the virtual network with public access disabled. Option b named the Basic public IP SKU, retired on September 30, 2025, so the SKU was removed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o2",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "b: An Azure Public IP address with a Basic SKU attached to the database",
+          "to": "b: An Azure Public IP address attached to the database",
+          "reason": "Basic SKU public IP addresses were retired on September 30, 2025."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "A Virtual Network Service Endpoint on the vnet-app subnet"
+          },
+          {
+            "id": "b",
+            "text": "An Azure Public IP address attached to the database"
+          },
+          {
+            "id": "c",
+            "text": "An Azure Private Endpoint (Azure Private Link) inside vnet-app"
+          },
+          {
+            "id": "d",
+            "text": "A site-to-site Azure VPN Gateway connecting vnet-app to the public internet"
+          }
+        ]
+      },
+      "optionNotes": {
+        "a": "Service Endpoints optimize routing to a PaaS service's public IP address and do not assign a private IP from `vnet-app` or support full public-access disablement via Private Link.",
+        "b": "Attaching a public IP address exposes traffic to public address space, directly contradicting the requirement to disable public network access.",
+        "d": "Azure VPN Gateway encrypts tunnels between Azure VNets and on-premises sites rather than assigning a private IP to an Azure PaaS database."
+      },
+      "references": [
+        {
+          "title": "What is a private endpoint? - Azure Private Link",
+          "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
+        },
+        {
+          "title": "Azure virtual network service endpoints",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview"
+        },
+        {
+          "title": "Upgrade Basic Public IP Address to Standard SKU in Azure",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-basic-upgrade-guidance"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview",
+          "quote": "A private endpoint is a network interface that uses a private IP address from your virtual network."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview",
+          "quote": "continue to resolve to public IP addresses assigned to the Azure service"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-basic-upgrade-guidance",
+          "quote": "On September 30, 2025, Basic SKU public IPs were retired."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q101",
+      "status": "verified",
+      "note": "Training confirms charges follow the usage tracked for each resource type, and Functions bills executions and GB-seconds. The Windows Consumption plan is now labelled legacy but still available.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Microsoft Entra ID license tiers are billed per user seat and do not change the consumption meters of Azure IaaS or PaaS resources.",
+        "c": "Management groups are free logical governance containers and do not incur usage charges or alter resource metering.",
+        "d": "Resource groups are free logical containers with no direct billing meters attached to their count."
+      },
+      "references": [
+        {
+          "title": "Describe factors that can affect costs in Azure - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/2-describe-factors-affect-costs-azure"
+        },
+        {
+          "title": "Estimating consumption-based costs in Azure Functions",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-consumption-costs"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/2-describe-factors-affect-costs-azure",
+          "quote": "Azure tracks how much of each resource you use and charges you based on that usage."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-consumption-costs",
+          "quote": "Execution cost is calculated by combining memory usage with execution time."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q102",
+      "status": "verified",
+      "note": "Cost factors unit confirms outbound transfer is priced by zone while some inbound transfer is free; internet egress is the only billable pattern among the options.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Standard inbound data transfers into Azure datacenters are generally free and do not generate bandwidth egress fees.",
+        "c": "Control-plane API calls to Azure Resource Manager are not billed as outbound network bandwidth egress.",
+        "d": "Directory role updates in Microsoft Entra ID do not incur Azure network bandwidth transfer charges."
+      },
+      "references": [
+        {
+          "title": "Describe factors that can affect costs in Azure - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/2-describe-factors-affect-costs-azure"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/2-describe-factors-affect-costs-azure",
+          "quote": "For outbound data transfers (data leaving Azure datacenters), data transfer pricing is based on zones."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/2-describe-factors-affect-costs-azure",
+          "quote": "Some inbound data transfers (data going into Azure datacenters) are free."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q103",
+      "status": "verified",
+      "note": "Confirmed the pricing calculator estimates costs before anything is provisioned and can compare regions.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Advisor analyzes already-deployed Azure resources to recommend optimizations rather than estimating unprovisioned architectures.",
+        "b": "Azure Service Health reports service outages, planned maintenance, and health advisories rather than cost projections.",
+        "d": "Azure Monitor Metrics Explorer charts live performance telemetry from existing resources rather than estimating pre-deployment pricing."
+      },
+      "references": [
+        {
+          "title": "Explore the pricing calculator - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/3-compare-pricing-total-cost-of-ownership-calculators"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/3-compare-pricing-total-cost-of-ownership-calculators",
+          "quote": "You can then compare monthly estimates across regions, service tiers, and redundancy options before deployment."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q104",
+      "status": "verified",
+      "note": "Pricing calculator article confirms Save, a share link that only the owner can edit, and export of the estimate to Excel.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The Azure Pricing Calculator produces cost estimates only and does not generate ARM templates or deploy Azure budgets.",
+        "b": "Microsoft Purview Compliance Manager tracks regulatory compliance assessments and does not ingest Pricing Calculator estimates.",
+        "c": "Azure Policy initiatives enforce governance rules on resources and cannot be published from the Pricing Calculator."
+      },
+      "references": [
+        {
+          "title": "Estimate costs with the Azure pricing calculator - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/pricing-calculator"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/pricing-calculator",
+          "quote": "Exports the current estimate to an Excel file. You can share the file with others."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/pricing-calculator",
+          "quote": "Creates a unique link for the estimate. You can share the link with others."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q105",
+      "status": "verified",
+      "note": "Budgets tutorial confirms alerts on both actual and forecasted cost thresholds with email notification.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Resource locks prevent accidental modification or deletion of resources and do not track spending or send budget alerts.",
+        "c": "The Azure Pricing Calculator estimates hypothetical pre-deployment costs and does not monitor live subscription spending.",
+        "d": "Conditional Access policies enforce identity sign-in controls in Microsoft Entra ID rather than financial spending alerts."
+      },
+      "references": [
+        {
+          "title": "Tutorial - Create and manage budgets - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets",
+          "quote": "You can configure alerts based on your actual cost or forecasted cost"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets",
+          "quote": "Notifications are triggered when the budget thresholds are exceeded."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q106",
+      "status": "verified",
+      "note": "Cost analysis articles confirm grouping and drill-down by service, meter, resource group and resource directly in the portal.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Azure Quickstart Templates provide community-maintained deployment templates and do not analyze billing data.",
+        "c": "Azure Service Health history tracks past platform incidents and maintenance events rather than itemized resource spending.",
+        "d": "Microsoft Purview Data Map inventories and classifies data assets across estates rather than analyzing Azure billing meters."
+      },
+      "references": [
+        {
+          "title": "Quickstart - Start using Cost Analysis - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/quick-acm-cost-analysis"
+        },
+        {
+          "title": "Common cost analysis uses in Cost Management - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/cost-analysis-common-uses"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/quick-acm-cost-analysis",
+          "quote": "include selecting a subscription, then a resource group, and then a resource to view the specific product meters"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/cost-analysis-common-uses",
+          "quote": "The view shows your costs grouped for each service."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q107",
+      "status": "verified",
+      "note": "Savings plan overview confirms an hourly commitment for one or three years that applies across services and regions, including Container Instances and Functions Premium.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Pay-As-You-Go charges standard on-demand rates with no term commitment discount.",
+        "b": "Azure Spot Virtual Machines offer deep discounts for interruptible workloads that can be evicted anytime, making them unsuitable for guaranteed steady baseline capacity across PaaS compute services.",
+        "d": "Azure Dev/Test pricing applies exclusively to non-production development and testing workloads rather than production compute commitments."
+      },
+      "references": [
+        {
+          "title": "What are savings plans? - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/savings-plan-compute-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/savings-plan-compute-overview",
+          "quote": "You agree to spend a fixed dollar amount per hour for a one-year or three-year term"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/savings-plan-compute-overview",
+          "quote": "automatically apply across eligible services and regions"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q108",
+      "status": "verified",
+      "note": "Confirmed Azure Hybrid Benefit for licenses with Software Assurance and Spot VMs for interruptible batch work; the other options give no discount.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Azure Resource Locks protect resources from accidental deletion or edits and provide no pricing or licensing discounts.",
+        "d": "Microsoft Purview sensitivity labels classify and protect sensitive documents and data rather than reducing VM compute charges."
+      },
+      "references": [
+        {
+          "title": "Azure Hybrid Benefit for Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/get-started/azure-hybrid-benefit"
+        },
+        {
+          "title": "About Azure Spot Virtual Machines - Azure Virtual Machines",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/spot-vms"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/get-started/azure-hybrid-benefit",
+          "quote": "you only need to pay for the base compute rate of the VM"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/spot-vms",
+          "quote": "Azure Spot Virtual Machines are great for workloads that can handle interruption"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q109",
+      "status": "verified",
+      "note": "Confirmed tags are name-value metadata used to organise and report cost, which supports departmental chargeback in one subscription.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Availability Zones provide physical datacenter fault isolation for high availability and do not organize departmental billing.",
+        "b": "Azure Bastion provides secure browser-based RDP/SSH connectivity to virtual machines and is unrelated to cost allocation.",
+        "c": "Network Security Group rules filter inbound and outbound network traffic and cannot classify resources for financial chargeback."
+      },
+      "references": [
+        {
+          "title": "Describe the purpose of tags - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/7-describe-purpose-of-tags"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/7-describe-purpose-of-tags",
+          "quote": "Tags enable you to group resources so that you can report on costs, allocate internal cost centers"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q110",
+      "status": "corrected",
+      "note": "Key confirmed: resources do not inherit resource group tags. The explanation and note d ignored the Cost Management tag inheritance setting, which applies group tags to usage records for EA and MCA accounts.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Unlike RBAC permissions, resource locks, and Azure Policy assignments, Azure tags are NOT automatically inherited from a subscription or resource group down to child resources. To have child resources carry the CostCenter tag, you must apply it directly to each resource or automate tag inheritance using Azure Policy.",
+          "to": "Unlike RBAC permissions, resource locks, and Azure Policy assignments, Azure tags are NOT automatically inherited from a subscription or resource group by the resources inside it. To give resources the CostCenter tag, apply it to each resource or automate this with Azure Policy. For cost reporting only, Enterprise Agreement and Microsoft Customer Agreement accounts can also turn on the tag inheritance setting in Cost Management, which adds resource group and subscription tags to child resource usage records without tagging the resources themselves.",
+          "reason": "The explanation listed only direct tagging and Azure Policy, leaving out Cost Management tag inheritance."
+        }
+      ],
+      "patch": {
+        "explanation": "Unlike RBAC permissions, resource locks, and Azure Policy assignments, Azure tags are NOT automatically inherited from a subscription or resource group by the resources inside it. To give resources the CostCenter tag, apply it to each resource or automate this with Azure Policy. For cost reporting only, Enterprise Agreement and Microsoft Customer Agreement accounts can also turn on the tag inheritance setting in Cost Management, which adds resource group and subscription tags to child resource usage records without tagging the resources themselves."
+      },
+      "optionNotes": {
+        "a": "Tag updates appear in Azure billing data within hours (typically within 24 hours), not 30 days.",
+        "c": "Both Azure Storage accounts and Azure SQL Databases fully support resource tags in Microsoft Cost Management.",
+        "d": "Reporting by tag does not depend on a management group root; Azure tags are applied to resources, resource groups, and subscriptions."
+      },
+      "references": [
+        {
+          "title": "Use tags to organize your Azure resources and management hierarchy - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources"
+        },
+        {
+          "title": "Group and allocate costs using tag inheritance - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/enable-tag-inheritance"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources",
+          "quote": "Resources don't inherit the tags you apply to a resource group or a subscription."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/enable-tag-inheritance",
+          "quote": "tag inheritance applies billing, resource group, and subscription tags to child resource usage records"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q111",
+      "status": "corrected",
+      "note": "Anomaly alerts and scheduled exports to storage in CSV or Parquet are confirmed. Cost and usage exports offer daily and monthly schedules, not weekly, so the explanation was fixed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Microsoft Cost Management includes built-in anomaly alerts that evaluate normalized daily usage against historical baselines to flag unexpected spend spikes, as well as scheduled Exports that automatically write CSV or Parquet actual/amortized cost datasets to an Azure Storage account on a daily, weekly, or monthly cadence.",
+          "to": "Microsoft Cost Management includes built-in anomaly alerts that compare each day's subscription usage with a forecast based on historical usage to flag unexpected spend spikes, as well as scheduled Exports that automatically write actual or amortized cost data as CSV or Parquet files to an Azure Storage account on a daily or monthly schedule.",
+          "reason": "Scheduled cost and usage exports do not offer a weekly cadence."
+        }
+      ],
+      "patch": {
+        "explanation": "Microsoft Cost Management includes built-in anomaly alerts that compare each day's subscription usage with a forecast based on historical usage to flag unexpected spend spikes, as well as scheduled Exports that automatically write actual or amortized cost data as CSV or Parquet files to an Azure Storage account on a daily or monthly schedule."
+      },
+      "optionNotes": {
+        "b": "The Pricing Calculator estimates pre-deployment spend and Advisor security scores evaluate security posture rather than exporting live billing files.",
+        "c": "Lock audit logs and Microsoft Entra ID sign-in logs track administrative and identity events, not billing anomalies or cost data exports.",
+        "d": "Service Health tracks platform outages and Activity Log tracks control-plane actions without generating amortized cost datasets."
+      },
+      "references": [
+        {
+          "title": "Identify anomalies and unexpected changes in cost - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/understand/analyze-unexpected-charges"
+        },
+        {
+          "title": "Tutorial - Create and manage Cost Management exports - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-improved-exports"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/understand/analyze-unexpected-charges",
+          "quote": "You can also create an anomaly alert to automatically get notified when an anomaly is detected."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-improved-exports",
+          "quote": "automatically exports your Cost Management data to Azure storage on a daily, or monthly basis"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q112",
+      "status": "verified",
+      "note": "VM states article confirms a guest OS shutdown leaves the VM allocated and billed, while the deallocated state is not billed for instance usage.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Deleting a virtual network is blocked while network interfaces are attached and does not deallocate VM compute hardware.",
+        "b": "Removing tags only strips metadata and has zero impact on VM power state or compute billing.",
+        "d": "A `ReadOnly` lock prevents state changes (including deallocating the VM) and does not stop compute charges."
+      },
+      "references": [
+        {
+          "title": "States and billing status - Azure Virtual Machines",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing",
+          "quote": "operation or invoking shutdown from within the guest OS."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing",
+          "quote": "The virtual machine has released the lease on the underlying hardware."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q113",
+      "status": "verified",
+      "note": "Tag policy article confirms the built-in Inherit a tag from the resource group policy uses the Modify effect on create or update.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Resource locks prevent deletion or edits and cannot inject or propagate metadata tags onto resources.",
+        "b": "Cost Management budgets only monitor spending thresholds and send alerts; they cannot modify resource properties or tags.",
+        "c": "The `Billing Reader` RBAC role grants read-only access to billing data and does not enforce or apply tags during resource creation."
+      },
+      "references": [
+        {
+          "title": "Policy definitions for tagging resources - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-policies"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-policies",
+          "quote": "Adds or replaces the specified tag and value from the parent resource group when any resource is created or updated."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q114",
+      "status": "verified",
+      "note": "Purview Data Map confirmed to scan and classify hybrid and multicloud sources with lineage, and its source list includes SQL Server and Amazon S3.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Microsoft Cost Management tracks cloud spending, budgets, and invoices rather than scanning data assets or tracking lineage.",
+        "c": "Azure Bastion provides private RDP/SSH connectivity to virtual machines and has no data cataloging features.",
+        "d": "Azure Load Balancer distributes Layer 4 network traffic across backend endpoints and does not govern data assets."
+      },
+      "references": [
+        {
+          "title": "Microsoft Purview Data Map overview",
+          "url": "https://learn.microsoft.com/en-us/purview/data-map"
+        },
+        {
+          "title": "Data sources that connect to Microsoft Purview Data Map",
+          "url": "https://learn.microsoft.com/en-us/purview/data-map-data-sources"
+        },
+        {
+          "title": "Data lineage in classic Microsoft Purview Data Catalog",
+          "url": "https://learn.microsoft.com/en-us/purview/data-gov-classic-lineage"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/purview/data-map",
+          "quote": "It captures metadata about data in analytics, software-as-a-service (SaaS), and operational systems across hybrid, on-premises, and multicloud environments."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/purview/data-map",
+          "quote": "Built-in scanning and classification keep the Data Map up to date."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q115",
+      "status": "verified",
+      "note": "Confirmed Compliance Manager assesses regulations and improvement actions, and Purview includes Information Protection and Data Loss Prevention.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The Pricing Calculator and Reservations address financial planning and compute discounts, not regulatory compliance or DLP.",
+        "c": "Azure Advisor and Service Health focus on cloud optimization recommendations and platform health rather than data loss prevention or GDPR assessments.",
+        "d": "Availability Sets and Proximity Placement Groups manage VM fault tolerance and latency, not compliance or data classification."
+      },
+      "references": [
+        {
+          "title": "Microsoft Purview Compliance Manager",
+          "url": "https://learn.microsoft.com/en-us/purview/compliance-manager"
+        },
+        {
+          "title": "Learn about Microsoft Purview",
+          "url": "https://learn.microsoft.com/en-us/purview/purview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/purview/compliance-manager",
+          "quote": "helps you automatically assess and manage compliance across your multicloud environment"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/purview/purview",
+          "quote": "Microsoft Purview Data Loss Prevention"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q116",
+      "status": "verified",
+      "note": "Azure Policy overview confirms the Allowed Locations policy denies new resources outside the listed regions, independently of RBAC role.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Advisor provides best-practice recommendations after resources exist and cannot block deployments in disallowed regions.",
+        "b": "Cost Management Budgets alert on financial thresholds and do not restrict which Azure regions users can deploy to.",
+        "d": "Azure Service Health displays platform outage and maintenance notifications rather than enforcing resource compliance rules."
+      },
+      "references": [
+        {
+          "title": "Overview of Azure Policy - Azure Policy",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview",
+          "quote": "Restricts the available locations for new resources. Its effect is used to enforce your geo-compliance requirements."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q117",
+      "status": "verified",
+      "note": "Initiative article confirms related policy definitions are grouped and assigned as a single item.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Resource locks only block edits (`ReadOnly`) or deletions (`CanNotDelete`) and cannot evaluate configuration rules like HTTPS-only settings.",
+        "b": "Microsoft Entra ID security groups organize user and service principal identities for access control rather than bundling Azure Policy rules.",
+        "c": "Cost Management export schedules export billing CSV/Parquet files and have no relationship to Azure Policy definitions."
+      },
+      "references": [
+        {
+          "title": "Details of the initiative definition structure - Azure Policy",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/initiative-definition-structure"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/initiative-definition-structure",
+          "quote": "Initiatives enable you to group several related policy definitions to simplify assignments and management"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q118",
+      "status": "verified",
+      "note": "Policy overview confirms RBAC governs user actions at scopes while Policy evaluates resource properties regardless of who has permission.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "This reverses their roles: Microsoft Entra ID and RBAC handle identity access, whereas Azure Policy governs allowed regions and resource properties.",
+        "c": "Both Azure RBAC and Azure Policy apply broadly across Azure Resource Manager resource types, not just VMs or Storage.",
+        "d": "Azure Policy and Azure RBAC work together at management group, subscription, and resource group scopes; neither replaces the other."
+      },
+      "references": [
+        {
+          "title": "Overview of Azure Policy - Azure Policy",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview",
+          "quote": "Even if an individual has access to perform an action, if the result is a non-compliant resource, Azure Policy still blocks the create or update."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q119",
+      "status": "verified",
+      "note": "Remediation article confirms existing non-compliant resources under deployIfNotExists need a remediation task that uses the assignment's managed identity.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Applying a `ReadOnly` lock prevents modifications and would actually block remediation from enabling auditing.",
+        "c": "Cost Management budgets monitor spending thresholds and cannot modify resource compliance configurations.",
+        "d": "The Pricing Calculator estimates costs and does not execute compliance remediations in Azure."
+      },
+      "references": [
+        {
+          "title": "Remediate non-compliant resources - Azure Policy",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources",
+          "quote": "modify operations of the assigned policy on your existing resources and subscriptions"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources",
+          "quote": "Policy assignments use managed identities for Azure resource authorization during remediation."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q120",
+      "status": "verified",
+      "note": "Lock article confirms CanNotDelete allows read and modify but not delete, and ReadOnly allows read only.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A `CanNotDelete` lock still permits authorized users to modify resource properties; only `ReadOnly` blocks modifications.",
+        "c": "Resource locks operate on Azure Resource Manager control-plane operations and do not configure or perform storage data encryption."
+      },
+      "references": [
+        {
+          "title": "Lock your Azure resources to protect your infrastructure - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+          "quote": "means authorized users can read and modify a resource, but they can't delete it."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+          "quote": "means authorized users can read a resource, but they can't delete or update it."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q121",
+      "status": "verified",
+      "note": "Lock article confirms CanNotDelete permits updates and blocks deletion, while ReadOnly would block the scaling and firewall changes.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A `ReadOnly` lock would block performance-tier scaling and firewall rule updates, disrupting normal database operations.",
+        "b": "An Azure Policy with the `Audit` effect only logs non-compliance warnings and does not stop a deletion command from succeeding.",
+        "d": "Microsoft Purview Data Map scans metadata for cataloging and does not prevent accidental resource deletion."
+      },
+      "references": [
+        {
+          "title": "Lock your Azure resources to protect your infrastructure - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+          "quote": "means authorized users can read and modify a resource, but they can't delete it."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q122",
+      "status": "verified",
+      "note": "Lock article confirms child resources inherit parent locks and the most restrictive one applies, so the inherited ReadOnly blocks adding a subnet.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Child locks never weaken or override a more restrictive lock inherited from a parent scope; the most restrictive lock always wins.",
+        "b": "Resource locks override all RBAC permissions, including `Owner`, until an authorized user explicitly removes the lock.",
+        "c": "Azure never deletes and recreates a locked resource to satisfy a subnet addition; both modification and deletion are denied."
+      },
+      "references": [
+        {
+          "title": "Lock your Azure resources to protect your infrastructure - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+          "quote": "all resources within that scope inherit the same lock"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+          "quote": "The most restrictive lock in the inheritance chain takes precedence."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q123",
+      "status": "verified",
+      "note": "Lock article gives this exact case: a read-only lock on a storage account blocks listing keys because it is a POST operation.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Resource locks never remove or revoke Microsoft Entra ID identities or role assignments.",
+        "c": "Applying a `ReadOnly` lock does not delete or rotate storage account keys; it merely blocks the `POST` request used to list them.",
+        "d": "Resource locks do not alter TLS configuration or network encryption settings on storage endpoints."
+      },
+      "references": [
+        {
+          "title": "Lock your Azure resources to protect your infrastructure - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+          "quote": "Locks prevent the POST method from sending data to the Azure Resource Manager API."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+          "quote": "prevents users from listing the account keys."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q124",
+      "status": "corrected",
+      "note": "Owner or User Access Administrator is the only listed role that can remove the lock. The explanation wrongly said no other built-in role has this access; some specialized built-in roles also do.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Creating or deleting resource locks requires access to Microsoft.Authorization/* or Microsoft.Authorization/locks/* actions. Among built-in Azure RBAC roles, only Owner and User Access Administrator include those permissions by default; Contributor is explicitly excluded from managing locks and role assignments.",
+          "to": "Creating or deleting resource locks requires access to Microsoft.Authorization/* or Microsoft.Authorization/locks/* actions. The Owner and User Access Administrator roles have this access, as do some specialized built-in roles. Contributor cannot create, change, or delete locks. Of the roles listed, only Owner or User Access Administrator can remove the lock.",
+          "reason": "Owner and User Access Administrator are not the only built-in roles that can manage locks."
+        }
+      ],
+      "patch": {
+        "explanation": "Creating or deleting resource locks requires access to Microsoft.Authorization/* or Microsoft.Authorization/locks/* actions. The Owner and User Access Administrator roles have this access, as do some specialized built-in roles. Contributor cannot create, change, or delete locks. Of the roles listed, only Owner or User Access Administrator can remove the lock."
+      },
+      "optionNotes": {
+        "a": "The `Reader` role permits viewing resources only and cannot create, modify, or delete resource locks.",
+        "c": "The `Billing Reader` role provides read-only access to billing data and has no authorization to manage resource locks.",
+        "d": "The `Cost Management Contributor` role manages budgets and cost views, not `Microsoft.Authorization/locks/*` actions."
+      },
+      "references": [
+        {
+          "title": "Lock your Azure resources to protect your infrastructure - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+          "quote": "Some specialized built-in roles also grant this access."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+          "quote": "roles have the required access."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q125",
+      "status": "verified",
+      "note": "Confirmed that policy assigned at a management group is inherited by all current and future subscriptions under it.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Assigning policies to individual resources does not scale across 45 subscriptions and will not cover newly provisioned subscriptions or resources.",
+        "b": "A policy assigned to one resource group governs only that resource group and does not extend to other resource groups or subscriptions.",
+        "d": "The Azure Pricing Calculator is an estimation tool and cannot assign or enforce Azure Policy initiatives."
+      },
+      "references": [
+        {
+          "title": "Organize your resources with management groups - Azure Governance - Azure governance",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview",
+          "quote": "the governance conditions that you apply cascade by inheritance to all associated subscriptions."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q126",
+      "status": "verified",
+      "note": "Portal overview confirms a web-based graphical console with customizable dashboards that can be shared.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Azure CLI is a cross-platform command-line tool for scripting and terminal administration rather than a graphical dashboard console.",
+        "c": "Azure PowerShell provides cmdlets for command-line automation and does not provide a graphical web dashboard interface.",
+        "d": "ARM templates define declarative infrastructure deployments in JSON rather than offering an interactive browser UI for live dashboards."
+      },
+      "references": [
+        {
+          "title": "What is the Azure portal? - Azure portal",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-overview",
+          "quote": "The Azure portal is a web-based, unified console that you can use to create and manage all your Azure resources."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-overview",
+          "quote": "publish customized dashboards and share them with other users in your organization"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q127",
+      "status": "verified",
+      "note": "Cloud Shell pages confirm browser-based Bash or PowerShell, automatic authentication for CLI and PowerShell, and files persisted in a file share.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Bastion provides private browser-based RDP and SSH connectivity to Azure VMs rather than a pre-authenticated Azure management CLI shell.",
+        "c": "Azure Advisor analyzes resource telemetry to produce best-practice recommendations and does not provide an interactive command shell.",
+        "d": "Azure Service Health reports Azure outages and planned maintenance rather than hosting a browser-based scripting environment."
+      },
+      "references": [
+        {
+          "title": "What is Azure Cloud Shell? - Azure Cloud Shell",
+          "url": "https://learn.microsoft.com/en-us/azure/cloud-shell/overview"
+        },
+        {
+          "title": "Azure Cloud Shell features - Azure Cloud Shell",
+          "url": "https://learn.microsoft.com/en-us/azure/cloud-shell/features"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cloud-shell/overview",
+          "quote": "It provides the flexibility of choosing the shell experience that best suits the way you work, either Bash or PowerShell."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cloud-shell/overview",
+          "quote": "location using a 5-GB file share."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cloud-shell/features",
+          "quote": "Cloud Shell automatically authenticates your Azure account to allow secure access for Azure CLI, Azure PowerShell"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q128",
+      "status": "verified",
+      "note": "Azure CLI article confirms a cross-platform scripting tool for az commands with JSON as the default output.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The Azure portal is an interactive graphical web interface and cannot be executed as shell commands inside headless Bash CI/CD pipelines.",
+        "b": "Azure Advisor provides optimization recommendations rather than command-line resource provisioning capabilities.",
+        "d": "Azure Monitor collects metrics and logs for observability and alerting rather than serving as a deployment CLI."
+      },
+      "references": [
+        {
+          "title": "What is the Azure CLI?",
+          "url": "https://learn.microsoft.com/en-us/cli/azure/what-is-azure-cli"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/cli/azure/what-is-azure-cli",
+          "quote": "is a cross-platform command-line tool to connect to Azure and execute administrative commands on Azure resources"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/cli/azure/what-is-azure-cli",
+          "quote": "The Azure CLI uses JSON as its default output format"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q129",
+      "status": "verified",
+      "note": "Azure PowerShell article confirms the cross-platform Az module whose cmdlets produce .NET objects.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Arc extends Azure management and governance to hybrid and multi-cloud infrastructure rather than providing local PowerShell cmdlets.",
+        "b": "Azure Monitor is a telemetry and alerting platform rather than a command-line scripting module.",
+        "c": "Azure CLI uses `az` subcommands that output JSON or tabular text rather than PowerShell `Verb-Noun` cmdlets returning .NET objects."
+      },
+      "references": [
+        {
+          "title": "What is Azure PowerShell",
+          "url": "https://learn.microsoft.com/en-us/powershell/azure/what-is-azure-powershell"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/azure/what-is-azure-powershell",
+          "quote": "PowerShell module produce .NET objects."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/azure/what-is-azure-powershell",
+          "quote": "managing Azure resources with PowerShell on all platforms including Windows, Linux, and macOS"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q130",
+      "status": "corrected",
+      "note": "Azure Arc confirmed for governing servers and clusters outside Azure from Resource Manager. Azure Migrate, named in option b and the explanation, has been renamed Azure Catalyst.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o3",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "b: Azure Migrate",
+          "to": "b: Azure Migrate (now Azure Catalyst)",
+          "reason": "Microsoft renamed Azure Migrate to Azure Catalyst."
+        },
+        {
+          "field": "explanation",
+          "from": "Azure Arc extends the Azure Resource Manager control plane to infrastructure outside Azure—including on-premises servers, Kubernetes clusters, and multi-cloud workloads—enabling unified governance through Azure Policy, RBAC, tagging, and Azure Monitor. Azure Migrate moves workloads into Azure rather than managing them in place across clouds.",
+          "to": "Azure Arc extends the Azure Resource Manager control plane to infrastructure outside Azure—including on-premises servers, Kubernetes clusters, and multi-cloud workloads—enabling unified governance through Azure Policy, RBAC, tagging, and Azure Monitor. Azure Migrate (now Azure Catalyst) moves workloads into Azure rather than managing them in place across clouds.",
+          "reason": "Microsoft renamed Azure Migrate to Azure Catalyst."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Azure Arc"
+          },
+          {
+            "id": "b",
+            "text": "Azure Migrate (now Azure Catalyst)"
+          },
+          {
+            "id": "c",
+            "text": "Azure Virtual Desktop"
+          },
+          {
+            "id": "d",
+            "text": "Azure DevTest Labs"
+          }
+        ],
+        "explanation": "Azure Arc extends the Azure Resource Manager control plane to infrastructure outside Azure—including on-premises servers, Kubernetes clusters, and multi-cloud workloads—enabling unified governance through Azure Policy, RBAC, tagging, and Azure Monitor. Azure Migrate (now Azure Catalyst) moves workloads into Azure rather than managing them in place across clouds."
+      },
+      "optionNotes": {
+        "b": "Azure Migrate (now Azure Catalyst) discovers, assesses, and migrates workloads into Azure rather than providing ongoing multicloud governance.",
+        "c": "Azure Virtual Desktop delivers managed cloud-hosted Windows desktops and remote apps rather than hybrid server governance.",
+        "d": "Azure DevTest Labs provisions self-service development and test VMs inside Azure rather than governing external servers and clusters."
+      },
+      "references": [
+        {
+          "title": "Azure Arc overview - Azure Arc",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-arc/overview"
+        },
+        {
+          "title": "What's new in Azure Migrate (now Azure Catalyst)",
+          "url": "https://learn.microsoft.com/en-us/azure/migrate/whats-new"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-arc/overview",
+          "quote": "projecting your existing non-Azure and/or on-premises resources into Azure Resource Manager"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/migrate/whats-new",
+          "quote": "Azure Migrate is now Azure Catalyst."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q131",
+      "status": "verified",
+      "note": "Template overview confirms declarative definitions of the intended state deployed repeatably, which is declarative infrastructure as code.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Ad-hoc portal administration relies on manual clicks rather than version-controlled declarative definitions and often introduces drift.",
+        "c": "Manual drift remediation reacts to inconsistencies after deployment instead of defining repeatable desired-state infrastructure code.",
+        "d": "Just-in-time VM access is a Microsoft Defender for Cloud network security control for locking down management ports, not a provisioning model."
+      },
+      "references": [
+        {
+          "title": "Templates overview - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/overview",
+          "quote": "The template uses declarative syntax, which lets you state what you intend to deploy"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/overview",
+          "quote": "Repeatedly deploy your infrastructure throughout the development lifecycle"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q132",
+      "status": "verified",
+      "note": "Resource Manager overview confirms requests from all APIs, tools and SDKs are received, authenticated and authorized by it.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Cloud Shell is a browser-hosted client terminal that sends commands to ARM rather than acting as Azure's central control plane.",
+        "b": "Azure Monitor collects and analyzes telemetry and alerts rather than authenticating and dispatching resource deployment requests.",
+        "d": "Azure Advisor evaluates existing resource configurations to generate recommendations and does not sit in the deployment request path."
+      },
+      "references": [
+        {
+          "title": "What is Azure Resource Manager? - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview",
+          "quote": "When you send a request through any of the Azure APIs, tools, or SDKs, Resource Manager receives the request."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q133",
+      "status": "verified",
+      "note": "Template overview confirms idempotent deployments with dependency ordering and parallel creation; Bicep compiles to ARM JSON.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "ARM templates never bypass Azure RBAC or Azure Policy; every template deployment is authorized and evaluated by ARM just like manual actions.",
+        "b": "ARM templates provision and configure Azure resources declaratively and do not perform physical-to-PaaS server conversions.",
+        "c": "Using ARM templates or Bicep does not waive Azure usage charges; billing is determined by the deployed resources, SKUs, and consumption."
+      },
+      "references": [
+        {
+          "title": "Templates overview - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/overview"
+        },
+        {
+          "title": "What is Bicep? - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/overview",
+          "quote": "Templates are idempotent, which means you can deploy the same template many times"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/overview",
+          "quote": "Resource Manager orchestrates the deployment of interdependent resources so they're created in the correct order."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview",
+          "quote": "the Bicep CLI compiles it into an Azure Resource Manager JSON template"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q134",
+      "status": "verified",
+      "note": "Cloud Shell pages confirm a temporary per-session host with automatic authentication, preinstalled tools and a file share for persistence.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Cloud Shell runs on ephemeral per-session containers that time out after inactivity and discard changes outside mounted persistent storage.",
+        "d": "Cloud Shell is a client interface that communicates with Azure Resource Manager rather than replacing ARM."
+      },
+      "references": [
+        {
+          "title": "What is Azure Cloud Shell? - Azure Cloud Shell",
+          "url": "https://learn.microsoft.com/en-us/azure/cloud-shell/overview"
+        },
+        {
+          "title": "Azure Cloud Shell features - Azure Cloud Shell",
+          "url": "https://learn.microsoft.com/en-us/azure/cloud-shell/features"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cloud-shell/overview",
+          "quote": "Cloud Shell runs on a temporary host provided on a per-session, per-user basis."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cloud-shell/overview",
+          "quote": "Cloud Shell automatically securely authenticates for instant access to your resources"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cloud-shell/features",
+          "quote": "Cloud Shell comes with the tools you need, already installed."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q135",
+      "status": "corrected",
+      "note": "Complete mode still deletes resources that are not in the template; Learn says it is not recommended and will be gradually deprecated, with no date, so the question stays in exams and the explanation says so.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o3",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "In Incremental mode (the default), ARM leaves existing resources in the resource group untouched if they are absent from the template. In Complete mode, ARM enforces an exact match with the template and deletes any resources in that resource group that are not specified in the template (unless blocked by a resource lock or special exemption).",
+          "to": "In Incremental mode (the default), ARM leaves existing resources in the resource group untouched if they are absent from the template. In Complete mode, ARM enforces an exact match with the template and deletes any resources in that resource group that are not specified in the template (unless blocked by a resource lock or special exemption). Complete mode is no longer recommended and will be gradually deprecated; use deployment stacks when you want resources removed, and run what-if first.",
+          "reason": "The explanation did not say that complete mode is not recommended and will be gradually deprecated."
+        }
+      ],
+      "patch": {
+        "explanation": "In Incremental mode (the default), ARM leaves existing resources in the resource group untouched if they are absent from the template. In Complete mode, ARM enforces an exact match with the template and deletes any resources in that resource group that are not specified in the template (unless blocked by a resource lock or special exemption). Complete mode is no longer recommended and will be gradually deprecated; use deployment stacks when you want resources removed, and run what-if first."
+      },
+      "optionNotes": {
+        "a": "ARM does not move omitted resources to a recovery resource group during a `Complete` mode deployment; it issues delete operations directly.",
+        "c": "Only `Incremental` mode preserves undeclared resources; `Complete` mode explicitly deletes resources missing from the template.",
+        "d": "`Complete` mode is supported on existing populated resource groups and does not require an empty target resource group."
+      },
+      "references": [
+        {
+          "title": "Azure Resource Manager deployment modes",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes",
+          "quote": "In complete mode, Resource Manager deletes resources that exist in the resource group but aren't specified in the template."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes",
+          "quote": "Use deployment stacks to perform resource deletions when using ARM templates or Bicep files, as the complete mode will be gradually deprecated."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q136",
+      "status": "corrected",
+      "note": "Arc-enabled servers work only at guest OS level, and Arc-enabled VMware vSphere adds VM power operations, not ESXi host controls. Option c and the explanation implied a resource bridge would give host hardware control.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o3",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "c: Standard Azure Arc-enabled servers manage guest-OS governance, policies, tags, monitoring, and extensions through ARM rather than controlling underlying third-party hypervisor hardware lifecycle unless paired with an Arc resource bridge integration.",
+          "to": "c: Azure Arc-enabled servers manage the guest operating system (policies, tags, monitoring, and extensions) through ARM and have no control over the underlying virtualization platform or its host hardware.",
+          "reason": "An Arc resource bridge integration adds virtual machine lifecycle operations, not control of the physical ESXi host."
+        },
+        {
+          "field": "explanation",
+          "from": "Onboarding a machine with the Azure Connected Machine agent projects the guest operating system into ARM for governance (Azure Policy guest configuration, RBAC, tags, Azure Monitor, and VM extensions), without assuming control over the external physical or hypervisor lifecycle unless an infrastructure bridge (such as Azure Arc-enabled VMware vSphere with an Arc resource bridge) is explicitly deployed. Azure Arc supports both Windows and Linux over standard outbound HTTPS without requiring ExpressRoute.",
+          "to": "Onboarding a machine with the Azure Connected Machine agent represents it in Azure Resource Manager for governance (machine configuration, RBAC, tags, Azure Monitor, and VM extensions). Arc-enabled servers work at the guest operating system level and have no awareness of the underlying virtualization platform. Azure Arc-enabled VMware vSphere, which uses an Arc resource bridge to integrate with vCenter, adds lifecycle operations such as start, stop, and restart for virtual machines, but the standard Arc-enabled server blade has no power controls for the ESXi host. Arc-enabled servers support both Windows and Linux and do not require ExpressRoute.",
+          "reason": "The explanation implied that Arc resource bridge gives control over hypervisor hardware."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Azure Arc-enabled servers only support Windows Server operating systems and operate in read-only mode on Linux."
+          },
+          {
+            "id": "b",
+            "text": "Azure Arc requires a dedicated Azure ExpressRoute circuit before any governance or extension operations can run."
+          },
+          {
+            "id": "c",
+            "text": "Azure Arc-enabled servers manage the guest operating system (policies, tags, monitoring, and extensions) through ARM and have no control over the underlying virtualization platform or its host hardware."
+          },
+          {
+            "id": "d",
+            "text": "Azure Arc automatically migrates onboarded servers into Azure regions before exposing management features."
+          }
+        ],
+        "explanation": "Onboarding a machine with the Azure Connected Machine agent represents it in Azure Resource Manager for governance (machine configuration, RBAC, tags, Azure Monitor, and VM extensions). Arc-enabled servers work at the guest operating system level and have no awareness of the underlying virtualization platform. Azure Arc-enabled VMware vSphere, which uses an Arc resource bridge to integrate with vCenter, adds lifecycle operations such as start, stop, and restart for virtual machines, but the standard Arc-enabled server blade has no power controls for the ESXi host. Arc-enabled servers support both Windows and Linux and do not require ExpressRoute."
+      },
+      "optionNotes": {
+        "a": "Azure Arc-enabled servers fully support both Linux and Windows Server machines with guest management and extension capabilities.",
+        "b": "The Connected Machine agent communicates over standard outbound HTTPS (TCP `443`) and does not require ExpressRoute.",
+        "d": "Azure Arc manages external machines in place where they already run rather than migrating them into Azure datacenters."
+      },
+      "references": [
+        {
+          "title": "What is Azure Arc-enabled VMware vSphere? - Azure Arc",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-arc/vmware-vsphere/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-arc/vmware-vsphere/overview",
+          "quote": "Azure Arc-enabled servers interact on the guest operating system level, with no awareness of the underlying infrastructure fabric"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-arc/vmware-vsphere/overview",
+          "quote": "power cycle operations like start, stop, and restart on VMware VMs"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q137",
+      "status": "verified",
+      "note": "Advisor pages confirm five recommendation categories from configuration and usage telemetry, and training states it is free to use.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Monitor Log Analytics stores and queries raw log records with `KQL` rather than generating built-in five-pillar optimization advice.",
+        "b": "Azure Service Health reports Azure service outages, planned maintenance, and health advisories rather than workload optimization recommendations.",
+        "c": "Microsoft Purview focuses on enterprise data governance, cataloging, and compliance rather than Azure resource optimization scoring."
+      },
+      "references": [
+        {
+          "title": "When to use Azure Advisor - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/intro-to-azure-advisor/4-when-to-use-azure-advisor"
+        },
+        {
+          "title": "Introduction to Azure Advisor - Azure Advisor",
+          "url": "https://learn.microsoft.com/en-us/azure/advisor/advisor-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/intro-to-azure-advisor/4-when-to-use-azure-advisor",
+          "quote": "Azure Advisor is free to use."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/advisor/advisor-overview",
+          "quote": "It analyzes your resource configuration and usage telemetry and then recommends solutions"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/advisor/advisor-overview",
+          "quote": "The recommendations are divided into five categories"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q138",
+      "status": "verified",
+      "note": "Confirmed VM resize or shutdown recommendations fall under Cost and Azure SQL Database zone redundancy under Reliability.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Neither right-sizing underutilized VMs nor adding zone redundancy primarily targets deployment process efficiency or security threat mitigation.",
+        "c": "Downsizing idle compute saves money (Cost) rather than increasing throughput (Performance), and zone redundancy targets Reliability rather than Security.",
+        "d": "Right-sizing idle VMs is a Cost optimization and zone redundancy is a Reliability recommendation, not Performance or Operational Excellence."
+      },
+      "references": [
+        {
+          "title": "Optimize virtual machine (VM) or virtual machine scale set (VMSS) spend by resizing or shutting down underutilized instances - Azure Advisor",
+          "url": "https://learn.microsoft.com/en-us/azure/advisor/advisor-cost-recommendations"
+        },
+        {
+          "title": "Reliability recommendations - Azure Advisor",
+          "url": "https://learn.microsoft.com/en-us/azure/advisor/advisor-reference-reliability-recommendations"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/advisor/advisor-cost-recommendations",
+          "quote": "The recommended actions are shut down or resize, specific to the resource being evaluated."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/advisor/advisor-reference-reliability-recommendations",
+          "quote": "Enable zone redundancy for Azure SQL Database to achieve high availability and resiliency"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q139",
+      "status": "verified",
+      "note": "Service Health confirmed to show a personalized view of issues, maintenance and advisories with alerts, PDF downloads and post incident reviews.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The public Azure Status page shows broad global health across all regions and lacks subscription-specific filtering, planned maintenance views, and alerting.",
+        "c": "Application Insights monitors custom application performance, exceptions, and dependencies rather than Azure platform outages and RCAs.",
+        "d": "Azure Advisor generates best-practice optimization recommendations rather than real-time Azure platform outage and maintenance notifications."
+      },
+      "references": [
+        {
+          "title": "What is Azure Service Health? - Azure Service Health",
+          "url": "https://learn.microsoft.com/en-us/azure/service-health/overview"
+        },
+        {
+          "title": "View Service issues - Azure Service Health",
+          "url": "https://learn.microsoft.com/en-us/azure/service-health/service-issues-blade"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/service-health/overview",
+          "quote": "offers a personalized view of the health of the Azure services and regions you use"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/service-health/service-issues-blade",
+          "quote": "The Root Cause Analyses (RCAs) and mitigation steps."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q140",
+      "status": "verified",
+      "note": "Resource Health confirmed to report current and past health of individual resources such as one VM.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o4",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Planned maintenance lists upcoming scheduled Azure infrastructure updates rather than diagnosing why a single VM unexpectedly failed.",
+        "b": "Health advisories notify customers about service retirements, breaking changes, or required configuration updates rather than single-resource downtime.",
+        "d": "Azure Advisor Score measures adherence to best-practice recommendations rather than individual resource uptime diagnostics."
+      },
+      "references": [
+        {
+          "title": "Azure Resource Health overview - Azure Service Health",
+          "url": "https://learn.microsoft.com/en-us/azure/service-health/resource-health-overview"
+        },
+        {
+          "title": "What is Azure Service Health? - Azure Service Health",
+          "url": "https://learn.microsoft.com/en-us/azure/service-health/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/service-health/resource-health-overview",
+          "quote": "It reports on the current and past health of your resources."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/service-health/overview",
+          "quote": "provides information about the health of your individual cloud resources, such as a specific virtual machine instance"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q141",
+      "status": "verified",
+      "note": "Azure Monitor overview confirms collection and analysis of metrics, logs and traces from cloud and hybrid environments with alerting.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Policy evaluates and enforces resource compliance rules rather than collecting and visualizing runtime telemetry.",
+        "b": "Microsoft Purview provides unified data cataloging, lineage, and compliance rather than infrastructure and application monitoring.",
+        "c": "Azure Arc connects external servers and clusters to ARM for governance but relies on Azure Monitor to collect and analyze telemetry."
+      },
+      "references": [
+        {
+          "title": "Azure Monitor overview - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview",
+          "quote": "unified observability service for collecting, analyzing, and acting on telemetry from cloud and hybrid environments"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q142",
+      "status": "verified",
+      "note": "Log Analytics confirmed as the tool for running KQL queries over workspace log data.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o4",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Metrics Explorer charts lightweight numerical time-series metrics and does not run `KQL` queries across structured event and syslog tables.",
+        "c": "Azure Service Health reports Azure platform outages and maintenance notices rather than querying VM guest logs.",
+        "d": "Azure Resource Health tracks the availability state of individual Azure resources and does not provide a `KQL` log query workspace."
+      },
+      "references": [
+        {
+          "title": "Overview of Log Analytics in Azure Monitor - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/log-analytics-overview"
+        },
+        {
+          "title": "Azure Monitor overview - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/log-analytics-overview",
+          "quote": "lets you run and edit log queries against data in the Azure Monitor Logs store"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview",
+          "quote": "collect log and trace data, which can be analyzed with Kusto Query Language (KQL)"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q143",
+      "status": "verified",
+      "note": "Action groups article confirms reusable notifications and automated actions including email, SMS, webhook and Logic Apps.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o4",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A Data Collection Rule defines what telemetry the Azure Monitor Agent collects and where it sends it, not alert notification targets.",
+        "c": "A Diagnostic setting routes platform logs and metrics from a resource to destinations like Log Analytics or Storage, rather than sending SMS or running Logic Apps on alerts.",
+        "d": "A Log Analytics workspace is a storage and query repository for logs rather than a notification and remediation dispatch list."
+      },
+      "references": [
+        {
+          "title": "Create and manage action groups in Azure Monitor - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups"
+        },
+        {
+          "title": "Describe Azure Monitor - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-monitoring-tools-azure/4-describe-azure-monitor"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups",
+          "quote": "which are collections of notification preferences and automated actions"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-monitoring-tools-azure/4-describe-azure-monitor",
+          "quote": "Action groups are reusable across Azure Monitor, Service Health, and Azure Advisor."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q144",
+      "status": "verified",
+      "note": "Application Insights confirmed as the APM feature covering request rates, dependency calls, failures and distributed tracing.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o4",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Advisor provides infrastructure and configuration recommendations rather than live code-level request tracing and exception diagnostics.",
+        "b": "Azure Resource Health reports whether the underlying Azure service hosting the app is healthy, not internal code exceptions or SQL query latencies.",
+        "d": "Azure Policy enforces resource governance rules at the ARM layer rather than capturing application-level telemetry."
+      },
+      "references": [
+        {
+          "title": "Application Insights OpenTelemetry observability overview - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview"
+        },
+        {
+          "title": "Describe Azure Monitor - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-monitoring-tools-azure/4-describe-azure-monitor"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview",
+          "quote": "is an application performance monitoring (APM) feature of"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-monitoring-tools-azure/4-describe-azure-monitor",
+          "quote": "Request rates, response times, and failure rates"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-monitoring-tools-azure/4-describe-azure-monitor",
+          "quote": "Dependency calls and their performance"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q145",
+      "status": "verified",
+      "note": "Metrics confirmed as lightweight numeric time series for near real-time use, and Logs as records in a Log Analytics workspace queried with KQL.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o4",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Metrics are lightweight numerical values charted directly in Metrics Explorer rather than unstructured text logs requiring `KQL`.",
+        "c": "Azure Monitor Logs ingest telemetry from VMs, PaaS resources (via Diagnostic settings), containers, Azure Activity Logs, and Application Insights."
+      },
+      "references": [
+        {
+          "title": "Metrics in Azure Monitor - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/metrics/data-platform-metrics"
+        },
+        {
+          "title": "Azure Monitor Logs - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-platform-logs"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/metrics/data-platform-metrics",
+          "quote": "Metrics are numerical values that are collected at regular intervals"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-platform-logs",
+          "quote": "is a data store that holds tables into which you collect data."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q146",
+      "status": "verified",
+      "note": "Activity log article confirms secret reads are data plane operations, captured only in resource logs enabled through a diagnostic setting.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o4",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Azure Service Health reports Azure platform incidents and maintenance notices and never logs customer Key Vault secret reads.",
+        "c": "Azure Monitor natively supports data-plane resource logs for Azure PaaS services like Key Vault once Diagnostic settings are configured.",
+        "d": "Azure Advisor surfaces configuration recommendations and cannot retroactively recover uncollected data-plane audit logs."
+      },
+      "references": [
+        {
+          "title": "Activity Log in Azure Monitor - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log",
+          "quote": "For example, these operations include getting a secret from a key vault or making a request to a database."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log",
+          "quote": "Resource logs aren't collected by default and require configuration"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q147",
+      "status": "corrected",
+      "note": "Key confirmed: resources do not inherit resource group tags and a Modify policy propagates them. The explanation left out the Cost Management tag inheritance setting that applies group tags to usage records.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "In Azure, tags assigned to a resource group or subscription are never automatically inherited by the resources inside it. To ensure accurate chargeback and showback in Microsoft Cost Management, teams use built-in Azure Policy definitions with the Modify effect (Inherit a tag from the resource group) and run remediation tasks for existing resources.",
+          "to": "In Azure, resources do not inherit the tags assigned to their resource group or subscription. To propagate tags onto the resources, teams use built-in Azure Policy definitions with the Modify effect (Inherit a tag from the resource group) and run remediation tasks for existing resources. For cost reporting only, Enterprise Agreement and Microsoft Customer Agreement accounts can alternatively enable tag inheritance in Cost Management, which applies resource group tags to usage records without tagging the resources.",
+          "reason": "The explanation presented Azure Policy as the only route and did not mention Cost Management tag inheritance."
+        }
+      ],
+      "patch": {
+        "explanation": "In Azure, resources do not inherit the tags assigned to their resource group or subscription. To propagate tags onto the resources, teams use built-in Azure Policy definitions with the Modify effect (Inherit a tag from the resource group) and run remediation tasks for existing resources. For cost reporting only, Enterprise Agreement and Microsoft Customer Agreement accounts can alternatively enable tag inheritance in Cost Management, which applies resource group tags to usage records without tagging the resources."
+      },
+      "optionNotes": {
+        "a": "Tags are supported on virtually all Azure resource types—including virtual machines—as well as resource groups and subscriptions.",
+        "b": "There is no automatic replication timer for resource group tags; without automation or Azure Policy, child resources never inherit them.",
+        "c": "Microsoft Cost Management supports grouping and filtering by tags across standard billing account types, including pay-as-you-go and MCA, not only Enterprise Agreements."
+      },
+      "references": [
+        {
+          "title": "Use tags to organize your Azure resources and management hierarchy - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources"
+        },
+        {
+          "title": "Group and allocate costs using tag inheritance - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/enable-tag-inheritance"
+        },
+        {
+          "title": "Policy definitions for tagging resources - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-policies"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources",
+          "quote": "Resources don't inherit the tags you apply to a resource group or a subscription."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/enable-tag-inheritance",
+          "quote": "tag inheritance applies billing, resource group, and subscription tags to child resource usage records"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-policies",
+          "quote": "Existing resources can be remediated by triggering a remediation task."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q148",
+      "status": "verified",
+      "note": "Budgets tutorial confirms exceeding a threshold only notifies and does not stop consumption; action groups and automation are needed to act.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Cost Management budgets support alert conditions based on both actual spend and forecasted spend.",
+        "b": "Budgets evaluate all tracked Azure consumption within their scope, including pay-as-you-go VM compute charges.",
+        "d": "Budgets operate across the entire targeted subscription or resource group regardless of how many VMs exist inside it."
+      },
+      "references": [
+        {
+          "title": "Tutorial - Create and manage budgets - Microsoft Cost Management",
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+        },
+        {
+          "title": "Create and manage action groups in Azure Monitor - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets",
+          "quote": "Resources aren't affected, and your consumption isn't stopped."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups",
+          "quote": "shut down resources when a certain threshold in the associated budget is met"
+        }
+      ]
+    },
+    {
+      "id": "az-900-q149",
+      "status": "verified",
+      "note": "Lock article confirms ReadOnly blocks updates and key listing even for Owners, and CanNotDelete still allows read and modify while blocking deletion.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "No RBAC role—including `Owner` or `Contributor`—bypasses an active resource lock; the lock itself must be changed or removed by an authorized user.",
+        "c": "`ReadOnly` locks do not corrupt storage accounts; they simply block all non-GET operations by design, which includes listing keys.",
+        "d": "Users with `Microsoft.Authorization/locks/*` permissions (such as `Owner` or `User Access Administrator`) can delete or update locks at any time."
+      },
+      "references": [
+        {
+          "title": "Lock your Azure resources to protect your infrastructure - Azure Resource Manager",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+          "quote": "Locks prevent the POST method from sending data to the Azure Resource Manager API."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+          "quote": "means authorized users can read and modify a resource, but they can't delete it."
+        }
+      ]
+    },
+    {
+      "id": "az-900-q150",
+      "status": "verified",
+      "note": "Deny effect article confirms existing resources are only marked non-compliant, while new or updated requests are blocked regardless of RBAC role.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Policy's `Deny` effect never deletes or stops pre-existing resources, and `Owner` permissions do not bypass an active `Deny` policy during deployment.",
+        "b": "Azure Policy does not automatically migrate existing resources across regions, nor are `Owner` users exempt from `Deny` evaluations.",
+        "c": "Azure Policy continuously evaluates both existing and new resources in scope, flagging pre-existing violations as `Non-compliant`, and `Owner` does not implicitly override `Deny`."
+      },
+      "references": [
+        {
+          "title": "Azure Policy definitions deny effect - Azure Policy",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-deny"
+        },
+        {
+          "title": "Overview of Azure Policy - Azure Policy",
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-deny",
+          "quote": "policy definition are marked as non-compliant."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-deny",
+          "quote": "deny prevents the request before being sent to the Resource Provider."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/governance/policy/overview",
+          "quote": "Even if an individual has access to perform an action, if the result is a non-compliant resource, Azure Policy still blocks the create or update."
+        }
+      ]
+    }
+  ]
+}

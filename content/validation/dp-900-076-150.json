@@ -1,0 +1,2559 @@
+{
+  "examCode": "DP-900",
+  "entries": [
+    {
+      "id": "dp-900-q076",
+      "status": "verified",
+      "note": "Confirmed pgvector (extension name vector) and PostGIS are available on flexible server and must be allow-listed before being created. The other options cannot provide in-database spatial and vector search.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d2",
+      "objectiveId": "dp-900-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`SQL Server Agent` is a Microsoft SQL Server feature and does not exist in PostgreSQL.",
+        "b": "Exporting relational tables to CSV files removes transactional SQL indexing and native spatial/vector query engines.",
+        "d": "The `DTU` purchasing model belongs exclusively to Azure SQL Database and is not available in PostgreSQL."
+      },
+      "references": [
+        {
+          "title": "Allow Extensions in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+          "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-allow-extensions"
+        },
+        {
+          "title": "Vector Search in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+          "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgvector"
+        },
+        {
+          "title": "List of the PostgreSQL Extensions and Modules for an Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+          "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/concepts-extensions-by-engine"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-allow-extensions",
+          "quote": "Before creating extensions for an Azure Database for PostgreSQL flexible server, add them to the allow list."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/how-to-use-pgvector",
+          "quote": "The pgvector extension adds an open-source vector similarity search to PostgreSQL."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/postgresql/extensions/concepts-extensions-by-engine",
+          "quote": "postgis geometry and geography spatial types and functions."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q077",
+      "status": "verified",
+      "note": "Checked Microsoft Entra authentication for Azure SQL, PostgreSQL flexible server and MySQL flexible server, including passwordless managed identities. It is the only option meeting the requirement.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d2",
+      "objectiveId": "dp-900-d2-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Local SQL authentication relies on database-local passwords and lacks centralized enterprise identity controls.",
+        "b": "Opening the firewall to all IP addresses weakens network security and does not provide identity authentication.",
+        "c": "Sharing plaintext root credentials violates least-privilege principles and creates severe credential-leak risks."
+      },
+      "references": [
+        {
+          "title": "Microsoft Entra Authentication - Azure SQL Database & Azure SQL Managed Instance",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-aad-overview"
+        },
+        {
+          "title": "Microsoft Entra Authentication in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL",
+          "url": "https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts"
+        },
+        {
+          "title": "Microsoft Entra Authentication for Azure Database for MySQL - Azure Database for MySQL",
+          "url": "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-azure-ad-authentication"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-aad-overview",
+          "quote": "Using managed identities is preferable since authentication is passwordless and eliminates the need for developer-managed credentials."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/postgresql/security/security-entra-concepts",
+          "quote": "Microsoft Entra authentication is a mechanism for connecting to Azure Database for PostgreSQL by using identities defined in Microsoft Entra ID."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-azure-ad-authentication",
+          "quote": "Supports multiple forms of authentication through Microsoft Entra ID, which can eliminate the need to store passwords."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q078",
+      "status": "verified",
+      "note": "Confirmed Business Critical uses local SSD with Always On style replicas and includes read scale-out at no extra charge; General Purpose does not offer read scale-out.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d2",
+      "objectiveId": "dp-900-d2-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`General Purpose` uses remote Azure Storage with higher I/O latency and does not include a built-in free read scale-out replica.",
+        "c": "`Serverless` is a compute tier within `General Purpose` or `Hyperscale` optimized for intermittent workloads rather than local-SSD Always On replicas.",
+        "d": "`Basic` is a low-end `DTU` tier designed for small single-database workloads with limited I/O and no read scale-out."
+      },
+      "references": [
+        {
+          "title": "Availability Through Local and Zone Redundancy - Azure SQL Database",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/high-availability-sla-local-zone-redundancy"
+        },
+        {
+          "title": "Read Queries on Replicas - Azure SQL Database & Azure SQL Managed Instance",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/read-scale-out"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/high-availability-sla-local-zone-redundancy",
+          "quote": "It provides 100% additional compute capacity at no extra charge to off-load read-only operations"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/high-availability-sla-local-zone-redundancy",
+          "quote": "The underlying database files (.mdf/.ldf) are placed on the attached SSD storage to provide very low latency IO to your workload."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/read-scale-out",
+          "quote": "Read scale-out can't be enabled in Basic, Standard, or General Purpose service tiers."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q079",
+      "status": "verified",
+      "note": "Confirmed the MariaDB service reached its retirement date in September 2025 and Microsoft documentation recommends migrating to Azure Database for MySQL, of which only the Flexible Server option is offered.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d2",
+      "objectiveId": "dp-900-d2-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Cosmos DB for Table is a NoSQL key-value table store rather than a relational SQL migration target for MariaDB.",
+        "b": "Azure Queue Storage is a messaging queue service and cannot store relational tables or execute SQL queries.",
+        "c": "Azure Synapse dedicated SQL pool is an enterprise MPP analytics data warehouse rather than an open-source OLTP MySQL/MariaDB service."
+      },
+      "references": [
+        {
+          "title": "Overview - Azure Database for MariaDB",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/azure/mariadb/overview"
+        },
+        {
+          "title": "Azure Database for MariaDB - Microsoft Lifecycle",
+          "url": "https://learn.microsoft.com/en-us/lifecycle/products/azure-database-for-mariadb"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/previous-versions/azure/mariadb/overview",
+          "quote": "We strongly recommend that you migrate to Azure Database for MySQL."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/lifecycle/products/azure-database-for-mariadb",
+          "quote": "Azure Database for MariaDB follows the Modern Lifecycle Policy."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q080",
+      "status": "verified",
+      "note": "Confirmed append blobs only add blocks to the end and do not allow existing blocks to be updated or deleted, which fits sequential audit logging.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A `Block blob` is optimized for uploading and storing large binary or text files such as media and documents rather than continuous append-only logging.",
+        "c": "A `Page blob` is optimized for frequent random read and write operations on 512-byte pages, such as virtual machine VHD files.",
+        "d": "`Managed disk blob` is not a valid blob type in Azure Blob Storage; Azure Managed Disks are a separate virtual machine disk abstraction."
+      },
+      "references": [
+        {
+          "title": "Understanding block blobs, append blobs, and page blobs - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/understanding-block-blobs--append-blobs--and-page-blobs"
+        },
+        {
+          "title": "Append data to a blob with .NET - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-append"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/understanding-block-blobs--append-blobs--and-page-blobs",
+          "quote": "When you modify an append blob, blocks are added to the end of the blob only, via the Append Block operation."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-append",
+          "quote": "Append blobs are ideal for scenarios such as logging data from virtual machines."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q081",
+      "status": "verified",
+      "note": "Confirmed archive is the offline, lowest storage cost tier with retrieval in hours and a 180-day minimum; the other tiers are online and cost more to store.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "The `Cold` tier is an online tier designed for rarely accessed data stored for at least 90 days that still requires immediate retrieval, costing more to store than `Archive`.",
+        "c": "The `Cool` tier is an online tier optimized for infrequently accessed data stored for at least 30 days, resulting in higher storage costs than `Archive`.",
+        "d": "The `Hot` tier is optimized for frequently accessed or modified data and carries the highest storage cost per gigabyte."
+      },
+      "references": [
+        {
+          "title": "Access tiers for blob data - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+          "quote": "An offline tier optimized for storing data that is rarely accessed, and that has flexible latency requirements, on the order of hours."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+          "quote": "The archive access tier has the lowest storage cost."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q082",
+      "status": "verified",
+      "note": "Confirmed page blobs are 512-byte pages for random read and write, up to 8 TB, and back Azure VM disks.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A `Block blob` is designed for storing sequential text and binary objects such as images, videos, and backups rather than random 512-byte disk I/O.",
+        "b": "An `Append blob` only permits appending new blocks to the end of the blob and does not support random in-place updates.",
+        "c": "`File blob` is not an Azure Blob Storage blob type; SMB and NFS file shares are provided by Azure Files."
+      },
+      "references": [
+        {
+          "title": "Understanding block blobs, append blobs, and page blobs - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/understanding-block-blobs--append-blobs--and-page-blobs"
+        },
+        {
+          "title": "Overview of Azure page blobs",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-pageblob-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/understanding-block-blobs--append-blobs--and-page-blobs",
+          "quote": "Page blobs are a collection of 512-byte pages optimized for random read and write operations."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-pageblob-overview",
+          "quote": "Page blobs are made up of 512-byte pages up to 8 TB in total size"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q083",
+      "status": "verified",
+      "note": "Confirmed lifecycle management is the rule-based feature that tiers and deletes blobs on age or access conditions without custom code.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Azure File Sync` cloud tiering applies to on-premises Windows Server caches connected to Azure Files, not Azure Blob Storage containers.",
+        "b": "`Blob versioning` preserves previous states of a blob when it is modified or deleted, rather than automatically tiering or deleting blobs by age.",
+        "d": "`Soft delete for blobs` protects against accidental deletion by retaining deleted blobs for a recovery window rather than automating tier transitions."
+      },
+      "references": [
+        {
+          "title": "Azure Blob Storage lifecycle management overview - Azure Blob Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview",
+          "quote": "proactively optimize costs by implementing rule-based policies that automatically transition data to cooler tiers or expire it"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview",
+          "quote": "Delete current versions of a blob, previous versions of a blob, or blob snapshots at the end of their lifecycles."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q084",
+      "status": "verified",
+      "note": "Confirmed hierarchical namespace gives real directories, atomic directory operations and POSIX-like ACLs, and that NFS 3.0 on Blob Storage requires it.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`Static website` hosting serves client-side HTML, CSS, and JavaScript assets from a `$web` container and does not provide POSIX `ACLs` or atomic directory renames.",
+        "c": "Azure Blob Storage `NFSv3` protocol actually requires `Hierarchical namespace` to be enabled and cannot function without it.",
+        "d": "`Large file shares` increases capacity limits for Azure Files SMB shares and does not apply to Azure Blob Storage analytics directories."
+      },
+      "references": [
+        {
+          "title": "Azure Data Lake Storage hierarchical namespace - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-namespace"
+        },
+        {
+          "title": "Access control lists (ACLs) in Azure Data Lake Storage - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control"
+        },
+        {
+          "title": "Network File System 3.0 Support for Azure Blob Storage - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/network-file-system-protocol-support"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-namespace",
+          "quote": "Atomic directory manipulation: Object stores approximate a directory hierarchy"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control",
+          "quote": "supports both Azure role-based access control (Azure RBAC) and POSIX-like access control lists (ACLs)."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/network-file-system-protocol-support",
+          "quote": "NFS 3.0 protocol support requires blobs to be organized into a hierarchical namespace."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q085",
+      "status": "verified",
+      "note": "Confirmed time-based retention (once locked) blocks changes and deletion even by administrators, and blob soft delete restores deleted drafts within the retention period. Tightened the note on leases.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Blob leases only control who may write to or delete a blob while the lease is held; they do not enforce multi-year WORM retention or recover deleted blobs.",
+        "c": "`Azure File Sync` server endpoints synchronize on-premises Windows file servers with Azure Files shares and do not protect Azure Blob Storage containers."
+      },
+      "references": [
+        {
+          "title": "Immutable Storage for Blob Data Overview - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-time-based-retention-policy-overview"
+        },
+        {
+          "title": "Soft Delete for Blobs to Recover Data - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-time-based-retention-policy-overview",
+          "quote": "Immutable storage for blobs ensures that data can't be modified or deleted by any user, not even by users with account administrative privileges."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview",
+          "quote": "During the retention period, you can restore a soft-deleted object to its state at the time it was deleted."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q086",
+      "status": "corrected",
+      "note": "The early deletion fee (150 of 180 days) applies to a tier change such as Set Blob Tier, not to rehydrating with Copy Blob, so the stem now names the method. High priority only might finish in under an hour for objects under 10 GB.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "options.c",
+          "from": "Rehydration with High priority typically completes in under one hour for a 4 GB blob, and an early deletion fee applies for the remaining 150 days of the 180-day Archive minimum retention period.",
+          "to": "Rehydration with High priority can complete in under one hour for a 4 GB blob, and an early deletion fee applies for the remaining 150 days of the 180-day Archive minimum retention period.",
+          "reason": "High priority rehydration is not guaranteed or described as typical; the documentation says it might complete in less than one hour."
+        },
+        {
+          "field": "explanation",
+          "from": "Blobs in the Archive tier are offline and must be rehydrated to an online tier (Hot, Cool, or Cold) before reading; High priority rehydration typically completes in under one hour for blobs smaller than 10 GB. Because the Archive tier carries a 180-day minimum storage duration, rehydrating after 30 days incurs a prorated early deletion charge for the remaining 150 days.",
+          "to": "Blobs in the Archive tier are offline and must be rehydrated to an online tier (Hot, Cool, or Cold) before reading; High priority rehydration can complete in less than one hour for blobs smaller than 10 GB, although this is not guaranteed. Because the Archive tier carries a 180-day minimum storage duration, changing the tier of the archived blob after 30 days incurs a prorated early deletion charge for the remaining 150 days. Rehydrating with Copy Blob instead would leave the source blob in Archive and avoid that charge.",
+          "reason": "High priority might, not typically does, finish within an hour, and the early deletion fee depends on changing the tier rather than copying."
+        },
+        {
+          "field": "stem",
+          "from": "An analytics engineer moved a 4 GB diagnostic blob directly from the Hot tier to the Archive tier 30 days ago. Today, an urgent incident requires reading that blob within one hour, and the engineer rehydrates it to the Hot tier using High priority. Which statement accurately describes the operational and billing impact?",
+          "to": "An analytics engineer moved a 4 GB diagnostic blob directly from the Hot tier to the Archive tier 30 days ago. Today, an urgent incident requires reading that blob within one hour, and the engineer rehydrates it by changing its access tier to Hot with the Set Blob Tier operation at High priority. Which statement accurately describes the operational and billing impact?",
+          "reason": "Rehydrating by copying the blob leaves the source in Archive with no early deletion fee, so the method had to be stated."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "The blob can be read immediately directly from the Archive tier with no rehydration or early deletion fee."
+          },
+          {
+            "id": "b",
+            "text": "Rehydration with High priority completes in under one hour for a 4 GB blob, and no early deletion fee applies because the blob stayed in Archive for 30 days."
+          },
+          {
+            "id": "c",
+            "text": "Rehydration with High priority can complete in under one hour for a 4 GB blob, and an early deletion fee applies for the remaining 150 days of the 180-day Archive minimum retention period."
+          },
+          {
+            "id": "d",
+            "text": "Rehydration from Archive always requires up to 15 hours regardless of priority, and blobs cannot be moved back to Hot before 180 days."
+          }
+        ],
+        "explanation": "Blobs in the Archive tier are offline and must be rehydrated to an online tier (Hot, Cool, or Cold) before reading; High priority rehydration can complete in less than one hour for blobs smaller than 10 GB, although this is not guaranteed. Because the Archive tier carries a 180-day minimum storage duration, changing the tier of the archived blob after 30 days incurs a prorated early deletion charge for the remaining 150 days. Rehydrating with Copy Blob instead would leave the source blob in Archive and avoid that charge.",
+        "stem": "An analytics engineer moved a 4 GB diagnostic blob directly from the Hot tier to the Archive tier 30 days ago. Today, an urgent incident requires reading that blob within one hour, and the engineer rehydrates it by changing its access tier to Hot with the Set Blob Tier operation at High priority. Which statement accurately describes the operational and billing impact?"
+      },
+      "optionNotes": {
+        "a": "Blobs in the `Archive` tier are stored offline and cannot be read directly without first being rehydrated to an online tier.",
+        "b": "The 30-day minimum retention period applies to the `Cool` tier, whereas `Archive` enforces a 180-day minimum duration before early deletion fees cease.",
+        "d": "Standard priority rehydration can take up to 15 hours, but `High` priority accelerates retrieval for blobs under 10 GB, and Azure permits early rehydration subject to an early deletion fee."
+      },
+      "references": [
+        {
+          "title": "Blob rehydration from the archive tier",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview",
+          "quote": "might complete in less than one hour for objects under 10 GB in size."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview",
+          "quote": "Deleting or changing the tier of an archived blob before the 180-day period elapses incurs an early deletion fee."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview",
+          "quote": "Early deletion fees don't apply because the source blob remains unmodified in the archive tier."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q087",
+      "status": "verified",
+      "note": "Confirmed Azure Files offers managed SMB shares that Windows and Linux clients mount concurrently and use with ordinary file I/O.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Blob Storage exposes objects primarily over HTTP/HTTPS REST APIs rather than standard `SMB` shared network drives.",
+        "b": "Azure Queue Storage is a messaging service for asynchronous communication between decoupled application components, not a shared file system.",
+        "c": "Azure Table Storage stores schemaless key-value NoSQL entities and does not provide mountable `SMB` file shares."
+      },
+      "references": [
+        {
+          "title": "What is Azure Files?",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction",
+          "quote": "You can mount Azure file shares concurrently from cloud and on-premises clients on Windows, Linux, and macOS"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q088",
+      "status": "verified",
+      "note": "Confirmed Azure File Sync with cloud tiering keeps hot files on the local Windows Server and tiers cool files to an Azure file share.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Object replication` asynchronously copies block blobs between two Azure Storage accounts in the cloud rather than caching SMB shares on on-premises Windows Servers.",
+        "c": "Azure Data Box Disk is a physical offline data transfer appliance used for one-time bulk imports, not continuous branch-office file caching.",
+        "d": "Azure Managed Disks snapshots create point-in-time read-only backups of VM disks in Azure and do not synchronize multi-site file shares."
+      },
+      "references": [
+        {
+          "title": "Understand Azure File Sync Cloud Tiering",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-cloud-tiering-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-cloud-tiering-overview",
+          "quote": "When you enable this feature, it stores only frequently accessed (hot) files on your local server."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q089",
+      "status": "corrected",
+      "note": "Key confirmed, but the claim that NFS exists only on SSD shares is no longer true: NFS on HDD (provisioned v2) is in preview. Explanation and the note for option b were corrected.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Azure Files supports the NFS v4.1 protocol exclusively on SSD-backed (Premium / provisioned SSD) file shares, which deliver consistent single-digit millisecond latency and high IOPS for Linux workloads. Standard HDD file shares only support the SMB protocol.",
+          "to": "Azure Files supports the NFS v4.1 protocol on SSD file shares, which provide single-digit millisecond latency and high IOPS for Linux workloads. NFS on HDD file shares is only in preview and does not meet an SSD performance requirement.",
+          "reason": "Azure Files now offers NFS on HDD file shares (provisioned v2) in preview, so NFS is not exclusive to SSD shares."
+        }
+      ],
+      "patch": {
+        "explanation": "Azure Files supports the NFS v4.1 protocol on SSD file shares, which provide single-digit millisecond latency and high IOPS for Linux workloads. NFS on HDD file shares is only in preview and does not meet an SSD performance requirement."
+      },
+      "optionNotes": {
+        "b": "An HDD share does not give the required SSD performance, and NFS on HDD file shares is only in preview.",
+        "c": "An HDD (`Standard`) `SMB` share neither uses the required `NFS v4.1` protocol nor delivers SSD-grade low-latency IOPS.",
+        "d": "The `Archive` tier is an offline object storage tier that cannot be mounted directly over `NFS` for active compute workloads."
+      },
+      "references": [
+        {
+          "title": "NFS file shares in Azure Files",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol"
+        },
+        {
+          "title": "Understand Azure Files Performance",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/understand-performance"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol",
+          "quote": "NFS file shares on HDD with provisioned v2 billing are in preview for both management models and require sign-up."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/understand-performance",
+          "quote": "If you need large amounts of IOPS, fast data transfer speeds, or low latency, choose SSD file shares."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q090",
+      "status": "verified",
+      "note": "Confirmed identity-based authentication over SMB with AD DS or Microsoft Entra Kerberos, with share, directory and file permissions and no account key distribution.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`SAS` tokens are used for REST API operations and cannot authenticate standard `SMB` mounts or enforce Windows NTFS ACLs.",
+        "b": "Azure Files does not support anonymous public access for `SMB` file shares, and public access would violate enterprise security requirements.",
+        "c": "Storage account keys grant full administrative privileges to the entire storage account and violate the security policy prohibiting key distribution."
+      },
+      "references": [
+        {
+          "title": "Overview - Azure Files Identity-Based Authentication",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-active-directory-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-active-directory-overview",
+          "quote": "Just like Windows file servers, you can grant permissions to an identity at the share, directory, or file level."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-active-directory-overview",
+          "quote": "use identity-based authentication to access SMB file shares instead of the storage account key."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q091",
+      "status": "verified",
+      "note": "Confirmed PartitionKey and RowKey together uniquely identify each entity; Timestamp is server managed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`TableName` identifies the container table itself, and `EntityId` is not a built-in Azure Table Storage system property.",
+        "b": "`AccountKey` is an authentication credential for the storage account, and `Timestamp` is a server-managed concurrency value rather than a unique identifier.",
+        "d": "`PrimaryKey` and `ForeignKey` are relational database concepts; Azure Table Storage is a non-relational key-value store that does not enforce foreign key constraints."
+      },
+      "references": [
+        {
+          "title": "Understanding the Table service data model (REST API) - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/understanding-the-table-service-data-model"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/understanding-the-table-service-data-model",
+          "quote": "Together the PartitionKey and RowKey uniquely identify every entity within a table."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q092",
+      "status": "verified",
+      "note": "Confirmed Table storage has no secondary indexes, so a filter on a non-key property without PartitionKey scans the table.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Table Storage scales to petabytes of data and billions of entities within a storage account; there is no 1-million-entity cap.",
+        "c": "Azure Storage Service Encryption transparently encrypts and decrypts data at rest and is not the cause of missing-index query scans.",
+        "d": "Custom properties can be filtered in OData queries against Azure Table Storage, and relational views do not exist in Table Storage."
+      },
+      "references": [
+        {
+          "title": "Design scalable and performant tables in Azure Table storage.",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/tables/table-storage-design"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/tables/table-storage-design",
+          "quote": "the Table service does not create any secondary indexes, so PartitionKey and RowKey are the only indexed properties."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q093",
+      "status": "verified",
+      "note": "Confirmed the Table service enforces no schema, so entities in one table can have different properties.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Fixed table schemas requiring identical columns across every row are characteristic of relational databases, not Azure Table Storage.",
+        "c": "Heterogeneous entities can coexist in the exact same Azure Table Storage table without creating separate tables or storage accounts.",
+        "d": "Azure Table Storage does not use SQL DDL commands like `ALTER TABLE` because there is no enforced schema to alter."
+      },
+      "references": [
+        {
+          "title": "Understanding the Table service data model (REST API) - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/understanding-the-table-service-data-model"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/understanding-the-table-service-data-model",
+          "quote": "The Table service does not enforce any schema for tables, so two entities in the same table may have different sets of properties."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q094",
+      "status": "verified",
+      "note": "Confirmed multi-region writes, under 10 ms reads and writes at the 99th percentile and 99.999% availability for multi-region accounts. Cosmos DB is the only listed service offering this.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Table Storage supports single-region writes with geo-redundant failover, not active-active multi-region writes or single-digit millisecond SLAs.",
+        "b": "Azure Files is a managed file share service for SMB and NFS workloads rather than a globally distributed low-latency operational database.",
+        "d": "Azure Blob Storage is an object store for unstructured files and does not provide active-active multi-region operational database writes."
+      },
+      "references": [
+        {
+          "title": "Distribute Data Globally - Azure Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/distribute-data-globally"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/distribute-data-globally",
+          "quote": "Guaranteed reads and writes served in less than 10 milliseconds at the 99th percentile."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/distribute-data-globally",
+          "quote": "With its novel multi-region writes replication protocol, every region supports both writes and reads."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q095",
+      "status": "verified",
+      "note": "Confirmed Cosmos DB is schema-agnostic with global distribution and elastic scale, and retail is a listed use case.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Normalized relational schemas with rigid foreign keys are the hallmark of relational databases like Azure SQL Database, not NoSQL document stores.",
+        "b": "`SMB` file share mounting is a feature of Azure Files, not Azure Cosmos DB.",
+        "c": "Offline storage with multi-hour retrieval describes the Azure Blob Storage `Archive` tier, which is unsuitable for real-time e-commerce."
+      },
+      "references": [
+        {
+          "title": "Unified AI Database - Azure Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/overview",
+          "quote": "Azure Cosmos DB's schema-less service automatically indexes all your data, regardless of the data model"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/overview",
+          "quote": "These use cases include retail and marketing, IoT and telematics, gaming, social, and personalization, among others."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q096",
+      "status": "verified",
+      "note": "Confirmed serverless bills only consumed request units and storage with no minimum, and is meant for intermittent traffic with long idle periods.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Standard (manual)` provisioned throughput charges continuously for fixed `RU/s` even when the portal is completely idle.",
+        "c": "Dedicated `SQL` pools belong to Azure Synapse Analytics for enterprise data warehousing, not Azure Cosmos DB.",
+        "d": "`Reserved capacity` offers a discount on continuous baseline provisioned throughput and is cost-effective only for steady, predictable workloads."
+      },
+      "references": [
+        {
+          "title": "Serverless Consumption-Based Account Type - Azure Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/serverless"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/serverless",
+          "quote": "The Azure Cosmos DB serverless option best fits scenarios in which you expect intermittent and unpredictable traffic and long idle times."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/serverless",
+          "quote": "Serverless containers can serve thousands of requests per second with no minimum charge and no capacity planning required."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q097",
+      "status": "verified",
+      "note": "Confirmed Session is the default level and guarantees read-your-writes within a client session at lower cost than Strong.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`Eventual` consistency offers the weakest guarantee and does not guarantee that a user will immediately read back their own recent write.",
+        "c": "`Strong` consistency guarantees linearizability across all global readers at the cost of higher write latency, reduced read throughput, and incompatibility with multi-region writes.",
+        "d": "`Consistent Prefix` guarantees updates appear in order without gaps, but does not guarantee that a client immediately sees its own latest write."
+      },
+      "references": [
+        {
+          "title": "Manage Consistency - Azure Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-manage-consistency"
+        },
+        {
+          "title": "Consistency level choices - Azure Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/nosql/how-to-manage-consistency",
+          "quote": "This level is the default level applied to Azure Cosmos DB accounts."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels",
+          "quote": "In session consistency, within a single client session, reads are guaranteed to honor the read-your-writes"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q098",
+      "status": "verified",
+      "note": "Confirmed a low-cardinality key such as country creates hot partitions, and the partition key cannot be changed in place.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Hierarchical namespace` is an Azure Blob Storage / ADLS Gen2 feature and does not apply to Azure Cosmos DB partitioning.",
+        "b": "Mandatory `PartitionKey` and `RowKey` properties apply specifically to Azure Table Storage and the Table API, not all Azure Cosmos DB APIs.",
+        "d": "Switching to `Strong` consistency increases write coordination overhead and does not resolve uneven throughput distribution caused by a poor partition key."
+      },
+      "references": [
+        {
+          "title": "Partitioning and horizontal scaling - Azure Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview",
+          "quote": "Using fields like status, type, or country creates a limited number of logical partitions equal to the number of distinct values."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/partitioning-overview",
+          "quote": "Once you select your partition key, you can't change it in place."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q099",
+      "status": "corrected",
+      "note": "Both keyed capabilities are confirmed. Removed the word \"uniquely\" from the explanation because exclusivity of tunable consistency cannot be established.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "By default, Azure Cosmos DB for NoSQL automatically indexes every property in every JSON item without requiring upfront schema or secondary index definitions. Azure Cosmos DB also uniquely offers five tunable consistency models (Strong, Bounded Staleness, Session, Consistent Prefix, and Eventual) so architects can make precise trade-offs.",
+          "to": "By default, Azure Cosmos DB for NoSQL automatically indexes every property in every JSON item without requiring upfront schema or secondary index definitions. Azure Cosmos DB also offers five tunable consistency models (Strong, Bounded Staleness, Session, Consistent Prefix, and Eventual) so architects can make precise trade-offs.",
+          "reason": "The claim that only Azure Cosmos DB offers tunable consistency models is not supported; other databases also offer selectable consistency."
+        }
+      ],
+      "patch": {
+        "explanation": "By default, Azure Cosmos DB for NoSQL automatically indexes every property in every JSON item without requiring upfront schema or secondary index definitions. Azure Cosmos DB also offers five tunable consistency models (Strong, Bounded Staleness, Session, Consistent Prefix, and Eventual) so architects can make precise trade-offs."
+      },
+      "optionNotes": {
+        "b": "Managed `SMB 3.1.1` network file shares are provided by Azure Files, not Azure Cosmos DB.",
+        "d": "Offline archival storage with up to 15-hour rehydration describes the Azure Blob Storage `Archive` tier, whereas Cosmos DB is built for real-time low-latency access."
+      },
+      "references": [
+        {
+          "title": "Overview of Indexing - Azure Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/index-overview"
+        },
+        {
+          "title": "Consistency level choices - Azure Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/index-overview",
+          "quote": "By default, Azure Cosmos DB automatically indexes every property for all items in your container"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels",
+          "quote": "Azure Cosmos DB offers five well-defined levels."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q100",
+      "status": "verified",
+      "note": "Confirmed custom indexing policies can exclude property paths to lower write latency and RU charge.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Every Azure Cosmos DB container requires a partition key to scale horizontally; partitioning cannot be disabled.",
+        "b": "Azure Files stores unstructured files over SMB/NFS and cannot execute indexed JSON queries on `deviceId` and `eventTime`.",
+        "c": "Consistency levels control replication visibility across replicas and never strip or exclude JSON properties from indexing."
+      },
+      "references": [
+        {
+          "title": "Indexing policies - Azure Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/index-policy"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/index-policy",
+          "quote": "By optimizing the number of paths that are indexed, you can substantially reduce the latency and RU charge of write operations."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q101",
+      "status": "verified",
+      "note": "Confirmed NoSQL is the native API with a SQL-like query language; the Cosmos DB overview recommends it for new applications for fastest feature velocity.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Azure Cosmos DB for Apache Gremlin` is intended for graph data modeled as vertices and edges rather than SQL-queried JSON order documents.",
+        "c": "`Azure Cosmos DB for Apache Cassandra` targets wide-column workloads migrating from Apache Cassandra using CQL.",
+        "d": "`Azure Cosmos DB for Table` is designed for key-value workloads migrating from Azure Table Storage and does not use native SQL JSON queries."
+      },
+      "references": [
+        {
+          "title": "Identify Azure Cosmos DB APIs - Training",
+          "url": "https://learn.microsoft.com/en-us/training/modules/explore-non-relational-data-stores-azure/3-cosmos-db-apis"
+        },
+        {
+          "title": "Unified AI Database - Azure Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/training/modules/explore-non-relational-data-stores-azure/3-cosmos-db-apis",
+          "quote": "Azure Cosmos DB for NoSQL is the native Cosmos DB API. It stores data as JSON documents and lets you query with a SQL-like syntax."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/overview",
+          "quote": "prefer the native API for NoSQL on Azure Cosmos DB for fastest feature velocity and turnkey global distribution."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q102",
+      "status": "verified",
+      "note": "Confirmed the MongoDB API supports the MongoDB wire protocol and existing drivers. Microsoft now also points MongoDB migrations to Azure DocumentDB, a separate service that the stem rules out by naming Azure Cosmos DB.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`Azure Cosmos DB for NoSQL` uses native Cosmos DB SDKs and SQL query syntax, which would require rewriting the existing MongoDB data access layer.",
+        "c": "`Azure Cosmos DB for PostgreSQL` is a distributed relational PostgreSQL service (now on a retirement path) and is incompatible with MongoDB wire-protocol drivers.",
+        "d": "`Azure Cosmos DB for Table` provides key-value compatibility with Azure Table Storage SDKs, not MongoDB drivers."
+      },
+      "references": [
+        {
+          "title": "Introduction/Overview - Azure Cosmos DB for MongoDB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/mongodb/introduction"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/mongodb/introduction",
+          "quote": "This API supports the MongoDB wire protocol, so you can use your existing MongoDB drivers, software development kits (SDKs), and tools."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q103",
+      "status": "verified",
+      "note": "Confirmed the Cassandra API supports CQL and existing Cassandra drivers as a managed service.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Azure Cosmos DB for Apache Gremlin` stores graph vertices and edges queried via Gremlin traversals rather than wide-column `CQL` tables.",
+        "b": "`Azure Cosmos DB for MongoDB` supports MongoDB document APIs rather than Apache Cassandra's `CQL` protocol.",
+        "c": "`Azure Cosmos DB for Table` is a key-value store compatible with Azure Table Storage SDKs and does not execute `CQL` queries."
+      },
+      "references": [
+        {
+          "title": "Introduction/Overview - Azure Cosmos DB for Apache Cassandra",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/cassandra/introduction"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/cassandra/introduction",
+          "quote": "This API supports the Cassandra Query Language (CQL) and is compatible with existing Cassandra drivers and tools"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q104",
+      "status": "verified",
+      "note": "Confirmed the Gremlin API stores property graphs of vertices and edges and is the Cosmos DB option designed for graph traversal.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Azure Cosmos DB for NoSQL` stores hierarchical JSON documents and is not specialized for multi-hop vertex-and-edge graph traversals.",
+        "b": "`Azure Cosmos DB for PostgreSQL` is a distributed relational database (now on a retirement path) where deep multi-hop traversals require recursive joins.",
+        "d": "`Azure Cosmos DB for Apache Cassandra` is a wide-column store optimized for tabular key-partitioned workloads rather than property graphs."
+      },
+      "references": [
+        {
+          "title": "Introduction/Overview - Azure Cosmos DB for Apache Gremlin",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/gremlin/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/gremlin/overview",
+          "quote": "Property graphs consist of vertices (nodes) and edges (relationships), each of which can have an arbitrary number of key-value properties."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q105",
+      "status": "corrected",
+      "note": "Key confirmed. The Table API guarantee is under 10 ms for reads and under 15 ms for writes at the 99th percentile, so the single-digit SLA wording in the stem and the latency claim in the explanation were corrected.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Azure Cosmos DB for Table is the premium offering for key-value workloads built with Azure Table SDKs. It enables seamless migration from Azure Table storage while adding turnkey global distribution with multi-region writes, automatic secondary indexing on every property, dedicated throughput, and guaranteed <10 ms latency.",
+          "to": "Azure Cosmos DB for Table is the premium offering for key-value workloads built with Azure Table SDKs. It enables seamless migration from Azure Table storage while adding turnkey global distribution with multi-region writes, automatic secondary indexing on every property, dedicated throughput, and single-digit millisecond latency, backed by less than 10 ms reads and less than 15 ms writes at the 99th percentile.",
+          "reason": "The Table API latency guarantee for writes is under 15 ms, not under 10 ms."
+        },
+        {
+          "field": "stem",
+          "from": "An enterprise application currently uses Azure Table storage to store key-value customer session metadata. As the user base expands globally, the application now requires turnkey multi-region writes, automatic indexing on all entity properties (not just PartitionKey and RowKey), and SLA-backed single-digit millisecond latency without rewriting its Table SDK calls. What should you recommend?",
+          "to": "An enterprise application currently uses Azure Table storage to store key-value customer session metadata. As the user base expands globally, the application now requires turnkey multi-region writes, automatic indexing on all entity properties (not just PartitionKey and RowKey), and low latency backed by an SLA, without rewriting its Table SDK calls. What should you recommend?",
+          "reason": "The Table API SLA is under 10 ms for reads but under 15 ms for writes, so the stem no longer demands single-digit millisecond latency by SLA."
+        }
+      ],
+      "patch": {
+        "explanation": "Azure Cosmos DB for Table is the premium offering for key-value workloads built with Azure Table SDKs. It enables seamless migration from Azure Table storage while adding turnkey global distribution with multi-region writes, automatic secondary indexing on every property, dedicated throughput, and single-digit millisecond latency, backed by less than 10 ms reads and less than 15 ms writes at the 99th percentile.",
+        "stem": "An enterprise application currently uses Azure Table storage to store key-value customer session metadata. As the user base expands globally, the application now requires turnkey multi-region writes, automatic indexing on all entity properties (not just PartitionKey and RowKey), and low latency backed by an SLA, without rewriting its Table SDK calls. What should you recommend?"
+      },
+      "optionNotes": {
+        "a": "`Hierarchical namespace` adds Azure Data Lake Storage Gen2 directory capabilities to Blob Storage and has no effect on `Azure Table storage` indexing or latency SLAs.",
+        "c": "`RA-GRS` provides read-only secondary access for disaster recovery, not active-active multi-region writes or automatic secondary indexes.",
+        "d": "`Append blobs` store sequential log files and cannot serve indexed key-value lookups or execute Azure Table SDK calls."
+      },
+      "references": [
+        {
+          "title": "Azure Table Storage Support - Azure Cosmos DB for Table",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/table/support"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/table/support",
+          "quote": "backed with <10-ms latency reads and <15-ms latency writes at the 99th percentile"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/table/support",
+          "quote": "Automatic and complete indexing on all properties, no index management."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q106",
+      "status": "outdated",
+      "note": "Azure Cosmos DB for PostgreSQL, the keyed answer, is on a retirement path and not recommended for new projects; Microsoft directs these workloads to elastic clusters in Azure Database for PostgreSQL.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Azure Cosmos DB for NoSQL` is a non-relational JSON document store and does not run PostgreSQL or support Citus relational sharding.",
+        "b": "`Azure Cosmos DB for MongoDB` provides MongoDB wire-protocol compatibility for BSON documents rather than distributed PostgreSQL tables.",
+        "c": "`Azure Cosmos DB for Apache Cassandra` is a wide-column NoSQL API using `CQL`, not relational PostgreSQL."
+      },
+      "references": [
+        {
+          "title": "Introduction/Overview - Azure Cosmos DB for PostgreSQL",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/postgresql/introduction"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/postgresql/introduction",
+          "quote": "Azure Cosmos DB for PostgreSQL is on a retirement path and no longer recommended for new projects."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q107",
+      "status": "verified",
+      "note": "Confirmed strong consistency is not supported with multiple write regions, leaving Bounded Staleness as the next strongest level.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Strong` consistency works on single-write-region provisioned accounts (not exclusively `Serverless`), and `Eventual` is the weakest rather than strongest alternative.",
+        "c": "`Azure Cosmos DB for NoSQL` fully supports `Strong` consistency when only one write region is configured, and `Bounded Staleness` is stronger than `Consistent Prefix`.",
+        "d": "`Strong` consistency supports multi-region accounts with a single write region and multiple read regions, and disabling automatic indexing has no relation to consistency levels."
+      },
+      "references": [
+        {
+          "title": "Consistency level choices - Azure Cosmos DB",
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels",
+          "quote": "Azure Cosmos DB accounts with multiple write regions can't use strong consistency"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels",
+          "quote": "From strongest to weakest, the levels are:"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q108",
+      "status": "verified",
+      "note": "Confirmed ELT loads data first and transforms it in the target store, which matches the scenario.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`ETL` transforms data in a separate processing layer before loading it into the destination store rather than loading raw files first.",
+        "c": "`OLTP` refers to operational database workloads optimized for fast, high-concurrency point reads and writes rather than analytical ingestion patterns.",
+        "d": "`CDC` is a technique for tracking row-level inserts, updates, and deletes in a source database, not the overall raw-load-then-transform pipeline pattern."
+      },
+      "references": [
+        {
+          "title": "Extract, transform, load (ETL) - Azure Architecture Center",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl",
+          "quote": "In the ELT pipeline, the transformation occurs in the target data store."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q109",
+      "status": "verified",
+      "note": "Confirmed multi-year trend analysis is an OLAP workload that should be kept away from the transactional database.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`OLTP` describes the operational patient check-in transactions themselves, which should remain on the transactional Azure SQL Database.",
+        "c": "Key-value session caching stores short-lived lookup data in memory and is not designed for multi-year analytical aggregations.",
+        "d": "Message queuing decouples asynchronous application components and does not execute historical trend reporting queries."
+      },
+      "references": [
+        {
+          "title": "Online Analytical Processing - Azure Architecture Center",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-analytical-processing"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-analytical-processing",
+          "quote": "This method enables intricate queries without disrupting transactional systems."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q110",
+      "status": "verified",
+      "note": "Confirmed fact tables hold dimension keys and numeric measures, and dimension tables hold the descriptive attributes used to filter and group.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "This reverses the roles of fact and dimension tables; fact tables hold measurable events and keys, whereas dimension tables hold descriptive context.",
+        "b": "Combining everything into one table is a flat denormalized table rather than `3NF` or a star schema, and `3NF` avoids star-schema denormalization.",
+        "d": "Unstructured `JSON` blobs with full-text indexes do not define a relational star schema and perform poorly for dimensional SQL aggregations."
+      },
+      "references": [
+        {
+          "title": "Understand star schema and the importance for Power BI - Power BI",
+          "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema",
+          "quote": "A fact table contains dimension key columns that relate to dimension tables, and numeric measure columns."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q111",
+      "status": "verified",
+      "note": "Confirmed hierarchical namespace provides atomic directory operations and POSIX-like ACLs.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Static website hosting serves client-side HTML, CSS, and JavaScript assets and does not provide directory semantics or `POSIX` `ACLs`.",
+        "b": "Blob versioning retains previous states of individual blobs for recovery, not hierarchical directory operations for analytics engines.",
+        "c": "`RA-GRS` controls cross-region data replication and failover availability rather than enabling Azure Data Lake Storage Gen2 filesystem capabilities."
+      },
+      "references": [
+        {
+          "title": "Azure Data Lake Storage hierarchical namespace - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-namespace"
+        },
+        {
+          "title": "Access control lists (ACLs) in Azure Data Lake Storage - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-namespace",
+          "quote": "Atomic directory manipulation: Object stores approximate a directory hierarchy"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control",
+          "quote": "supports both Azure role-based access control (Azure RBAC) and POSIX-like access control lists (ACLs)."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q112",
+      "status": "verified",
+      "note": "Confirmed Delta Lake adds a transaction log over Parquet for ACID transactions and time travel, and is the standard table format in Fabric and Databricks.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`CSV` is a plain-text row-oriented file format that lacks `ACID` transactional guarantees, strict schema enforcement, and time-travel versioning.",
+        "c": "Apache `Avro` is a row-based binary serialization format common in messaging pipelines, but it does not provide table-level `ACID` transactions or time travel on a data lake.",
+        "d": "`XML` is a verbose markup format unsuitable for high-performance columnar lakehouse analytics and provides no transactional log."
+      },
+      "references": [
+        {
+          "title": "What is Delta Lake in Azure Databricks? - Azure Databricks",
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/delta/"
+        },
+        {
+          "title": "Delta Lake Table Format Interoperability - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/delta-lake-interoperability"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/delta/",
+          "quote": "Delta Lake is open source software that extends Parquet data files with a file-based transaction log for ACID transactions"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/delta-lake-interoperability",
+          "quote": "In Microsoft Fabric, the Delta Lake table format is the standard for analytics."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q113",
+      "status": "verified",
+      "note": "Confirmed Azure Data Factory provides managed pipelines, copy activity and schedule triggers for these sources.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Cosmos DB is a globally distributed NoSQL operational database, not a batch data ingestion and pipeline orchestration service.",
+        "c": "Azure Bastion provides secure browser-based RDP and SSH connectivity to virtual machines and does not orchestrate data movement.",
+        "d": "Azure Cache for Redis is an in-memory data store used for low-latency application caching rather than scheduled batch ingestion pipelines."
+      },
+      "references": [
+        {
+          "title": "Introduction to Azure Data Factory - Azure Data Factory",
+          "url": "https://learn.microsoft.com/en-us/azure/data-factory/introduction"
+        },
+        {
+          "title": "Pipeline execution and triggers - Azure Data Factory & Azure Synapse",
+          "url": "https://learn.microsoft.com/en-us/azure/data-factory/concepts-pipeline-execution-triggers"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/data-factory/introduction",
+          "quote": "you can create and schedule data-driven workflows (called pipelines) that can ingest data from disparate data stores."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/data-factory/concepts-pipeline-execution-triggers",
+          "quote": "A trigger that invokes a pipeline on a wall-clock schedule."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q114",
+      "status": "verified",
+      "note": "Confirmed data lakes use schema-on-read over raw data while data warehouses use schema-on-write; the other two statements are false.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Data lakes do not require upfront star-schema modeling; raw data can be landed as-is and structured later during downstream processing.",
+        "c": "Relational data warehouses store structured tabular data rather than acting as native repositories for raw audio, video, or PDF binary files."
+      },
+      "references": [
+        {
+          "title": "What Is a Data Lake? - Azure Architecture Center",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/scenarios/data-lake"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/scenarios/data-lake",
+          "quote": "This approach is known as schema-on-read. In contrast, a data warehouse enforces structure and applies transformations as it ingests data."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q115",
+      "status": "verified",
+      "note": "Confirmed the bronze, silver and gold layers of the medallion architecture match raw, cleansed and aggregated data.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Lambda architecture separates batch and speed layers for real-time versus historical processing rather than defining progressive raw-to-curated data quality tiers.",
+        "b": "Hub-and-spoke topology is an Azure virtual networking architecture pattern and has no relation to lakehouse table refinement layers.",
+        "d": "Active-active geo-replication is a database high-availability strategy for multi-region writes, not a data quality curation pattern."
+      },
+      "references": [
+        {
+          "title": "What is the medallion lakehouse architecture? - Azure Databricks",
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion",
+          "quote": "The terms bronze (raw), silver (validated), and gold (enriched) describe the quality of the data in each of these layers."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q116",
+      "status": "verified",
+      "note": "Confirmed Microsoft Fabric is the SaaS analytics platform that unifies these workloads over OneLake.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Virtual Desktop delivers managed cloud desktop and application virtualization, not an analytics and BI platform.",
+        "b": "Azure SQL Managed Instance is a PaaS relational database engine focused on SQL Server lift-and-shift workloads rather than unified SaaS analytics.",
+        "c": "Azure DevOps Services provides source control, CI/CD pipelines, and agile planning boards rather than data warehousing or Spark analytics."
+      },
+      "references": [
+        {
+          "title": "What is Microsoft Fabric - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview",
+          "quote": "All Fabric workloads operate over OneLake, a unified logical data lake built on Azure Data Lake Storage."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview",
+          "quote": "software‑as‑a‑service (SaaS) platform that unifies multiple analytics experiences within a single environment."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q117",
+      "status": "verified",
+      "note": "Confirmed OneLake shortcuts point to external storage including ADLS Gen2 and Amazon S3 without copying the data.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Azure Site Recovery replicates virtual machines for disaster recovery and does not virtualize cross-cloud analytical data inside OneLake.",
+        "c": "Storage account soft delete protects deleted blobs from accidental loss and cannot link external storage buckets into a Fabric Lakehouse.",
+        "d": "Power BI Import mode copies data into an in-memory semantic model cache rather than querying external cloud storage in place without duplication."
+      },
+      "references": [
+        {
+          "title": "Unify Data Sources With OneLake Shortcuts - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts",
+          "quote": "Shortcuts are objects in OneLake that point to other storage locations. The location can be internal or external to OneLake."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q118",
+      "status": "verified",
+      "note": "Confirmed Fabric Data Warehouse supports multi-table transactions and MERGE is generally available, while the lakehouse SQL analytics endpoint cannot modify data.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The Lakehouse SQL analytics endpoint is read-only for `T-SQL` queries; writes to Lakehouse tables are performed through Spark, pipelines, or dataflows rather than `T-SQL` DML.",
+        "c": "Activator (Data Activator) monitors real-time streams and triggers alerts or automated actions rather than serving as a `T-SQL` data warehouse.",
+        "d": "A KQL Queryset executes Kusto Query Language queries against an Eventhouse for telemetry and real-time analytics rather than `T-SQL` dimensional warehousing."
+      },
+      "references": [
+        {
+          "title": "What Is Fabric Data Warehouse? - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/data-warehousing"
+        },
+        {
+          "title": "T-SQL Surface Area in Fabric Data Warehouse - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/tsql-surface-area"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/data-warehousing",
+          "quote": "full multi-table ACID transaction support, materialized views, functions, and stored procedures."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/tsql-surface-area",
+          "quote": "MERGE syntax is supported and is a generally available feature."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/data-warehousing",
+          "quote": "With the SQL analytics endpoint, T-SQL commands can define and query data objects but not manipulate or modify the data."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q119",
+      "status": "verified",
+      "note": "Confirmed every lakehouse automatically has a read-only SQL analytics endpoint over its Delta tables that supports queries and views.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Exporting to `CSV` and loading into Azure Table Storage duplicates data, discards columnar performance, and lacks full `T-SQL` analytical capabilities.",
+        "b": "The SQL analytics endpoint only exposes structured `Delta` tables in read-only mode and does not support `T-SQL` `UPDATE` statements against raw files.",
+        "d": "Azure Cosmos DB for NoSQL is an operational document database and cannot directly replace a read-only `T-SQL` analytical endpoint over OneLake `Delta` tables."
+      },
+      "references": [
+        {
+          "title": "What is the SQL analytics endpoint for a lakehouse? - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sql-analytics-endpoint"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sql-analytics-endpoint",
+          "quote": "Every lakehouse automatically provisions a SQL analytics endpoint when created"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sql-analytics-endpoint",
+          "quote": "The SQL analytics endpoint operates in read-only mode over Delta tables"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q120",
+      "status": "verified",
+      "note": "Confirmed Azure Databricks is the Spark-based platform with multi-language notebooks, Delta and machine learning.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure SQL Database is a managed relational OLTP database service and does not provide Apache Spark notebooks or distributed cluster computing.",
+        "b": "Azure Files provides fully managed SMB and NFS cloud file shares rather than an Apache Spark compute and machine learning platform.",
+        "c": "Azure DNS hosts domain name resolution records and has no data engineering, Spark, or analytics capabilities."
+      },
+      "references": [
+        {
+          "title": "What is Azure Databricks? - Azure Databricks",
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/introduction/"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/introduction/",
+          "quote": "Azure Databricks combines the power of Apache Spark with Delta and custom tools"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/introduction/",
+          "quote": "Azure Databricks machine learning expands the core functionality of the platform with a suite of tools"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q121",
+      "status": "verified",
+      "note": "Confirmed Unity Catalog provides central access control, automatic column-level lineage across workspaces and a three-level namespace.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "A workspace-local Hive metastore is scoped to a single workspace and lacks cross-workspace governance, centralized lineage, and modern fine-grained access control.",
+        "c": "Azure Blob lifecycle management automates storage tier transitions and deletion rules rather than governing table permissions and data lineage.",
+        "d": "`DBFS` root storage is a legacy workspace storage mount point that is not recommended for enterprise multi-workspace governance or fine-grained access control."
+      },
+      "references": [
+        {
+          "title": "Lineage in Unity Catalog - Azure Databricks",
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/data-governance/unity-catalog/data-lineage"
+        },
+        {
+          "title": "What is Unity Catalog? - Azure Databricks",
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/data-governance/unity-catalog/"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/data-governance/unity-catalog/data-lineage",
+          "quote": "down to the column level, and aggregates it across all workspaces attached to the metastore."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/data-governance/unity-catalog/",
+          "quote": "follow a three-level namespace (catalog.schema.object)."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q122",
+      "status": "verified",
+      "note": "Confirmed the Allow schema drift setting in mapping data flows reads and passes through columns that are not in the defined schema.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Disabling retry policies only stops transient failure retries and does nothing to accommodate changing source column schemas.",
+        "c": "Zone-redundant storage (`ZRS`) improves storage availability across availability zones and has no effect on pipeline schema handling.",
+        "d": "A `T-SQL` `TRUNCATE TABLE` command removes rows from a relational table and cannot parse or adapt to evolving `JSON` payload columns."
+      },
+      "references": [
+        {
+          "title": "Schema drift in mapping data flow - Azure Data Factory & Azure Synapse",
+          "url": "https://learn.microsoft.com/en-us/azure/data-factory/concepts-data-flow-schema-drift"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/data-factory/concepts-data-flow-schema-drift",
+          "quote": "To enable schema drift, check Allow schema drift in your source transformation."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q123",
+      "status": "verified",
+      "note": "Confirmed Parquet is columnar and lets engines read only the needed columns and skip row groups.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Uncompressed `CSV` is row-oriented and requires scanning every column of every row, resulting in high I/O and large storage footprints.",
+        "b": "Pretty-printed `JSON` repeats field names in every record and is row-oriented, making wide analytical scans slow and expensive.",
+        "d": "Plain-text `TSV` is also row-oriented text storage without columnar compression or predicate pushdown metadata."
+      },
+      "references": [
+        {
+          "title": "Read and write Parquet files - Azure Databricks",
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/query/formats/parquet"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/query/formats/parquet",
+          "quote": "It allows query engines to read only the columns needed and skip irrelevant row groups."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q124",
+      "status": "verified",
+      "note": "Confirmed SCD type 2 adds a new versioned row so earlier facts keep the old attribute value, unlike types 0 and 1.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`SCD` Type 0 never updates the original attribute value, so new purchases would never reflect the customer's upgrade to `Gold`.",
+        "b": "`SCD` Type 1 overwrites the existing row in place, which retroactively changes past sales reports to show `Gold` instead of preserving `Silver`.",
+        "c": "Removing the dimension table and using unindexed comments breaks star-schema integrity and prevents reliable historical grouping by loyalty tier."
+      },
+      "references": [
+        {
+          "title": "Modeling Dimension Tables in Warehouse - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-dimension-tables"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-dimension-tables",
+          "quote": "SCD type 2 changes result in new rows that represent a time-based version of a dimension member."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-dimension-tables",
+          "quote": "SCD type 1 changes overwrite the existing dimension row"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q125",
+      "status": "verified",
+      "note": "Confirmed streaming data is unbounded and processed with low latency, often in time windows; the other two statements describe batch data or are false.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Static, bounded datasets processed on scheduled intervals characterize batch processing rather than continuous streaming data.",
+        "d": "Because streams are unbounded, waiting for all future events to arrive is impossible; streaming engines process incremental records and bounded time windows continuously."
+      },
+      "references": [
+        {
+          "title": "Big Data Architectures - Azure Architecture Center",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/"
+        },
+        {
+          "title": "Azure Stream Analytics Windowing Functions Overview - Azure Stream Analytics",
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/stream-analytics-window-functions"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/",
+          "quote": "Capture, process, and analyze unbounded streams of data in real time or with low latency"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/stream-analytics-window-functions",
+          "quote": "Use Tumbling window functions to segment a data stream into distinct time segments"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q126",
+      "status": "verified",
+      "note": "Confirmed alerting within seconds needs stream processing; every other option is batch, manual or archival.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Weekly offline batch processing delays fault detection by days, leaving broken fare gates unresolved throughout rush hour.",
+        "c": "Manual monthly spreadsheet reconciliation is too slow and error-prone for second-level operational fault alerting.",
+        "d": "Cold archive storage is intended for long-term compliance retention with high retrieval latency, not live event monitoring."
+      },
+      "references": [
+        {
+          "title": "Big Data Architectures - Azure Architecture Center",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/",
+          "quote": "Capture, process, and analyze unbounded streams of data in real time or with low latency"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q127",
+      "status": "verified",
+      "note": "Confirmed IoT Hub provides per-device identities and two-way cloud-to-device communication for device fleets.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Data Factory orchestrates scheduled batch data pipelines and does not provide bidirectional IoT device management or command channels.",
+        "c": "Azure Storage Queues is a simple general-purpose message queue lacking per-device authentication registries, device twins, and IoT protocol support.",
+        "d": "Azure Analysis Services hosts semantic BI models for reporting queries rather than ingesting live IoT telemetry or sending commands to hardware devices."
+      },
+      "references": [
+        {
+          "title": "Compare Azure IoT Hub to Azure Event Hubs",
+          "url": "https://learn.microsoft.com/en-us/azure/iot-hub/iot-hub-compare-event-hubs"
+        },
+        {
+          "title": "Understand the Azure IoT Hub identity registry",
+          "url": "https://learn.microsoft.com/en-us/azure/iot-hub/iot-hub-devguide-identity-registry"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/iot-hub/iot-hub-compare-event-hubs",
+          "quote": "Bi-directional communication capabilities mean that while you receive data from devices you can also send commands and policies back to devices."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/iot-hub/iot-hub-devguide-identity-registry",
+          "quote": "Every IoT hub has an identity registry that stores information about the devices and modules permitted to connect to that IoT hub."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q128",
+      "status": "verified",
+      "note": "Confirmed Eventstream offers no-code capture and routing from Event Hubs and Eventhouse stores event data for KQL analysis.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Dataflow Gen2 and Fabric Data Warehouse are geared toward batch ETL and `T-SQL` dimensional warehousing rather than no-code real-time stream routing and `KQL` telemetry analysis.",
+        "b": "Power BI Paginated Reports generate pixel-perfect printable reports and OneLake shortcuts reference external files rather than capturing live event streams into a `KQL` engine.",
+        "d": "Azure Key Vault manages secrets and keys and Azure Virtual Network provides network isolation; neither ingests or queries real-time telemetry streams."
+      },
+      "references": [
+        {
+          "title": "Microsoft Fabric Eventstreams Overview - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview"
+        },
+        {
+          "title": "Eventhouse overview - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/eventhouse"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview",
+          "quote": "The no-code event processor editor lets you filter, reshape, aggregate, group, union, expand, and join events by dragging operators onto the canvas."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/eventhouse",
+          "quote": "Eventhouses are databases designed for storing and analyzing streaming data"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q129",
+      "status": "verified",
+      "note": "Confirmed OneLake shortcuts reference ADLS Gen2 and Amazon S3 data in place, unlike copy activities or Import mode.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A `Copy data` activity physically duplicates data into Fabric storage and introduces scheduled synchronization overhead.",
+        "c": "Power BI `Import` mode loads data into in-memory semantic models and is unsuitable for petabyte-scale raw data lakes.",
+        "d": "Azure SQL Database is a relational OLTP service and does not provide zero-copy lakehouse virtualization inside Microsoft Fabric."
+      },
+      "references": [
+        {
+          "title": "Unify Data Sources With OneLake Shortcuts - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts",
+          "quote": "Shortcuts are objects in OneLake that point to other storage locations. The location can be internal or external to OneLake."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q130",
+      "status": "verified",
+      "note": "Confirmed Delta Lake gives atomic writes through its transaction log and time travel; default data file retention covers the 7 days in the question.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Apache Avro is a row-based serialization format that does not provide ACID transaction logs or table-level time travel.",
+        "b": "Standard Parquet files lack atomic multi-file commits, so failed overwrites can still leave corrupted directories before backups run.",
+        "c": "Delimited `CSV` files have no schema enforcement, ACID guarantees, or built-in snapshot rollback capabilities."
+      },
+      "references": [
+        {
+          "title": "What is Delta Lake in Azure Databricks? - Azure Databricks",
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/delta/"
+        },
+        {
+          "title": "Work with table history - Azure Databricks",
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/delta/history"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/delta/",
+          "quote": "Delta Lake is open source software that extends Parquet data files with a file-based transaction log for ACID transactions"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/delta/history",
+          "quote": "Use only the past 7 days for time travel operations unless you have set both data and log retention configurations to a larger value."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q131",
+      "status": "verified",
+      "note": "Confirmed real-time fraud detection is streaming over unbounded data and a nightly reconciliation is batch over a finite set.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "This reverses the definitions: real-time fraud detection requires continuous streaming over unbounded events, not scheduled batch runs.",
+        "c": "Nightly payout reconciliation runs on a fixed schedule over a finite day's data, which defines batch processing rather than streaming.",
+        "d": "Batch processing introduces unacceptable latency for blocking fraudulent transactions within two seconds."
+      },
+      "references": [
+        {
+          "title": "Big Data Architectures - Azure Architecture Center",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/",
+          "quote": "Capture, process, and analyze unbounded streams of data in real time or with low latency"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/",
+          "quote": "so a big data solution often processes data files by using long-running batch jobs"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q132",
+      "status": "verified",
+      "note": "Confirmed IoT Hub supports X.509 device authentication and cloud-to-device messaging and uses Event Hubs for telemetry; Event Hubs alone lacks per-device identity.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Event Hubs supports high-throughput one-way event ingestion but lacks per-device identity registries and cloud-to-device command management.",
+        "b": "Azure Service Bus is an enterprise message broker for transactional application messaging rather than large-scale IoT device lifecycle management.",
+        "d": "Azure Data Factory is a batch data integration and orchestration service, not a real-time IoT device ingestion broker."
+      },
+      "references": [
+        {
+          "title": "Authenticate with X.509 certificates - Azure IoT Hub",
+          "url": "https://learn.microsoft.com/en-us/azure/iot-hub/authenticate-authorize-x509"
+        },
+        {
+          "title": "Compare Azure IoT Hub to Azure Event Hubs",
+          "url": "https://learn.microsoft.com/en-us/azure/iot-hub/iot-hub-compare-event-hubs"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/iot-hub/authenticate-authorize-x509",
+          "quote": "IoT Hub uses X.509 certificates to authenticate devices."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/iot-hub/iot-hub-compare-event-hubs",
+          "quote": "IoT Hub uses Event Hubs for its telemetry flow path"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q133",
+      "status": "verified",
+      "note": "Confirmed Event Hubs ingests millions of events per second and Stream Analytics runs SQL-based windowed queries over them.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Azure Blob Storage is designed for durable object and batch file storage rather than acting as a low-latency streaming broker or query engine.",
+        "d": "Azure Key Vault securely stores secrets, keys, and certificates and does not ingest or process streaming telemetry."
+      },
+      "references": [
+        {
+          "title": "What is Azure Event Hubs - Real-time data streaming platform - Azure Event Hubs",
+          "url": "https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about"
+        },
+        {
+          "title": "Introduction to Azure Stream Analytics - Azure Stream Analytics",
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/stream-analytics-introduction"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about",
+          "quote": "ingest millions of events per second with low latency."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/stream-analytics-introduction",
+          "quote": "Stream Analytics uses a SQL query language that's augmented with powerful temporal constraints to analyze data in motion."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q134",
+      "status": "corrected",
+      "note": "Hopping window confirmed. There is no SnapshotWindow function (snapshot windows use System.Timestamp() in GROUP BY), so the explanation and the note for option c were corrected.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "A HoppingWindow defines fixed-size, overlapping time windows by specifying both a window size (5 minutes) and a hop size (1 minute), causing evaluations to advance periodically while sharing data with prior windows. In contrast, TumblingWindow produces contiguous, non-overlapping windows, SessionWindow groups events dynamically based on activity gaps, and SnapshotWindow groups events sharing the exact same timestamp.",
+          "to": "A HoppingWindow defines fixed-size, overlapping time windows by specifying both a window size (5 minutes) and a hop size (1 minute), causing evaluations to advance periodically while sharing data with prior windows. In contrast, TumblingWindow produces contiguous, non-overlapping windows, SessionWindow groups events dynamically based on activity gaps, and a snapshot window only groups events with the same timestamp; it is written with System.Timestamp() in GROUP BY, not with a SnapshotWindow function.",
+          "reason": "Azure Stream Analytics has no SnapshotWindow function; snapshot windows are written by adding System.Timestamp() to GROUP BY."
+        }
+      ],
+      "patch": {
+        "explanation": "A HoppingWindow defines fixed-size, overlapping time windows by specifying both a window size (5 minutes) and a hop size (1 minute), causing evaluations to advance periodically while sharing data with prior windows. In contrast, TumblingWindow produces contiguous, non-overlapping windows, SessionWindow groups events dynamically based on activity gaps, and a snapshot window only groups events with the same timestamp; it is written with System.Timestamp() in GROUP BY, not with a SnapshotWindow function."
+      },
+      "optionNotes": {
+        "a": "`TumblingWindow` creates fixed-size, non-overlapping windows where each event belongs to exactly one window.",
+        "b": "`SessionWindow` has a dynamic duration that closes after a configured period of inactivity rather than hopping on a fixed interval.",
+        "c": "There is no `SnapshotWindow` function; snapshot windows group only events with the same timestamp, by adding `System.Timestamp()` to `GROUP BY`."
+      },
+      "references": [
+        {
+          "title": "Snapshot Window - Stream Analytics Query",
+          "url": "https://learn.microsoft.com/en-us/stream-analytics-query/snapshot-window-azure-stream-analytics"
+        },
+        {
+          "title": "Azure Stream Analytics Windowing Functions Overview - Azure Stream Analytics",
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/stream-analytics-window-functions"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/stream-analytics-query/snapshot-window-azure-stream-analytics",
+          "quote": "you can apply a snapshot window by adding System.Timestamp() to the GROUP BY clause."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/stream-analytics-window-functions",
+          "quote": "It might be easy to think of them as tumbling windows that can overlap and be emitted more often than the window size."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q135",
+      "status": "corrected",
+      "note": "Late arrival tolerance is the right setting among the options, but with many trucks the delayed events can also count as out of order. The explanation was completed accordingly.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "When using application event time (TIMESTAMP BY), Azure Stream Analytics uses the Late arrival tolerance setting to determine how long to wait for delayed events before closing a temporal window and either dropping or adjusting late records. Raising the late arrival tolerance to cover the 3-minute cellular delay allows buffered GPS events to land in their accurate historical windows.",
+          "to": "When using application event time (TIMESTAMP BY), Azure Stream Analytics uses the late arrival tolerance to decide how far behind their arrival time events may be before they are dropped or have their timestamps adjusted, so it must cover the 3-minute cellular delay (the default is 5 seconds). Because other trucks keep sending newer readings, also handle each truck as its own substream with TIMESTAMP BY ... OVER, or raise the out-of-order tolerance, so delayed readings are not adjusted as out of order.",
+          "reason": "Raising only the late arrival tolerance is not enough when newer events from other senders are processed; the out-of-order policy or substreams also apply."
+        }
+      ],
+      "patch": {
+        "explanation": "When using application event time (TIMESTAMP BY), Azure Stream Analytics uses the late arrival tolerance to decide how far behind their arrival time events may be before they are dropped or have their timestamps adjusted, so it must cover the 3-minute cellular delay (the default is 5 seconds). Because other trucks keep sending newer readings, also handle each truck as its own substream with TIMESTAMP BY ... OVER, or raise the out-of-order tolerance, so delayed readings are not adjusted as out of order."
+      },
+      "optionNotes": {
+        "a": "Adding `Streaming Units` increases compute and memory throughput but does not change how long windows wait for delayed event timestamps.",
+        "c": "Changing the output file format affects sink serialization only and has no impact on input event-time windowing behavior.",
+        "d": "Removing `TIMESTAMP BY` forces processing by cloud arrival time instead of sensor recording time, placing delayed GPS readings in the wrong trip windows."
+      },
+      "references": [
+        {
+          "title": "Event ordering policies in Azure Stream Analytics - Azure Stream Analytics",
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/event-ordering"
+        },
+        {
+          "title": "Understand time handling in Azure Stream Analytics - Azure Stream Analytics",
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/stream-analytics-time-handling"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/event-ordering",
+          "quote": "After event time is adjusted based on late arrival policy, you can also choose to automatically drop or adjust events that are out-of-order."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/stream-analytics-time-handling",
+          "quote": "The default late arrival tolerance setting is 5 seconds"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/stream-analytics-time-handling",
+          "quote": "Each substream gets its own independent"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q136",
+      "status": "verified",
+      "note": "Confirmed Eventstream filters events without code and can route to both a Lakehouse and an Eventhouse KQL database.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`Dataflow Gen2` uses Power Query for batch data preparation and does not continuously route low-latency event streams.",
+        "c": "`Data Pipeline` orchestrates scheduled or event-triggered batch copy and transformation activities rather than continuous stream routing.",
+        "d": "`Semantic Model` defines business metrics and relationships for BI reporting rather than ingesting and routing live event streams."
+      },
+      "references": [
+        {
+          "title": "Microsoft Fabric Eventstreams Overview - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview",
+          "quote": "transforms them in flight, and routes them to Fabric destinations"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview",
+          "quote": "Eventhouse, Lakehouse, Activator, Spark Notebook (preview), business events, derived streams, and custom endpoints"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q137",
+      "status": "verified",
+      "note": "Confirmed Eventhouse handles semi-structured log data and free-text analysis, and the Kusto engine provides time-series anomaly detection with KQL.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A Fabric `Warehouse` is optimized for structured relational analytics with `T-SQL` rather than sub-second full-text search over high-volume semi-structured logs.",
+        "b": "Power BI `Import` models are built for aggregated BI dashboards and are not engineered to index 12 TB of raw 30-day JSON logs.",
+        "d": "Azure Table Storage is a simple key-attribute NoSQL store without full-text indexing or time-series anomaly detection analytics."
+      },
+      "references": [
+        {
+          "title": "Eventhouse overview - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/eventhouse"
+        },
+        {
+          "title": "What is Azure Data Explorer? - Azure Data Explorer",
+          "url": "https://learn.microsoft.com/en-us/azure/data-explorer/data-explorer-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/eventhouse",
+          "quote": "Eventhouses are tailored to time-based, streaming events with structured, semistructured (For example, JSON, XML), and unstructured data"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/data-explorer/data-explorer-overview",
+          "quote": "Use Azure Data Explorer for time series analysis with a large set of functions"
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q138",
+      "status": "verified",
+      "note": "Confirmed withWatermark bounds how long window state is kept, preventing unbounded memory growth.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Replacing `writeStream` with a manual loop breaks continuous streaming semantics, fault-tolerant state tracking, and exactly-once guarantees.",
+        "b": "GPU VMs accelerate deep learning matrix operations and do not fix an unbounded state leak in JVM/executor memory.",
+        "c": "Checkpointing is required for fault recovery in Structured Streaming and disabling it does not purge in-memory aggregation state."
+      },
+      "references": [
+        {
+          "title": "Apply watermarks to control data processing thresholds - Azure Databricks",
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/structured-streaming/watermarks"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/databricks/structured-streaming/watermarks",
+          "quote": "Watermarks automatically remove old state data to prevent memory errors and increased processing latency."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q139",
+      "status": "outdated",
+      "note": "The keyed design relies on the Stream Analytics Power BI output, which is deprecated: from Oct 31, 2027 such jobs cannot be created and existing ones are stopped.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure Stream Analytics natively supports multiple outputs from one job, so duplicating Event Hubs namespaces adds unnecessary cost and complexity.",
+        "c": "Power BI is a visualization service and is not designed to act as a raw telemetry ingestion buffer or Parquet archival pipeline.",
+        "d": "Azure Monitor Activity Logs track Azure control-plane management events rather than high-throughput IoT assembly-line sensor payloads."
+      },
+      "references": [
+        {
+          "title": "Power BI output from Azure Stream Analytics - Azure Stream Analytics",
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/power-bi-output"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/power-bi-output",
+          "quote": "Beginning Oct 31, 2027, you can't create Stream Analytics jobs with Power BI output connector"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/stream-analytics/power-bi-output",
+          "quote": "Real-time streaming in Power BI is deprecated."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q140",
+      "status": "verified",
+      "note": "Confirmed Activator rules can require a condition to stay true for a duration and can send Teams messages or run Power Automate without code.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A nightly PySpark notebook runs in batch mode and would detect temperature excursions hours too late to save temperature-sensitive cargo.",
+        "b": "Power BI paginated reports generate static formatted documents on demand or on a schedule rather than triggering real-time automated alerts.",
+        "d": "An Azure SQL Database `CHECK` constraint rejects invalid row inserts in a relational table and cannot monitor streaming durations or invoke Teams alerts."
+      },
+      "references": [
+        {
+          "title": "What is Fabric Activator? - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/data-activator/activator-introduction"
+        },
+        {
+          "title": "Detection settings in Activator - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/data-activator/activator-detection-conditions"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/data-activator/activator-introduction",
+          "quote": "Fabric Activator is a no-code event detection engine that transforms data streams into automated actions."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/data-activator/activator-detection-conditions",
+          "quote": "The rule activates only if the condition remains continuously true for the specified duration."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q141",
+      "status": "verified",
+      "note": "Confirmed paginated reports built in Report Builder print all table rows across pages with exact layout control.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Standard interactive Power BI Desktop visuals use scrollbars for long tables and do not paginate every row cleanly across printed PDF pages.",
+        "c": "Power BI Mobile is a consumption app for viewing and annotating reports on handheld devices, not an authoring tool for printable billing statements.",
+        "d": "Power BI dashboards pin single-page overview tiles from existing reports and cannot render multi-page formatted invoices."
+      },
+      "references": [
+        {
+          "title": "What Are Paginated Reports in Power Bi? - Power BI",
+          "url": "https://learn.microsoft.com/en-us/power-bi/paginated-reports/paginated-reports-report-builder-power-bi"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/paginated-reports/paginated-reports-report-builder-power-bi",
+          "quote": "Paginated reports display all the data in a table, even if the table spans multiple pages. You can control their report page layout exactly."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q142",
+      "status": "verified",
+      "note": "Confirmed the booking table with keys and measures is a fact table and the descriptive tables are dimensions.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "This reverses the roles: dimension tables hold descriptive attributes for filtering, whereas fact tables store transactional measurements.",
+        "b": "A star schema explicitly separates a central fact table from surrounding dimension tables rather than classifying every table as a fact table.",
+        "c": "Bridge tables resolve many-to-many relationships, and moving transaction prices into a calendar table breaks dimensional modeling principles."
+      },
+      "references": [
+        {
+          "title": "Understand star schema and the importance for Power BI - Power BI",
+          "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema",
+          "quote": "A fact table contains dimension key columns that relate to dimension tables, and numeric measure columns."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema",
+          "quote": "Dimension tables enable filtering and grouping."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q143",
+      "status": "verified",
+      "note": "Confirmed Direct Lake gives VertiPaq query performance comparable to Import and picks up new data without scheduled full refreshes.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Import` mode duplicates data into the semantic model and requires scheduled refreshes, preventing immediate freshness without refresh overhead.",
+        "c": "`DirectQuery` sends live queries to the underlying SQL endpoint for each visual interaction, introducing higher query latency under heavy concurrency.",
+        "d": "`Live Connection` targets Analysis Services or existing Power BI semantic models and cannot connect directly to an on-premises CSV folder."
+      },
+      "references": [
+        {
+          "title": "Direct Lake overview - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview",
+          "quote": "thus deliver query performance comparable to Import mode without the management overhead of data refresh cycles"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview",
+          "quote": "making new data available to business users without refresh schedules."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q144",
+      "status": "verified",
+      "note": "Confirmed an explicit measure recalculates with the filter context and DIVIDE handles a zero denominator; row-level percentages cannot be averaged correctly.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A Power Query custom column computes a static per-row percentage at refresh time, which still produces inaccurate results when averaged across groups.",
+        "b": "Pre-aggregating percentages in a dimension table cannot dynamically handle arbitrary combinations of slicers across multiple dimensions.",
+        "d": "Entering static numbers manually via `Enter Data` breaks interactivity and fails to update when underlying sales data refreshes."
+      },
+      "references": [
+        {
+          "title": "Measures in Power BI Desktop - Power BI",
+          "url": "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures"
+        },
+        {
+          "title": "DIVIDE function vs divide operator (/) in DAX - DAX",
+          "url": "https://learn.microsoft.com/en-us/power-bi/guidance/dax-divide-function-operator"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures",
+          "quote": "The calculated results of measures change as you interact with your reports"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/guidance/dax-divide-function-operator",
+          "quote": "The DIVIDE function was designed to automatically handle division by zero cases."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q145",
+      "status": "verified",
+      "note": "Confirmed hierarchies drive drill-down and RLS with USERPRINCIPALNAME() restricts rows per signed-in user. Added the Q&A retirement to the note for option a.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The `Q&A` visual (being retired in February 2027) answers natural-language questions and does not define drill-down hierarchies or enforce row-level access.",
+        "c": "An on-premises data gateway handles secure network connectivity to local data sources rather than drill-down navigation or per-user row filtering."
+      },
+      "references": [
+        {
+          "title": "Use Drill Mode to Explore Visuals in Power BI Service - Power BI",
+          "url": "https://learn.microsoft.com/en-us/power-bi/explore-reports/end-user-drill"
+        },
+        {
+          "title": "Row-level security (RLS) with Power BI - Microsoft Fabric",
+          "url": "https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security"
+        },
+        {
+          "title": "Learn how to use natural language to explore data with Power BI Q&A - Power BI",
+          "url": "https://learn.microsoft.com/en-us/power-bi/natural-language/q-and-a-intro"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/explore-reports/end-user-drill",
+          "quote": "Drill works on visuals built from a hierarchy"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security",
+          "quote": "Row-level security (RLS) restricts data access for specific users of a Power BI semantic model."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/natural-language/q-and-a-intro",
+          "quote": "Q&A experiences are going away in February 2027."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q146",
+      "status": "verified",
+      "note": "Confirmed the decomposition tree drills across dimensions in any order and offers high and low value AI splits.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "A `Gauge` visual shows a single progress value against a target threshold and does not support multi-dimensional drill-down branching.",
+        "c": "A `Pie chart` displays proportional slices of one categorical field at a time and becomes unreadable with multi-level root-cause breakdowns.",
+        "d": "A `Card` visual displays a single summarized KPI number without interactive dimensional breakdown capabilities."
+      },
+      "references": [
+        {
+          "title": "Create and View Decomposition Tree Visuals in Power BI - Power BI",
+          "url": "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-decomposition-tree"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-decomposition-tree",
+          "quote": "It automatically aggregates data and lets you drill down into your dimensions in any order."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q147",
+      "status": "verified",
+      "note": "Confirmed the key influencers visual analyzes data and ranks the factors that drive a chosen outcome, using ML.NET.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A `Treemap` visualizes hierarchical proportions using nested rectangles and does not perform statistical driver or churn factor analysis.",
+        "b": "A `Stacked area chart` tracks cumulative magnitude trends over time rather than ranking statistical predictors of a categorical outcome.",
+        "c": "A `Matrix` displays cross-tabulated rows and columns with subtotals but requires manual inspection rather than automated factor ranking."
+      },
+      "references": [
+        {
+          "title": "Key Influencers Visualizations Tutorial - Power BI",
+          "url": "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-influencers"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-influencers",
+          "quote": "It analyzes your data, ranks the factors that matter, and displays them as key influencers."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q148",
+      "status": "verified",
+      "note": "Confirmed a scatter chart shows the relationship between two numeric values and bubble size adds a third.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A `Funnel chart` displays progressive drop-offs across sequential stages such as a sales pipeline rather than X-Y numerical correlation.",
+        "c": "A `KPI` visual communicates progress of a single metric against a goal and cannot plot 40 campaigns across three numeric dimensions.",
+        "d": "A `Ribbon chart` tracks how category rankings change across time periods rather than plotting correlation between two continuous variables."
+      },
+      "references": [
+        {
+          "title": "Scatter, Bubble, and Dot Plot Charts in Power BI - Power BI",
+          "url": "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-scatter"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-scatter",
+          "quote": "Show relationships between two numerical values."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-scatter",
+          "quote": "The bubble size represents a third data dimension that's useful for evaluation."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q149",
+      "status": "verified",
+      "note": "Confirmed waterfall charts show a running total of increases and decreases from a starting value.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A `Donut chart` shows part-to-whole shares of positive values and cannot accurately represent sequential positive and negative cash flow deltas.",
+        "b": "A `Filled map` shades geographic regions by value and is unrelated to monthly financial variance bridges.",
+        "d": "A `Slicer` is an interactive canvas filter control rather than a chart for visualizing running totals."
+      },
+      "references": [
+        {
+          "title": "Waterfall Charts in Power BI - Power BI",
+          "url": "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-waterfall-charts"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-waterfall-charts",
+          "quote": "Waterfall charts show a running total as Power BI adds and subtracts values."
+        }
+      ]
+    },
+    {
+      "id": "dp-900-q150",
+      "status": "verified",
+      "note": "Confirmed guidance to minimize bi-directional relationships because they hurt performance and can create ambiguous filter paths.",
+      "checkedAt": "2026-12-30",
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o3",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "A `CROSSJOIN` produces a massive Cartesian product that multiplies row counts and corrupts aggregated sales and inventory totals.",
+        "c": "Relating two fact tables directly via a many-to-many relationship removes conformed dimensions and introduces severe aggregation errors.",
+        "d": "Paginated reports are designed for printable documents and do not solve underlying semantic model relationship ambiguity."
+      },
+      "references": [
+        {
+          "title": "Bi-directional relationship guidance - Power BI",
+          "url": "https://learn.microsoft.com/en-us/power-bi/guidance/relationships-bidirectional-filtering"
+        },
+        {
+          "title": "Model relationships in Power BI Desktop - Power BI",
+          "url": "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/guidance/relationships-bidirectional-filtering",
+          "quote": "Generally, we recommend that you minimize the use of bi-directional relationships."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand",
+          "quote": "Bi-directional relationships can introduce multiple, and therefore ambiguous, filter propagation paths between model tables."
+        }
+      ]
+    }
+  ]
+}

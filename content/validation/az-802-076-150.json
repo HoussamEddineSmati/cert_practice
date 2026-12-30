@@ -1,0 +1,3021 @@
+{
+  "examCode": "AZ-802",
+  "entries": [
+    {
+      "id": "az-802-q076",
+      "status": "corrected",
+      "note": "Get-DnsServerDnsSecZoneSetting returns IsKeyMasterServer and KeyMasterServer. The Key Master is chosen during signing, so the stem now refers to an already signed zone.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d4",
+      "objectiveId": "az-802-d4-o1",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "Contoso plans to sign its AD DS-integrated zone contoso.com with DNSSEC across four Windows Server 2025 domain controllers that host writable copies of the zone. Before running Invoke-DnsServerZoneSign, you must verify which DNS server currently holds the DNSSEC Key Master role responsible for key generation and rollover. Which PowerShell command should you run?",
+          "to": "Contoso has signed its AD DS-integrated zone contoso.com with DNSSEC, and four Windows Server 2025 domain controllers host writable copies of the zone. Before changing how the zone is signed, you must verify which DNS server holds the DNSSEC Key Master role responsible for key generation and rollover. Which PowerShell command should you run?",
+          "reason": "A zone gets its Key Master when it is signed, so the original premise (checking the current Key Master before the first Invoke-DnsServerZoneSign run) described a role that does not exist yet."
+        }
+      ],
+      "patch": {
+        "stem": "Contoso has signed its AD DS-integrated zone contoso.com with DNSSEC, and four Windows Server 2025 domain controllers host writable copies of the zone. Before changing how the zone is signed, you must verify which DNS server holds the DNSSEC Key Master role responsible for key generation and rollover. Which PowerShell command should you run?"
+      },
+      "optionNotes": {
+        "a": "`Get-DnsServerStatistics` returns query, cache, and transfer counters and does not show the DNSSEC Key Master role holder.",
+        "b": "`Get-DnsServerForwarder` displays upstream DNS forwarder IP addresses and timeout settings rather than zone signing metadata.",
+        "d": "`Get-DnsServerGlobalNameZone` checks single-label `GlobalNames` zone status and has no relation to DNSSEC keys."
+      },
+      "references": [
+        {
+          "title": "Get-DnsServerDnsSecZoneSetting (DnsServer)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverdnsseczonesetting"
+        },
+        {
+          "title": "Step-by-Step: Demonstrate DNSSEC in a Test Lab",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/hh831411(v=ws.11)"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverdnsseczonesetting",
+          "quote": "cmdlet gets the Domain Name System Security Extensions (DNSSEC) settings for a zone"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/dnsserver/get-dnsserverdnsseczonesetting",
+          "quote": "KeyMasterServer               : root"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-R2-and-2012/hh831411(v=ws.11)",
+          "quote": "is chosen by default, because zone signing is being performed on DC1"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q077",
+      "status": "verified",
+      "note": "A DHCP server on a domain-joined computer must be authorized in AD DS before it leases addresses, and Event ID 1046 reports that it is not authorized. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d4",
+      "objectiveId": "az-802-d4-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Adding an exclusion range prevents specified IPs from being leased but does not authorize the DHCP server in Active Directory.",
+        "c": "Restarting the `DHCPServer` service does not resolve Event ID 1046 because the server remains unauthorized in AD DS.",
+        "d": "`Set-DhcpServerv4DnsSetting` governs dynamic DNS registration behavior after leases are granted and does not enable lease issuance."
+      },
+      "references": [
+        {
+          "title": "Add-DhcpServerInDC (DhcpServer)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/add-dhcpserverindc"
+        },
+        {
+          "title": "DHCP server events in Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-server-events"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/add-dhcpserverindc",
+          "quote": "A DHCP server service that runs on a domain joined computer must be authorized in Active Directory so that it can start leasing IP addresses on the network."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-server-events",
+          "quote": "has determined that it isn't authorized to start. It has stopped servicing clients."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q078",
+      "status": "verified",
+      "note": "Routers do not forward DHCP broadcasts, so a relay agent on the branch interface is needed. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d4",
+      "objectiveId": "az-802-d4-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A superscope links multiple logical IP subnets sharing one physical Layer 2 segment and cannot forward broadcasts across a Layer 3 router.",
+        "b": "Scope option `003 Router` tells clients their default gateway after receiving a lease and should be `10.10.50.1`, not the remote DHCP server IP.",
+        "c": "Adding a second NIC in `10.10.1.0/24` places both NICs on the original subnet and still leaves `DHCP01` isolated from `10.10.50.0/24` broadcasts."
+      },
+      "references": [
+        {
+          "title": "DHCP failover in Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-failover"
+        },
+        {
+          "title": "Install DHCP relay agent for Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-deploy-relay-agent"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-failover",
+          "quote": "Relay agents (typically provided on a router) are designed to perform this function, relaying DHCP, and BOOTP messages between clients and servers on different subnets."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q079",
+      "status": "verified",
+      "note": "A superscope lets the server lease from more than one scope on a single physical network with several logical subnets. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d4",
+      "objectiveId": "az-802-d4-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`Add-DhcpServerv4MulticastScope` allocates Class D multicast addresses (`224.0.0.0`–`239.255.255.255`) for MADCAP clients rather than unicast IPv4 host leases.",
+        "c": "`Hot Standby` failover provides redundancy between two DHCP servers for an existing scope and does not associate two subnets on one physical LAN.",
+        "d": "Setting lease duration to `Unlimited` prevents unused leases from ever expiring and accelerates IP address depletion."
+      },
+      "references": [
+        {
+          "title": "DHCP scopes in Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-scopes"
+        },
+        {
+          "title": "[MS-DHCPM]: DHCP Superscopes",
+          "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm/4b3dafe4-70e5-4085-969e-4bb402d9c68b"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-scopes",
+          "quote": "In an environment with multiple subnets defined on a single physical network, superscopes enable your DHCP server to assign leases to clients across those multiple subnets."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q080",
+      "status": "corrected",
+      "note": "Exclusion ranges are never leased (except to reservations) and are the documented way to protect static addresses inside a scope. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d4",
+      "objectiveId": "az-802-d4-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Add-DhcpServerv4ExclusionRange with -StartRange 172.16.20.1 -EndRange 172.16.20.10 keeps the scope defined across the entire /24 subnet while blocking DHCP01 from leasing those statically assigned addresses. Add-DhcpServerv4Filter -List Deny blocks specific MAC addresses from receiving any IP rather than reserving a static range, 00-00-00-00-00-00 is an invalid reservation MAC, and conflict detection 0 disables ping checks prior to leasing.",
+          "to": "Add-DhcpServerv4ExclusionRange with -StartRange 172.16.20.1 -EndRange 172.16.20.10 keeps the scope defined across the entire /24 subnet while blocking DHCP01 from leasing those statically assigned addresses. A deny filter blocks specific MAC addresses from getting a lease but does not protect particular addresses, reservations bind an address to a real DHCP client identifier rather than a placeholder, and setting conflict detection to 0 turns off the check made before an address is offered.",
+          "reason": "The claim that 00-00-00-00-00-00 is an invalid reservation MAC could not be confirmed; replaced with what a reservation does."
+        }
+      ],
+      "patch": {
+        "explanation": "Add-DhcpServerv4ExclusionRange with -StartRange 172.16.20.1 -EndRange 172.16.20.10 keeps the scope defined across the entire /24 subnet while blocking DHCP01 from leasing those statically assigned addresses. A deny filter blocks specific MAC addresses from getting a lease but does not protect particular addresses, reservations bind an address to a real DHCP client identifier rather than a placeholder, and setting conflict detection to 0 turns off the check made before an address is offered."
+      },
+      "optionNotes": {
+        "a": "`Add-DhcpServerv4Filter -List Deny` stops listed MAC addresses from getting DHCP leases, whereas static switches do not send DHCP requests anyway and another client could still be leased `172.16.20.1`–`.10`.",
+        "b": "`Add-DhcpServerv4Reservation` requires real client MAC addresses and is intended for DHCP clients, not statically configured infrastructure devices.",
+        "d": "Setting Conflict Detection Attempts to `0` disables ICMP verification before offering an IP, increasing the risk of duplicate IP conflicts."
+      },
+      "references": [
+        {
+          "title": "Add-DhcpServerv4ExclusionRange (DhcpServer)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/add-dhcpserverv4exclusionrange"
+        },
+        {
+          "title": "DHCP scopes in Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-scopes"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/add-dhcpserverv4exclusionrange",
+          "quote": "The excluded IP addresses are not leased out by the Dynamic Host Configuration Protocol (DHCP) server service to any DHCP client."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-scopes",
+          "quote": "You should use exclusions for all devices configured with a static IP address."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q081",
+      "status": "verified",
+      "note": "Options set on a reservation override scope and server options for that client only. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d4",
+      "objectiveId": "az-802-d4-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "An exclusion prevents DHCP from issuing `10.60.0.45`, and server-level option `006` would not override the `10.60.0.0/24` scope options.",
+        "c": "A DHCP policy assigns an IP sub-range and options based on conditions, but without a reservation it cannot bind the single fixed address `10.60.0.45`.",
+        "d": "`Add-DhcpServerv4Filter -List Allow` enables MAC-based allow filtering, which could block all other clients on the server and does not assign custom DNS servers."
+      },
+      "references": [
+        {
+          "title": "DHCP Architecture",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd183602(v=ws.10)"
+        },
+        {
+          "title": "Set-DhcpServerv4OptionValue (DhcpServer)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/set-dhcpserverv4optionvalue"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd183602(v=ws.10)",
+          "quote": "Reserved client option values override all other server, scope, or class assigned option values."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/set-dhcpserverv4optionvalue",
+          "quote": "If you specify only the ReservedIP parameter, the option values are set at the reservation level."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q082",
+      "status": "verified",
+      "note": "Hot standby keeps one server active and the partner standby; the default reserve is 5%. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d4",
+      "objectiveId": "az-802-d4-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Load Balance` mode causes both `DHCP-A` and `DHCP-B` to actively issue leases across the WAN during normal operations rather than keeping `DHCP-B` passive.",
+        "b": "Failover Clustering requires shared cluster storage accessible to all nodes and cannot use a local non-shared NVMe disk on `DHCP-A`.",
+        "c": "Leaving `DHCP-B` unauthorized in AD DS prevents it from serving leases automatically when `DHCP-A` fails."
+      },
+      "references": [
+        {
+          "title": "DHCP failover in Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-failover"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-failover",
+          "quote": "an active server is responsible for leasing IP addresses and configuration information to all clients in a scope or subnet."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-failover",
+          "quote": "By default, this reserve percentage is 5%."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q083",
+      "status": "verified",
+      "note": "In communications interrupted state the partner renews the other server's leases only for the MCLT; automatic transition to partner down is off here. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d4",
+      "objectiveId": "az-802-d4-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "During `Communication Interrupted`, a failover server is strictly limited to extending partner leases by the `MCLT` (`1` hour), not the full `8`-day lease duration.",
+        "c": "`DHCP02` continues renewing client leases in `Communication Interrupted` state so clients keep connectivity, albeit only for the `MCLT` period.",
+        "d": "With `AutoStateTransition` disabled, `DHCP02` never transitions to `Partner Down` or purges `DHCP01` lease records automatically."
+      },
+      "references": [
+        {
+          "title": "DHCP failover in Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-failover"
+        },
+        {
+          "title": "Add-DhcpServerv4Failover (DhcpServer)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/add-dhcpserverv4failover"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-failover",
+          "quote": "it temporarily renews the same IP address lease for the duration of the MCLT."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/add-dhcpserverv4failover",
+          "quote": "The default value is 1 hour."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q084",
+      "status": "corrected",
+      "note": "Checked Azure guidance on manual guest IP configuration, static private IPs on the NIC and public IPs in the guest. Key confirmed; explanation softened.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d4",
+      "objectiveId": "az-802-d4-o2",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Azure VMs must leave the guest Windows OS network adapter configured for DHCP (Obtain an IP address automatically and Obtain DNS server address automatically); setting static IPs inside the guest OS causes Azure network disconnects because the Azure platform routes traffic based on the NIC resource assignment. Instead, you assign the static private IP (10.90.2.15) on the Azure VM Network Interface (NIC) resource and configure custom DNS servers (10.10.1.10, 10.10.1.11) on the Azure Virtual Network (or NIC). Running a local DHCP server on the VM or adding a public IP in TCP/IPv4 Properties breaks Azure networking further.",
+          "to": "Azure assigns the VM's private IP address through its DHCP service based on the NIC resource, so Microsoft advises against setting the address inside the guest OS unless it is necessary (for example, for additional IP configurations), and a guest address that does not match the NIC breaks connectivity. Set the guest adapter back to obtain its IP and DNS addresses automatically, then assign 10.90.2.15 as a static private IP on the Azure VM network interface and configure the custom DNS servers (10.10.1.10, 10.10.1.11) on the virtual network or NIC. Running a DHCP server on the VM does not change the address Azure assigns, and public IP addresses must never be added inside the guest OS.",
+          "reason": "The original said the guest adapter must always use DHCP; the documentation advises against manual addresses unless necessary and describes cases that require them."
+        }
+      ],
+      "patch": {
+        "explanation": "Azure assigns the VM's private IP address through its DHCP service based on the NIC resource, so Microsoft advises against setting the address inside the guest OS unless it is necessary (for example, for additional IP configurations), and a guest address that does not match the NIC breaks connectivity. Set the guest adapter back to obtain its IP and DNS addresses automatically, then assign 10.90.2.15 as a static private IP on the Azure VM network interface and configure the custom DNS servers (10.10.1.10, 10.10.1.11) on the virtual network or NIC. Running a DHCP server on the VM does not change the address Azure assigns, and public IP addresses must never be added inside the guest OS."
+      },
+      "optionNotes": {
+        "a": "A DHCP server inside the VM does not change the private IP address that Azure assigns to the network interface and does not restore connectivity.",
+        "c": "Public IPs in Azure are mapped via the Azure Load Balancer/NAT fabric on the Azure NIC resource and must never be entered inside the guest OS TCP/IPv4 dialog."
+      },
+      "references": [
+        {
+          "title": "Configure IP addresses for an Azure network interface",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/virtual-network-network-interface-addresses"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/virtual-network-network-interface-addresses",
+          "quote": "Unless necessary, you should never manually set the IP address of a network interface within the virtual machine's operating system."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/virtual-network-network-interface-addresses",
+          "quote": "Do not add any public IP addresses to the virtual machine operating system."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q085",
+      "status": "verified",
+      "note": "The branch /24 falls inside the VNet /16. VNet system routes are preferred routes (even over more specific BGP routes), so the traffic stays in the VNet. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d4",
+      "objectiveId": "az-802-d4-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure DHCP supports `/24` subnets on-premises and in Azure and does not interfere with Site-to-Site VPN routing.",
+        "b": "Azure Virtual Network Gateways support static local network gateway address spaces for RFC 1918 networks without requiring BGP.",
+        "d": "Outbound traffic from a VM to a remote RFC 1918 subnet is permitted by default in Windows Firewall unless an explicit outbound block rule is created."
+      },
+      "references": [
+        {
+          "title": "Azure virtual network traffic routing",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"
+        },
+        {
+          "title": "Azure Virtual Network FAQ",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+          "quote": "System routes for traffic related to virtual network, virtual network peerings, or virtual network service endpoints are preferred routes."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq",
+          "quote": "You can link a virtual network to other virtual networks and on-premises networks as long as the CIDR blocks don't overlap."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q086",
+      "status": "corrected",
+      "note": "SSD (premium) shares in FileStorage accounts give single-digit millisecond latency and support ZRS. Key confirmed; IOPS maximum updated.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o1",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "A FileStorage storage account with the Premium performance tier uses SSD-backed storage designed for Azure file shares requiring sub-10 ms latency, high IOPS up to 100,000, SMB or NFS support, and ZRS availability in supported regions. Standard StorageV2 accounts use HDD-backed storage with higher latency, while BlockBlobStorage accounts do not support Azure Files.",
+          "to": "A FileStorage storage account with the Premium (SSD) performance tier is designed for Azure file shares that need consistent low latency and high IOPS (up to 102,400 per share), and it supports SMB or NFS and ZRS in supported regions. Standard StorageV2 accounts use HDD-backed storage with higher latency, while BlockBlobStorage accounts do not support Azure Files.",
+          "reason": "The documented maximum for an SSD file share is now 102,400 IOPS, not 100,000."
+        }
+      ],
+      "patch": {
+        "explanation": "A FileStorage storage account with the Premium (SSD) performance tier is designed for Azure file shares that need consistent low latency and high IOPS (up to 102,400 per share), and it supports SMB or NFS and ZRS in supported regions. Standard StorageV2 accounts use HDD-backed storage with higher latency, while BlockBlobStorage accounts do not support Azure Files."
+      },
+      "optionNotes": {
+        "b": "`StorageV2` accounts with the `Transaction optimized` tier use HDD-backed storage that cannot guarantee sub-10 ms latency at high IOPS.",
+        "c": "The `Hot` tier on a `StorageV2` account is HDD-backed and still exceeds sub-10 ms latency under heavy random I/O.",
+        "d": "`BlockBlobStorage` accounts only support block blobs and append blobs, not Azure Files SMB shares."
+      },
+      "references": [
+        {
+          "title": "Plan an Azure Files deployment",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-planning"
+        },
+        {
+          "title": "Azure Files Scale and Performance Targets",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-scale-targets"
+        },
+        {
+          "title": "Storage Account Overview - Azure Storage",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-planning",
+          "quote": "SSD file shares provide consistent high performance and low latency, within single-digit milliseconds for most I/O operations"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-planning",
+          "quote": "SSD file shares support only LRS and ZRS."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-scale-targets",
+          "quote": "Maximum IOPS 102,400 IOPS"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q087",
+      "status": "corrected",
+      "note": "Checked the data actions of the three share roles and the separate Take Ownership role. Key confirmed; explanation and option note fixed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o1",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Storage File Data SMB Share Contributor grants read, write, and delete access over SMB while enforcing Windows NTFS ACLs and preventing users from modifying NTFS security descriptors or taking ownership. Storage File Data SMB Share Reader permits only read operations, while Storage File Data SMB Share Elevated Contributor also grants permission to change NTFS ACLs and take ownership.",
+          "to": "Storage File Data SMB Share Contributor grants read, write, and delete access on files and directories over SMB without the permission to modify ACLs, while Windows NTFS ACLs are still enforced. Storage File Data SMB Share Reader permits only read operations, and Storage File Data SMB Share Elevated Contributor adds permission to modify ACLs. Taking ownership requires a separate privilege, such as the Storage File Data SMB Take Ownership or SMB Admin role.",
+          "reason": "Elevated Contributor grants modify-ACLs but not take ownership; that is a separate role."
+        }
+      ],
+      "patch": {
+        "explanation": "Storage File Data SMB Share Contributor grants read, write, and delete access on files and directories over SMB without the permission to modify ACLs, while Windows NTFS ACLs are still enforced. Storage File Data SMB Share Reader permits only read operations, and Storage File Data SMB Share Elevated Contributor adds permission to modify ACLs. Taking ownership requires a separate privilege, such as the Storage File Data SMB Take Ownership or SMB Admin role."
+      },
+      "optionNotes": {
+        "a": "`Storage File Data SMB Share Reader` restricts users to read-only access and blocks file modifications over SMB.",
+        "c": "`Storage File Data SMB Share Elevated Contributor` also allows modifying NTFS ACLs, which violates the security requirement.",
+        "d": "`Storage Account Contributor` is a control-plane management role and does not grant SMB data-plane access to file shares."
+      },
+      "references": [
+        {
+          "title": "Assign Share-Level Permissions for Azure Files",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-assign-share-level-permissions"
+        },
+        {
+          "title": "Azure built-in roles for Storage - Azure RBAC",
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-assign-share-level-permissions",
+          "quote": "Grants read, write, and delete access on files and directories in Azure Files."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-assign-share-level-permissions",
+          "quote": "Grants read, write, delete, and modify-ACLs access on files and directories in Azure Files."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage",
+          "quote": "Allows end user to assume ownership of a file/directory"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q088",
+      "status": "verified",
+      "note": "The volume free space policy always takes precedence over the date policy; both work together as option c describes. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Both policies operate together, and the `Volume free space` policy takes precedence whenever free space is insufficient.",
+        "b": "Azure File Sync does not wait for free space to drop below 10%; it actively tiers cold files to preserve the configured 25% free space.",
+        "d": "The `Volume free space` policy always overrides the `Date` policy if keeping recent files local would violate the 25% free space target."
+      },
+      "references": [
+        {
+          "title": "Azure File Sync cloud tiering policies",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-cloud-tiering-policy"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-cloud-tiering-policy",
+          "quote": "The volume free space policy always takes precedence."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-cloud-tiering-policy",
+          "quote": "When there isn't enough free space on the volume to store as many days worth of files as the date policy specifies, Azure File Sync overrides the date policy."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q089",
+      "status": "corrected",
+      "note": "The troubleshooting article says per-item errors go to the Microsoft-FileSync-Agent/ItemResults log and names FileSyncErrorsReport.ps1. Keyed option and explanation corrected.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o1",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "d: Inspect the Telemetry and Diagnostic logs under Microsoft-FileSync-Agent in Event Viewer or run FileSyncErrorsReport.ps1.",
+          "to": "d: Inspect the ItemResults event log under Microsoft-FileSync-Agent in Event Viewer or run FileSyncErrorsReport.ps1.",
+          "reason": "Per-item sync errors are logged in the ItemResults event log, not in the Telemetry and Diagnostic logs."
+        },
+        {
+          "field": "explanation",
+          "from": "A sync group can show Healthy while individual files fail to sync due to unsupported characters, excessive path lengths, or open file locks. Checking the Microsoft-FileSync-Agent Telemetry and Diagnostic event logs or running the FileSyncErrorsReport.ps1 script on the registered server identifies exact per-item sync errors. Azure File Sync communicates over HTTPS port 443, not SMB port 445.",
+          "to": "A sync group can show Healthy while individual files fail to sync, for example because of unsupported characters, long paths, or files in use. The agent logs each failing item in the Microsoft-FileSync-Agent/ItemResults event log, and the FileSyncErrorsReport.ps1 script (or Debug-StorageSyncServer -FileSyncErrorsReport) lists the failing paths. Azure File Sync communicates over HTTPS port 443, not SMB port 445.",
+          "reason": "Per-item sync errors are logged in the ItemResults event log, not in the Telemetry and Diagnostic logs."
+        },
+        {
+          "field": "stem",
+          "from": "After deploying an Azure File Sync server endpoint on a branch server FS-BR01, the Azure portal reports the sync group health as Healthy, yet several files in E:\\Shares\\Projects are missing from the Azure file share. You suspect unsupported characters or path lengths are blocking those items. Which diagnostic should you check on FS-BR01 to identify the exact per-item sync failures?",
+          "to": "After deploying an Azure File Sync server endpoint on a branch server FS-BR01, the Azure portal reports the sync group health as Healthy, yet several files in E:\\Shares\\Projects are missing from the Azure file share. You suspect unsupported characters or path lengths are blocking those files. Which diagnostic should you check on FS-BR01 to identify exactly which files failed to sync and why?",
+          "reason": "The per-item wording pointed to the ItemResults log named in the corrected option."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Run Test-NetConnection against the Storage Sync Service endpoint on TCP port 445."
+          },
+          {
+            "id": "b",
+            "text": "Inspect the System event log for Ntfs warning events on volume E:."
+          },
+          {
+            "id": "c",
+            "text": "Run Get-SmbOpenFile on FS-BR01 to list locked files in E:\\Shares\\Projects."
+          },
+          {
+            "id": "d",
+            "text": "Inspect the ItemResults event log under Microsoft-FileSync-Agent in Event Viewer or run FileSyncErrorsReport.ps1."
+          }
+        ],
+        "explanation": "A sync group can show Healthy while individual files fail to sync, for example because of unsupported characters, long paths, or files in use. The agent logs each failing item in the Microsoft-FileSync-Agent/ItemResults event log, and the FileSyncErrorsReport.ps1 script (or Debug-StorageSyncServer -FileSyncErrorsReport) lists the failing paths. Azure File Sync communicates over HTTPS port 443, not SMB port 445.",
+        "stem": "After deploying an Azure File Sync server endpoint on a branch server FS-BR01, the Azure portal reports the sync group health as Healthy, yet several files in E:\\Shares\\Projects are missing from the Azure file share. You suspect unsupported characters or path lengths are blocking those files. Which diagnostic should you check on FS-BR01 to identify exactly which files failed to sync and why?"
+      },
+      "optionNotes": {
+        "a": "Azure File Sync agents communicate with Azure over HTTPS port `443`, not SMB port `445`.",
+        "b": "The `System` event log `Ntfs` entries track disk/file system corruption, not Azure File Sync per-item cloud upload rejections.",
+        "c": "`Get-SmbOpenFile` only lists active SMB client sessions and does not identify naming, path-length, or sync-agent item failures."
+      },
+      "references": [
+        {
+          "title": "Troubleshoot sync health and errors in Azure File Sync - Azure",
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-storage/files/file-sync/file-sync-troubleshoot-sync-errors"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-storage/files/file-sync/file-sync-troubleshoot-sync-errors",
+          "quote": "the system logs an event in the Microsoft-FileSync-Agent/ItemResults event log."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-storage/files/file-sync/file-sync-troubleshoot-sync-errors",
+          "quote": "PowerShell script (located in the agent installation directory of the Azure File Sync agent)"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q090",
+      "status": "corrected",
+      "note": "Followed the \"Migrate a DFS-R deployment to Azure File Sync\" steps and the DFS section of the planning guide. Same key, option a and explanation rewritten to the documented order.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o1",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "a: Stop DFS-R replication, deploy Azure File Sync with FS1 as the first server endpoint to upload data to the Azure file share, then add FS2 and FS3 as server endpoints and keep DFS Namespaces intact.",
+          "to": "a: Add FS1 as the first server endpoint with cloud tiering off and let it upload everything, then disable DFS-R, add FS2 and FS3 as server endpoints, and keep DFS Namespaces.",
+          "reason": "The documented procedure syncs the first server before DFS-R is disabled, not after DFS-R is stopped."
+        },
+        {
+          "field": "explanation",
+          "from": "Running DFS Replication (DFS-R) and Azure File Sync simultaneously on the same folder causes severe sync conflicts and potential data loss. You must first stop DFS-R, add the authoritative server (FS1) as the first server endpoint to seed the Azure file share, and then add FS2 and FS3 while keeping DFS Namespaces (\\\\corp.local\\Files) intact for seamless client access.",
+          "to": "Microsoft's DFS-R migration procedure creates a sync group, adds the server with the full data set (FS1) as the first server endpoint without cloud tiering, and lets all data sync to the Azure file share while DFS-R is still running; a single server endpoint may overlap a DFS-R location. You then install the agent on the remaining servers, disable DFS-R, create their server endpoints, verify sync, and retire DFS-R. DFS Namespaces stays in place, so the \\\\corp.local\\Files path does not change.",
+          "reason": "DFS-R can coexist with Azure File Sync when only one server endpoint overlaps, so stopping DFS-R first is not the documented sequence."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Add FS1 as the first server endpoint with cloud tiering off and let it upload everything, then disable DFS-R, add FS2 and FS3 as server endpoints, and keep DFS Namespaces."
+          },
+          {
+            "id": "b",
+            "text": "Add FS1, FS2, and FS3 simultaneously to the Azure File Sync group while DFS-R remains active, then decommission DFS-R and DFS Namespaces after initial sync completes."
+          },
+          {
+            "id": "c",
+            "text": "Delete the DFS Namespace first, migrate FS1 to an Azure VM using Storage Migration Service, and re-enable DFS-R between the Azure VM and branch servers."
+          },
+          {
+            "id": "d",
+            "text": "Add the Azure file share as a DFS Namespace folder target alongside FS1, FS2, and FS3, and configure DFS-R to replicate directly into the Azure file share."
+          }
+        ],
+        "explanation": "Microsoft's DFS-R migration procedure creates a sync group, adds the server with the full data set (FS1) as the first server endpoint without cloud tiering, and lets all data sync to the Azure file share while DFS-R is still running; a single server endpoint may overlap a DFS-R location. You then install the agent on the remaining servers, disable DFS-R, create their server endpoints, verify sync, and retire DFS-R. DFS Namespaces stays in place, so the \\\\corp.local\\Files path does not change."
+      },
+      "optionNotes": {
+        "b": "Only one server endpoint can safely overlap a DFS-R location, so adding all three at once risks conflicts, and removing DFS Namespaces breaks client UNC paths.",
+        "c": "Deleting the DFS Namespace disrupts users, and re-enabling DFS-R does not migrate the topology to Azure File Sync.",
+        "d": "DFS-R cannot replicate directly to an Azure file share, and pointing DFS-N directly at the cloud share alongside AFS server endpoints causes inconsistencies."
+      },
+      "references": [
+        {
+          "title": "Deploy Azure File Sync",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-deployment-guide"
+        },
+        {
+          "title": "Plan an Azure File Sync deployment",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-planning"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-deployment-guide",
+          "quote": "Start on the server that has the full set of data in your DFS-R topology to migrate. Install Azure File Sync on that server."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-deployment-guide",
+          "quote": "Create a server endpoint on each of the DFS-R servers. Don't enable cloud tiering."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-planning",
+          "quote": "Only a single server endpoint can overlap with a DFS-R location."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q091",
+      "status": "corrected",
+      "note": "Rechecked the RoboCopy, AzCopy with Azure Files, migration overview and CLI copy pages. Key and flags confirmed; the SACL requirement and old flags were fixed (the overview page still lists SACLs, the RoboCopy page says auditing data cannot be stored).",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o1",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "You are migrating a 4 TiB NTFS file share from an on-premises Windows Server 2019 host directly to an Azure file share over ExpressRoute without deploying Azure File Sync. You must preserve all NTFS DACLs, SACLs, file timestamps, and ownership metadata during the cutover. Which two tools or commands support migrating file shares directly to Azure Files while preserving NTFS permissions? (Choose two.)",
+          "to": "You are migrating a 4 TiB NTFS file share from an on-premises Windows Server 2019 host directly to an Azure file share over ExpressRoute without deploying Azure File Sync. You must preserve all NTFS DACLs, file timestamps, and ownership metadata during the cutover. Which two tools or commands support migrating file shares directly to Azure Files while preserving NTFS permissions? (Choose two.)",
+          "reason": "The RoboCopy migration guide states that auditing information cannot be stored in an Azure file share, so preserving SACLs cannot be a requirement."
+        },
+        {
+          "field": "options",
+          "from": "b: robocopy with /MIR /COPYALL /SECFIX /MT:16 from a domain-joined Windows host mounted over SMB",
+          "to": "b: robocopy with /MIR /COPY:DATSO /DCOPY:DAT /SECFIX /MT:16 from a domain-joined Windows host mounted over SMB",
+          "reason": "/COPYALL includes auditing information that Azure Files does not store; AzCopy renamed its preserve flags to --preserve-permissions and --preserve-info."
+        },
+        {
+          "field": "options",
+          "from": "d: azcopy copy with --preserve-smb-permissions=true and --preserve-smb-info=true targeting the Azure file share SAS URL",
+          "to": "d: azcopy copy with --preserve-permissions=true and --preserve-info=true targeting the Azure file share SAS URL",
+          "reason": "/COPYALL includes auditing information that Azure Files does not store; AzCopy renamed its preserve flags to --preserve-permissions and --preserve-info."
+        },
+        {
+          "field": "explanation",
+          "from": "robocopy with /MIR /COPYALL /SECFIX over an SMB mount (using Storage File Data SMB Share Elevated Contributor or storage key) copies data along with NTFS DACLs, SACLs, ownership, and timestamps. AzCopy (azcopy copy) with --preserve-smb-permissions=true and --preserve-smb-info=true also migrates SMB file shares directly to Azure Files while retaining NTFS permissions and metadata. az storage file copy start-batch and Storage Explorer GUI uploads do not preserve Windows NTFS security descriptors.",
+          "to": "RoboCopy over an SMB mount with /MIR /COPY:DATSO /DCOPY:DAT /SECFIX copies data, attributes, timestamps, NTFS ACLs, and owner information, and is one of the tools Microsoft recommends for this kind of migration. Auditing information (SACLs) is not stored by Azure file shares according to the RoboCopy guide. AzCopy copy with --preserve-permissions=true and --preserve-info=true also preserves ACLs and file properties, although Microsoft lists AzCopy as supported but not fully recommended for migrations. az storage file copy start-batch copies from blob containers or file shares already in Azure, so it cannot read the on-premises share, and Storage Explorer loses most file fidelity, including ACLs.",
+          "reason": "Updated for the current flags and the SACL limitation, and to state Microsoft's recommendation."
+        }
+      ],
+      "patch": {
+        "stem": "You are migrating a 4 TiB NTFS file share from an on-premises Windows Server 2019 host directly to an Azure file share over ExpressRoute without deploying Azure File Sync. You must preserve all NTFS DACLs, file timestamps, and ownership metadata during the cutover. Which two tools or commands support migrating file shares directly to Azure Files while preserving NTFS permissions? (Choose two.)",
+        "options": [
+          {
+            "id": "a",
+            "text": "az storage file copy start-batch via Azure CLI"
+          },
+          {
+            "id": "b",
+            "text": "robocopy with /MIR /COPY:DATSO /DCOPY:DAT /SECFIX /MT:16 from a domain-joined Windows host mounted over SMB"
+          },
+          {
+            "id": "c",
+            "text": "Azure Storage Explorer drag-and-drop upload from an administrator workstation"
+          },
+          {
+            "id": "d",
+            "text": "azcopy copy with --preserve-permissions=true and --preserve-info=true targeting the Azure file share SAS URL"
+          }
+        ],
+        "explanation": "RoboCopy over an SMB mount with /MIR /COPY:DATSO /DCOPY:DAT /SECFIX copies data, attributes, timestamps, NTFS ACLs, and owner information, and is one of the tools Microsoft recommends for this kind of migration. Auditing information (SACLs) is not stored by Azure file shares according to the RoboCopy guide. AzCopy copy with --preserve-permissions=true and --preserve-info=true also preserves ACLs and file properties, although Microsoft lists AzCopy as supported but not fully recommended for migrations. az storage file copy start-batch copies from blob containers or file shares already in Azure, so it cannot read the on-premises share, and Storage Explorer loses most file fidelity, including ACLs."
+      },
+      "optionNotes": {
+        "a": "`az storage file copy start-batch` takes a blob container or Azure file share as its source, so it cannot copy files from the on-premises Windows Server share.",
+        "c": "Microsoft lists Azure Storage Explorer as supported but not recommended for migrations because it loses most file fidelity, such as ACLs, although it keeps timestamps."
+      },
+      "references": [
+        {
+          "title": "Migrate to Azure Files Using RoboCopy",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-migration-robocopy"
+        },
+        {
+          "title": "Migration Overview for SMB Azure File Shares",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-migration-overview"
+        },
+        {
+          "title": "Transfer data to or from Azure Files by using AzCopy v10",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azcopy-files"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-migration-robocopy",
+          "quote": "Auditing information can't be stored in an Azure file share."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azcopy-files",
+          "quote": "azcopy copy 'C:\\myDirectory' 'https://mystorageaccount.file.core.windows.net/myfileshare?[SAS]' --recursive --preserve-permissions=true --preserve-info=true"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-migration-overview",
+          "quote": "Loses most file fidelity, like ACLs."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q092",
+      "status": "verified",
+      "note": "A deleted file share is recoverable only if share soft delete was enabled before deletion (it is on by default for new accounts and can be turned off). Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Deleted Azure file shares are permanently removed immediately if soft delete was not enabled on the storage account prior to deletion.",
+        "b": "`GRS` provides geo-redundancy against regional outages, not protection against accidental administrative deletion of a file share.",
+        "d": "Client Previous Versions relies on Azure file share snapshots, which cannot be accessed once the parent share itself is deleted without soft delete."
+      },
+      "references": [
+        {
+          "title": "Azure File Share Soft Delete",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-prevent-file-share-deletion"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-prevent-file-share-deletion",
+          "quote": "When you enable soft delete, the system retains deleted file shares in a soft deleted state for the defined retention period before permanently deleting them."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-prevent-file-share-deletion",
+          "quote": "New storage accounts have soft delete enabled by default, but you can enable or disable soft delete as desired"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q093",
+      "status": "verified",
+      "note": "Private endpoints for both the Storage Sync Service and the storage account, restricted access and private DNS keep sync traffic private. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Azure File Sync communicates over HTTPS port `443`, not SMB port `445`, and `SMB Multichannel` does not isolate traffic to ExpressRoute.",
+        "b": "A NAT Gateway routes outbound traffic over public IP addresses rather than keeping synchronization traffic private over ExpressRoute.",
+        "c": "DFS Replication does not integrate with Azure File Sync cloud endpoints, and ExpressRoute gateways do not bypass public storage endpoints without Private Link."
+      },
+      "references": [
+        {
+          "title": "Configure Azure File Sync network endpoints",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-networking-endpoints"
+        },
+        {
+          "title": "Azure File Sync networking considerations",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-networking-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-networking-endpoints",
+          "quote": "Azure File Sync enables you to restrict access to specific virtual networks through private endpoints only;"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-networking-overview",
+          "quote": "By default, creating a private endpoint doesn't block connections to the public endpoint."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q094",
+      "status": "verified",
+      "note": "-FolderEnumerationMode AccessBased on Set-SmbShare turns on access-based enumeration. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`-ContinuouslyAvailable $true` enables SMB Transparent Failover on clustered file shares and does not hide unauthorized folders.",
+        "c": "`Set-SmbServerConfiguration -RejectUnencryptedAccess $true` enforces SMB encryption across the server rather than filtering folder visibility.",
+        "d": "`Grant-SmbShareAccess` modifies share-level permissions and does not hide subfolders based on NTFS permissions."
+      },
+      "references": [
+        {
+          "title": "Set-SmbShare (SmbShare)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/smbshare/set-smbshare"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/smbshare/set-smbshare",
+          "quote": "files and folders for a share to a user unless that user has rights to access the files and folders."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q095",
+      "status": "verified",
+      "note": "Active screening blocks saves, and an auto apply quota creates a quota on every existing and new subfolder. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Passive screening` only logs events and sends notifications without blocking video uploads, and a `Soft quota` does not enforce a storage cap.",
+        "c": "A single `Hard quota` directly on `D:\\Users` limits the combined storage of all users to 20 GB instead of giving each user subfolder 20 GB.",
+        "d": "`Passive screening` does not stop users from saving unauthorized video files, and a `Soft quota` allows users to exceed 20 GB."
+      },
+      "references": [
+        {
+          "title": "Create an Auto Apply Quota",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/fsrm/create-auto-apply-quota"
+        },
+        {
+          "title": "Create a File Screen",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/fsrm/create-file-screen"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/fsrm/create-auto-apply-quota",
+          "quote": "Quotas are generated for each of the existing subfolders and for subfolders that you create in the future."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/fsrm/create-file-screen",
+          "quote": "Active screening prevents users from saving files that are members of blocked file groups"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q096",
+      "status": "verified",
+      "note": "Lowest cost ordering puts in-site targets first and client failback returns clients to the preferred target. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Stand-alone DFS Namespaces do not store configuration in AD DS and offer no site-cost failback advantage over domain-based namespaces.",
+        "b": "`Random order` distributes referrals across sites arbitrarily, causing `Chicago` clients to continue hitting the `Seattle` target over the WAN.",
+        "d": "Increasing `Referral cache duration` to `86400` seconds keeps clients pinned to the remote `Seattle` target for up to 24 hours."
+      },
+      "references": [
+        {
+          "title": "Enable or Disable Referrals and Client Failback",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/dfs-namespaces/enable-or-disable-referrals-and-client-failback"
+        },
+        {
+          "title": "Set the Ordering Method for Targets in Referrals",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/dfs-namespaces/set-the-ordering-method-for-targets-in-referrals"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/dfs-namespaces/enable-or-disable-referrals-and-client-failback",
+          "quote": "If a server becomes unavailable, you can configure clients to fail back to the preferred server after it becomes available."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/dfs-namespaces/set-the-ordering-method-for-targets-in-referrals",
+          "quote": "Targets outside of the client's site are listed in order of lowest cost to highest cost."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q097",
+      "status": "verified",
+      "note": "SMB over QUIC uses UDP 443 and a certificate with the Server Authentication EKU and the server name in the SAN. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "SMB over QUIC uses UDP port `443`, not TCP port `445`, and requires a `Server Authentication` EKU rather than `Code Signing`.",
+        "b": "SMB over QUIC listens on UDP port `443`, not UDP port `445`, and certificate bindings use `New-SmbServerCertificateMapping`.",
+        "c": "QUIC operates over UDP port `443` rather than TCP port `443`, and SMB over QUIC strictly requires a server TLS certificate."
+      },
+      "references": [
+        {
+          "title": "SMB over QUIC",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-over-quic"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-over-quic",
+          "quote": "By default SMB over QUIC uses UDP/443 inbound."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-over-quic",
+          "quote": "Purpose: Server Authentication (EKU 1.3.6.1.5.5.7.3.1)"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q098",
+      "status": "verified",
+      "note": "Per-share EncryptData limits encryption to HRData, and RejectUnencryptedAccess (default) rejects clients that cannot encrypt. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Setting `-EncryptData $true` via `Set-SmbServerConfiguration` enforces encryption for every share on the server and overrides per-share `$false` settings.",
+        "c": "`RequireSecuritySignature` enforces SMB signing for packet integrity, which does not encrypt file data in transit.",
+        "d": "`-CompressData $true` enables SMB compression rather than encryption, and disabling SMBv1 alone still permits unencrypted SMBv2/SMBv3 connections."
+      },
+      "references": [
+        {
+          "title": "SMB Security Enhancements",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-security"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-security",
+          "quote": "only encryption-capable SMB 3.x clients are allowed to access the file shares."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-security",
+          "quote": "SMB Encryption can be configured on a per share basis, for the entire file server, or when mapping drives."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q099",
+      "status": "verified",
+      "note": "Microsoft sizes the minimum staging quota from the 32 largest files in a read-write replicated folder, here 180 GB. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Sizing the staging quota to only the single largest file (`40 GB`) fails when DFS-R stages multiple large files concurrently.",
+        "c": "The `4 GB` default staging quota is far below the 40 GiB file sizes, causing constant staging cleanup and stalled replication.",
+        "d": "Microsoft's sizing formula is based on the 32 largest files in the replicated folder rather than a flat 10% of total folder capacity."
+      },
+      "references": [
+        {
+          "title": "How to determine the minimum staging area DFSR needs for a replicated folder",
+          "url": "https://learn.microsoft.com/en-us/windows-server/troubleshoot/how-to-determine-the-minimum-staging-area-dfsr-needs-for-a-replicated-folder"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/troubleshoot/how-to-determine-the-minimum-staging-area-dfsr-needs-for-a-replicated-folder",
+          "quote": "The staging area quota must be as large as the 32 largest files in the Replicated Folder."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q100",
+      "status": "verified",
+      "note": "CompressData on the share requests compression in transit and leaves files unchanged on disk. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`compact /c` enables NTFS on-disk file compression, which alters disk storage and does not compress SMB traffic in transit.",
+        "b": "`Enable-DedupVolume` optimizes on-disk block storage asynchronously and does not compress SMB network transfers on the wire.",
+        "d": "`EnableMultiChannel` allows SMB to use multiple network paths simultaneously, not compress file payloads."
+      },
+      "references": [
+        {
+          "title": "SMB Compression",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-compression"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-compression",
+          "quote": "You can configure shares to always request compression when connected to by clients."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q101",
+      "status": "verified",
+      "note": "Client access control checks client certificates before the QUIC connection is allowed. Key confirmed; option c note fixed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "SMB Signing validates SMB message integrity after transport establishment and does not reject unauthorized devices at the QUIC handshake.",
+        "b": "Access-Based Enumeration only filters folder visibility inside an already-authenticated SMB session.",
+        "c": "SMB Encryption protects SMB data in transit after the connection is established; it does not check device certificates to decide which computers may open a QUIC connection."
+      },
+      "references": [
+        {
+          "title": "Configure SMB over QUIC client access control in Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/configure-smb-over-quic-client-access-control"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/configure-smb-over-quic-client-access-control",
+          "quote": "Client access control involves the server checking an access control list of certificates to determine whether a client is permitted to establish a QUIC connection"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/configure-smb-over-quic-client-access-control",
+          "quote": "Allow access control entries can be added and removed using the Grant-SmbClientAccessToServer"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q102",
+      "status": "corrected",
+      "note": "Checked the ReFS overview and integrity streams pages. Key confirmed; explanation corrected.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o3",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "ReFS provides Block Cloning for near-instantaneous fixed VHDX creation and Hyper-V checkpoint merges, along with Integrity Streams to detect and repair metadata (and optional data) corruption online. NTFS lacks Block Cloning and Integrity Streams, while exFAT and FAT32 lack server-grade security, resiliency, and large-volume support.",
+          "to": "ReFS provides Block Cloning for near-instantaneous fixed VHDX creation and Hyper-V checkpoint merges, along with Integrity Streams, which use checksums to detect corruption; automatic repair of corrupted data requires a resilient mirror or parity space. NTFS lacks Block Cloning and Integrity Streams, and exFAT and FAT32 provide neither of these features nor NTFS-style access control.",
+          "reason": "Integrity Streams detect corruption but repair needs a mirror or parity space, and the claim that exFAT lacks large-volume support is wrong."
+        }
+      ],
+      "patch": {
+        "explanation": "ReFS provides Block Cloning for near-instantaneous fixed VHDX creation and Hyper-V checkpoint merges, along with Integrity Streams, which use checksums to detect corruption; automatic repair of corrupted data requires a resilient mirror or parity space. NTFS lacks Block Cloning and Integrity Streams, and exFAT and FAT32 provide neither of these features nor NTFS-style access control."
+      },
+      "optionNotes": {
+        "b": "`NTFS` supports EFS and file compression, but it lacks Block Cloning and Integrity Streams for Hyper-V workloads.",
+        "c": "`exFAT` is designed for removable flash media and lacks ACLs, journaling, Block Cloning, and Integrity Streams.",
+        "d": "`FAT32` has a 4 GiB maximum file size limit and lacks security descriptors and server resiliency features."
+      },
+      "references": [
+        {
+          "title": "Resilient File System (ReFS) overview",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/refs/refs-overview"
+        },
+        {
+          "title": "ReFS integrity streams",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/refs/integrity-streams"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/refs/refs-overview",
+          "quote": "When used with a mirror or parity space, ReFS can automatically repair detected corruptions"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/refs/integrity-streams",
+          "quote": "If ReFS is mounted on a non-resilient simple space or a bare drive, ReFS will return an error to the user"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/refs/refs-overview",
+          "quote": "Block cloning accelerates copy operations, enabling quick, low-impact VM checkpoint merge operations."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q103",
+      "status": "corrected",
+      "note": "Dual parity survives two drive failures and is more space efficient than three-way mirroring. Key confirmed; unsupported percentage removed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o3",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "With 8 physical disks in a Storage Pool, Parity resiliency with PhysicalDiskRedundancy set to 2 (Dual Parity) tolerates two simultaneous disk failures while delivering substantially higher usable capacity (up to ~75%) than a Three-way mirror (~33%). Two-way mirror survives only one disk failure, and Simple provides zero fault tolerance.",
+          "to": "With 8 physical disks in a storage pool, parity resiliency with PhysicalDiskRedundancy set to 2 (dual parity) tolerates two simultaneous disk failures while giving more usable capacity than a three-way mirror, which is about 33% efficient. A two-way mirror survives only one disk failure, and Simple provides no fault tolerance.",
+          "reason": "The documentation does not support the figure of about 75% usable capacity for dual parity in this setup."
+        }
+      ],
+      "patch": {
+        "explanation": "With 8 physical disks in a storage pool, parity resiliency with PhysicalDiskRedundancy set to 2 (dual parity) tolerates two simultaneous disk failures while giving more usable capacity than a three-way mirror, which is about 33% efficient. A two-way mirror survives only one disk failure, and Simple provides no fault tolerance."
+      },
+      "optionNotes": {
+        "a": "`Three-way mirror` survives two disk failures, but it uses triple copies and yields only 33% usable capacity instead of maximizing capacity.",
+        "c": "`Two-way mirror` can survive only a single physical disk failure, risking data loss if two disks fail concurrently.",
+        "d": "`Simple` resiliency stripes data without redundancy, resulting in complete data loss on a single disk failure."
+      },
+      "references": [
+        {
+          "title": "Storage Spaces overview",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/overview"
+        },
+        {
+          "title": "Fault tolerance and storage efficiency on Azure Local and Windows Server clusters",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/storage-spaces-fault-tolerance"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/overview",
+          "quote": "reconstruct data if a single drive fails (single parity) or two drives fail (dual parity)"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/storage-spaces-fault-tolerance",
+          "quote": "Its storage efficiency is 33.3 percent"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q104",
+      "status": "verified",
+      "note": "Storage Spaces Direct caches on the fastest drive type and presents volumes as CSVs; hardware RAID is not supported. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o3",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Storage Spaces Direct requires HBA or pass-through JBOD controllers and does not support hardware RAID configurations.",
+        "d": "All capacity and cache drives must be raw and unpartitioned without drive letters before running `Enable-ClusterS2D`."
+      },
+      "references": [
+        {
+          "title": "Understanding the storage pool cache in Azure Local and Windows Server clusters",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/cache"
+        },
+        {
+          "title": "Create volumes on Azure Local and Windows Server clusters",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/create-volumes"
+        },
+        {
+          "title": "Storage Spaces Direct Hardware Requirements in Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/storage-spaces-direct-hardware-requirements"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/cache",
+          "quote": "Storage Spaces Direct automatically uses all drives of the fastest type for caching."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/create-volumes",
+          "quote": "creates the volume with matching name, and adds it to cluster shared volumes"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/storage-spaces-direct-hardware-requirements",
+          "quote": "RAID controller cards directly passing through SAS physical storage devices only."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q105",
+      "status": "verified",
+      "note": "Asynchronous mode avoids waiting for the remote write, and logs belong on their own volume on both servers. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Synchronous` replication blocks local writes until the remote node acknowledges them over the 15 ms WAN link, and Server-to-Server topology does not use a shared CSV for logs.",
+        "b": "Storage Replica cannot operate without a dedicated log volume, and `Synchronous` mode introduces WAN round-trip latency into every write.",
+        "c": "Storage Replica strictly prohibits placing the replication log on the same volume as the replicated data (`E:`)."
+      },
+      "references": [
+        {
+          "title": "Server-to-Server Storage Replication",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-replica/server-to-server-storage-replication"
+        },
+        {
+          "title": "Storage Replica Overview",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-replica/storage-replica-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-replica/server-to-server-storage-replication",
+          "quote": "Log volumes must never be used for other workloads."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-replica/storage-replica-overview",
+          "quote": "Asynchronous replication mirrors data across sites beyond metropolitan ranges over network links with higher latencies"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q106",
+      "status": "corrected",
+      "note": "Default usage type suits general file servers. The cmdlet documentation measures MinimumFileAgeDays from file creation, so the \"unmodified\" wording was changed. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o3",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "stem",
+          "from": "You manage a Windows Server 2025 general-purpose file server with a 12 TB NTFS data volume F: storing user documents and archival PDFs. After installing the Data Deduplication role service, you want to enable deduplication on F: so that only files unmodified for at least 14 days are processed. Which PowerShell sequence should you run?",
+          "to": "You manage a Windows Server 2025 general-purpose file server with a 12 TB NTFS data volume F: storing user documents and archival PDFs. After installing the Data Deduplication role service, you want to enable deduplication on F: so that a file is processed only once 14 days have passed since it was created. Which PowerShell sequence should you run?",
+          "reason": "Set-DedupVolume documents MinimumFileAgeDays as days since the file was created, not days without modification."
+        },
+        {
+          "field": "explanation",
+          "from": "Enable-DedupVolume -Volume \"F:\" -UsageType Default enables Data Deduplication tuned for general-purpose file servers, and Set-DedupVolume -Volume \"F:\" -MinimumFileAgeDays 14 ensures files are only deduplicated after remaining unmodified for 14 days. HyperV is intended for virtualized desktop infrastructure/VM storage, -MinimumFileSize does not set file age, and Unoptimization reverses deduplication.",
+          "to": "Enable-DedupVolume -Volume \"F:\" -UsageType Default enables Data Deduplication tuned for general-purpose file servers, and Set-DedupVolume -Volume \"F:\" -MinimumFileAgeDays 14 limits optimization to files that are at least 14 days old (the cmdlet documentation counts from file creation). HyperV is intended for virtualized desktop infrastructure, -MinimumFileSize does not set file age, and Unoptimization reverses deduplication.",
+          "reason": "Set-DedupVolume documents MinimumFileAgeDays as days since the file was created, not days without modification."
+        }
+      ],
+      "patch": {
+        "stem": "You manage a Windows Server 2025 general-purpose file server with a 12 TB NTFS data volume F: storing user documents and archival PDFs. After installing the Data Deduplication role service, you want to enable deduplication on F: so that a file is processed only once 14 days have passed since it was created. Which PowerShell sequence should you run?",
+        "explanation": "Enable-DedupVolume -Volume \"F:\" -UsageType Default enables Data Deduplication tuned for general-purpose file servers, and Set-DedupVolume -Volume \"F:\" -MinimumFileAgeDays 14 limits optimization to files that are at least 14 days old (the cmdlet documentation counts from file creation). HyperV is intended for virtualized desktop infrastructure, -MinimumFileSize does not set file age, and Unoptimization reverses deduplication."
+      },
+      "optionNotes": {
+        "a": "`-UsageType HyperV` tunes deduplication for VHD/VHDX workloads, and `-MinimumFileSize` sets byte size rather than file age in days.",
+        "c": "`-UsageType Backup` is intended for virtualized backup stores, and `Start-DedupJob -Type Unoptimization` removes deduplication instead of enabling it.",
+        "d": "Excluding `.pdf` files prevents archival PDFs from being deduplicated, and the command does not enable deduplication on `F:`."
+      },
+      "references": [
+        {
+          "title": "Set-DedupVolume (Deduplication)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/deduplication/set-dedupvolume"
+        },
+        {
+          "title": "Understanding Data Deduplication",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/data-deduplication/understand"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/deduplication/set-dedupvolume",
+          "quote": "Number of days after the file is created before the file is considered to be in-policy for optimization."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/data-deduplication/understand",
+          "quote": "General purpose file server"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q107",
+      "status": "verified",
+      "note": "RoCE needs DCB with PFC and ETS on hosts and switches, and SMB Direct depends on SMB Multichannel. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "SMB Direct depends on `SMB Multichannel` to detect and bind RDMA-capable interfaces; disabling it forces single-path TCP/IP.",
+        "b": "Disabling `Data Center Bridging (DCB)` breaks lossless Ethernet guarantees required for `RoCEv2`, causing packet drops and TCP fallback.",
+        "d": "`iWARP` is an alternate RDMA transport over TCP; `RoCEv2` operates over UDP/IP and does not use port `443` firewall exclusions."
+      },
+      "references": [
+        {
+          "title": "Host network requirements for Azure Local - Azure Local",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-local/concepts/host-network-requirements"
+        },
+        {
+          "title": "Improve performance of a file server with SMB Direct",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-direct"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-local/concepts/host-network-requirements",
+          "quote": "DCB is required for RoCE and optional for iWARP"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-direct",
+          "quote": "Disabling SMB Multichannel also disables SMB Direct."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q108",
+      "status": "verified",
+      "note": "A dedicated policy applies its minimum and maximum to each virtual disk separately. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o3",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Sharing a single combined cap of `1500` IOPS across multiple VMs is the behavior of `-PolicyType Aggregated`, not `Dedicated`.",
+        "b": "Storage QoS enforces normalized IOPS limits per virtual hard disk (or aggregated group of disks), not per physical disk in the pool.",
+        "c": "Storage QoS meters and throttles both read and write I/O operations uniformly to prevent noisy-neighbor saturation."
+      },
+      "references": [
+        {
+          "title": "Storage Quality of Service",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-qos/storage-qos-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/storage-qos/storage-qos-overview",
+          "quote": "Dedicated policies apply the minimum and maximum values for each VHD/VHDx, separately."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q109",
+      "status": "corrected",
+      "note": "Recovery data is a child object of the computer account, and a second protector of the same type returns FVE_E_PROTECTOR_EXISTS. Same key; option a and explanation corrected.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d5",
+      "objectiveId": "az-802-d5-o3",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "a: Retrieve the 48-digit recovery password from the computer object's msFVE-RecoveryInformation attribute in AD DS, unlock C: with it, and bind the new TPM protector using manage-bde -protectors -add C: -tpm.",
+          "to": "a: Unlock C: with the 48-digit recovery password stored in AD DS, then run manage-bde -protectors -delete C: -type tpm followed by manage-bde -protectors -add C: -tpm.",
+          "reason": "msFVE-RecoveryInformation is a child object, not an attribute of the computer object, and an existing TPM protector must be removed before a new one is added."
+        },
+        {
+          "field": "explanation",
+          "from": "When a motherboard replacement swaps the TPM on a domain-joined server, BitLocker enters recovery mode because the new TPM lacks the original sealing keys. Retrieving the 48-digit recovery password from the computer object's msFVE-RecoveryInformation attribute in AD DS unlocks C:, after which you re-bind the new TPM key protector using manage-bde -protectors -add C: -tpm to restore automatic boot. Formatting destroys data, Kerberos tickets are unavailable pre-boot, and Enable-BitLockerAutoUnlock only applies to fixed data volumes unlocked by an OS volume.",
+          "to": "After a motherboard replacement the new TPM does not hold the sealing keys, so BitLocker asks for recovery. When AD DS backup is configured, the recovery password is stored in a child object of the computer object (object class msFVE-RecoveryInformation). After unlocking C:, remove the old TPM protector and add a new one so it is sealed to the new TPM; adding a protector of a type that already exists fails. Formatting destroys data, Kerberos tickets are unavailable before boot, and Enable-BitLockerAutoUnlock applies to data volumes, not the OS volume.",
+          "reason": "msFVE-RecoveryInformation is a child object, not an attribute, and adding a protector type that already exists fails."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Unlock C: with the 48-digit recovery password stored in AD DS, then run manage-bde -protectors -delete C: -type tpm followed by manage-bde -protectors -add C: -tpm."
+          },
+          {
+            "id": "b",
+            "text": "Boot into Windows RE, run format C: /fs:ntfs without losing encrypted data, and rejoin the server to the domain."
+          },
+          {
+            "id": "c",
+            "text": "Import the server's Kerberos TGT from a domain controller to bypass pre-boot TPM validation."
+          },
+          {
+            "id": "d",
+            "text": "Run Enable-BitLockerAutoUnlock -MountPoint \"C:\" from a remote PowerShell session before entering a recovery key."
+          }
+        ],
+        "explanation": "After a motherboard replacement the new TPM does not hold the sealing keys, so BitLocker asks for recovery. When AD DS backup is configured, the recovery password is stored in a child object of the computer object (object class msFVE-RecoveryInformation). After unlocking C:, remove the old TPM protector and add a new one so it is sealed to the new TPM; adding a protector of a type that already exists fails. Formatting destroys data, Kerberos tickets are unavailable before boot, and Enable-BitLockerAutoUnlock applies to data volumes, not the OS volume."
+      },
+      "optionNotes": {
+        "b": "Formatting `C:` permanently destroys the operating system and any unbacked-up data stored on the encrypted volume.",
+        "c": "Kerberos TGTs apply to Active Directory network authentication after the OS boots and cannot unlock pre-boot BitLocker encryption.",
+        "d": "`Enable-BitLockerAutoUnlock` applies only to secondary fixed data drives after the OS boots and cannot be run remotely while halted at pre-boot recovery."
+      },
+      "references": [
+        {
+          "title": "BitLocker recovery overview",
+          "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview"
+        },
+        {
+          "title": "manage-bde protectors",
+          "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/manage-bde-protectors"
+        },
+        {
+          "title": "BitLocker recovery process",
+          "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-process"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview",
+          "quote": "The information is stored in a child object of the computer object itself."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/win32/secprov/protectkeywithtpm-win32-encryptablevolume",
+          "quote": "A key protector of this type already exists."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview",
+          "quote": "Upgrading the motherboard to a new one with a new TPM"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q110",
+      "status": "verified",
+      "note": "Export with Get-ProcessMitigation -RegistryConfigFilePath and deploy the XML with the common exploit protection settings policy. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The `Local Security Policy` snap-in does not import `Get-ProcessMitigation` output or deploy per-process Exploit protection XML policies across domain servers.",
+        "c": "`Attack Surface Reduction` rules regulate behavioral vectors like macro execution and child processes rather than `DEP`, `SEHOP`, or `ASLR` for a specific executable.",
+        "d": "The `SecuredCore` `OSConfig` scenario enforces firmware and VBS hardware security baselines rather than per-executable Exploit protection mitigations."
+      },
+      "references": [
+        {
+          "title": "Import, export, and deploy exploit protection configurations - Microsoft Defender for Endpoint",
+          "url": "https://learn.microsoft.com/en-us/defender-endpoint/import-export-exploit-protection-emet-xml"
+        },
+        {
+          "title": "Enable exploit protection in Windows - Microsoft Defender for Endpoint",
+          "url": "https://learn.microsoft.com/en-us/defender-endpoint/enable-exploit-protection"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/defender-endpoint/import-export-exploit-protection-emet-xml",
+          "quote": "Get-ProcessMitigation -RegistryConfigFilePath filename.xml"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/defender-endpoint/import-export-exploit-protection-emet-xml",
+          "quote": "Double-click Use a common set of Exploit protection settings and set the option to Enabled."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q111",
+      "status": "verified",
+      "note": "Deleting rule option 3 (audit mode) and converting with ConvertFrom-CIPolicy is the documented enforcement step. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Set-CIPolicySetting` manages custom policy settings rather than rule options, and `Merge-CIPolicy` combines multiple XML policies instead of compiling a `.cip` binary.",
+        "b": "Rule option `0` represents `Enabled:UMCI` (user-mode code integrity) rather than audit mode, and `New-CIPolicy` creates XML policies from system scans rather than converting to `.cip`.",
+        "d": "`CiTool.exe` manages compiled binary policies on the local host and has no `--enforce-policy` flag that converts an XML policy file."
+      },
+      "references": [
+        {
+          "title": "Understand App Control for Business policy rules and file rules",
+          "url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/select-types-of-rules-to-create"
+        },
+        {
+          "title": "Enforce App Control for Business policies",
+          "url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/deployment/enforce-appcontrol-policies"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/select-types-of-rules-to-create",
+          "quote": "When the Enabled:Audit Mode is deleted, the policy runs in enforced mode."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/deployment/enforce-appcontrol-policies",
+          "quote": "Set-RuleOption -FilePath $EnforcedPolicyXML -Option 3 -Delete"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q112",
+      "status": "verified",
+      "note": "Enabled without lock is the choice that allows Credential Guard to be turned off remotely. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`Enabled with UEFI lock` stores the state in UEFI firmware variables, preventing remote disablement via Group Policy or registry changes alone.",
+        "c": "`Not Configured` leaves `Credential Guard` unmanaged (or at OS default), and `AllowProtectedCreds` controls `Restricted Admin` / `Remote Credential Guard` delegation rather than `VBS` lock behavior.",
+        "d": "Enabling `RunAsPPL` activates `LSA Protection` (Protected Process Light) rather than `Credential Guard` virtualization-based credential isolation."
+      },
+      "references": [
+        {
+          "title": "Configure Credential Guard",
+          "url": "https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/configure"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/configure",
+          "quote": "If you want to be able to turn off Credential Guard remotely, choose the option Enabled without lock."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q113",
+      "status": "verified",
+      "note": "The File Explorer SmartScreen policy offers Warn and Warn and prevent bypass. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Setting `Configure Windows Defender SmartScreen` to `Warn` still allows users to click `Run anyway` and bypass the SmartScreen warning.",
+        "b": "Disabling `DEP` for Explorer or disabling `Shell Protocol Protected Mode` weakens OS exploit protections and does not configure `Microsoft Defender SmartScreen`.",
+        "c": "`Configure App Install Control` governs Microsoft Store app installation restrictions rather than `SmartScreen` reputation checks for downloaded executables."
+      },
+      "references": [
+        {
+          "title": "Available Microsoft Defender SmartScreen settings",
+          "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/available-settings"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/available-settings",
+          "quote": "Stops users from ignoring warning messages about malicious files downloaded from the Internet."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q114",
+      "status": "verified",
+      "note": "Both the logon message settings and the last signed-in user setting are under Local Policies\\Security Options. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`User Rights Assignment` defines which accounts hold system privileges or logon rights rather than logon screen banners or last-username display.",
+        "c": "`Administrative Templates\\System\\Logon` controls logon script behavior and background logon options, not interactive legal notices or hiding the last signed-in user.",
+        "d": "`Account Lockout Policy` configures bad password thresholds and lockout durations rather than interactive logon screen appearance."
+      },
+      "references": [
+        {
+          "title": "Interactive logon Message title for users attempting to log on - Windows 10",
+          "url": "https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/interactive-logon-message-title-for-users-attempting-to-log-on"
+        },
+        {
+          "title": "Interactive logon Don't display last signed-in - Windows 10",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/interactive-logon-do-not-display-last-user-name"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/interactive-logon-message-title-for-users-attempting-to-log-on",
+          "quote": "Computer Configuration\\Windows Settings\\Security Settings\\Local Policies\\Security Options"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/interactive-logon-do-not-display-last-user-name",
+          "quote": "Interactive logon: Don't display last signed-in"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q115",
+      "status": "corrected",
+      "note": "Checked the OSConfig baseline article for scenario names, drift protection and compliance queries. Same key; outdated scenario names fixed in options a to c and the explanation.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o1",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "a: Apply with Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WS2025/WorkgroupMember -Default and verify with Test-OSConfigCompliance.",
+          "to": "a: Apply with Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/WorkgroupMember -Default and verify with Test-OSConfigCompliance.",
+          "reason": "The documented scenario names are SecurityBaseline/WindowsServer/2025/<role>, not SecurityBaseline/WS2025/<role>."
+        },
+        {
+          "field": "options",
+          "from": "b: Apply with Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WS2025/DomainController -Default and verify with Get-OSConfigBaselineStatus.",
+          "to": "b: Apply with Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/DomainController -Default and verify with Get-OSConfigBaselineStatus.",
+          "reason": "The documented scenario names are SecurityBaseline/WindowsServer/2025/<role>, not SecurityBaseline/WS2025/<role>."
+        },
+        {
+          "field": "options",
+          "from": "c: Apply with Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WS2025/MemberServer -Default and verify with Get-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WS2025/MemberServer.",
+          "to": "c: Apply with Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer -Default and verify with Get-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer.",
+          "reason": "The documented scenario names are SecurityBaseline/WindowsServer/2025/<role>, not SecurityBaseline/WS2025/<role>."
+        },
+        {
+          "field": "explanation",
+          "from": "On Windows Server 2025, Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WS2025/MemberServer -Default applies the domain-joined member server security baseline and activates automatic drift remediation. You query live compliance status and any failure reasons for that scenario using Get-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WS2025/MemberServer.",
+          "to": "On Windows Server 2025, Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer -Default applies the domain-joined member server security baseline, and OSConfig then protects those settings from drift. You check compliance status and failure reasons with Get-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer.",
+          "reason": "The documented scenario names are SecurityBaseline/WindowsServer/2025/<role>, not SecurityBaseline/WS2025/<role>."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Apply with Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/WorkgroupMember -Default and verify with Test-OSConfigCompliance."
+          },
+          {
+            "id": "b",
+            "text": "Apply with Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/DomainController -Default and verify with Get-OSConfigBaselineStatus."
+          },
+          {
+            "id": "c",
+            "text": "Apply with Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer -Default and verify with Get-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer."
+          },
+          {
+            "id": "d",
+            "text": "Apply with Invoke-OSConfigBaseline -Name WS2025Member and verify with Get-GPOReport -All."
+          }
+        ],
+        "explanation": "On Windows Server 2025, Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer -Default applies the domain-joined member server security baseline, and OSConfig then protects those settings from drift. You check compliance status and failure reasons with Get-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer."
+      },
+      "optionNotes": {
+        "a": "`SecurityBaseline/WindowsServer/2025/WorkgroupMember` is for workgroup servers rather than domain members, and `Test-OSConfigCompliance` is not the documented way to query a baseline.",
+        "b": "`SecurityBaseline/WindowsServer/2025/DomainController` applies domain controller settings, and `Get-OSConfigBaselineStatus` is not the documented cmdlet.",
+        "d": "`Invoke-OSConfigBaseline` is not a `Microsoft.OSConfig` cmdlet, and `Get-GPOReport` inspects Group Policy Objects rather than `OSConfig` desired state compliance."
+      },
+      "references": [
+        {
+          "title": "Configure Security Baselines for Windows Server 2025",
+          "url": "https://learn.microsoft.com/en-us/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines",
+          "quote": "Set-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer -Default"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines",
+          "quote": "OSConfig automatically protects your security baseline settings from drift"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines",
+          "quote": "Get-OSConfigDesiredConfiguration -Scenario SecurityBaseline/WindowsServer/2025/MemberServer"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q116",
+      "status": "verified",
+      "note": "Windows LAPS with AD backup needs the schema update and self-permission for computer accounts on the OU. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`AdmPwd.PS` and `Update-AdmPwdADSchema` belong to Legacy LAPS and do not provision the `msLAPS-EncryptedPassword` schema attributes required by `Windows LAPS`.",
+        "c": "Encrypted `Windows LAPS` passwords require at least a Windows Server 2016 Domain Functional Level for AD encryption, not a Windows Server 2025 Forest Functional Level."
+      },
+      "references": [
+        {
+          "title": "Get started with Windows LAPS and Windows Server Active Directory",
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-scenarios-windows-server-active-directory"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-scenarios-windows-server-active-directory",
+          "quote": "Before you can use Windows LAPS, you must update the Windows Server Active Directory schema."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-scenarios-windows-server-active-directory",
+          "quote": "that managed device needs to be granted permission to update its password"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q117",
+      "status": "corrected",
+      "note": "File Integrity Monitoring, agentless scanning and the 500 MB benefit are Plan 2. Key confirmed; explanation corrected.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o1",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "While both Defender for Servers Plan 1 and Plan 2 provide Microsoft Defender for Endpoint EDR and agentless/Defender vulnerability management, only Defender for Servers Plan 2 includes File Integrity Monitoring (FIM), Adaptive Application Controls, Just-in-Time (JIT) VM access, and the 500 MB/node/day free Log Analytics ingestion allowance for security data types. MMA is retired and Foundational CSPM does not provide EDR or FIM.",
+          "to": "Both Defender for Servers plans include Microsoft Defender for Endpoint integration and Microsoft Defender Vulnerability Management. Only Plan 2 adds File Integrity Monitoring, agentless machine scanning, just-in-time VM access, and the free Log Analytics ingestion allowance of 500 MB per node per day for security data types, which is pooled across the machines in the subscription. The Microsoft Monitoring Agent is retired, and Foundational CSPM provides neither server EDR nor FIM.",
+          "reason": "Agentless scanning is a Plan 2 feature only, and Adaptive Application Controls is no longer a Plan 2 feature."
+        }
+      ],
+      "patch": {
+        "explanation": "Both Defender for Servers plans include Microsoft Defender for Endpoint integration and Microsoft Defender Vulnerability Management. Only Plan 2 adds File Integrity Monitoring, agentless machine scanning, just-in-time VM access, and the free Log Analytics ingestion allowance of 500 MB per node per day for security data types, which is pooled across the machines in the subscription. The Microsoft Monitoring Agent is retired, and Foundational CSPM provides neither server EDR nor FIM."
+      },
+      "optionNotes": {
+        "a": "`Defender for Servers Plan 1` provides `Defender for Endpoint` integration and vulnerability scanning, but excludes `File Integrity Monitoring` and the 500 MB/day ingestion benefit.",
+        "c": "`Foundational CSPM` only surfaces cloud posture recommendations and does not include server EDR, `FIM`, or `Log Analytics` security data allowances; `MMA` is deprecated.",
+        "d": "`Azure Policy Guest Configuration` (Machine Configuration) audits OS settings and does not unlock `Defender for Cloud` `File Integrity Monitoring` on `Plan 1`."
+      },
+      "references": [
+        {
+          "title": "Overview of Defender for Servers in Defender for Cloud - Microsoft Defender for Cloud",
+          "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-servers-overview"
+        },
+        {
+          "title": "Use the Data Ingestion Benefit in Microsoft Defender for Cloud - Microsoft Defender for Cloud",
+          "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/data-ingestion-benefit"
+        },
+        {
+          "title": "Overview of file integrity monitoring in Microsoft Defender for Cloud - Microsoft Defender for Cloud",
+          "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/file-integrity-monitoring-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-servers-overview",
+          "quote": "Defender for Servers Plan 2 provides agentless machine scanning."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/data-ingestion-benefit",
+          "quote": "you get 500 MB of free data ingestion per node each day."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/file-integrity-monitoring-overview",
+          "quote": "Collected file integrity monitoring data is part of the 500-MB benefit included in Defender for Servers Plan 2"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q118",
+      "status": "corrected",
+      "note": "Checked the Windows Firewall command-line guide for the IPsec rule and the authentication plus encryption requirement. Same key; option a now requires encryption.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o1",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "a: Create a New-NetIPsecRule with -InboundSecurity Require and -Phase1AuthSet configured for computer Kerberos authentication, paired with New-NetFirewallRule -Authentication Required for TCP port 1433.",
+          "to": "a: Create a New-NetIPsecRule with -InboundSecurity Require and -Phase1AuthSet configured for computer Kerberos authentication, paired with New-NetFirewallRule -Authentication Required -Encryption Required for TCP port 1433.",
+          "reason": "The stem requires encryption, and authentication alone does not require it; the firewall rule needs -Encryption Required."
+        },
+        {
+          "field": "explanation",
+          "from": "Connection security rules in Windows Defender Firewall with Advanced Security are managed via New-NetIPsecRule (part of the NetSecurity module). Requiring IPsec authentication and encryption for specific traffic combines a New-NetIPsecRule specifying -InboundSecurity Require and a Kerberos -Phase1AuthSet (or New-NetIPsecAuthProposal) with an inbound New-NetFirewallRule that sets -Authentication Required (and -Encryption Required if encryption is mandated) on TCP 1433.",
+          "to": "Connection security rules in Windows Firewall with Advanced Security are managed with New-NetIPsecRule (NetSecurity module). Combine a rule that specifies -InboundSecurity Require and a computer Kerberos -Phase1AuthSet with an inbound New-NetFirewallRule for TCP 1433 that sets -Authentication Required and -Encryption Required, because the connection must be encrypted as well as authenticated.",
+          "reason": "The stem requires encryption, so -Encryption Required is not optional."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Create a New-NetIPsecRule with -InboundSecurity Require and -Phase1AuthSet configured for computer Kerberos authentication, paired with New-NetFirewallRule -Authentication Required -Encryption Required for TCP port 1433."
+          },
+          {
+            "id": "b",
+            "text": "Create a New-NetFirewallRule with -Action Allow and -RemoteAddress DomainComputers for TCP port 1433 without configuring any IPsec rule."
+          },
+          {
+            "id": "c",
+            "text": "Run Set-NetFirewallProfile -Profile Domain -DefaultInboundAction Block and enable AllowIPsecThroughNAT."
+          },
+          {
+            "id": "d",
+            "text": "Configure New-NetIPsecRule with -InboundSecurity None and -OutboundSecurity Request on the SQL servers only."
+          }
+        ],
+        "explanation": "Connection security rules in Windows Firewall with Advanced Security are managed with New-NetIPsecRule (NetSecurity module). Combine a rule that specifies -InboundSecurity Require and a computer Kerberos -Phase1AuthSet with an inbound New-NetFirewallRule for TCP 1433 that sets -Authentication Required and -Encryption Required, because the connection must be encrypted as well as authenticated."
+      },
+      "optionNotes": {
+        "b": "`New-NetFirewallRule` does not accept a `DomainComputers` keyword for `-RemoteAddress` and does not enforce IPsec authentication without an IPsec connection security rule.",
+        "c": "Blocking default inbound traffic on the `Domain` profile does not establish IPsec authentication or encryption requirements for port `1433`.",
+        "d": "Setting `-InboundSecurity None` disables inbound IPsec requirements on the SQL servers, allowing unauthenticated plaintext connections."
+      },
+      "references": [
+        {
+          "title": "Manage Windows Firewall With the Command Line",
+          "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure-with-command-line"
+        },
+        {
+          "title": "New-NetIPsecRule (NetSecurity)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netipsecrule"
+        },
+        {
+          "title": "New-NetFirewallRule (NetSecurity)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure-with-command-line",
+          "quote": "-LocalPort 23 -Authentication Required -Encryption Required"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure-with-command-line",
+          "quote": "New-NetIPsecRule -DisplayName \"Basic Domain Isolation Policy\""
+        }
+      ]
+    },
+    {
+      "id": "az-802-q119",
+      "status": "verified",
+      "note": "When several PSOs apply, the lower Precedence value wins. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Fine-Grained Password Policies` explicitly override the `Default Domain Policy` password settings for the users and global groups to which they are linked.",
+        "b": "`PSO` precedence evaluates the lowest numerical value as highest priority (`10` beats `20`), not the highest number.",
+        "c": "Active Directory evaluates and applies a single winning `PSO` (or resultant `PSO`) based on precedence rather than averaging values across policies."
+      },
+      "references": [
+        {
+          "title": "New-ADFineGrainedPasswordPolicy (ActiveDirectory)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adfinegrainedpasswordpolicy"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/new-adfinegrainedpasswordpolicy",
+          "quote": "When there is a conflict, the password policy that has the lower Precedence property value has higher priority."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q120",
+      "status": "verified",
+      "note": "The proxy runs on domain-joined machines (member server recommended) and the DC agent on writable DCs, not on RODCs. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Microsoft recommends installing the `Proxy` service on dedicated domain-joined member servers rather than on domain controllers, and `RODCs` are unsupported.",
+        "d": "`RODCs` cannot process password updates directly and do not support the `DC Agent`; every `RWDC` must have the `DC Agent` installed so password changes cannot bypass validation."
+      },
+      "references": [
+        {
+          "title": "Deploy on-premises Microsoft Entra Password Protection - Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy"
+        },
+        {
+          "title": "Microsoft Entra Password Protection - Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-password-ban-bad-on-premises"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+          "quote": "You don't have to install the Microsoft Entra Password Protection DC agent software on RODCs."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-password-ban-bad-on-premises",
+          "quote": "the DC agent software must be installed on all DCs in a domain."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+          "quote": "We recommend this configuration for testing only."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q121",
+      "status": "corrected",
+      "note": "Checked the Protected Users article for NTLM, CredSSP, delegation and TGT lifetime. Same key; CredSSP wording corrected.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o2",
+      "difficulty": "easy",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "c: Members of Protected Users are blocked from authenticating with NTLM, DES, RC4, CredSSP, and Kerberos delegation, and receive non-renewable 4-hour TGTs.",
+          "to": "c: Members of Protected Users cannot use NTLM authentication, DES or RC4 Kerberos encryption, or Kerberos delegation; CredSSP does not cache their plain text credentials; and their 4-hour TGTs cannot be renewed.",
+          "reason": "CredSSP is not blocked as an authentication protocol; it no longer caches or delegates the plain text credentials of members."
+        },
+        {
+          "field": "explanation",
+          "from": "When a domain functional level is Windows Server 2012 R2 or higher, members of Protected Users face strict protocol protections: they cannot authenticate using NTLM, DES, RC4, or CredSSP, cannot use unconstrained or constrained Kerberos delegation, and are issued TGTs with a fixed 4-hour lifetime that cannot be renewed.",
+          "to": "When the domain functional level is Windows Server 2012 R2 or higher, members of Protected Users cannot authenticate with NTLM, cannot use DES or RC4 in Kerberos pre-authentication, and cannot be delegated with unconstrained or constrained delegation. CredSSP does not cache their plain text credentials, so default credential delegation stops working, and their TGTs have a 4-hour lifetime that cannot be renewed.",
+          "reason": "CredSSP is not blocked as an authentication protocol; it no longer caches or delegates the plain text credentials of members."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "Adding an account to Protected Users enables Account is sensitive and cannot be delegated only, without affecting NTLM."
+          },
+          {
+            "id": "b",
+            "text": "Adding an account to Protected Users disables the account's Kerberos AES keys and forces DES encryption."
+          },
+          {
+            "id": "c",
+            "text": "Members of Protected Users cannot use NTLM authentication, DES or RC4 Kerberos encryption, or Kerberos delegation; CredSSP does not cache their plain text credentials; and their 4-hour TGTs cannot be renewed."
+          },
+          {
+            "id": "d",
+            "text": "Members of Protected Users cannot sign in interactively to any domain-joined computer and must use Smart Card certificates exclusively."
+          }
+        ],
+        "explanation": "When the domain functional level is Windows Server 2012 R2 or higher, members of Protected Users cannot authenticate with NTLM, cannot use DES or RC4 in Kerberos pre-authentication, and cannot be delegated with unconstrained or constrained delegation. CredSSP does not cache their plain text credentials, so default credential delegation stops working, and their TGTs have a 4-hour lifetime that cannot be renewed."
+      },
+      "optionNotes": {
+        "a": "`Protected Users` goes well beyond the `Account is sensitive and cannot be delegated` flag: it also blocks `NTLM`, `DES` and `RC4` and stops `CredSSP` from caching plain text credentials.",
+        "b": "`Protected Users` actually requires strong encryption (`AES`) and explicitly forbids weak `DES` and `RC4` encryption types.",
+        "d": "`Protected Users` members can sign in with passwords or smart cards via `Kerberos AES`, though offline cached logons (`MSV1_0` cache) are disabled."
+      },
+      "references": [
+        {
+          "title": "Protected Users Security Group in Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group",
+          "quote": "Credential delegation (CredSSP) doesn't cache the user's plain text credentials"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group",
+          "quote": "Authenticate with NTLM authentication."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group",
+          "quote": "Renew Kerberos TGTs beyond their initial four-hour lifetime."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q122",
+      "status": "verified",
+      "note": "The Denied RODC Password Replication Group overrides the Allowed group. Key confirmed (the Allowed group applies to all RODCs, not only this one).",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Adding `Domain Admins` to the `Allowed RODC Password Replication Group` exposes Tier-0 hashes on the branch `RODC`, and denying network access to `Authenticated Users` breaks all domain authentication and GPO reads.",
+        "c": "Stopping `KDC` renders the `RODC` unable to issue Kerberos tickets for branch clients.",
+        "d": "Adding standard users to `Builtin\\Administrators` violates least privilege and grants administrative control over the `RODC`."
+      },
+      "references": [
+        {
+          "title": "Active Directory Security Groups",
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups",
+          "quote": "The Denied RODC Password Replication group supersedes the Allowed RODC Password Replication group."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups",
+          "quote": "As a result, new RODCs don't cache user credentials."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q123",
+      "status": "verified",
+      "note": "NOT_DELEGATED blocks delegation and the msDS-SupportedEncryptionTypes attribute states the supported encryption types. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Disabling Kerberos preauthentication exposes the account to AS-REP roasting attacks, and reversible encryption stores passwords weakly.",
+        "b": "`DES` is an obsolete, weak cipher that should never be enabled, and `Trusted for delegation` enables unconstrained delegation rather than blocking delegation.",
+        "c": "Password expiration and change restrictions do not prevent Kerberos delegation or configure `AES 256-bit` encryption support."
+      },
+      "references": [
+        {
+          "title": "UserAccountControl property flags - Windows Server",
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/useraccountcontrol-manipulate-account-properties"
+        },
+        {
+          "title": "Detect and Remediate RC4 Usage in Kerberos",
+          "url": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/useraccountcontrol-manipulate-account-properties",
+          "quote": "When this flag is set, the security context of the user isn't delegated to a service"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos",
+          "quote": "is an Active Directory attribute that denotes the encryption types the account supports"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q124",
+      "status": "verified",
+      "note": "SDProp runs every 60 minutes on the PDC emulator and reapplies the AdminSDHolder permissions to protected accounts. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`FRS` (replaced by `DFSR`) replicates `SYSVOL` files rather than AD object ACLs, and `Domain Controllers` OU inheritance does not control protected group ACLs.",
+        "c": "Group Policy refreshes registry and local security settings, not Active Directory object ACLs managed by `AdminSDHolder`.",
+        "d": "The `RID Master` allocates relative ID pools to domain controllers and does not run `SDProp` or reset protected object ACLs."
+      },
+      "references": [
+        {
+          "title": "Appendix C - Protected Accounts and Groups in Active Directory",
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory",
+          "quote": "SDProp is a process that runs every 60 minutes (by default) on the domain controller that holds the domain's PDC Emulator (PDCE)."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q125",
+      "status": "corrected",
+      "note": "Set-ADComputer -PrincipalsAllowedToDelegateToAccount sets msDS-AllowedToActOnBehalfOfOtherIdentity on the back-end object. Key confirmed; attribute name corrected.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o2",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Resource-Based Constrained Delegation (RBCD) shifts delegation trust control to the target resource (SQL01$) by populating its msDS-AllowedToDelegateToAccount attribute via Set-ADComputer -Identity SQL01 -PrincipalsAllowedToDelegateToAccount. This allows resource owners who have write permissions on SQL01$ to authorize WEB01$ without needing SeEnableDelegationPrivilege or Domain Admins.",
+          "to": "Resource-Based Constrained Delegation (RBCD) moves control of delegation to the target resource: Set-ADComputer -Identity SQL01 -PrincipalsAllowedToDelegateToAccount populates the msDS-AllowedToActOnBehalfOfOtherIdentity attribute on SQL01$. Owners with write permission on SQL01$ can authorize WEB01$ without SeEnableDelegationPrivilege or Domain Admins membership.",
+          "reason": "RBCD uses msDS-AllowedToActOnBehalfOfOtherIdentity; msDS-AllowedToDelegateToAccount is not the attribute that this parameter sets."
+        }
+      ],
+      "patch": {
+        "explanation": "Resource-Based Constrained Delegation (RBCD) moves control of delegation to the target resource: Set-ADComputer -Identity SQL01 -PrincipalsAllowedToDelegateToAccount populates the msDS-AllowedToActOnBehalfOfOtherIdentity attribute on SQL01$. Owners with write permission on SQL01$ can authorize WEB01$ without SeEnableDelegationPrivilege or Domain Admins membership."
+      },
+      "optionNotes": {
+        "a": "`-TrustedForDelegation $true` configures insecure unconstrained delegation on `WEB01$` rather than `RBCD` on `SQL01$`.",
+        "b": "Setting `msDS-AllowedToDelegateTo` configures traditional constrained delegation on the frontend `WEB01$` object rather than `RBCD` on `SQL01$`.",
+        "d": "`dsacls.exe` grants Active Directory object permissions (`Generic All`) rather than configuring Kerberos `RBCD` delegation."
+      },
+      "references": [
+        {
+          "title": "Set-ADComputer (ActiveDirectory)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adcomputer"
+        },
+        {
+          "title": "Kerberos Constrained Delegation Overview in Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-adcomputer",
+          "quote": "This parameter sets the msDS-AllowedToActOnBehalfOfOtherIdentity attribute of a computer account object."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview",
+          "quote": "Resource-based constrained delegation gives control of delegation to the administrator who owns the resource being accessed."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q126",
+      "status": "corrected",
+      "note": "The domain audit policy logs without blocking, and channel binding \"Always\" requires tokens. Key confirmed; event ID wording corrected.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d6",
+      "objectiveId": "az-802-d6-o2",
+      "difficulty": "hard",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "Setting Network security: Restrict NTLM: Audit NTLM authentication in this domain to Enable all logs NTLM usage events (Event IDs 8001–8004 in Microsoft-Windows-NTLM/Operational) on domain controllers without denying traffic, allowing safe discovery prior to enforcement. Setting Domain controller: LDAP server channel binding token requirements to Always mitigates NTLM relay attacks against LDAPS by requiring valid channel binding tokens (CBT).",
+          "to": "Setting Network security: Restrict NTLM: Audit NTLM authentication in this domain to Enable all records NTLM authentication that the domain controllers process (for example, event ID 8004 in the Microsoft-Windows-NTLM/Operational log) without blocking traffic, so you can find NTLM users before enforcement; client and server events come from the separate outgoing and incoming NTLM audit policies. Setting Domain controller: LDAP server channel binding token requirements to Always requires valid channel binding tokens and mitigates NTLM relay attacks over LDAPS.",
+          "reason": "The domain audit policy on domain controllers records event 8004; the other IDs in the 8001 to 8004 range are not all produced by this setting."
+        }
+      ],
+      "patch": {
+        "explanation": "Setting Network security: Restrict NTLM: Audit NTLM authentication in this domain to Enable all records NTLM authentication that the domain controllers process (for example, event ID 8004 in the Microsoft-Windows-NTLM/Operational log) without blocking traffic, so you can find NTLM users before enforcement; client and server events come from the separate outgoing and incoming NTLM audit policies. Setting Domain controller: LDAP server channel binding token requirements to Always requires valid channel binding tokens and mitigates NTLM relay attacks over LDAPS."
+      },
+      "optionNotes": {
+        "a": "Setting `Restrict NTLM: NTLM authentication in this domain` to `Deny all` immediately blocks `NTLM` instead of auditing it, and disabling `LDAP` signing weakens directory security.",
+        "b": "`Send LM & NTLM responses` weakens authentication by permitting legacy `LM`/`NTLMv1` protocols, and setting channel binding to `Never` leaves `LDAPS` vulnerable to relay attacks.",
+        "c": "Denying outgoing `NTLM` breaks outbound `NTLM` connections rather than auditing domain-wide `NTLM`, and allowing unauthenticated `LDAP` binds reduces security."
+      },
+      "references": [
+        {
+          "title": "Network security Restrict NTLM Audit NTLM authentication in this domain - Windows 10",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-restrict-ntlm-audit-ntlm-authentication-in-this-domain"
+        },
+        {
+          "title": "Configure Windows event auditing - Identity security in Microsoft Defender",
+          "url": "https://learn.microsoft.com/en-us/defender-for-identity/deploy/configure-windows-event-collection"
+        },
+        {
+          "title": "LDAP Channel Binding in Active Directory",
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-channel-binding"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-restrict-ntlm-audit-ntlm-authentication-in-this-domain",
+          "quote": "but it doesn't actually block any traffic."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/defender-for-identity/deploy/configure-windows-event-collection",
+          "quote": "Apply domain group policies to collect Windows event 8004 only to domain controllers."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-channel-binding",
+          "quote": "LDAP server channel binding token requirements"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q127",
+      "status": "verified",
+      "note": "Disk queue length, Pages/sec and % Processor Time cover disk queuing, hard paging and CPU. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`LogicalDisk\\% Free Space` and `Memory\\Commit Limit` track capacity limits rather than active disk queuing or hard paging pressure.",
+        "c": "`Cache\\Data Map Hits %` and `Process\\Handle Count` do not measure overall processor saturation or disk queue depth.",
+        "d": "`Network Interface\\Bytes Total/sec` and `Thread\\Thread State` omit both disk queuing and CPU utilization counters needed for the server bottleneck."
+      },
+      "references": [
+        {
+          "title": "Memory Object: Core Services",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc778082(v=ws.10)"
+        },
+        {
+          "title": "Physical Disk Object: Core Services",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc776376(v=ws.10)"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc778082(v=ws.10)",
+          "quote": "at which pages were read from or written to disk to resolve hard page faults."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc776376(v=ws.10)",
+          "quote": "Shows the average number of both read and write requests that were queued for the selected disk during the sample interval."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q128",
+      "status": "verified",
+      "note": "The schedule, the overall duration stop condition and the Data Manager age limit meet the three requirements. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Using `Circular` log mode overwrites a single file continuously instead of retaining separate daily logs for 14 days.",
+        "b": "Stopping on `Maximum Size: 512 MB` can terminate collection before 8 hours and `Overwrite` destroys historical files rather than enforcing 14-day retention.",
+        "d": "`Event Viewer` controls Windows Event Log retention, not `perfmon.exe` Data Collector Set log folders under `C:\\PerfLogs`."
+      },
+      "references": [
+        {
+          "title": "Manage Data in Windows Reliability and Performance Monitor",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc765998(v=ws.10)"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc765998(v=ws.10)",
+          "quote": "The age in days or weeks of the data file. If the value is 0, the criterion is not used."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q129",
+      "status": "outdated",
+      "note": "The Windows Admin Center Azure Monitor article still onboards servers with the Microsoft Monitoring Agent, which was retired on August 31, 2024; I found no Learn documentation of a replacement flow in Windows Admin Center.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o1",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The `Packet Monitoring` extension captures local network traffic and does not generate CPU or disk-space threshold alerts.",
+        "b": "`System Insights` evaluates local capacity trends per host and does not provide centralized email alerting across all servers.",
+        "c": "The `Events` tool in `Windows Admin Center` is used for reading local event logs and has no native `Azure Event Grid` alerting integration."
+      },
+      "references": [
+        {
+          "title": "Monitor servers and configure alerts with Azure Monitor from Windows Admin Center",
+          "url": "https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/azure/azure-monitor"
+        },
+        {
+          "title": "Log Analytics Agent Migration - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-migration"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/azure/azure-monitor",
+          "quote": "Azure Monitor requires the installation of the Microsoft Monitoring Agent, or the MMA."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-migration",
+          "quote": "The Log Analytics agent was retired on August 31, 2024"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-migration",
+          "quote": "After March 2, 2026, data upload from the Log Analytics agent can stop at any time without further notice."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q130",
+      "status": "verified",
+      "note": "Invoke-InsightsCapability runs a capability immediately. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Update-InsightsCapabilitySchedule` modifies the recurring schedule for a capability rather than triggering an immediate forecast run.",
+        "c": "`Get-InsightsCapabilityResult` retrieves previously stored results and does not accept a `-Force` parameter to run a new prediction.",
+        "d": "`Start-SystemInsightsPrediction` is not a valid cmdlet in the Windows Server `SystemInsights` PowerShell module."
+      },
+      "references": [
+        {
+          "title": "Manage System Insights capabilities in Windows Admin Center",
+          "url": "https://learn.microsoft.com/en-us/windows-server/manage/system-insights/managing-capabilities"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/manage/system-insights/managing-capabilities",
+          "quote": "Invoking a capability immediately runs the capability to retrieve a prediction"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q131",
+      "status": "verified",
+      "note": "Source-initiated subscriptions let the source computers push events to the collector. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "A `Collector initiated` subscription requires `LOG01` to initiate inbound WinRM connections to each branch server, which fails behind dynamic NAT.",
+        "c": "`Azure Monitor Agent` forwards telemetry to Azure Monitor rather than acting as a native Windows Event Forwarding (`WEF`) collector on `LOG01`.",
+        "d": "Event log `.evtx` files are locked by the local `EventLog` service and cannot be shared or consolidated by mapping `winevt\\Logs` over DFS."
+      },
+      "references": [
+        {
+          "title": "Setting up a Source Initiated Subscription - Win32 apps",
+          "url": "https://learn.microsoft.com/en-us/windows/win32/wec/setting-up-a-source-initiated-subscription"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/win32/wec/setting-up-a-source-initiated-subscription",
+          "quote": "Source-initiated subscriptions allow you to define a subscription on an event collector computer without defining the event source computers"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows/win32/wec/setting-up-a-source-initiated-subscription",
+          "quote": "Run the following command to configure the Event Collector service:"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q132",
+      "status": "verified",
+      "note": "Azure Monitor Agent collects what associated data collection rules define. Key confirmed; option c note fixed (the NIC reference lists platform metrics and no resource logs).",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The legacy `Agents configuration` blade in a `Log Analytics` workspace applies only to the deprecated `Microsoft Monitoring Agent` (`MMA`), not `Azure Monitor Agent`.",
+        "c": "Diagnostic settings on a network interface only export Azure platform metrics for the NIC; they do not collect guest Security events or CPU counters from the operating system."
+      },
+      "references": [
+        {
+          "title": "Collect Windows events from virtual machines with Azure Monitor Agent - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/agents/data-collection-windows-events"
+        },
+        {
+          "title": "Manage data collection rule associations in Azure Monitor - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-rule-associations"
+        },
+        {
+          "title": "Monitoring data reference for Azure Virtual Network",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/monitor-virtual-network-reference"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-rule-associations",
+          "quote": "Data collection rule associations (DCRAs) associate DCRs with monitored resources in Azure Monitor"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-network/monitor-virtual-network-reference",
+          "quote": "Supported metrics for Microsoft.Network/networkInterfaces"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q133",
+      "status": "verified",
+      "note": "A log search alert split by the Computer dimension evaluates each VM separately. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o1",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "A `Metric` alert on `Heartbeats` tracks agent availability rather than counting specific `EventID == 1000` records per VM.",
+        "b": "`Activity Log` alerts monitor Azure control-plane operations (such as VM restarts or role assignments) and cannot query guest OS event logs.",
+        "d": "`Service Health` alerts notify on Azure platform incidents and maintenance, not guest application errors inside Windows Server VMs."
+      },
+      "references": [
+        {
+          "title": "Types of Azure Monitor alerts - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-types"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-types",
+          "quote": "You can use dimensions when you create log search alert rules to monitor the values of multiple instances of a resource with one rule."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q134",
+      "status": "outdated",
+      "note": "The VM Insights Map feature and the Dependency Agent, which the question depends on, are deprecated and retire on June 30, 2028.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o1",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`MicrosoftMonitoringAgent` is the retired legacy agent, and `NetworkWatcherAgentWindows` is used for packet capture rather than VM Insights dependency mapping.",
+        "c": "`IaaSAntimalware` provides endpoint antimalware scanning and does not collect process-to-process TCP dependency telemetry for the `VM Insights` `Map` view.",
+        "d": "`GuestConfiguration` evaluates Azure Policy guest compliance settings and does not replace `AzureMonitorWindowsAgent` for VM Insights performance metrics."
+      },
+      "references": [
+        {
+          "title": "VM Insights Map and Dependency Agent retirement guidance - Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/vm/vminsights-maps-retirement"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/vm/vminsights-maps-retirement",
+          "quote": "The VM Insights Map feature and the Dependency Agent are deprecated."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/vm/vminsights-maps-retirement",
+          "quote": "They retire and aren't supported after June 30, 2028."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q135",
+      "status": "verified",
+      "note": "IP flow verify checks NSG rules and Next hop shows the route used for the destination. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`Azure Monitor` `Change Analysis` lists recent control-plane configuration changes rather than evaluating live NSG 5-tuple rules or UDR routing paths.",
+        "c": "Running packet capture on the on-premises file server will not reveal packets dropped outbound by an Azure NSG or misrouted by an Azure UDR.",
+        "d": "`Azure Advisor` provides high-level reliability and cost recommendations and cannot test packet flow or effective routes for a specific VM NIC."
+      },
+      "references": [
+        {
+          "title": "IP Flow Verify Overview - Azure Network Watcher",
+          "url": "https://learn.microsoft.com/en-us/azure/network-watcher/ip-flow-verify-overview"
+        },
+        {
+          "title": "Next Hop Overview - Azure Network Watcher",
+          "url": "https://learn.microsoft.com/en-us/azure/network-watcher/next-hop-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/network-watcher/ip-flow-verify-overview",
+          "quote": "IP flow verify looks at the rules of all network security groups applied"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/network-watcher/next-hop-overview",
+          "quote": "If the route is defined using a user-defined route, next hop returns the route table that has the route."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q136",
+      "status": "corrected",
+      "note": "Private endpoint DNS guidance says to forward the public zone (database.windows.net). Key confirmed; privatelink alternative removed from the explanation.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o2",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "explanation",
+          "from": "On-premises DNS servers cannot query the Azure wire server 168.63.129.16 directly, so they require an Active Directory-integrated Conditional Forwarder for database.windows.net (or privatelink.database.windows.net) pointing to the Azure DNS Private Resolver inbound endpoint (10.10.0.4). Creating a local primary zone with a wildcard record breaks resolution for other Azure SQL resources, and Clear-DnsServerCache or NetBIOS over TCP/IP will not resolve Azure Private DNS zones.",
+          "to": "On-premises DNS servers cannot query the Azure virtual IP 168.63.129.16, so they need an Active Directory-integrated conditional forwarder for the public zone database.windows.net (not the privatelink subdomain) that points to the Azure DNS Private Resolver inbound endpoint (10.10.0.4). A local primary zone with a wildcard record breaks resolution for other Azure SQL resources, and Clear-DnsServerCache or NetBIOS over TCP/IP does not resolve Azure private DNS zones.",
+          "reason": "The documentation says the conditional forwarder must be made to the public DNS zone, not the privatelink zone."
+        }
+      ],
+      "patch": {
+        "explanation": "On-premises DNS servers cannot query the Azure virtual IP 168.63.129.16, so they need an Active Directory-integrated conditional forwarder for the public zone database.windows.net (not the privatelink subdomain) that points to the Azure DNS Private Resolver inbound endpoint (10.10.0.4). A local primary zone with a wildcard record breaks resolution for other Azure SQL resources, and Clear-DnsServerCache or NetBIOS over TCP/IP does not resolve Azure private DNS zones."
+      },
+      "optionNotes": {
+        "a": "Enabling `DNSSEC` validation and clearing the DNS cache does not route `privatelink` queries from on-premises to Azure Private DNS.",
+        "b": "Hosting an authoritative primary zone with a wildcard `A` record pointing to `10.10.0.4` returns the resolver IP itself instead of `10.10.5.20`.",
+        "c": "The Azure virtual IP `168.63.129.16` is only reachable from inside an Azure VNet, not from on-premises domain controllers."
+      },
+      "references": [
+        {
+          "title": "Azure Private Endpoint DNS Integration Scenarios",
+          "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration",
+          "quote": "The conditional forwarding must be made to the recommended public DNS zone forwarder."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q137",
+      "status": "verified",
+      "note": "Stopping the update services and renaming the SoftwareDistribution and catroot2 data is Microsoft's reset procedure (the article renames the DataStore and Download subfolders and does not list msiserver). Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o2",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Deleting `winevt\\Logs` removes diagnostic history and does not clear corrupted staged packages in `SoftwareDistribution`.",
+        "b": "`Update-Orchestrator` is not an optional feature removed via `Uninstall-WindowsFeature`, and `wsusutil.exe` manages WSUS server databases rather than client caches.",
+        "d": "Deleting the `WindowsUpdate` policy registry key only removes Group Policy settings (which `gpupdate /force` immediately reapplies) without resetting the corrupted cache."
+      },
+      "references": [
+        {
+          "title": "Additional resources for Windows Update - Windows Client",
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/installing-updates-features-roles/additional-resources-for-windows-update"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/installing-updates-features-roles/additional-resources-for-windows-update",
+          "quote": "Stop the BITS service, the Windows Update service and the Cryptographic service."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/installing-updates-features-roles/additional-resources-for-windows-update",
+          "quote": "Ren %Systemroot%\\System32\\catroot2 catroot2.bak"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q138",
+      "status": "verified",
+      "note": "The forest root PDC emulator should use a manual NTP peer and be marked reliable. Key confirmed; option d note reworded because these clocks are ahead, not behind.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`/syncfromflags:domhier /reliable:no` keeps the PDC Emulator in `NT5DS` domain hierarchy mode, which is why it fell back to `Local CMOS Clock`.",
+        "c": "Disabling `vmictimesync` on member servers does not configure `DC01` to synchronize with an external NTP source.",
+        "d": "`MaxPosPhaseCorrection` only limits forward time corrections; setting it to `0` does not give `DC01` an external time source and blocks legitimate forward corrections."
+      },
+      "references": [
+        {
+          "title": "Configure an authoritative time - Windows Server",
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/configure-authoritative-time-server"
+        },
+        {
+          "title": "Windows Time Service Tools and Settings",
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/configure-authoritative-time-server",
+          "quote": "To configure the PDC in the root of an Active Directory forest to synchronize with an external time source"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings",
+          "quote": "Sets whether this computer is a reliable time source. This setting is only meaningful on domain controllers."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q139",
+      "status": "verified",
+      "note": "PoolMon identifies the pool tag behind a kernel leak, and nonpaged pool cannot be paged out. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "User-mode `WorkingSet64` totals under 18 GB confirm the leak is inside kernel nonpaged pool, not a user-mode process.",
+        "c": "Kernel nonpaged pool memory must remain in physical RAM by design and can never be paged out to `pagefile.sys`.",
+        "d": "Emptying `Standby` or `Modified` page lists in `RAMMap` cannot free nonpaged kernel pool memory allocated by a driver."
+      },
+      "references": [
+        {
+          "title": "Use PoolMon to Find a Kernel-Mode Memory Leak - Windows drivers",
+          "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/using-poolmon-to-find-a-kernel-mode-memory-leak"
+        },
+        {
+          "title": "Troubleshoot performance problems in Windows - Windows Server",
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/using-poolmon-to-find-a-kernel-mode-memory-leak",
+          "quote": "you can use the PoolMon tool to determine which pool tag is associated with the leak."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows",
+          "quote": "While the paged Pool can be paged out to the page file, the nonpaged pool can't."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q140",
+      "status": "verified",
+      "note": "The agent is configured with azcmagent config set proxy.url (or system environment variables), not netsh winhttp. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o2",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`azcmagent` uses its own configuration store (`proxy.url`) rather than inheriting `netsh winhttp` proxy settings automatically.",
+        "b": "`Connect-AzAccount -Proxy` only configures proxy settings for an interactive `Az` PowerShell session, not the `himds` background service.",
+        "c": "VM extensions such as `AzureMonitorWindowsAgent` cannot be pushed while the server's `azcmagent` `himds` connection is `Offline`."
+      },
+      "references": [
+        {
+          "title": "Manage and maintain Azure Connected Machine agent proxy settings - Azure Arc",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-arc/servers/manage-agent-proxy-settings"
+        },
+        {
+          "title": "CLI reference for `azcmagent config` - Azure Arc",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-arc/servers/azcmagent-config"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-arc/servers/manage-agent-proxy-settings",
+          "quote": "You can configure proxy settings by using the azcmagent config command or system environment variables."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/azure-arc/servers/azcmagent-config",
+          "quote": "azcmagent config set proxy.url"
+        }
+      ]
+    },
+    {
+      "id": "az-802-q141",
+      "status": "outdated",
+      "note": "The keyed recovery steps still work today, but Azure Disk Encryption is scheduled for retirement on September 15, 2028.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`ADE` stores VM `BEK` secrets in `Azure Key Vault`, not in `Microsoft Entra ID` device BitLocker objects.",
+        "b": "`az vm redeploy` moves the VM to a new Azure host and does not resolve a guest BitLocker recovery prompt or supply the `BEK`.",
+        "d": "`az vm encryption disable` requires the VM guest extension agent to be booted and running; it cannot decrypt an offline unbootable OS volume."
+      },
+      "references": [
+        {
+          "title": "Enable Azure Disk Encryption for Windows VMs - Azure Virtual Machines",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/windows/disk-encryption-overview"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/windows/disk-encryption-overview",
+          "quote": "Azure Disk Encryption is scheduled for retirement on September 15, 2028."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q142",
+      "status": "verified",
+      "note": "Retiring the failed disk, adding the replacement, repairing the virtual disk and then removing the old disk matches the Storage cmdlet guidance. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o2",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "Removing the failed disk before adding a replacement and running `Repair-VirtualDisk` can fail while data slabs remain tied to the missing disk, and pool disks must not be pre-formatted as `NTFS`.",
+        "c": "Running `New-VirtualDisk` creates a new empty virtual disk rather than repairing the existing `DataMirror` volume.",
+        "d": "Changing resiliency to `Simple` strips mirror redundancy instead of rebuilding the three-way mirror on `DataMirror`."
+      },
+      "references": [
+        {
+          "title": "Remove-PhysicalDisk (Storage)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/storage/remove-physicaldisk"
+        },
+        {
+          "title": "Repair-VirtualDisk (Storage)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/storage/repair-virtualdisk"
+        },
+        {
+          "title": "Set-PhysicalDisk (Storage)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/storage/set-physicaldisk"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/storage/remove-physicaldisk",
+          "quote": "the user should add a replacement physical disk to the pool prior to removal of the old one."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/storage/repair-virtualdisk",
+          "quote": "cmdlet performs repairs on a virtual disk that is unhealthy."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/storage/set-physicaldisk",
+          "quote": "Valid values are AutoSelect, HotSpare, Journal, ManualSelect, Retired, and Unknown."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q143",
+      "status": "verified",
+      "note": "Recycle Bin preserves linked and non-linked attributes, and a parent must be restored before its children. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Booting into `DSRM` for an authoritative restore is unnecessary when `AD Recycle Bin` is enabled and risks replication side effects.",
+        "c": "`CN=LostAndFound` stores objects orphaned during concurrent replication changes, not objects deleted by an administrator.",
+        "d": "Restoring child objects before their deleted parent OU fails unless a different `-TargetPath` is explicitly provided, and child objects cannot automatically recreate a deleted parent OU."
+      },
+      "references": [
+        {
+          "title": "Enable Active Directory Recycle Bin in Windows Server",
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin"
+        },
+        {
+          "title": "Advanced AD DS Management Using Active Directory Administrative Center (Level 200)",
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/introduction-to-active-directory-administrative-center-enhancements--level-100-"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin",
+          "quote": "all link-valued and non-link-valued attributes of the deleted Active Directory objects are preserved."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/introduction-to-active-directory-administrative-center-enhancements--level-100-",
+          "quote": "You can't restore a child object before restoring its parent."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q144",
+      "status": "verified",
+      "note": "ntdsutil authoritative restore increments version numbers so the restored objects win replication. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o3",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "The `AD DS` service is stopped during `DSRM`, so `repadmin /syncall` cannot communicate with peer domain controllers before rebooting.",
+        "b": "`dcdiag /fix` repairs missing DC DNS records or SPNs and does not increment object version numbers for authoritative AD recovery.",
+        "d": "`esentutl /p` runs an offline Jet database repair on `ntds.dit` and does not mark objects authoritative for AD replication."
+      },
+      "references": [
+        {
+          "title": "Restore user accounts and groups in AD - Windows Server",
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/retore-deleted-accounts-and-groups-in-ad"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/retore-deleted-accounts-and-groups-in-ad",
+          "quote": "to increment the version numbers of specific objects or of specific containers and all their subordinate objects."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q145",
+      "status": "verified",
+      "note": "Disabling and then re-enabling msDFSR-Enabled on DC02 with AD polling gives the documented non-authoritative sync. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o3",
+      "difficulty": "hard",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Modifying `DC01` disables the healthy `SYSVOL` source and sets `msDFSR-Options=1` for an authoritative reset instead of syncing `DC02` non-authoritatively.",
+        "b": "Deleting the `SYSVOL` SMB share and running `gpupdate /force` does not re-initialize the paused `DFSR` database on `DC02`.",
+        "c": "Setting `msDFSR-Options` to `1` designates `DC02` as authoritative (`D4`), which risks propagating `DC02`'s stale `SYSVOL` state over `DC01`."
+      },
+      "references": [
+        {
+          "title": "Force synchronization for Distributed File System Replication (DFSR) replicated sysvol replication - Windows Server",
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/force-authoritative-non-authoritative-synchronization"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/force-authoritative-non-authoritative-synchronization",
+          "quote": "indicating sysvol replication is no longer being replicated."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/force-authoritative-non-authoritative-synchronization",
+          "quote": "Event ID 4614 and 4604 in the DFSR event log indicating sysvol replication has been initialized."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q146",
+      "status": "verified",
+      "note": "repadmin reports replication failures and dcdiag tests replication and DNS. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "b": "`netdom resetpwd` resets a domain controller's machine account password in emergency trust failures and does not diagnose replication queues or DNS.",
+        "d": "`ntdsutil \"metadata cleanup\"` permanently removes an orphaned or decommissioned domain controller from AD rather than troubleshooting replication on an active DC."
+      },
+      "references": [
+        {
+          "title": "Diagnose AD replication failures - Windows Server",
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/diagnose-replication-failures"
+        },
+        {
+          "title": "Repadmin",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc770963(v=ws.11)"
+        },
+        {
+          "title": "dcdiag",
+          "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dcdiag"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc770963(v=ws.11)",
+          "quote": "Identifies domain controllers that are failing inbound replication or outbound replication, and summarizes the results in a report."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/diagnose-replication-failures",
+          "quote": "repadmin /showrepl * /csv"
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dcdiag",
+          "quote": "Tests enterprise-wide DNS health checks using DNS, RPC, and WMI protocols."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q147",
+      "status": "verified",
+      "note": "-Force seizes the roles from an unreachable holder, and deleting the computer object with current tools cleans up metadata. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Omitting `-Force` attempts a graceful online transfer from `DC02`, which fails because `DC02` is permanently offline.",
+        "c": "Promoting a new server with the same name and IP creates a new `NTDS Settings` object and does not automatically transfer or seize FSMO roles.",
+        "d": "`Uninstall-ADDSDomainController -ForceRemoval` must be executed locally on the failing DC itself; it cannot demote a dead server remotely from `DC01`."
+      },
+      "references": [
+        {
+          "title": "Move-ADDirectoryServerOperationMasterRole (ActiveDirectory)",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/move-addirectoryserveroperationmasterrole"
+        },
+        {
+          "title": "Clean up AD DS server metadata",
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-metadata-cleanup"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/move-addirectoryserveroperationmasterrole",
+          "quote": "The Force parameter must be used as a switch to indicate that seizure, instead of transfer, of operation master roles is being performed."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-metadata-cleanup",
+          "quote": "cleanup of server metadata is performed automatically."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q148",
+      "status": "corrected",
+      "note": "-X searches for duplicates and -F widens queries to the forest. Same key; added -F to the -Q alternative.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o3",
+      "difficulty": "medium",
+      "corrections": [
+        {
+          "field": "options",
+          "from": "a: setspn -X -F (or setspn -Q HTTP/portal.contoso.com)",
+          "to": "a: setspn -X -F (or setspn -F -Q HTTP/portal.contoso.com)",
+          "reason": "The stem asks for a forest-wide search; setspn -Q without -F queries only the domain."
+        },
+        {
+          "field": "explanation",
+          "from": "setspn -X -F scans the entire forest for any duplicate Service Principal Names, and setspn -Q HTTP/portal.contoso.com queries for accounts holding that specific SPN; resolving duplicate SPNs removes Event ID 11 KDC errors and restores Kerberos SSO. klist purge only clears local ticket caches, nltest /sc_verify checks the machine secure channel, and ktpass creates keytabs/maps SPNs rather than detecting conflicts.",
+          "to": "setspn -X -F scans the entire forest for duplicate Service Principal Names, and setspn -F -Q HTTP/portal.contoso.com queries the forest for accounts holding that specific SPN (without -F, -Q searches only the domain). Resolving duplicate SPNs removes the Event ID 11 KDC errors and restores Kerberos SSO. klist purge only clears local ticket caches, nltest /sc_verify checks the machine secure channel, and ktpass creates keytabs and maps SPNs rather than detecting conflicts.",
+          "reason": "setspn queries the domain level unless -F is given."
+        }
+      ],
+      "patch": {
+        "options": [
+          {
+            "id": "a",
+            "text": "setspn -X -F (or setspn -F -Q HTTP/portal.contoso.com)"
+          },
+          {
+            "id": "b",
+            "text": "klist purge -li 0x3e7"
+          },
+          {
+            "id": "c",
+            "text": "nltest /sc_verify:contoso.com"
+          },
+          {
+            "id": "d",
+            "text": "ktpass /princ HTTP/portal.contoso.com@CONTOSO.COM /ptype KRB5_NT_PRINCIPAL"
+          }
+        ],
+        "explanation": "setspn -X -F scans the entire forest for duplicate Service Principal Names, and setspn -F -Q HTTP/portal.contoso.com queries the forest for accounts holding that specific SPN (without -F, -Q searches only the domain). Resolving duplicate SPNs removes the Event ID 11 KDC errors and restores Kerberos SSO. klist purge only clears local ticket caches, nltest /sc_verify checks the machine secure channel, and ktpass creates keytabs and maps SPNs rather than detecting conflicts."
+      },
+      "optionNotes": {
+        "b": "`klist purge` clears locally cached Kerberos tickets and does not locate duplicate SPN registrations in Active Directory.",
+        "c": "`nltest /sc_verify` validates the Netlogon secure channel between a computer and a DC, not Kerberos SPN uniqueness.",
+        "d": "`ktpass` maps an SPN to an account and generates keytab files, which would not identify an existing conflicting SPN across the forest."
+      },
+      "references": [
+        {
+          "title": "Setspn",
+          "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setspn"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setspn",
+          "quote": "Performs queries at the forest, rather than domain level."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setspn",
+          "quote": "Performs a search of duplicate SPNs."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q149",
+      "status": "verified",
+      "note": "Test-ComputerSecureChannel -Repair rebuilds the channel on a member server, and there is no Reset-ADAccountPassword cmdlet in the module list. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o3",
+      "difficulty": "medium",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "Restarting `Netlogon` cannot resolve a mismatched computer account password caused by restoring an old VM snapshot.",
+        "b": "Enabling the computer account does not synchronize the mismatched machine password, and nothing in the scenario says the account is disabled.",
+        "d": "`Reset-ADAccountPassword` is not a valid Active Directory PowerShell cmdlet, and resetting only in AD without updating `FS02` would still leave the secrets mismatched."
+      },
+      "references": [
+        {
+          "title": "Test-ComputerSecureChannel (Microsoft.PowerShell.Management) - PowerShell",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/test-computersecurechannel"
+        },
+        {
+          "title": "ActiveDirectory Module",
+          "url": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/test-computersecurechannel",
+          "quote": "Indicates that this cmdlet removes and then rebuilds the channel established by the NetLogon service."
+        }
+      ]
+    },
+    {
+      "id": "az-802-q150",
+      "status": "verified",
+      "note": "klist lists cached tickets with their encryption type and klist purge deletes them. Key confirmed.",
+      "checkedAt": "2026-12-30",
+      "domainId": "az-802-d7",
+      "objectiveId": "az-802-d7-o3",
+      "difficulty": "easy",
+      "corrections": [],
+      "patch": {},
+      "optionNotes": {
+        "a": "`netstat -anob` and `ipconfig /flushdns` inspect active network sockets and DNS cache rather than Kerberos ticket encryption types.",
+        "b": "`whoami /groups` displays group memberships in the current access token and does not display or purge Kerberos ticket encryption types.",
+        "c": "`nltest /dsgetdc` and `repadmin /syncall` test DC locator and AD replication rather than inspecting or clearing cached client Kerberos tickets."
+      },
+      "references": [
+        {
+          "title": "klist",
+          "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/klist"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/klist",
+          "quote": "Displays a list of currently cached Kerberos tickets."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/klist",
+          "quote": "Allows you to delete all the tickets of the specified logon session."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/klist",
+          "quote": "KerbTicket Encryption Type"
+        }
+      ]
+    }
+  ]
+}

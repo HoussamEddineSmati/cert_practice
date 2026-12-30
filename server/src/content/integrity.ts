@@ -60,6 +60,31 @@ export function questionProblems(q: BankQuestion, context: IntegrityContext): st
   return problems;
 }
 
+/**
+ * An option named by its letter: "Option A", "options B and C", "choice (d)". A capital "A" after "answer"
+ * is only taken for a letter when "is", "and", "or" or punctuation follows, since "answer" is also a verb.
+ * "option A/B testing", "option C#", "option B-series" and "option A record" are not references.
+ */
+const OPTION_LETTER = new RegExp(
+  String.raw`\b(?:(?:[Oo]ptions?|[Cc]hoices?)[ \u00a0]+(?:\([A-Ha-h]\)|["'“‘*]{0,2}[A-H])` +
+    String.raw`|[Aa]nswers?[ \u00a0]+(?:\([A-Ha-h]\)|[B-H]|A(?=[,.;:)]|[ \u00a0]+(?:is|and|or)\b)))` +
+    String.raw`(?![\w#+]|\/B[- ]test|-(?![A-H]\b)\w|(?<=A) record\b)`,
+);
+
+/** The site shuffles options, so the letter an author saw is not the one a learner sees. */
+function letterReferences(q: BankQuestion): string[] {
+  const texts: [string, string][] = [
+    ['stem', q.stem],
+    ['explanation', q.explanation],
+    ...Object.entries(q.optionNotes).map(([id, note]): [string, string] => [`optionNotes.${id}`, note]),
+  ];
+  const found = texts.flatMap(([field, text]) => {
+    const match = OPTION_LETTER.exec(text);
+    return match ? [`${field} ("${match[0]}")`] : [];
+  });
+  return found.length > 0 ? [`refers to options by letter, but options are shuffled: ${found.join(', ')}`] : [];
+}
+
 export function questionWarnings(q: BankQuestion): string[] {
   const warnings: string[] = typeModule(q.type).authoringWarnings?.(q) ?? [];
   const { status, evidence } = q.validation;
@@ -67,5 +92,5 @@ export function questionWarnings(q: BankQuestion): string[] {
   for (const { quote } of evidence) {
     if (quote.length < 20 || quote.length > 200) warnings.push(`evidence quote is ${quote.length} characters (expected 20 to 200)`);
   }
-  return warnings;
+  return [...warnings, ...letterReferences(q)];
 }

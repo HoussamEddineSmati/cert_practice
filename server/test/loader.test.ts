@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { checkEvidence, markdownUrl, quoteFound } from '../src/content/evidence.js';
+import { questionWarnings } from '../src/content/integrity.js';
 import { loadContent } from '../src/content/loader.js';
 import { generated, imported, overlayEntry, removeTempDirs, tempDir, writeContent, writeJson } from './helpers.js';
 
@@ -131,5 +132,64 @@ describe('evidence check', () => {
     expect(report.failures).toHaveLength(2);
     await checkEvidence(content.questions, cache, fetcher);
     expect(fetched).toBe(1);
+  });
+});
+
+describe('options named by letter', () => {
+  const warningsFor = (extra: Record<string, unknown>) =>
+    questionWarnings({ ...generated(1), explanation: '', optionNotes: {}, ...extra } as never).filter((w) => w.includes('by letter'));
+
+  it.each([
+    'Option A is wrong.',
+    'Options B and C are wrong.',
+    'Options A, B, and D assign too much.',
+    'Choose choice D.',
+    'As in option (b).',
+    "Option 'C' fails.",
+    'Option **D** fails.',
+    'Options A-C fail.',
+    'Options A/B fail.',
+    'Option B records the event.',
+    'That leaves option A.',
+    'Answer B is incorrect.',
+    'Answer A is incorrect.',
+    'Answers (a) and (c) work.',
+  ])('warns about "%s"', (text) => {
+    expect(warningsFor({ explanation: text })).toHaveLength(1);
+  });
+
+  it.each([
+    'Turn on the option A/B testing.',
+    'Use the option C# developers expect.',
+    'The cheapest option B-series offers.',
+    'Add the option A record for the zone.',
+    'The server can answer A queries.',
+    'This option allows a user to sign in.',
+    'Keep this option.\nA new key is made.',
+    'Pick an option\nA company needs.',
+    'Set the option AllowBlobPublicAccess.',
+    'Plan A and Plan B differ.',
+  ])('accepts "%s"', (text) => {
+    expect(warningsFor({ explanation: text })).toEqual([]);
+  });
+
+  it('reports every field once, as a warning that leaves the question usable', () => {
+    const question = generated(1, {
+      stem: 'Is option A enough?',
+      explanation: 'Options B and C are wrong. Option D too.',
+      optionNotes: { a: 'Fine', b: 'Unlike choice D.' },
+    });
+    const { content, get, errors } = load({ questions: [question] });
+    expect(errors).toEqual([]);
+    expect(get('ai-200-g001').problems).toEqual([]);
+    expect(content.issues.filter((i) => i.message.includes('by letter'))).toEqual([
+      expect.objectContaining({
+        level: 'warning',
+        id: 'ai-200-g001',
+        message:
+          'refers to options by letter, but options are shuffled: ' +
+          'stem ("option A"), explanation ("Options B"), optionNotes.b ("choice D")',
+      }),
+    ]);
   });
 });

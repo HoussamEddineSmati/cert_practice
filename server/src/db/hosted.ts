@@ -33,7 +33,8 @@ export interface Time {
 
 const realTime: Time = { now: () => performance.now(), sleep: (ms) => sleep(ms) };
 
-export async function openHostedDatabase({ url, authToken }: TursoSettings): Promise<Database> {
+/** Without `upgrade`, the database is opened as it is: nothing is created or migrated. */
+export async function openHostedDatabase({ url, authToken }: TursoSettings, { upgrade = true } = {}): Promise<Database> {
   const hide = redactor(authToken);
   let client: Client;
   try {
@@ -45,14 +46,19 @@ export async function openHostedDatabase({ url, authToken }: TursoSettings): Pro
   } catch (error) {
     throw hide(error);
   }
-  return libsqlDatabase(client, hide);
+  return libsqlDatabase(client, hide, realTime, upgrade);
 }
 
-/** A database on any libSQL client, brought up to the current schema. */
-export async function libsqlDatabase(client: Client, hide: Redactor = redactor(''), time = realTime): Promise<Database> {
+/** A database on any libSQL client, brought up to the current schema unless `upgrade` is off. */
+export async function libsqlDatabase(
+  client: Client,
+  hide: Redactor = redactor(''),
+  time = realTime,
+  upgrade = true,
+): Promise<Database> {
   const driver = libsqlDriver(client, hide, time);
   try {
-    await migrate(client, time);
+    if (upgrade) await migrate(client, time);
   } catch (error) {
     client.close();
     throw hide(error);

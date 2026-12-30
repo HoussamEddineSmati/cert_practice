@@ -10,7 +10,7 @@ import type {
 } from '../../../shared/contract.js';
 import { emptyRegistry, readBundle } from '../content/bundle.js';
 import { canonical, fingerprint } from '../content/integrity.js';
-import type { LoadedGroup } from '../content/model.js';
+import type { LoadedContent, LoadedGroup } from '../content/model.js';
 import { AppError, notFound } from '../errors.js';
 import type { QuestionFilter } from '../repo/bank.js';
 import type { Services } from './context.js';
@@ -18,6 +18,8 @@ import type { Services } from './context.js';
 export class AdminService {
   constructor(
     private readonly services: Services,
+    /** The deployed content, which the stored bank of a hosted server can be older than. */
+    private readonly content: Pick<LoadedContent, 'questions' | 'groups'>,
     /** Called after a change to the bank. */
     private readonly changed: () => void,
   ) {}
@@ -68,6 +70,8 @@ export class AdminService {
   private async checkAndSave(raw: unknown, dryRun: boolean): Promise<ImportReport> {
     const { bank, certifications } = this.services;
     const existingGroups = await bank.groups();
+    // What a content file holds counts as content's also while it is not in the stored bank yet.
+    for (const loaded of this.content.groups) existingGroups.set(loaded.group.id, { ...loaded, managedBy: 'content' });
     const bundle = readBundle(raw, 'bundle', { certifications, groups: existingGroups }, emptyRegistry());
     const report: ImportReport = { ok: false, added: 0, updated: 0, unchanged: 0, errors: [] };
     const fail = (path: string, message: string) => void report.errors.push({ path, message });
@@ -89,10 +93,14 @@ export class AdminService {
     }
 
     // Definitions as stored, without admin decisions, for comparison and duplicate detection.
-    const stored = await bank.definitions(
-      [...new Set(bundle.questions.map((q) => q.question.examCode))],
-      bundle.questions.map((q) => q.question.id),
-    );
+    const examCodes = new Set(bundle.questions.map((q) => q.question.examCode));
+    const ids = new Set(bundle.questions.map((q) => q.question.id));
+    const stored = await bank.definitions([...examCodes], [...ids]);
+    // As above; an import that stands in for a content entry with problems stays the definition.
+    for (const { question, problems } of this.content.questions) {
+      if (!examCodes.has(question.examCode) && !ids.has(question.id)) continue;
+      if (problems.length === 0 || !stored.has(question.id)) stored.set(question.id, { question, managedBy: 'content' });
+    }
     const definitions = new Map([...stored].map(([id, { question }]) => [id, question]));
 
     const writes: BankQuestion[] = [];

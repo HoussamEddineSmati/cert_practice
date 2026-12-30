@@ -1,22 +1,14 @@
 /** What anyone can see without an account: a certification page, the free sample, and the way in. */
 import assert from 'node:assert/strict';
 import { PASSWORD } from './harness.mjs';
-import { contrast, expectNoOverflow } from './helpers.mjs';
+import { contrast, emptyExams, expectNoOverflow } from './helpers.mjs';
 
 const WIDTHS = [360, 390, 768, 1024, 1280, 1440, 1920];
-/** An exam no other scenario writes to. The suite shares one database, and admin imports into AZ-900. */
-const UNUSED = 'AZ-120';
 const field = (page, label) => page.getByLabel(label, { exact: true });
 const focused = (locator) => locator.evaluate((node) => node === document.activeElement);
 
 export default function publicPages(scenario, env) {
-  const expectNoQuestions = async () => {
-    const found = await (await fetch(`${env.base}/api/certifications/${UNUSED}`)).json();
-    assert.equal(found.eligibleQuestions, 0, `${UNUSED} is meant to have no questions: an earlier scenario or the content added some`);
-  };
-
   scenario('public: a signed-out visitor reads a certification page at every width', async () => {
-    await expectNoQuestions();
     const published = await (await fetch(`${env.base}/api/certifications/AI-200`)).json();
     assert.ok(published.sampleQuestions > 0 && published.eligibleQuestions > 0);
     const { page } = await env.open({ account: null });
@@ -35,8 +27,9 @@ export default function publicPages(scenario, env) {
     assert.equal(await page.locator('meta[name="description"]').count(), 1);
 
     // An exam without questions says so.
-    await page.goto(`/certifications/${UNUSED}`);
-    await page.getByRole('heading', { name: 'No practice questions yet' }).waitFor();
+    const [empty] = await emptyExams(env.api);
+    await page.goto(`/certifications/${empty}`);
+    await page.getByRole('heading', { name: 'Coming soon' }).waitFor();
     assert.equal(await page.getByRole('link', { name: 'Create a free account' }).count(), 0);
   });
 
@@ -111,14 +104,14 @@ export default function publicPages(scenario, env) {
   });
 
   scenario('public: titles and descriptions in the app are the ones the server wrote into the page', async () => {
-    await expectNoQuestions();
+    const [empty] = await emptyExams(env.api);
     const { page } = await env.open({ account: null });
     const unescape = (text) => text.replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
     for (const [path, ready] of [
       ['/', 'h1'],
       ['/certifications', '.cert'],
       ['/certifications/AI-200', '.invitation h2'],
-      [`/certifications/${UNUSED}`, '.invitation h2'],
+      [`/certifications/${empty}`, '.invitation h2'],
       ['/sample', '.sample-list'],
       ['/sample/AI-200', '.sample-card'],
     ]) {

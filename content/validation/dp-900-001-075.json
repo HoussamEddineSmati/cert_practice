@@ -1,0 +1,2655 @@
+{
+ "examCode": "DP-900",
+ "entries": [
+  {
+   "id": "dp-900-q001",
+   "status": "verified",
+   "note": "Fixed schema with typed fields enforced before storage is the training module's definition of structured data; the other three categories do not require identical columns.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Semi-structured data uses tags or key-value markers and allows individual records to have differing attributes rather than enforcing identical tabular columns.",
+    "c": "Unstructured data has no predefined data model or tabular columns, such as raw audio, video, or free-form images.",
+    "d": "Binary object data refers to raw byte streams like media files or executables rather than a typed, tabular representation category."
+   },
+   "references": [
+    {
+     "title": "Identify data formats",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats"
+    },
+    {
+     "title": "Understand relational data",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/2-understand-relational-data"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats",
+     "quote": "Structured data is data that adheres to a fixed schema"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/2-understand-relational-data",
+     "quote": "Each column stores data of a specific datatype."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q002",
+   "status": "verified",
+   "note": "Video, image and audio files with no tabular schema or tags are named as unstructured data in the training module.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Semi-structured data includes organizational markers such as JSON keys or XML tags, which raw media files do not expose natively.",
+    "c": "Structured relational data is organized into tables with fixed columns and rows, unlike binary video or audio files.",
+    "d": "Columnar tabular data stores structured fields in column-oriented files like Parquet rather than raw multimedia streams."
+   },
+   "references": [
+    {
+     "title": "Identify data formats",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats",
+     "quote": "documents, images, audio and video data, and binary files might not have a specific structure"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q003",
+   "status": "verified",
+   "note": "JSON records that share some fields and omit others is the documented trait of semi-structured data.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Strict enforcement of identical columns at write time is a hallmark of structured relational databases, not semi-structured documents.",
+    "b": "Absence of field names or hierarchical boundaries describes unstructured data, whereas JSON explicitly embeds keys and nested objects.",
+    "d": "Normalization across parent and child tables with foreign keys is a relational modeling pattern for structured data."
+   },
+   "references": [
+    {
+     "title": "Identify data formats",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats"
+    },
+    {
+     "title": "Explore file storage",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats",
+     "quote": "has some structure, but which allows for some variation between entity instances"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage",
+     "quote": "making JSON a flexible format that's good for both structured and semi-structured data"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q004",
+   "status": "verified",
+   "note": "A foreign key referencing the Clients primary key is the only listed option that makes the engine reject orphan rows.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Nested JSON arrays represent embedded semi-structured data and do not enforce cross-table referential integrity.",
+    "b": "Full-text search indexes accelerate keyword lookups in text columns but do not validate relationships between tables.",
+    "c": "Unstructured metadata tags provide descriptive key-value labels on blobs or files rather than relational constraint enforcement."
+   },
+   "references": [
+    {
+     "title": "Primary and foreign key constraints - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints?view=sql-server-ver17"
+    },
+    {
+     "title": "Understand normalization",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/3-normalization"
+    },
+    {
+     "title": "Create Primary Keys in SQL Server - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/create-primary-keys?view=sql-server-ver17"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints?view=sql-server-ver17",
+     "quote": "The constraint enforces referential integrity"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/3-normalization",
+     "quote": "preventing orders for nonexistent customers"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q005",
+   "status": "verified",
+   "note": "XML uses tags to define elements and tolerates optional elements, so semi-structured is the only fitting category among the options.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Structured relational tables store data in rigid two-dimensional grids of rows and columns rather than tagged hierarchical documents.",
+    "c": "Unstructured binary data lacks human-readable tags or organizational markup that defines individual fields.",
+    "d": "Fixed-width flat data relies on rigid character positions per line rather than variable-length hierarchical tags."
+   },
+   "references": [
+    {
+     "title": "Explore file storage",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage"
+    },
+    {
+     "title": "Identify data formats",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage",
+     "quote": "XML uses tags enclosed in angle-brackets"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats",
+     "quote": "has some structure, but which allows for some variation between entity instances"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q006",
+   "status": "verified",
+   "note": "Per-record attributes without sparse NULL columns follows from the variation semi-structured formats allow; the other options make false claims about constraints, identifiers or queryability.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Semi-structured stores do not rely on cross-table foreign key constraints; that is a feature of relational database engines.",
+    "c": "Every document still needs a unique identifier (such as an `id` property) so applications can retrieve and update specific items.",
+    "d": "Semi-structured formats like JSON keep fields named and searchable rather than turning them into opaque multimedia blobs."
+   },
+   "references": [
+    {
+     "title": "Identify data formats",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats"
+    },
+    {
+     "title": "Unified AI Database - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats",
+     "quote": "has some structure, but which allows for some variation between entity instances"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/overview",
+     "quote": "schema-less service automatically indexes all your data"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q007",
+   "status": "verified",
+   "note": "Landing raw JSON and projecting a table shape at query time is schema-on-read, as the data lake architecture guide defines it; schema-on-write enforces structure at ingestion.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Schema-on-write validates and structures data before storing it, which would reject or break on unanticipated new JSON fields.",
+    "b": "Landing raw JSON files directly in a data lake skips upfront relational normalization, which contradicts schema-on-write.",
+    "d": "Permanently converting files into fixed relational tables before storage describes schema-on-write, not schema-on-read."
+   },
+   "references": [
+    {
+     "title": "What Is a Data Lake? - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/scenarios/data-lake"
+    },
+    {
+     "title": "Explore analytical data processing",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/6-analytical-processing"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/scenarios/data-lake",
+     "quote": "apply transformation only when the data is needed. This approach is known as schema-on-read."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/scenarios/data-lake",
+     "quote": "enforces structure and applies transformations as it ingests data. This approach is known as schema-on-write."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q008",
+   "status": "verified",
+   "note": "Self-describing markers and per-record variation (b, d) are the two documented traits; a describes structured data and c unstructured data.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Requiring every record to conform to a single predefined set of typed columns describes structured relational data.",
+    "c": "Opaque binary streams without internal organizational syntax describe unstructured data such as audio or video files."
+   },
+   "references": [
+    {
+     "title": "Identify data formats",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats"
+    },
+    {
+     "title": "Explore file storage",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats",
+     "quote": "has some structure, but which allows for some variation between entity instances"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage",
+     "quote": "XML uses tags enclosed in angle-brackets"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q009",
+   "status": "verified",
+   "note": "Scanned PDFs, audio recordings and images have no field-level schema, which the training module classes as unstructured.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Normalized relational data is split into structured tables with rows, columns, and keys rather than raw image or audio files.",
+    "b": "Graph relationship data models explicit vertices and edges between entities, which is not how raw PDFs or MP3s are stored.",
+    "c": "Key-value semi-structured data pairs explicit field names with values, whereas scanned images and audio files lack field-level markup."
+   },
+   "references": [
+    {
+     "title": "Identify data formats",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats",
+     "quote": "documents, images, audio and video data, and binary files might not have a specific structure"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q010",
+   "status": "verified",
+   "note": "Splitting suppliers and parts into related tables so an address is stored once is what normalization does; the other options keep or worsen the duplication.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Converting tabular records into unstructured PDFs prevents structured updates and relational querying rather than fixing data consistency.",
+    "c": "Duplicating the supplier address inside every part JSON record preserves the exact same update redundancy problem.",
+    "d": "Removing primary keys increases duplication and inconsistency instead of maintaining a single source of truth."
+   },
+   "references": [
+    {
+     "title": "Understand normalization",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/3-normalization"
+    },
+    {
+     "title": "Database normalization description",
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/3-normalization",
+     "quote": "to change a customer's address, you need only modify the value in a single row"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
+     "quote": "eliminating redundancy and inconsistent dependency"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q011",
+   "status": "verified",
+   "note": "Parquet keeps each column's data together, so a query reading 2 of 120 columns skips the rest; CSV, JSON and XML are row-oriented text.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "CSV is a row-oriented plain-text format that forces analytical engines to scan all 120 columns of every row and provides no built-in compression.",
+    "b": "JSON is row-oriented text that repeats field names in every record, resulting in high storage overhead and slow analytical scans.",
+    "d": "XML is verbose text markup that adds significant parsing overhead and does not support columnar projection pushdown."
+   },
+   "references": [
+    {
+     "title": "Explore file storage",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage"
+    },
+    {
+     "title": "Parquet format - Azure Data Factory & Azure Synapse",
+     "url": "https://learn.microsoft.com/en-us/azure/data-factory/format-parquet"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage",
+     "quote": "Parquet is a columnar data format that's widely used in data lakes and lakehouses."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage",
+     "quote": "Data for each column is stored together in the same row group."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q012",
+   "status": "verified",
+   "note": "CSV is documented as human-readable delimited text usable by a wide range of applications; Avro, ORC and Parquet are binary.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Apache Avro is a compact binary serialization format that cannot be read directly in a plain text editor or standard Excel import.",
+    "c": "Apache ORC is a binary columnar format built for Hadoop and Spark ecosystems rather than direct viewing in text editors.",
+    "d": "Apache Parquet is a binary columnar format that requires specialized tools or connectors to inspect rather than a plain text editor."
+   },
+   "references": [
+    {
+     "title": "Explore file storage",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage",
+     "quote": "fields are separated by commas, and rows are terminated by a carriage return / new line"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage",
+     "quote": "needs to be accessed by a wide range of applications and services in a human-readable format"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q013",
+   "status": "verified",
+   "note": "Avro is row-based with a JSON header schema, and Event Hubs Capture writes Avro (Parquet only through the separate no-code editor path).",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "CSV is plain text without binary serialization or an embedded JSON schema definition for strong type evolution.",
+    "b": "TSV is a tab-delimited text format that lacks compact binary encoding and self-contained schema metadata.",
+    "c": "XML is verbose text markup that incurs high serialization and bandwidth overhead for high-frequency streaming capture."
+   },
+   "references": [
+    {
+     "title": "Capture Streaming Events - Azure Event Hubs",
+     "url": "https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-capture-overview"
+    },
+    {
+     "title": "Explore file storage",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-capture-overview",
+     "quote": "Event Hubs Capture writes captured data in Apache Avro format"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage",
+     "quote": "Each file contains a header that describes the structure of the data in the file. This header is stored as JSON."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q014",
+   "status": "verified",
+   "note": "ORC is columnar with built-in indexes and statistics used to skip data; the other options are row-oriented text.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "TSV stores delimited plain text row by row without binary columnar stripes or embedded min/max block indexes.",
+    "c": "JSON Lines stores one text JSON object per line without columnar encoding or built-in block statistics for predicate pushdown.",
+    "d": "Unformatted `.txt` files have no columnar structure, compression metadata, or stripe-level index statistics."
+   },
+   "references": [
+    {
+     "title": "Read and write ORC files - Azure Databricks",
+     "url": "https://learn.microsoft.com/en-us/azure/databricks/query/formats/orc"
+    },
+    {
+     "title": "ORC format support - Azure Data Factory & Azure Synapse",
+     "url": "https://learn.microsoft.com/en-us/azure/data-factory/format-orc"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/databricks/query/formats/orc",
+     "quote": "It uses built-in indexes and statistics to skip irrelevant data during reads."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q015",
+   "status": "verified",
+   "note": "Hierarchical namespace provides atomic directory operations and, with Data Lake Storage, RBAC plus POSIX-like ACLs. Reworded one option note to drop an outdated share size limit.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Static website hosting serves client-side HTML/CSS/JS files from a `$web` container and does not provide POSIX ACLs or directory semantics.",
+    "c": "Blob soft delete protects deleted blobs from accidental erasure for a retention period, rather than enabling directory-level ACLs or atomic renames.",
+    "d": "Azure Files large file shares only raise the capacity of file shares; they don't add a hierarchical namespace or directory-level ACLs to a data lake."
+   },
+   "references": [
+    {
+     "title": "Azure Data Lake Storage hierarchical namespace - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-namespace"
+    },
+    {
+     "title": "Access control lists (ACLs) in Azure Data Lake Storage - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-namespace",
+     "quote": "a hierarchical namespace processes these tasks by updating a single entry (the parent directory)"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control",
+     "quote": "supports both Azure role-based access control (Azure RBAC) and POSIX-like access control lists (ACLs)"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q016",
+   "status": "verified",
+   "note": "Archive is the offline tier with the lowest storage cost, a 180-day minimum and rehydration of up to 15 hours, matching the scenario. Tightened the Hot tier note, since premium storage can cost more.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The Hot tier is an online tier for frequently accessed data and has the highest storage cost of the access tiers, so it is a poor fit for rarely read archives.",
+    "b": "The Cool tier is an online tier with instant retrieval for data retained at least 30 days, costing more to store than the offline Archive tier.",
+    "d": "The Premium block blob tier uses high-performance SSDs for low-latency, high-transaction workloads rather than low-cost compliance archiving."
+   },
+   "references": [
+    {
+     "title": "Access tiers for blob data - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+     "quote": "Data in the archive tier should be stored for a minimum of 180 days."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+     "quote": "The archive access tier has the lowest storage cost."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+     "quote": "Data in the archive tier can take up to 15 hours to rehydrate"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q017",
+   "status": "verified",
+   "note": "Azure Files offers managed shares over SMB that several Windows VMs can mount at once; the other services are not mountable SMB shares.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Table Storage stores NoSQL key-attribute entities accessed via REST APIs rather than mountable SMB network drives.",
+    "b": "Azure Queue Storage is a messaging store for asynchronous decoupling of application components, not a shared file system.",
+    "c": "Azure Cosmos DB for NoSQL is a distributed JSON document database and cannot be mounted as an SMB 3.0 file share."
+   },
+   "references": [
+    {
+     "title": "What is Azure Files?",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction",
+     "quote": "fully managed file shares in the cloud that you can access through the industry-standard SMB and NFS protocols"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction",
+     "quote": "You can mount Azure file shares concurrently from cloud and on-premises clients"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q018",
+   "status": "verified",
+   "note": "Document stores fit flexible JSON profiles and graph stores fit vertex-and-edge fraud rings; the Gremlin overview shows no retirement notice.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A normalized relational SQL database uses fixed tables and schemas rather than being a non-relational NoSQL model.",
+    "d": "A managed SMB file share (Azure Files) provides network file storage rather than a NoSQL database engine."
+   },
+   "references": [
+    {
+     "title": "Understand Data Models - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models"
+    },
+    {
+     "title": "Introduction/Overview - Azure Cosmos DB for Apache Gremlin",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/gremlin/overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models",
+     "quote": "Use document data stores to store semi-structured documents, often in JSON format"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models",
+     "quote": "A graph database stores information as nodes and edges."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/gremlin/overview",
+     "quote": "Property graphs consist of vertices (nodes) and edges (relationships)"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q019",
+   "status": "verified",
+   "note": "Azure SQL Database is the PaaS SQL engine with managed patching and backups; a SQL VM leaves OS patching to the customer and the storage services are not relational.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "SQL Server on Azure Virtual Machines is an IaaS option that requires the team to manage OS patching, high-availability configuration, and VM maintenance.",
+    "c": "Azure Blob Storage is an object store for unstructured files and does not provide relational tables, T-SQL, or ACID transactions.",
+    "d": "Azure Queue Storage provides asynchronous message queuing rather than relational database capabilities."
+   },
+   "references": [
+    {
+     "title": "What is the Azure SQL Database service? - Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/sql-database-paas-overview?view=azuresql"
+    },
+    {
+     "title": "What Is Azure SQL? - Azure SQL",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview?view=azuresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/sql-database-paas-overview?view=azuresql",
+     "quote": "handles most of the database management functions such as upgrading, patching, backups, and monitoring"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q020",
+   "status": "verified",
+   "note": "Azure Cosmos DB supports multi-region writes and guarantees reads and writes under 10 ms at the 99th percentile; the other options are not globally multi-write NoSQL stores.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Database for PostgreSQL - Flexible Server is a relational database that uses a single primary write region and enforces relational schemas.",
+    "b": "Azure Files Premium is a shared file storage service for SMB/NFS workloads, not a globally distributed low-latency NoSQL database.",
+    "c": "Azure SQL Managed Instance is a PaaS relational SQL Server instance designed for single-region primary writes and SQL Server lift-and-shift compatibility."
+   },
+   "references": [
+    {
+     "title": "Distribute Data Globally - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/distribute-data-globally"
+    },
+    {
+     "title": "Unified AI Database - Azure Cosmos DB",
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/distribute-data-globally",
+     "quote": "Guaranteed reads and writes served in less than 10 milliseconds at the 99th percentile."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/distribute-data-globally",
+     "quote": "every region supports both writes and reads"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q021",
+   "status": "verified",
+   "note": "Append blobs add blocks only to the end and do not allow existing blocks to be changed, which is the logging pattern described.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Page blobs are collections of 512-byte pages optimized for frequent random read/write operations such as virtual hard disk (`.vhd`) files.",
+    "c": "Block blobs are optimized for uploading and streaming large discrete text or binary objects like media files rather than continuous append-only logging.",
+    "d": "Managed OS disks are block-level virtual disks attached to individual VMs rather than a shared Azure Blob Storage blob type."
+   },
+   "references": [
+    {
+     "title": "Understanding block blobs, append blobs, and page blobs - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/understanding-block-blobs--append-blobs--and-page-blobs"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/understanding-block-blobs--append-blobs--and-page-blobs",
+     "quote": "An append blob is composed of blocks and is optimized for append operations."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/understanding-block-blobs--append-blobs--and-page-blobs",
+     "quote": "blocks are added to the end of the blob only"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q022",
+   "status": "verified",
+   "note": "All-or-nothing behaviour is the definition of atomicity; the other three properties cover validity, concurrency and persistence.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Consistency ensures transactions move the database from one valid state to another according to constraints, not all-or-nothing rollback.",
+    "c": "Isolation prevents concurrent transactions from interfering with each other's intermediate states rather than enforcing indivisible execution.",
+    "d": "Durability guarantees that once a transaction commits, its changes persist even after a power loss or system crash."
+   },
+   "references": [
+    {
+     "title": "Explore transactional data processing",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/5-transactional-data-processing"
+    },
+    {
+     "title": "Transaction Locking and Row Versioning Guide - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide?view=sql-server-ver17"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/5-transactional-data-processing",
+     "quote": "each transaction is treated as a single unit, which succeeds completely or fails completely"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q023",
+   "status": "verified",
+   "note": "Read-mostly aggregation over years of history with nightly loads is analytical (OLAP) processing.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "OLTP workloads optimize for high-concurrency, short read/write transactions on current operational data rather than historical trend analysis.",
+    "c": "Real-time event streaming processes unbounded events continuously in milliseconds instead of querying multi-year nightly batch archives.",
+    "d": "Key-value session caching provides sub-millisecond lookups for temporary application state rather than multi-table historical aggregations."
+   },
+   "references": [
+    {
+     "title": "Explore analytical data processing",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/6-analytical-processing"
+    },
+    {
+     "title": "Online Analytical Processing - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-analytical-processing"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/6-analytical-processing",
+     "quote": "systems that store vast volumes of historical data or business metrics"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-analytical-processing",
+     "quote": "OLAP databases are optimized for heavy-read and low-write tasks."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q024",
+   "status": "verified",
+   "note": "Reducing redundancy and update anomalies is the stated purpose of normalization; the other options describe denormalization or unrelated changes.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Normalization actually increases the number of `JOIN` operations required for queries; denormalization is used to reduce joins in analytics.",
+    "b": "Pre-aggregated summary metrics are typically maintained in analytical cubes or summary tables rather than normalized OLTP tables.",
+    "d": "Normalization is a relational modeling technique for structured tables and does not convert data into schema-free `JSON` documents."
+   },
+   "references": [
+    {
+     "title": "Understand normalization",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/3-normalization"
+    },
+    {
+     "title": "Database normalization description",
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/3-normalization",
+     "quote": "a schema design process that minimizes data duplication and enforces data integrity"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
+     "quote": "eliminating redundancy and inconsistent dependency"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q025",
+   "status": "verified",
+   "note": "A central fact table joined directly to denormalized dimension tables is a star schema; a snowflake would split the dimensions further.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "An entity-attribute-value model stores sparse attributes in vertical rows rather than separating facts and descriptive dimensions.",
+    "b": "A snowflake schema normalizes dimension tables into additional related sub-dimensions rather than keeping each dimension flat and denormalized.",
+    "c": "A graph adjacency model represents vertices and edges for network traversal instead of dimensional fact-and-dimension analytics."
+   },
+   "references": [
+    {
+     "title": "Dimensional Modeling - Microsoft Fabric",
+     "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-overview"
+    },
+    {
+     "title": "Understand star schema and the importance for Power BI - Power BI",
+     "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-overview",
+     "quote": "a fact table forms the center of a star while the related dimension tables form the points of the star"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q026",
+   "status": "verified",
+   "note": "Hiding another transaction's in-flight changes is isolation; Azure SQL's locking and row versioning stop reads of uncommitted data by default.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Durability ensures committed changes survive system failures rather than hiding uncommitted changes between concurrent sessions.",
+    "c": "Atomicity ensures a single transaction either fully succeeds or rolls back completely, not how two concurrent transactions view each other.",
+    "d": "Availability measures service uptime and accessibility, and it is not one of the four ACID transactional properties."
+   },
+   "references": [
+    {
+     "title": "Transaction Locking and Row Versioning Guide - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide?view=sql-server-ver17"
+    },
+    {
+     "title": "Explore transactional data processing",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/5-transactional-data-processing"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide?view=sql-server-ver17",
+     "quote": "Modifications made by concurrent transactions must be isolated from the modifications made by any other concurrent transactions."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/5-transactional-data-processing",
+     "quote": "concurrent transactions can't interfere with one another"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q027",
+   "status": "verified",
+   "note": "The architecture guide describes analytics blocking OLTP transactions and separating analytics from transactional systems; the other options damage integrity or are impossible.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Removing constraints and indexes compromises referential integrity and severely slows transactional lookups on the `Orders` table.",
+    "c": "Azure Queue Storage is an asynchronous messaging service and cannot replace a relational database for checkout queries and reporting.",
+    "d": "Transaction logging is mandatory in Azure SQL Database for ACID durability and recovery and cannot be disabled to improve reporting."
+   },
+   "references": [
+    {
+     "title": "Online Transaction Processing (OLTP) - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-transaction-processing"
+    },
+    {
+     "title": "Online Analytical Processing - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-analytical-processing"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-transaction-processing",
+     "quote": "They can be slow to run and cause a slow-down by blocking other transactions in the database."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-analytical-processing",
+     "quote": "enables intricate queries without disrupting transactional systems"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q028",
+   "status": "verified",
+   "note": "Loading raw files first and transforming them with the target platform's compute is ELT.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "ETL transforms data in a staging or pipeline engine before loading it into the target data store rather than landing raw files first.",
+    "b": "Change Data Capture tracks row-level inserts, updates, and deletes from a source database rather than defining the load-then-transform pattern.",
+    "d": "OLTP describes real-time operational transaction workloads rather than a data integration and transformation pattern."
+   },
+   "references": [
+    {
+     "title": "Extract, transform, load (ETL) - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl",
+     "quote": "In the ELT pipeline, the transformation occurs in the target data store."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/etl",
+     "quote": "extracting source data to flat files in scalable storage"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q029",
+   "status": "verified",
+   "note": "Evaluating each swipe within milliseconds requires stream processing; the other options are batch or offline processing.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Scheduled nightly batch processing delays evaluation for hours and cannot block fraudulent card swipes in real time.",
+    "b": "Offline cold-tier archive processing targets infrequently accessed historical files and incurs high retrieval latency.",
+    "c": "Static dimensional cube refreshes update pre-aggregated BI models periodically rather than evaluating individual live events."
+   },
+   "references": [
+    {
+     "title": "Understand batch and stream processing",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-fundamentals-stream-processing/2-batch-stream"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-fundamentals-stream-processing/2-batch-stream",
+     "quote": "each new piece of data is processed when it arrives"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-fundamentals-stream-processing/2-batch-stream",
+     "quote": "Stream processing is ideal for time-critical operations that require an instant real-time response."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q030",
+   "status": "verified",
+   "note": "Read-heavy historical aggregation and dimensional models (a, c) belong to OLAP; short single-row writes and strict 3NF describe OLTP.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "High-throughput single-row inserts and updates characterize operational OLTP workloads rather than analytical warehouses.",
+    "d": "Strict `3NF` normalization is used primarily in OLTP systems to prevent write anomalies, whereas OLAP systems favor denormalized schemas."
+   },
+   "references": [
+    {
+     "title": "Online Analytical Processing - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-analytical-processing"
+    },
+    {
+     "title": "Dimensional Modeling - Microsoft Fabric",
+     "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-overview"
+    },
+    {
+     "title": "Online Transaction Processing (OLTP) - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-transaction-processing"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-analytical-processing",
+     "quote": "OLAP databases are optimized for heavy-read and low-write tasks."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-overview",
+     "quote": "A star schema design is optimized for analytic query workloads."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q031",
+   "status": "verified",
+   "note": "Backups, permissions and database performance are listed as database administrator duties in the roles module.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o4",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Data analysts focus on exploring curated data and creating dashboards or reports rather than managing database backups and server security.",
+    "c": "Data scientists focus on statistical modeling, experimentation, and machine learning rather than routine database administration.",
+    "d": "Business stakeholders define requirements and consume insights rather than administering Azure SQL Managed Instance operations."
+   },
+   "references": [
+    {
+     "title": "Explore job roles in the world of data",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+     "quote": "assigning permissions to users, storing backup copies of data, and restoring data in the event of a failure"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+     "quote": "responsible for the overall availability and consistent performance and optimizations of databases"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q032",
+   "status": "verified",
+   "note": "Building visualizations for decision makers from a curated model is the data analyst role.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o4",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Database administrators manage database availability, backups, and access controls rather than designing executive BI dashboards.",
+    "b": "Network security engineers configure firewalls, private endpoints, and routing rather than creating Power BI business reports.",
+    "c": "Data engineers focus on building data pipelines, storage architectures, and curated datasets rather than executive data storytelling."
+   },
+   "references": [
+    {
+     "title": "Explore job roles in the world of data",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+     "quote": "Data analysts explore and analyze data to create visualizations and charts"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q033",
+   "status": "verified",
+   "note": "Ingestion, cleansing and transformation pipelines are data engineer duties.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o4",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Database administrators manage operational database health, backups, and permissions rather than multi-source ETL/ELT lakehouse pipelines.",
+    "c": "Data analysts query curated datasets to build reports and dashboards rather than engineering distributed ingestion pipelines.",
+    "d": "Help desk technicians handle end-user workstation and account support rather than cloud data platform engineering."
+   },
+   "references": [
+    {
+     "title": "Explore job roles in the world of data",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+     "quote": "including data ingestion pipelines, cleansing and transformation activities"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q034",
+   "status": "verified",
+   "note": "Restore, backup and database security belong to the DBA; point-in-time restore (to a new database) and default TDE were checked.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Data analysts create reports and semantic models and do not perform database restores or encryption governance.",
+    "b": "Data engineers focus on building data integration pipelines rather than performing operational OLTP database recovery.",
+    "d": "UX designers craft user interfaces and workflows rather than managing Azure SQL Database backup and security controls."
+   },
+   "references": [
+    {
+     "title": "Explore job roles in the world of data",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles"
+    },
+    {
+     "title": "Restore a Database from a Backup - Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups?view=azuresql"
+    },
+    {
+     "title": "Transparent Data Encryption - Azure SQL Database & Azure SQL Managed Instance",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-tde-overview?view=azuresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+     "quote": "for backup and recovery plans to recover following a natural disaster or human-made error"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups?view=azuresql",
+     "quote": "recovered to a specified point in time within the retention period with Point-in-time restore"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-tde-overview?view=azuresql",
+     "quote": "By default, TDE is enabled for all newly deployed databases in Azure SQL Database"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q035",
+   "status": "verified",
+   "note": "Building the automated pipeline that turns raw lake files into curated tables is data engineering.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Database administrators administer operational database engines and security rather than transforming data lake `JSON` files into `Parquet`.",
+    "c": "Data analysts typically consume curated datasets for BI modeling and visualization rather than engineering large-scale lakehouse pipelines.",
+    "d": "Compliance auditors evaluate adherence to regulatory policies rather than implementing automated Azure Data Factory transformations."
+   },
+   "references": [
+    {
+     "title": "Explore job roles in the world of data",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+     "quote": "implementing pipelines to transfer and transform data between systems"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+     "quote": "They own the management and monitoring of data pipelines"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q036",
+   "status": "verified",
+   "note": "Modeling with DAX, exploring trends and sharing reports is data analyst work.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o4",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Database administrators focus on database availability, security, and query tuning rather than authoring `DAX` cohort reports.",
+    "b": "Data engineers build pipelines to populate the warehouse rather than conducting business churn storytelling in Power BI.",
+    "c": "Cloud infrastructure architects design overarching Azure networking, compute, and governance architectures rather than marketing BI reports."
+   },
+   "references": [
+    {
+     "title": "Explore job roles in the world of data",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles"
+    },
+    {
+     "title": "What is Power BI? - Power BI",
+     "url": "https://learn.microsoft.com/en-us/power-bi/fundamentals/power-bi-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+     "quote": "designing and building analytical models, and enabling advanced analytics capabilities through reports and visualizations"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/power-bi/fundamentals/power-bi-overview",
+     "quote": "Create data models with DAX, calculated columns, and relationships"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q037",
+   "status": "verified",
+   "note": "Query Store tuning, indexing and geo-replication readiness are operational DBA tasks.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Data analysts build analytical reports and visualizations and do not tune OLTP database indexes or manage geo-replication.",
+    "c": "Data engineers design data integration pipelines and analytical storage rather than tuning production OLTP execution plans.",
+    "d": "Application UI developers build client-side interfaces and do not manage Azure SQL Database failover or indexing strategies."
+   },
+   "references": [
+    {
+     "title": "Explore job roles in the world of data",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles"
+    },
+    {
+     "title": "Monitor Performance by Using the Query Store - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store?view=sql-server-ver17"
+    },
+    {
+     "title": "Active Geo-Replication - Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/active-geo-replication-overview?view=azuresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+     "quote": "responsible for the overall availability and consistent performance and optimizations of databases"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store?view=sql-server-ver17",
+     "quote": "The Query Store feature provides you with insight on query plan choice and performance"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/active-geo-replication-overview?view=azuresql",
+     "quote": "continuously replicate data from a primary database to a readable secondary database"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q038",
+   "status": "verified",
+   "note": "A pipeline failure from a new source column is schema drift, which the data engineer who owns the pipeline handles.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o4",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Database administrators manage operational database servers rather than troubleshooting Azure Data Factory API-to-data-lake pipelines.",
+    "b": "Data analysts maintain the Power BI visuals and semantic models but do not remediate upstream Azure Data Factory ingestion failures.",
+    "d": "Identity administrators manage Microsoft Entra ID user accounts and conditional access policies rather than data pipeline schema drift."
+   },
+   "references": [
+    {
+     "title": "Explore job roles in the world of data",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles"
+    },
+    {
+     "title": "Schema drift in mapping data flow - Azure Data Factory & Azure Synapse",
+     "url": "https://learn.microsoft.com/en-us/azure/data-factory/concepts-data-flow-schema-drift"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+     "quote": "They own the management and monitoring of data pipelines to ensure that data loads perform as expected."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/data-factory/concepts-data-flow-schema-drift",
+     "quote": "Schema drift is the case where your sources often change metadata."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q039",
+   "status": "verified",
+   "note": "Permissions (b) and monitoring with backup and recovery readiness (d) are DBA duties; dashboards and ingestion pipelines are analyst and engineer duties.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Creating interactive Power BI scorecards and executive presentations is a core responsibility of a data analyst, not a DBA.",
+    "c": "Building multi-source ingestion pipelines from external REST APIs into a data lake is a core responsibility of a data engineer."
+   },
+   "references": [
+    {
+     "title": "Explore job roles in the world of data",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+     "quote": "managing the security of the data in the database, granting privileges over the data"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+     "quote": "responsible for the overall availability and consistent performance and optimizations of databases"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q040",
+   "status": "verified",
+   "note": "JSON with nested objects present in some records only is semi-structured because it is self-describing and allows variation.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Raw binary media frames without field names or structural markers describe unstructured data rather than semi-structured `JSON`.",
+    "c": "Strict foreign key constraints across fixed tabular columns define structured relational data, not flexible `JSON` payloads.",
+    "d": "Semi-structured `JSON` payloads are commonly stored in Azure Cosmos DB, Azure Data Lake Storage Gen2, or Azure Blob Storage as well as relational stores."
+   },
+   "references": [
+    {
+     "title": "Identify data formats",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats"
+    },
+    {
+     "title": "Explore file storage",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats",
+     "quote": "has some structure, but which allows for some variation between entity instances"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage",
+     "quote": "making JSON a flexible format that's good for both structured and semi-structured data"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q041",
+   "status": "verified",
+   "note": "MP4 video is unstructured, while rows in a fixed-schema SQL table are structured.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The Azure SQL Database catalog table has a fixed relational schema with typed columns, so it is structured rather than unstructured data.",
+    "b": "`MP4` video files are binary multimedia blobs without self-describing key-value tags, making them unstructured rather than semi-structured.",
+    "d": "This reverses the definitions: `MP4` files are unstructured binary media, and a fixed-schema SQL table is structured data."
+   },
+   "references": [
+    {
+     "title": "Identify data formats",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats",
+     "quote": "documents, images, audio and video data, and binary files might not have a specific structure"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/2-data-formats",
+     "quote": "Structured data is data that adheres to a fixed schema"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q042",
+   "status": "verified",
+   "note": "Parquet is the columnar, compressible format for reading 4 of 110 columns; CSV, JSON and XML are row-oriented text.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`CSV` is a row-oriented plain-text format that requires scanning every column in a row and lacks native columnar compression.",
+    "c": "`JSON` is a verbose row-oriented semi-structured text format that repeats field names per record and is inefficient for wide analytical scans.",
+    "d": "`XML` uses verbose opening and closing tags per row and is not optimized for columnar pruning or high-speed analytical compression."
+   },
+   "references": [
+    {
+     "title": "Explore file storage",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage"
+    },
+    {
+     "title": "Parquet format - Azure Data Factory & Azure Synapse",
+     "url": "https://learn.microsoft.com/en-us/azure/data-factory/format-parquet"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage",
+     "quote": "Data for each column is stored together in the same row group."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/3-file-storage",
+     "quote": "supports efficient compression and encoding schemes"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q043",
+   "status": "verified",
+   "note": "Atomic directory renames and POSIX-like ACLs require Data Lake Storage with the hierarchical namespace enabled.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d1",
+   "objectiveId": "dp-900-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Queue Storage is a message-queuing service for decoupling applications and does not provide file directories or Spark storage.",
+    "b": "Azure Table Storage is a NoSQL key-attribute store for simple structured entities rather than a hierarchical analytics file system.",
+    "c": "Standard Blob Storage with a flat namespace simulates folders via blob name prefixes and lacks atomic directory renames and POSIX `ACLs`."
+   },
+   "references": [
+    {
+     "title": "Azure Data Lake Storage hierarchical namespace - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-namespace"
+    },
+    {
+     "title": "Access control lists (ACLs) in Azure Data Lake Storage - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-namespace",
+     "quote": "a hierarchical namespace processes these tasks by updating a single entry (the parent directory)"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-access-control",
+     "quote": "supports both Azure role-based access control (Azure RBAC) and POSIX-like access control lists (ACLs)"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q044",
+   "status": "verified",
+   "note": "A primary key enforces uniqueness and requires its columns to be NOT NULL; foreign key, check and default constraints do not.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A `FOREIGN KEY` links rows to a key in another table rather than uniquely identifying every row in the current table.",
+    "c": "A `CHECK` constraint validates expressions against column values but does not enforce row-level uniqueness.",
+    "d": "A `DEFAULT` constraint assigns a fallback value when none is provided and does not enforce uniqueness."
+   },
+   "references": [
+    {
+     "title": "Primary and foreign key constraints - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints?view=sql-server-ver17"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints?view=sql-server-ver17",
+     "quote": "enforces the entity integrity of the table"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints?view=sql-server-ver17",
+     "quote": "All columns defined within a primary key constraint must be defined as not null."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q045",
+   "status": "verified",
+   "note": "A foreign key on Orders.CustomerID referencing Customers is what rejects unknown customer IDs.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A `UNIQUE` constraint on `OrderDate` only prevents duplicate timestamps within `Orders` and ignores `Customers`.",
+    "c": "A nonclustered index accelerates query lookups but does not reject orphaned `CustomerID` values.",
+    "d": "A `VIEW` presents a saved `SELECT` query result and does not enforce data integrity on base table inserts."
+   },
+   "references": [
+    {
+     "title": "Primary and foreign key constraints - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints?view=sql-server-ver17"
+    },
+    {
+     "title": "Understand normalization",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/3-normalization"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints?view=sql-server-ver17",
+     "quote": "used to establish and enforce a link between the data in two tables"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/3-normalization",
+     "quote": "preventing orders for nonexistent customers"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q046",
+   "status": "verified",
+   "note": "Removing repeated warehouse addresses to avoid update anomalies is normalization; denormalization, sharding and partitioning do not remove the redundancy.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Sharding distributes rows across multiple database instances for scale-out but does not remove duplicated columns inside a table.",
+    "b": "Denormalization intentionally combines tables and duplicates attributes to accelerate reads, which worsens update anomalies.",
+    "d": "Horizontal partitioning splits a table's rows across filegroups or partitions without changing its redundant column structure."
+   },
+   "references": [
+    {
+     "title": "Database normalization description",
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
+     "quote": "Normalization is the process of organizing data in a database."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
+     "quote": "the data must be changed in exactly the same way in all locations"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q047",
+   "status": "verified",
+   "note": "1NF removes multi-valued cells and repeating groups, so one phone number per row in a related table is correct and numbered columns are not.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Transparent Data Encryption protects data at rest and has no effect on table normalization or atomic values.",
+    "b": "Adding `Phone1`, `Phone2`, and `Phone3` creates repeating groups, which directly violates First Normal Form.",
+    "c": "Removing a `PRIMARY KEY` breaks entity integrity and prevents rows from being uniquely identified."
+   },
+   "references": [
+    {
+     "title": "Database normalization description",
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
+     "quote": "Eliminate repeating groups in individual tables."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
+     "quote": "Don't use multiple fields in a single table to store similar data."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q048",
+   "status": "verified",
+   "note": "A non-key column depending on only ProductID of a composite key is a partial dependency, which 2NF forbids.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Composite primary keys are fully valid in `2NF` as long as every non-key column depends on all columns of the key.",
+    "c": "Normalization rules are governed by functional dependencies between attributes, not by string versus integer data types.",
+    "d": "Referencing a view with a `FOREIGN KEY` is not supported in standard relational SQL and is unrelated to `2NF`."
+   },
+   "references": [
+    {
+     "title": "Database normalization description",
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description"
+    },
+    {
+     "title": "Understand normalization",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/3-normalization"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
+     "quote": "Records shouldn't depend on anything other than a table's primary key (a compound key, if necessary)."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q049",
+   "status": "verified",
+   "note": "DepartmentHeadName depends on a non-key column, so moving it to a Departments table removes the transitive dependency for 3NF.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Concatenating two attributes into one column breaks atomicity and violates `1NF` as well as `3NF`.",
+    "c": "Adding a descriptive attribute to the primary key artificially inflates the key without resolving the underlying redundancy.",
+    "d": "Replacing values with `NULL` destroys the relationship between courses and departments rather than normalizing the schema."
+   },
+   "references": [
+    {
+     "title": "Database normalization description",
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
+     "quote": "Eliminate fields that don't depend on the key."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/previous-versions/troubleshoot/microsoft-365/microsoft-365-apps/access/database-normalization-description",
+     "quote": "The solution is to move that attribute from the Students table to the Faculty table"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q050",
+   "status": "verified",
+   "note": "Adding a column is ALTER TABLE ... ADD, a DDL statement; UPDATE and INSERT change rows and GRANT changes permissions.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`UPDATE` is a `DML` statement that changes data values in existing columns and cannot add new columns to a table.",
+    "b": "`GRANT` is a `DCL` statement that assigns security permissions rather than modifying table structure.",
+    "d": "`INSERT INTO` adds new rows to an existing table definition and cannot alter the column layout."
+   },
+   "references": [
+    {
+     "title": "ALTER TABLE (Transact-SQL) - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-table-transact-sql?view=sql-server-ver17"
+    },
+    {
+     "title": "Explore SQL",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/4-query-with-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-table-transact-sql?view=sql-server-ver17",
+     "quote": "Modifies a table definition by altering, adding, or dropping columns and constraints."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/4-query-with-sql",
+     "quote": "For instance, altering a table to add a new column."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q051",
+   "status": "verified",
+   "note": "HAVING filters grouped results and aggregates cannot be used in WHERE. Corrected one option note that called this a syntax error rather than an error.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The `WHERE` clause filters rows before `GROUP BY`, so an aggregate such as `SUM()` there is rejected with an error.",
+    "b": "The `ORDER BY` clause sorts the final result set and cannot filter out rows or groups.",
+    "c": "The `DISTINCT` keyword removes duplicate output rows and does not accept filter predicates."
+   },
+   "references": [
+    {
+     "title": "HAVING (Transact-SQL) - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/select-having-transact-sql?view=sql-server-ver17"
+    },
+    {
+     "title": "Aggregate Functions (Transact-SQL) - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/aggregate-functions-transact-sql?view=sql-server-ver17"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/select-having-transact-sql?view=sql-server-ver17",
+     "quote": "Specifies a search condition for a group or an aggregate."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/functions/aggregate-functions-transact-sql?view=sql-server-ver17",
+     "quote": "statement (either a subquery or outer query), or in a HAVING clause."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q052",
+   "status": "verified",
+   "note": "LEFT OUTER JOIN keeps every row of the first table, including customers with no orders.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "An `INNER JOIN` returns only customers who have at least one matching row in `Orders`, omitting new customers.",
+    "c": "A `CROSS JOIN` generates a Cartesian product pairing every customer with every order regardless of relationship.",
+    "d": "A `RIGHT OUTER JOIN` retains all rows from `Orders` and excludes unmatched rows from the left `Customers` table."
+   },
+   "references": [
+    {
+     "title": "FROM clause plus JOIN, APPLY, PIVOT (T-SQL) - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/from-transact-sql?view=sql-server-ver17"
+    },
+    {
+     "title": "Joins (SQL Server) - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/performance/joins?view=sql-server-ver17"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/queries/from-transact-sql?view=sql-server-ver17",
+     "quote": "all rows from the left table not meeting the join condition are included in the result set"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q053",
+   "status": "verified",
+   "note": "GRANT SELECT on the object gives read access only; the other statements do not grant object permissions.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`ALTER USER` modifies user properties such as default schema or login mapping rather than granting object permissions.",
+    "c": "`UPDATE PERMISSIONS` is not valid SQL syntax for managing database security privileges.",
+    "d": "`CREATE ROLE` creates a new database role container but does not assign table permissions to `FinanceReader`."
+   },
+   "references": [
+    {
+     "title": "GRANT (Transact-SQL) - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/grant-transact-sql?view=sql-server-ver17"
+    },
+    {
+     "title": "Explore SQL",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/4-query-with-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/grant-transact-sql?view=sql-server-ver17",
+     "quote": "Grants permissions on a securable to a principal."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/4-query-with-sql",
+     "quote": "by granting, denying, or revoking permissions to specific users or groups"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q054",
+   "status": "verified",
+   "note": "TRUNCATE TABLE deallocates pages with little logging and keeps the table definition and indexes.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`DROP TABLE` deletes both the data and the entire table schema, indexes, and permissions.",
+    "b": "`DELETE` removes rows one by one and logs every row deletion, resulting in higher I/O and slower execution on large tables.",
+    "d": "`ALTER TABLE ... DROP COLUMN` removes a single column from the schema instead of clearing all rows."
+   },
+   "references": [
+    {
+     "title": "TRUNCATE TABLE (Transact-SQL) - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/truncate-table-transact-sql?view=sql-server-ver17"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/truncate-table-transact-sql?view=sql-server-ver17",
+     "quote": "removes the data by deallocating the data pages used to store the table and index data"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/truncate-table-transact-sql?view=sql-server-ver17",
+     "quote": "but the table structure and its columns, constraints, indexes, and so on, remain"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q055",
+   "status": "verified",
+   "note": "INSERT and UPDATE are DML; CREATE is DDL and REVOKE is DCL.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`CREATE` is a Data Definition Language (`DDL`) statement used to build database objects such as tables and views.",
+    "c": "`REVOKE` is a Data Control Language (`DCL`) statement used to remove previously granted security permissions."
+   },
+   "references": [
+    {
+     "title": "Explore SQL",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/4-query-with-sql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/4-query-with-sql",
+     "quote": "You use DML statements to manipulate the rows in tables."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/4-query-with-sql",
+     "quote": "You use DDL statements to create, modify, and remove tables and other objects in a database"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/4-query-with-sql",
+     "quote": "Remove a previously granted permission"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q056",
+   "status": "verified",
+   "note": "A view is a virtual table over a query that can hide columns and simplify joins without copying data.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A `FOREIGN KEY` enforces referential integrity between tables and does not encapsulate queries or hide columns.",
+    "b": "A `PRIMARY KEY` uniquely identifies rows in a table and cannot simplify multi-table joins or mask sensitive columns.",
+    "c": "Exporting CSVs into a staging table duplicates data and introduces staleness and operational overhead."
+   },
+   "references": [
+    {
+     "title": "Views - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/views/views?view=sql-server-ver17"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/views/views?view=sql-server-ver17",
+     "quote": "A view is a virtual table whose contents are defined by a query."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/views/views?view=sql-server-ver17",
+     "quote": "Views can be used as security mechanisms by letting users access data through the view"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q057",
+   "status": "corrected",
+   "note": "A stored procedure is right, but it is not precompiled: by default it compiles on first execution. Removed that word from the explanation.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "A stored procedure is a precompiled collection of one or more SQL statements stored in the database that accepts input and output parameters, executes transactional DML logic across multiple tables, and enforces consistent business rules. Views cannot execute multi-step transactional writes.",
+     "to": "A stored procedure is a collection of one or more SQL statements stored in the database that accepts input and output parameters, executes transactional DML logic across multiple tables, and enforces consistent business rules. Views cannot execute multi-step transactional writes.",
+     "reason": "Procedures are not precompiled when created; by default SQL Server compiles them on first execution and reuses the plan."
+    }
+   ],
+   "patch": {
+    "explanation": "A stored procedure is a collection of one or more SQL statements stored in the database that accepts input and output parameters, executes transactional DML logic across multiple tables, and enforces consistent business rules. Views cannot execute multi-step transactional writes."
+   },
+   "optionNotes": {
+    "b": "A standard `VIEW` encapsulates a single `SELECT` query and cannot accept parameters or run multi-step transactional updates.",
+    "c": "A nonclustered index accelerates data lookup performance and does not contain executable procedural logic.",
+    "d": "A `CHECK` constraint evaluates boolean expressions on a single table's columns and cannot orchestrate multi-table transfers."
+   },
+   "references": [
+    {
+     "title": "Stored Procedures (Database Engine) - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/stored-procedures/stored-procedures-database-engine?view=sql-server-ver17"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/stored-procedures/stored-procedures-database-engine?view=sql-server-ver17",
+     "quote": "A stored procedure in SQL Server is a group of one or more Transact-SQL statements"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/stored-procedures/stored-procedures-database-engine?view=sql-server-ver17",
+     "quote": "By default, a procedure compiles the first time it's executed"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q058",
+   "status": "verified",
+   "note": "Only one clustered index is allowed per table, so a nonclustered index on CustomerEmail is the way to speed lookups without reordering rows.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A table can have only one clustered index, so creating a second clustered index is not allowed.",
+    "c": "Dropping the primary key removes uniqueness guarantees and degrades joins and lookups by `OrderID`.",
+    "d": "Converting the table to a heap removes ordered storage and still forces full-table scans when filtering by `CustomerEmail`."
+   },
+   "references": [
+    {
+     "title": "Clustered and Nonclustered Indexes - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/indexes/clustered-and-nonclustered-indexes-described?view=sql-server-ver17"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/indexes/clustered-and-nonclustered-indexes-described?view=sql-server-ver17",
+     "quote": "You can have only one clustered index per table"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/indexes/clustered-and-nonclustered-indexes-described?view=sql-server-ver17",
+     "quote": "Nonclustered indexes have a structure separate from the data rows."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q059",
+   "status": "verified",
+   "note": "Every insert, update and delete must also maintain each index, which explains the write latency and storage growth.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Indexes do not alter how many times `CHECK` constraints are evaluated during a transaction.",
+    "b": "Database engines do not impose a database-wide lock simply because a table has more than 10 indexes.",
+    "d": "Nonclustered indexes never disable transaction logging or force full table rebuilds on normal inserts."
+   },
+   "references": [
+    {
+     "title": "Describe database objects",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/5-database-objects"
+    },
+    {
+     "title": "Index Architecture and Design Guide - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-index-design-guide?view=sql-server-ver17"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-relational-data-offerings/5-database-objects",
+     "quote": "each time you insert, update, or delete data in a table, the indexes for that table must be maintained"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q060",
+   "status": "verified",
+   "note": "A schema is the named namespace that allows HR.Employees and Finance.Employees and can carry permissions.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A `TRIGGER` automatically runs procedural SQL code in response to data or schema events rather than grouping objects.",
+    "b": "A `PRIMARY KEY` uniquely identifies rows inside a single table and cannot prevent table-level naming collisions.",
+    "c": "A `SYNONYM` creates an alternate alias for an existing object rather than acting as a namespace container for permissions."
+   },
+   "references": [
+    {
+     "title": "Ownership and user-schema separation in SQL Server - SQL Server",
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/authentication-access/ownership-and-user-schema-separation?view=sql-server-ver17"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/authentication-access/ownership-and-user-schema-separation?view=sql-server-ver17",
+     "quote": "is a named container for database objects, which allows you to group objects into separate namespaces"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q061",
+   "status": "verified",
+   "note": "Pre-joining attributes into a star schema is denormalization, which trades redundancy for fewer joins.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Further normalizing to `4NF` increases the number of tables and joins, which typically slows analytical read queries.",
+    "c": "Removing `SELECT` permissions from fact tables would block BI dashboards from querying the analytical model.",
+    "d": "Star schemas remain structured relational models and do not replace keys with unstructured blob files."
+   },
+   "references": [
+    {
+     "title": "Explore analytical data processing",
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/6-analytical-processing"
+    },
+    {
+     "title": "Dimensional Modeling - Microsoft Fabric",
+     "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/6-analytical-processing",
+     "quote": "may require some denormalization of data in an OLTP data source"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/fabric/data-warehouse/dimensional-modeling-overview",
+     "quote": "because of fewer table joins"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q062",
+   "status": "verified",
+   "note": "Azure SQL Database meets the managed-PaaS requirements with no need for OS access or SQL Server Agent.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "SQL Server on Azure VMs is an `IaaS` offering requiring the customer to manage VM infrastructure and operating system updates.",
+    "c": "Azure Table Storage is a NoSQL key-attribute store and does not provide relational SQL tables or joins.",
+    "d": "Azure Files provides managed SMB/NFS file shares rather than a relational database management system."
+   },
+   "references": [
+    {
+     "title": "What is the Azure SQL Database service? - Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/sql-database-paas-overview?view=azuresql"
+    },
+    {
+     "title": "What Is Azure SQL? - Azure SQL",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview?view=azuresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/sql-database-paas-overview?view=azuresql",
+     "quote": "handles most of the database management functions such as upgrading, patching, backups, and monitoring"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview?view=azuresql",
+     "quote": "With this additional control comes the added responsibility to manage the virtual machine."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q063",
+   "status": "verified",
+   "note": "SQL Agent, Database Mail and instance-level cross-database queries point to SQL Managed Instance; the feature comparison lists all three as missing from SQL Database.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure SQL Database single database does not natively support `SQL Server Agent`, `Database Mail`, or traditional three-part cross-database queries.",
+    "b": "Azure Cosmos DB for NoSQL is a globally distributed JSON document database rather than a SQL Server-compatible relational engine.",
+    "d": "Azure Database for MySQL - Flexible Server runs the MySQL engine and requires full schema and application rewrites from SQL Server."
+   },
+   "references": [
+    {
+     "title": "What is Azure SQL Managed Instance? - Azure SQL Managed Instance",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview?view=azuresql"
+    },
+    {
+     "title": "What Is Azure SQL? - Azure SQL",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview?view=azuresql"
+    },
+    {
+     "title": "Compare SQL Database Engine Features - Azure SQL Database & Azure SQL Managed Instance",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/features-comparison?view=azuresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview?view=azuresql",
+     "quote": "near 100% compatibility with the latest Enterprise Edition SQL Server Database Engine"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview?view=azuresql",
+     "quote": "applications with operating system or SQL Agent dependencies"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q064",
+   "status": "verified",
+   "note": "OS control, COM libraries and chosen update timing require SQL Server on Azure VMs (SQL Server 2016 is past end of support). Fixed an option note that called Managed Instance versionless, since it now has update policies.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure SQL Database elastic pools are PaaS databases that do not allow OS access, custom COM installations, or pinning to SQL Server 2016.",
+    "b": "Azure SQL Managed Instance is a PaaS service: it gives no access to the underlying Windows operating system, so custom COM libraries can't be installed and Microsoft applies engine updates.",
+    "c": "Azure Database for PostgreSQL is a managed open-source PostgreSQL PaaS service and cannot run legacy SQL Server binaries."
+   },
+   "references": [
+    {
+     "title": "What Is Azure SQL? - Azure SQL",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview?view=azuresql"
+    },
+    {
+     "title": "Overview of SQL Server on Azure Windows Virtual Machines - SQL Server on Azure VMs",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/sql-server-on-azure-vm-iaas-what-is-overview?view=azuresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview?view=azuresql",
+     "quote": "you have full control over the operating system and SQL Server instance configuration"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview?view=azuresql",
+     "quote": "it's up to you to decide when to update/upgrade the operating system and database software"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q065",
+   "status": "verified",
+   "note": "Elastic pools are documented for many databases with varying, unpredictable usage, which fits 60 tenants that peak at different times.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Over-provisioning every single database for its peak load wastes money during the long idle periods.",
+    "c": "Running 60 separate SQL Server VMs multiplies licensing, compute, and OS administration costs.",
+    "d": "Read-only geo-replicas cannot accept tenant write transactions and do not solve multi-tenant compute pooling."
+   },
+   "references": [
+    {
+     "title": "Manage Multiple Databases with Elastic Pools - Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/elastic-pool-overview?view=azuresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/elastic-pool-overview?view=azuresql",
+     "quote": "managing and scaling multiple databases with varying and unpredictable usage demands"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q066",
+   "status": "verified",
+   "note": "Serverless autoscales, bills compute per second and charges only storage while auto-paused.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Provisioned `Business Critical` bills continuously for reserved compute resources even when no queries run.",
+    "c": "A dedicated Azure VM bills for compute until manually deallocated and does not automatically pause and resume on incoming SQL connections.",
+    "d": "The `Basic` DTU tier is a fixed provisioned tier that does not auto-pause compute billing during inactivity."
+   },
+   "references": [
+    {
+     "title": "Serverless compute tier - Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/serverless-tier-overview?view=azuresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/serverless-tier-overview?view=azuresql",
+     "quote": "automatically scales compute based on workload demand and bills for the amount of compute used per second"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/serverless-tier-overview?view=azuresql",
+     "quote": "When the database is paused, the compute cost is zero and only storage costs are incurred."
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q067",
+   "status": "verified",
+   "note": "Hyperscale is the tier that goes past the other tiers' size limits (now up to 128 TB) with snapshot backups and read replicas.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`General Purpose` relies on standard remote Azure Storage with much smaller maximum database sizes and slower size-dependent backups.",
+    "b": "`Basic` DTU is capped at 2 GB of storage and targets lightweight workloads.",
+    "d": "`Standard` DTU caps storage at 1 TB and lacks Hyperscale's distributed page-server architecture."
+   },
+   "references": [
+    {
+     "title": "What is the Hyperscale service tier? - Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale?view=azuresql"
+    },
+    {
+     "title": "DTU-Based Purchasing Model - Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tiers-dtu?view=azuresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale?view=azuresql",
+     "quote": "Autoscaling storage with support for up to 128 TB of database"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale?view=azuresql",
+     "quote": "Fast database backups (based on file snapshots) regardless of size"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q068",
+   "status": "corrected",
+   "note": "vCore is the model that supports Azure Hybrid Benefit, but memory is tied to the vCore count and hardware, not chosen independently. Reworded the stem and explanation.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "An IT director wants to migrate existing SQL Server workloads to Azure SQL Database while applying existing on-premises SQL Server licenses through Azure Hybrid Benefit and independently selecting CPU cores, memory, and storage capacity. Which Azure SQL Database purchasing model must be chosen?",
+     "to": "An IT director wants to migrate existing SQL Server workloads to Azure SQL Database while applying existing on-premises SQL Server licenses through Azure Hybrid Benefit and selecting compute and storage capacity independently of each other. Which Azure SQL Database purchasing model must be chosen?",
+     "reason": "Memory comes with the vCores for the chosen hardware and cannot be selected independently; compute and storage can."
+    },
+    {
+     "field": "explanation",
+     "from": "The vCore purchasing model lets you independently choose and scale compute, memory, and storage resources, transparently translates on-premises hardware sizing to Azure, and supports Azure Hybrid Benefit and Reserved Capacity discounts. The DTU model bundles compute, memory, and I/O into fixed preconfigured tiers and does not support Azure Hybrid Benefit.",
+     "to": "The vCore purchasing model lets you choose and scale compute (vCores, with memory set by the hardware configuration and vCore count) independently of storage, transparently translates on-premises hardware sizing to Azure, and supports Azure Hybrid Benefit and Reserved Capacity discounts. The DTU model bundles compute, memory, and I/O into fixed preconfigured tiers and does not support Azure Hybrid Benefit.",
+     "reason": "Documentation describes independent choice of compute and storage; memory is part of the compute choice."
+    }
+   ],
+   "patch": {
+    "stem": "An IT director wants to migrate existing SQL Server workloads to Azure SQL Database while applying existing on-premises SQL Server licenses through Azure Hybrid Benefit and selecting compute and storage capacity independently of each other. Which Azure SQL Database purchasing model must be chosen?",
+    "explanation": "The vCore purchasing model lets you choose and scale compute (vCores, with memory set by the hardware configuration and vCore count) independently of storage, transparently translates on-premises hardware sizing to Azure, and supports Azure Hybrid Benefit and Reserved Capacity discounts. The DTU model bundles compute, memory, and I/O into fixed preconfigured tiers and does not support Azure Hybrid Benefit."
+   },
+   "optionNotes": {
+    "a": "The `DTU` model bundles CPU, memory, and I/O together and does not allow applying `Azure Hybrid Benefit`.",
+    "b": "The `Consumption` model applies to Azure Functions and Logic Apps rather than Azure SQL Database purchasing tiers.",
+    "c": "Azure SQL Database does not offer a `Classic` cloud services purchasing model."
+   },
+   "references": [
+    {
+     "title": "Azure Hybrid Benefit - Azure SQL Database & SQL Managed Instance",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-hybrid-benefit?view=azuresql"
+    },
+    {
+     "title": "Purchasing Models - Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/purchasing-models?view=azuresql"
+    },
+    {
+     "title": "vCore purchasing model - Azure SQL Database",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tiers-sql-database-vcore?view=azuresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-hybrid-benefit?view=azuresql",
+     "quote": "Azure Hybrid Benefit is only available when using the provisioned compute tier of the vCore-based purchasing model"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/purchasing-models?view=azuresql",
+     "quote": "This model allows you to independently choose compute and storage resources."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tiers-sql-database-vcore?view=azuresql",
+     "quote": "Compute resources (the number of vCores and the amount of memory)"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q069",
+   "status": "verified",
+   "note": "Three-part cross-database queries and native virtual network deployment are both Managed Instance features.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Azure SQL Database single databases do not support native three-part cross-database queries or direct subnet injection.",
+    "c": "Azure Storage Queues is an asynchronous message queuing service rather than a relational SQL platform.",
+    "d": "Azure Database for PostgreSQL does not support T-SQL three-part SQL Server cross-database queries."
+   },
+   "references": [
+    {
+     "title": "What is Azure SQL Managed Instance? - Azure SQL Managed Instance",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview?view=azuresql"
+    },
+    {
+     "title": "Compare SQL Database Engine Features - Azure SQL Database & Azure SQL Managed Instance",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/features-comparison?view=azuresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview?view=azuresql",
+     "quote": "It provides a native virtual network (VNet) implementation that addresses common security concerns"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview?view=azuresql",
+     "quote": "Cross-database queries and transactions"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q070",
+   "status": "corrected",
+   "note": "The SQL IaaS Agent extension is still the answer, but its Automated Patching feature retires on 2027-09-17 in favour of Azure Update Manager. Updated the explanation.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "The SQL IaaS Agent extension registers SQL Server on Azure VMs with the Azure portal to provide automated backups, automated patching, flexible license type management (PAYG vs Azure Hybrid Benefit), and storage optimization while preserving full IaaS control.",
+     "to": "The SQL IaaS Agent extension registers SQL Server on Azure VMs with the Azure portal to provide automated backups, security patching through Azure Update Manager integration (the older Automated Patching feature retires on September 17, 2027), flexible license type management (PAYG vs Azure Hybrid Benefit), and storage configuration while preserving full IaaS control.",
+     "reason": "The extension's Automated Patching feature has an announced retirement; patching continues through Azure Update Manager integration."
+    }
+   ],
+   "patch": {
+    "explanation": "The SQL IaaS Agent extension registers SQL Server on Azure VMs with the Azure portal to provide automated backups, security patching through Azure Update Manager integration (the older Automated Patching feature retires on September 17, 2027), flexible license type management (PAYG vs Azure Hybrid Benefit), and storage configuration while preserving full IaaS control."
+   },
+   "optionNotes": {
+    "a": "Azure Bastion provides browser-based RDP/SSH connectivity to VMs and does not manage SQL backups or licensing.",
+    "c": "Azure ExpressRoute establishes private dedicated network connectivity between on-premises datacenters and Azure.",
+    "d": "Azure Application Gateway is a Layer 7 web traffic load balancer unrelated to SQL Server VM administration."
+   },
+   "references": [
+    {
+     "title": "Automated Patching - SQL Server on Azure VMs",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/automated-patching?view=azuresql"
+    },
+    {
+     "title": "What Is the SQL Server IaaS Agent Extension? (Windows) - SQL Server on Azure VMs",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/sql-server-iaas-agent-extension-automate-management?view=azuresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/automated-patching?view=azuresql",
+     "quote": "The Automated Patching feature is scheduled to retire on September 17, 2027."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/sql-server-iaas-agent-extension-automate-management?view=azuresql",
+     "quote": "Automatically install Windows and SQL Server security updates (including Cumulative Updates for SQL Server)"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q071",
+   "status": "verified",
+   "note": "In SQL Database, Microsoft handles OS patching and engine upgrades (b, c), which the customer handles on a SQL VM.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Microsoft manages physical datacenter security and server hardware across both `IaaS` and `PaaS` deployments.",
+    "d": "Application schema design and query optimization remain the customer's responsibility in both `IaaS` and `PaaS`."
+   },
+   "references": [
+    {
+     "title": "What Is Azure SQL? - Azure SQL",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview?view=azuresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview?view=azuresql",
+     "quote": "you no longer need to manage the database engine, operating system, or the hardware"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview?view=azuresql",
+     "quote": "it's up to you to decide when to update/upgrade the operating system and database software"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q072",
+   "status": "verified",
+   "note": "Azure Database for PostgreSQL offers custom maintenance windows, stop/start and high availability; the other services are not PostgreSQL.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure SQL Database runs the Microsoft SQL Server T-SQL engine rather than open-source PostgreSQL.",
+    "b": "Azure Cosmos DB for Apache Cassandra is a wide-column NoSQL store rather than a PostgreSQL relational service.",
+    "d": "Azure Cache for Redis is an in-memory key-value data store used for caching rather than relational PostgreSQL storage."
+   },
+   "references": [
+    {
+     "title": "What Is Azure Database for PostgreSQL flexible server? - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/overview",
+     "quote": "Azure Database for PostgreSQL is a fully managed database service that gives you granular control and flexibility"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/overview",
+     "quote": "allows you to stop and start the server on demand to lower your TCO"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q073",
+   "status": "corrected",
+   "note": "Burstable is correct, but current documentation names the third tier Memory-Optimized, not Business Critical. Updated option a, the explanation and that option note.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "a: Business Critical",
+     "to": "a: Memory-Optimized",
+     "reason": "The MySQL Flexible Server tiers are documented as Burstable, General Purpose and Memory-Optimized."
+    },
+    {
+     "field": "explanation",
+     "from": "Azure Database for MySQL - Flexible Server provides three compute tiers: Burstable (cost-effective for workloads that do not continuously need full CPU), General Purpose (balanced compute and memory for typical business workloads), and Business Critical (high-performance, low-latency Tier-1 workloads). Burstable best minimizes cost for low-traffic intermittent sites.",
+     "to": "Azure Database for MySQL - Flexible Server provides three compute tiers: Burstable (cost-effective for workloads that do not continuously need full CPU), General Purpose (balanced compute and memory for typical business workloads), and Memory-Optimized (high-performance, memory-intensive workloads). Burstable best minimizes cost for low-traffic intermittent sites.",
+     "reason": "Business Critical is not the tier name in current documentation."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Memory-Optimized"
+     },
+     {
+      "id": "b",
+      "text": "Hyperscale"
+     },
+     {
+      "id": "c",
+      "text": "General Purpose"
+     },
+     {
+      "id": "d",
+      "text": "Burstable"
+     }
+    ],
+    "explanation": "Azure Database for MySQL - Flexible Server provides three compute tiers: Burstable (cost-effective for workloads that do not continuously need full CPU), General Purpose (balanced compute and memory for typical business workloads), and Memory-Optimized (high-performance, memory-intensive workloads). Burstable best minimizes cost for low-traffic intermittent sites."
+   },
+   "optionNotes": {
+    "a": "`Memory-Optimized` is designed for high-concurrency, memory-intensive production workloads and costs far more than `Burstable`.",
+    "b": "`Hyperscale` is a service tier in Azure SQL Database rather than a compute tier in Azure Database for MySQL - Flexible Server.",
+    "c": "`General Purpose` provides balanced steady compute and memory at a higher baseline price than `Burstable`."
+   },
+   "references": [
+    {
+     "title": "Service Tiers - Azure Database for MySQL",
+     "url": "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-service-tiers-storage"
+    },
+    {
+     "title": "Azure Database for MySQL flexible server - Azure Database for MySQL",
+     "url": "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-service-tiers-storage",
+     "quote": "in one of three service tiers: Burstable, General Purpose, and Memory-Optimized."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/overview",
+     "quote": "low-concurrency workloads that don't need full compute capacity continuously"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q074",
+   "status": "corrected",
+   "note": "Zone-redundant HA with synchronous replication is right; the documentation calls the standby warm, and it does not serve reads, so 'hot standby' was changed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Zone-redundant high availability in Azure Database for PostgreSQL - Flexible Server provisions a hot standby server in a physically separate Availability Zone within the same region and replicates writes synchronously, ensuring zero data loss and automatic failover during a zone-wide outage.",
+     "to": "Zone-redundant high availability in Azure Database for PostgreSQL - Flexible Server provisions a warm standby server in a physically separate Availability Zone within the same region and replicates writes synchronously, ensuring zero data loss and automatic failover during a zone-wide outage.",
+     "reason": "Documentation describes a warm standby; in PostgreSQL a hot standby would accept read queries, which this standby does not."
+    }
+   ],
+   "patch": {
+    "explanation": "Zone-redundant high availability in Azure Database for PostgreSQL - Flexible Server provisions a warm standby server in a physically separate Availability Zone within the same region and replicates writes synchronously, ensuring zero data loss and automatic failover during a zone-wide outage."
+   },
+   "optionNotes": {
+    "b": "Same-zone high availability places both primary and standby in one Availability Zone and cannot survive a full zone outage.",
+    "c": "Geo-restore uses asynchronous backups, requires manual recovery, and results in potential data loss (`RPO > 0`).",
+    "d": "Local backups protect against accidental deletion or corruption but do not provide automatic zero-data-loss failover."
+   },
+   "references": [
+    {
+     "title": "High Availability in Azure Database for PostgreSQL flexible server - Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/high-availability/concepts-high-availability"
+    },
+    {
+     "title": "Reliability in Azure Database for PostgreSQL",
+     "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-database-postgresql"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/postgresql/high-availability/concepts-high-availability",
+     "quote": "automatic failover capability with zero data loss"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-database-postgresql",
+     "quote": "the service provisions and maintains a warm standby server. The primary server synchronously replicates data changes"
+    }
+   ]
+  },
+  {
+   "id": "dp-900-q075",
+   "status": "verified",
+   "note": "Asynchronous read replicas (up to 10) are the documented way to move read-heavy traffic off the primary.",
+   "checkedAt": "2026-12-30",
+   "domainId": "dp-900-d2",
+   "objectiveId": "dp-900-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Disabling indexes forces full table scans on queries, further increasing CPU usage and degrading checkout latency.",
+    "c": "Downgrading to `Burstable` reduces sustained CPU capacity and would worsen primary server saturation.",
+    "d": "Running `TRUNCATE TABLE` deletes catalog records and would break the ticketing platform."
+   },
+   "references": [
+    {
+     "title": "Read Replicas - Azure Database for MySQL",
+     "url": "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-read-replicas"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-read-replicas",
+     "quote": "You can replicate from the source server to up to 10 replicas."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-read-replicas",
+     "quote": "You can isolate read workloads to the replicas, while directing write workloads to the source."
+    }
+   ]
+  }
+ ]
+}

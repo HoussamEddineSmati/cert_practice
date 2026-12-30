@@ -1,0 +1,2854 @@
+{
+ "examCode": "AZ-104",
+ "entries": [
+  {
+   "id": "az-104-q001",
+   "status": "corrected",
+   "note": "The bulk create page requires only Name, User name and Initial password; accountEnabled is optional, so option a and the explanation were wrong to call it required. Version row and unchanged headings confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "options.a",
+     "from": "Keep the first two template rows intact, populate all required fields (displayName, userPrincipalName, passwordProfile, and accountEnabled), and re-upload the CSV file.",
+     "to": "Download a fresh copy of the template, keep its version row and column headings exactly as downloaded, fill in the required fields (displayName, userPrincipalName, and passwordProfile), and re-upload the CSV file.",
+     "reason": "Option a listed accountEnabled as a required field; only displayName, userPrincipalName and passwordProfile are required."
+    },
+    {
+     "field": "explanation",
+     "from": "The Microsoft Entra bulk user creation CSV template requires both top header rows—the template version row and the column name row—to remain unmodified, along with values for all four required columns (displayName, userPrincipalName, passwordProfile, and accountEnabled). Removing the version row causes validation to fail immediately.",
+     "to": "The bulk create upload must match the downloaded template: preserve the column headings exactly, and preserve the version row when the template includes one. Only three fields are required: Name (displayName), User name (userPrincipalName), and Initial password (passwordProfile). Other columns, including the accountEnabled (Block sign in) setting, are optional.",
+     "reason": "Explanation said four columns are required; the documentation lists three."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Download a fresh copy of the template, keep its version row and column headings exactly as downloaded, fill in the required fields (displayName, userPrincipalName, and passwordProfile), and re-upload the CSV file."
+     },
+     {
+      "id": "b",
+      "text": "Convert the CSV file to UTF-16 JSON format before uploading it to the Bulk create blade."
+     },
+     {
+      "id": "c",
+      "text": "Remove the passwordProfile column so Microsoft Entra ID automatically generates random passwords for every new user."
+     },
+     {
+      "id": "d",
+      "text": "Split the CSV file into separate batches of 50 users because Bulk create supports a maximum of 50 rows per upload."
+     }
+    ],
+    "explanation": "The bulk create upload must match the downloaded template: preserve the column headings exactly, and preserve the version row when the template includes one. Only three fields are required: Name (displayName), User name (userPrincipalName), and Initial password (passwordProfile). Other columns, including the accountEnabled (Block sign in) setting, are optional."
+   },
+   "optionNotes": {
+    "b": "The `Bulk create` operation only accepts CSV files matching the official template and does not accept JSON uploads.",
+    "c": "`passwordProfile` (Initial password) is a required column, and bulk create does not generate passwords for you.",
+    "d": "There is no 50-row limit. Microsoft only warns that very large bulk jobs can fail if they do not finish within an hour, which 120 users will not approach."
+   },
+   "references": [
+    {
+     "title": "Bulk create users in the Azure portal - Microsoft Entra ID",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-bulk-add"
+    },
+    {
+     "title": "Bulk operations service limitations - Microsoft Entra",
+     "url": "https://learn.microsoft.com/en-us/entra/fundamentals/bulk-operations-service-limitations"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-bulk-add",
+     "quote": "Preserve the column headers exactly as downloaded. If the template includes a version row, preserve it."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-bulk-add",
+     "quote": "All other columns are optional and can be left empty."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q002",
+   "status": "verified",
+   "note": "Confirmed the 30-day soft-delete window with restore of all properties, and that Restore-MgDirectoryDeletedItem restores users. Permanently deleted users cannot be restored.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Creating a new user with the same `userPrincipalName` generates a brand-new `Object ID`, which does not inherit the previous user's Azure RBAC assignments.",
+    "c": "Because the deletion occurred only 10 days ago, the account is still within the 30-day soft-delete window and can be self-restored without Microsoft Support.",
+    "d": "`Start-ADSyncSyncCycle` triggers hybrid synchronization from on-premises Active Directory and cannot restore a cloud-only Microsoft Entra user."
+   },
+   "references": [
+    {
+     "title": "Restore or permanently remove recently deleted user - Microsoft Entra",
+     "url": "https://learn.microsoft.com/en-us/entra/fundamentals/users-restore"
+    },
+    {
+     "title": "Restore-MgDirectoryDeletedItem (Microsoft.Graph.Identity.DirectoryManagement)",
+     "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.identity.directorymanagement/restore-mgdirectorydeleteditem"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/fundamentals/users-restore",
+     "quote": "During that 30-day window, the user account can be restored, along with all its properties."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.identity.directorymanagement/restore-mgdirectorydeleteditem",
+     "quote": "Restore a recently deleted directory object from deleted items."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q003",
+   "status": "verified",
+   "note": "Checked the dynamic membership rule operators: -eq and -and are correct, C-style operators are not supported, and -in takes a bracketed list.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "C-style operators `==` and `&&` are invalid syntax in Microsoft Entra dynamic membership rule expressions.",
+    "b": "Using `-or` includes any user in Engineering regardless of city and any user in Seattle regardless of department, violating the requirement.",
+    "d": "The `-in` operator expects a bracketed array of values like `[\"Engineering\"]`, and `-contains` performs substring matching rather than exact equality."
+   },
+   "references": [
+    {
+     "title": "Manage rules for dynamic membership groups in Microsoft Entra ID - Microsoft Entra ID",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-membership"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-membership",
+     "quote": "user.department -eq \"Sales\""
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-membership",
+     "quote": "Use the bracket symbols ([ and ]) to begin and end the list of values."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q004",
+   "status": "verified",
+   "note": "Confirmed that adding a group to an administrative unit does not bring its members into scope, so users and groups are both added and a role is scoped to the unit. Restricted management units block modification, not read access.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`User Access Administrator` is an Azure RBAC role for managing access to Azure resources, not for managing Microsoft Entra user passwords or directory groups.",
+    "c": "Restricted management administrative units block tenant-level administrators from modifying sensitive objects inside the unit rather than granting tenant-wide read-only access."
+   },
+   "references": [
+    {
+     "title": "Administrative units in Microsoft Entra ID - Microsoft Entra ID",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/administrative-units"
+    },
+    {
+     "title": "Restricted management administrative units in Microsoft Entra ID - Microsoft Entra ID",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/admin-units-restricted-management"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/administrative-units",
+     "quote": "they cannot manage properties of the users or devices within that group (unless those users and devices are separately added as members of the administrative unit)."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/admin-units-restricted-management",
+     "quote": "Tenant-level administrators and local administrators cannot modify the objects in the Executive administrative unit."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q005",
+   "status": "verified",
+   "note": "Confirmed that security groups can contain users and devices while Microsoft 365 groups can contain only users.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Microsoft 365` groups only support user accounts as members and cannot contain device objects.",
+    "b": "`Dynamic Device` membership is not supported on `Microsoft 365` groups because devices cannot be members of Microsoft 365 groups.",
+    "c": "Distribution lists are used for email routing in Exchange and cannot contain device objects or enforce Azure security access."
+   },
+   "references": [
+    {
+     "title": "Learn About Groups, Group Membership, and Access - Microsoft Entra",
+     "url": "https://learn.microsoft.com/en-us/entra/fundamentals/concept-learn-about-groups"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/fundamentals/concept-learn-about-groups",
+     "quote": "Members of a security group can include users, devices,"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/fundamentals/concept-learn-about-groups",
+     "quote": "Members of a Microsoft 365 group can only include users."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q006",
+   "status": "verified",
+   "note": "Confirmed that group-based licensing assigns licenses only to first-level members, not to members of nested groups.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "There is no once-a-day evaluation cycle that would explain this. Waiting does not help, because members of a nested group are never licensed.",
+    "b": "`Microsoft 365` groups cannot be nested inside other groups in Microsoft Entra ID, and changing group type does not enable nested licensing.",
+    "d": "Having an Azure RBAC role has no conflict with or effect on Microsoft Entra group-based license assignment."
+   },
+   "references": [
+    {
+     "title": "Assign or unassign licenses to a group in the Microsoft 365 admin center - Microsoft 365 admin",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/admin/manage/manage-group-licenses"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/admin/manage/manage-group-licenses",
+     "quote": "If you assign licenses to a nested group, only users in the first-level group are assigned licenses."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q007",
+   "status": "verified",
+   "note": "Confirmed that a license can be assigned only to an account that has UsageLocation set to a valid two-letter country code.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`OfficeLocation` is an optional descriptive profile attribute and is not validated during license assignment.",
+    "c": "`OnPremisesImmutableId` is used for matching hybrid identities synced from Active Directory and is not required for cloud-only user licensing.",
+    "d": "`EmployeeId` is an optional organizational attribute that has no dependency with Microsoft Entra license assignment."
+   },
+   "references": [
+    {
+     "title": "Assign Microsoft 365 licenses to user accounts with PowerShell",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/enterprise/assign-licenses-to-user-accounts-with-microsoft-365-powershell"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/enterprise/assign-licenses-to-user-accounts-with-microsoft-365-powershell",
+     "quote": "You can only assign licenses to user accounts that have the UsageLocation property set to a valid ISO 3166-1 alpha-2 country code."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q008",
+   "status": "corrected",
+   "note": "Key confirmed. The documentation says restricted guests cannot see group memberships at all, so the stem's wording about viewing their own group memberships was removed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "You are inviting external auditors from an accounting firm into your Microsoft Entra tenant as B2B guest users so they can review billing exports in a specific Azure resource group. Your security policy mandates that guest users must not be able to browse or enumerate other users, groups, or group memberships anywhere in the directory—they may only view their own user profile and their own group memberships. Which Guest user access setting should you configure under External collaboration settings?",
+     "to": "You are inviting external auditors from an accounting firm into your Microsoft Entra tenant as B2B guest users so they can review billing exports in a specific Azure resource group. Your security policy mandates that guest users must not be able to browse or enumerate other users, groups, or group memberships anywhere in the directory—they may only view their own user profile. Which Guest user access setting should you configure under External collaboration settings?",
+     "reason": "With the most restrictive setting, guests can view only their own profile; access to group membership information is not allowed."
+    }
+   ],
+   "patch": {
+    "stem": "You are inviting external auditors from an accounting firm into your Microsoft Entra tenant as B2B guest users so they can review billing exports in a specific Azure resource group. Your security policy mandates that guest users must not be able to browse or enumerate other users, groups, or group memberships anywhere in the directory—they may only view their own user profile. Which Guest user access setting should you configure under External collaboration settings?"
+   },
+   "optionNotes": {
+    "a": "The most inclusive setting allows guests to enumerate directory users and groups just like standard member accounts, violating the security policy.",
+    "c": "The default limited setting still lets guests see the membership of all non-hidden groups, which violates the policy.",
+    "d": "Disabling self-service sign-up only controls whether external users can sign up through user flows and does not restrict directory read permissions for invited B2B guests."
+   },
+   "references": [
+    {
+     "title": "Restrict guest user access permissions - Microsoft Entra ID",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-restrict-guest-permissions"
+    },
+    {
+     "title": "Default user permissions - Microsoft Entra",
+     "url": "https://learn.microsoft.com/en-us/entra/fundamentals/users-default-permissions"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-restrict-guest-permissions",
+     "quote": "When guest access is restricted, guests can view only their own user profile."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/fundamentals/users-default-permissions",
+     "quote": "Access to group information, including groups memberships, is also no longer allowed."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q009",
+   "status": "verified",
+   "note": "Confirmed the guest invite setting limited to admin roles (including Guest Inviter) and the allow-list collaboration restriction.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "This option still allows all regular members to invite guests and mistakenly places the two approved partner domains on a deny list.",
+    "b": "Setting guest invite permissions to `No one` blocks even users with the `Guest Inviter` role and administrators from sending invitations.",
+    "c": "Leaving collaboration restrictions at the most inclusive setting allows invitations to any external domain instead of restricting them to `fabrikam.com` and `adatum.com`."
+   },
+   "references": [
+    {
+     "title": "Configure external collaboration - Microsoft Entra External ID",
+     "url": "https://learn.microsoft.com/en-us/entra/external-id/external-collaboration-settings-configure"
+    },
+    {
+     "title": "Allow or block invitations - Microsoft Entra External ID",
+     "url": "https://learn.microsoft.com/en-us/entra/external-id/allow-deny-list"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/external-id/external-collaboration-settings-configure",
+     "quote": "Users with the Guest Inviter role are able to invite guests even when the option Only users assigned to specific admin roles can invite guest users is selected"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/external-id/allow-deny-list",
+     "quote": "To allow invitations only to partner organizations, add domains such as Contoso.com, Fabrikam.com, and Litware.com to an allow list."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q010",
+   "status": "corrected",
+   "note": "Key confirmed: SSPR can be enabled for all users, one specific group, or no users. The portal path was updated to Entra ID > Password reset and an unconfirmed Microsoft 365 group remark was removed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Before enabling Microsoft Entra self-service password reset (SSPR) company-wide, you need to run a two-week pilot limited strictly to the 150 employees in the SSPR-Pilot security group. You navigate to Protection > Password reset > Properties in the Microsoft Entra admin center. How should you configure the rollout?",
+     "to": "Before enabling Microsoft Entra self-service password reset (SSPR) company-wide, you need to run a two-week pilot limited strictly to the 150 employees in the SSPR-Pilot security group. You navigate to Entra ID > Password reset > Properties in the Microsoft Entra admin center. How should you configure the rollout?",
+     "reason": "The current admin center path is Entra ID > Password reset, not Protection > Password reset."
+    },
+    {
+     "field": "explanation",
+     "from": "Microsoft Entra SSPR natively supports scoped pilot deployments by setting Self service password reset enabled to Selected and choosing a single security group (or Microsoft 365 group) such as SSPR-Pilot. Only members of the chosen group can use SSPR until you switch the setting to All.",
+     "to": "Microsoft Entra SSPR supports a scoped pilot by setting Self service password reset enabled to Selected and choosing one group, such as SSPR-Pilot. Only members of that group are enabled for SSPR until you change the setting to All.",
+     "reason": "Removed the unconfirmed statement that the Selected option accepts a Microsoft 365 group."
+    }
+   ],
+   "patch": {
+    "stem": "Before enabling Microsoft Entra self-service password reset (SSPR) company-wide, you need to run a two-week pilot limited strictly to the 150 employees in the SSPR-Pilot security group. You navigate to Entra ID > Password reset > Properties in the Microsoft Entra admin center. How should you configure the rollout?",
+    "explanation": "Microsoft Entra SSPR supports a scoped pilot by setting Self service password reset enabled to Selected and choosing one group, such as SSPR-Pilot. Only members of that group are enabled for SSPR until you change the setting to All."
+   },
+   "optionNotes": {
+    "a": "The `Password reset` properties blade does not support an `All` with group exclusions configuration; scoped rollout requires the `Selected` option.",
+    "b": "Setting SSPR to `None` disables self-service reset entirely, and `Password Administrator` delegates resetting other users' passwords rather than enabling SSPR.",
+    "d": "SSPR enablement is a tenant-level policy scoped to `None`, `Selected` (one group), or `All`, and cannot be configured inside an Administrative Unit."
+   },
+   "references": [
+    {
+     "title": "Enable Microsoft Entra self-service password reset - Microsoft Entra ID",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/tutorial-enable-sspr"
+    },
+    {
+     "title": "How to migrate to the Authentication methods policy - Microsoft Entra ID",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-authentication-methods-manage"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-authentication-methods-manage",
+     "quote": "Record which users are in scope for SSPR (either all users, one specific group, or no users)"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/tutorial-enable-sspr",
+     "quote": "Microsoft Entra ID lets you enable SSPR for None, Selected, or All users."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q011",
+   "status": "corrected",
+   "note": "Method selection in the Password reset blade is legacy (not manageable there since 30 September 2025), and Authenticator notification and code count as one method. Options and wording now use the Authentication methods policy; key b stays.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Your security compliance team mandates that employees using Microsoft Entra self-service password reset (SSPR) must verify their identity with at least two separate authentication factors, and that knowledge-based security questions must not be permitted. You open Password reset > Authentication methods in the Microsoft Entra admin center. Which configuration satisfies this requirement?",
+     "to": "Your security compliance team mandates that employees using Microsoft Entra self-service password reset (SSPR) must verify their identity with at least two separate authentication methods, and that knowledge-based security questions must not be permitted. Your tenant has completed migration to the Authentication methods policy. Which configuration satisfies this requirement?",
+     "reason": "The stem pointed to selecting methods in the Password reset blade, which no longer applies after migration."
+    },
+    {
+     "field": "options.a",
+     "from": "Set Number of methods required to reset to 1, select Mobile app notification and Mobile phone, and leave Security questions cleared.",
+     "to": "Set Number of methods required to reset to 1, enable Microsoft Authenticator and Email OTP in the Authentication methods policy, and leave security questions disabled.",
+     "reason": "Legacy checkbox names replaced with current Authentication methods policy methods; Authenticator notification and code count as a single SSPR method."
+    },
+    {
+     "field": "options.b",
+     "from": "Set Number of methods required to reset to 2, select Mobile app notification, Mobile app code, and Email, and leave Security questions cleared.",
+     "to": "Set Number of methods required to reset to 2, enable Microsoft Authenticator and Email OTP in the Authentication methods policy, and leave security questions disabled.",
+     "reason": "Legacy checkbox names replaced with current Authentication methods policy methods; Authenticator notification and code count as a single SSPR method."
+    },
+    {
+     "field": "options.c",
+     "from": "Set Number of methods required to reset to 2, select only Mobile app notification, and leave Security questions cleared.",
+     "to": "Set Number of methods required to reset to 2, enable only Microsoft Authenticator in the Authentication methods policy, and leave security questions disabled.",
+     "reason": "Legacy checkbox names replaced with current Authentication methods policy methods; Authenticator notification and code count as a single SSPR method."
+    },
+    {
+     "field": "options.d",
+     "from": "Set Number of methods required to reset to 2, select Security questions, and set Number of questions required to reset to 5.",
+     "to": "Set Number of methods required to reset to 2, enable security questions, and set Number of questions required to reset to 5.",
+     "reason": "Legacy checkbox names replaced with current Authentication methods policy methods; Authenticator notification and code count as a single SSPR method."
+    },
+    {
+     "field": "explanation",
+     "from": "Setting Number of methods required to reset to 2 enforces two-factor verification during SSPR, and enabling at least two allowed methods (such as Mobile app notification, Mobile app code, and Email) while leaving Security questions unchecked meets both compliance requirements.",
+     "to": "Number of methods required to reset (under Password reset > Authentication methods) set to 2 forces two different methods during SSPR. The methods themselves are enabled in the Authentication methods policy, for example Microsoft Authenticator and Email OTP. Security questions are still controlled by the legacy SSPR settings and must stay disabled; Microsoft has announced that they will be retired for SSPR in March 2027.",
+     "reason": "Updated to where each setting is managed today."
+    }
+   ],
+   "patch": {
+    "stem": "Your security compliance team mandates that employees using Microsoft Entra self-service password reset (SSPR) must verify their identity with at least two separate authentication methods, and that knowledge-based security questions must not be permitted. Your tenant has completed migration to the Authentication methods policy. Which configuration satisfies this requirement?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Set Number of methods required to reset to 1, enable Microsoft Authenticator and Email OTP in the Authentication methods policy, and leave security questions disabled."
+     },
+     {
+      "id": "b",
+      "text": "Set Number of methods required to reset to 2, enable Microsoft Authenticator and Email OTP in the Authentication methods policy, and leave security questions disabled."
+     },
+     {
+      "id": "c",
+      "text": "Set Number of methods required to reset to 2, enable only Microsoft Authenticator in the Authentication methods policy, and leave security questions disabled."
+     },
+     {
+      "id": "d",
+      "text": "Set Number of methods required to reset to 2, enable security questions, and set Number of questions required to reset to 5."
+     }
+    ],
+    "explanation": "Number of methods required to reset (under Password reset > Authentication methods) set to 2 forces two different methods during SSPR. The methods themselves are enabled in the Authentication methods policy, for example Microsoft Authenticator and Email OTP. Security questions are still controlled by the legacy SSPR settings and must stay disabled; Microsoft has announced that they will be retired for SSPR in March 2027."
+   },
+   "optionNotes": {
+    "a": "Requiring only 1 method lets a user reset a password with a single verification method.",
+    "c": "Only one method is available, so users cannot satisfy two different verification steps.",
+    "d": "Enabling security questions directly violates the requirement that prohibits them."
+   },
+   "references": [
+    {
+     "title": "Self-service password reset deep dive - Microsoft Entra ID",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-howitworks"
+    },
+    {
+     "title": "Authentication methods policy - Microsoft Entra ID",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-methods-manage"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-methods-manage",
+     "quote": "Beginning September 30, 2025, authentication methods can't be managed in these legacy MFA and SSPR policies."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-howitworks",
+     "quote": "For SSPR, Microsoft Authenticator, software OATH tokens, and hardware OATH tokens count as a single authentication method."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-security-questions",
+     "quote": "Security questions will be retired for Self‑Service Password Reset (SSPR) in March 2027."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q012",
+   "status": "verified",
+   "note": "Confirmed that SSPR with on-premises writeback needs Entra ID P1/P2 (or Microsoft 365 Business Premium), writeback enabled in Entra Connect and SSPR, and only delegated AD permissions. Works with password hash synchronization.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Password writeback works seamlessly with Password Hash Synchronization and Pass-through Authentication; migrating to `AD FS` is unnecessary.",
+    "d": "Granting `Enterprise Admins` violates least privilege; password writeback only requires specific delegated AD permissions (`Reset password`, `Change password`, `Write lockoutTime`, `Write pwdLastSet`) on user OUs."
+   },
+   "references": [
+    {
+     "title": "Enable Microsoft Entra Password Writeback - Microsoft Entra ID",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/tutorial-enable-sspr-writeback"
+    },
+    {
+     "title": "License self-service password reset - Microsoft Entra ID",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-licensing"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-licensing",
+     "quote": "The on-premises writeback feature requires Microsoft Entra ID P1, Premium P2, or Microsoft 365 Business Premium."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/tutorial-enable-sspr-writeback",
+     "quote": "Enable password writeback in Microsoft Entra SSPR"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q013",
+   "status": "verified",
+   "note": "Confirmed that Bulk invite takes a CSV with invitee email, redirect URL and optional message, and that bulk create only makes internal member accounts without invitations.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`Bulk create` creates internal member accounts with passwords from the CSV file and sends no invitation emails.",
+    "c": "Dynamic groups only evaluate existing directory objects and cannot discover or automatically invite external users who do not yet exist in the tenant.",
+    "d": "`Microsoft Entra Connect` synchronizes accounts from your own on-premises Active Directory forests rather than sending B2B guest invitations to external partner domains."
+   },
+   "references": [
+    {
+     "title": "Bulk invite B2B users - Microsoft Entra External ID",
+     "url": "https://learn.microsoft.com/en-us/entra/external-id/tutorial-bulk-invite"
+    },
+    {
+     "title": "Bulk create users in the Azure portal - Microsoft Entra ID",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-bulk-add"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/external-id/tutorial-bulk-invite",
+     "quote": "Select Bulk operations > Bulk invite."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-bulk-add",
+     "quote": "The bulk create operation creates internal member accounts with the passwords specified in the CSV file."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q014",
+   "status": "verified",
+   "note": "Confirmed that Contributor manages all resources but its NotActions exclude role assignment writes and deletes.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Owner` grants full access to manage all resources including the ability to assign and remove Azure RBAC roles, which violates the security policy.",
+    "b": "`User Access Administrator` only manages Azure RBAC role assignments and does not grant permission to create or manage VMs, virtual networks, or storage accounts.",
+    "c": "`Virtual Machine Contributor` allows managing virtual machines only and does not permit creating or deleting virtual networks or storage accounts."
+   },
+   "references": [
+    {
+     "title": "Azure built-in roles for Privileged - Azure RBAC",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged",
+     "quote": "Grants full access to manage all resources, but does not allow you to assign roles in Azure RBAC, manage assignments in Azure Blueprints, or share image galleries."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q015",
+   "status": "verified",
+   "note": "Confirmed that Microsoft Entra roles manage users and groups, Azure roles manage Azure resources, and the two do not span each other by default.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Assigning `Owner` at the `Tenant Root Group` grants full control over all Azure subscriptions and resources rather than managing Microsoft Entra user accounts.",
+    "c": "`User Access Administrator` manages Azure RBAC role assignments on Azure resources and cannot create Microsoft Entra users or reset passwords.",
+    "d": "`Contributor` on resource groups allows managing Azure resources but provides no directory permissions in Microsoft Entra ID."
+   },
+   "references": [
+    {
+     "title": "Azure roles, Microsoft Entra roles, and classic subscription administrator roles",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles",
+     "quote": "Azure roles control permissions to manage Azure resources, while Microsoft Entra roles control permissions to manage Microsoft Entra resources."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q016",
+   "status": "verified",
+   "note": "Confirmed that role assignments are additive and inherited from management group to subscription, resource group and resource.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Child-scope assignments do not overwrite or revoke permissions inherited from a parent scope; Azure RBAC combines all applicable allow permissions.",
+    "c": "Permissions never propagate upward from a resource group to parent subscriptions or management groups.",
+    "d": "`Reader` is an allow role, not a deny assignment, so it never blocks write permissions granted by a more permissive role at a lower scope."
+   },
+   "references": [
+    {
+     "title": "What is Azure role-based access control (Azure RBAC)?",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"
+    },
+    {
+     "title": "Understand scope for Azure RBAC",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/scope-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview",
+     "quote": "Azure RBAC is an additive model, so your effective permissions are the sum of your role assignments."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/scope-overview",
+     "quote": "Lower levels inherit role permissions from higher levels."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q017",
+   "status": "verified",
+   "note": "Confirmed that User Access Administrator manages access to Azure resources without granting compute, network or storage write permissions.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Owner` grants full control over both Azure resources and RBAC assignments, violating the separation-of-duties requirement.",
+    "b": "`Contributor` allows creating and deleting Azure resources but cannot manage Azure RBAC role assignments—the exact opposite of what is required.",
+    "d": "`Security Admin` manages Microsoft Defender for Cloud security policies and recommendations rather than granting general Azure RBAC role assignment rights."
+   },
+   "references": [
+    {
+     "title": "Azure built-in roles for Privileged - Azure RBAC",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged"
+    },
+    {
+     "title": "Azure roles, Microsoft Entra roles, and classic subscription administrator roles",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged",
+     "quote": "Lets you manage user access to Azure resources."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q018",
+   "status": "verified",
+   "note": "Confirmed that Owner and Contributor give no Microsoft Entra blob data access and that a blob data role is needed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Owner` also excludes storage `dataActions`, so elevating to `Owner` still results in `AuthorizationPermissionMismatch` when using `--auth-mode login` and violates least privilege.",
+    "b": "`--auth-mode login` uses Microsoft Entra ID OAuth tokens specifically designed to work when shared key access is disabled.",
+    "c": "Azure RBAC assignments do inherit from resource groups to storage accounts; the failure is caused by missing `dataActions`, not broken inheritance."
+   },
+   "references": [
+    {
+     "title": "Authorize Blob Access with Microsoft Entra ID - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/authorize-access-azure-active-directory"
+    },
+    {
+     "title": "Assign an Azure Role for Blob Data Access - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/assign-azure-role-data-access"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/authorize-access-azure-active-directory",
+     "quote": "Only roles explicitly defined for data access permit a security principal to access blob data."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q019",
+   "status": "verified",
+   "note": "Confirmed that Contributor excludes Microsoft.Authorization writes and deletes, which covers role assignments and lock removal.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`Owner` grants full access including the ability to assign roles and delete resource locks, violating least privilege.",
+    "c": "`User Access Administrator` only manages user access to Azure resources and cannot deploy or modify VMs, networks, or storage accounts.",
+    "d": "`Virtual Machine Contributor` allows managing VMs but does not grant permissions to create or manage virtual networks or storage accounts."
+   },
+   "references": [
+    {
+     "title": "Azure built-in roles for Privileged - Azure RBAC",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged"
+    },
+    {
+     "title": "Lock your Azure resources to protect your infrastructure - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+     "quote": "To create or delete management locks, you need access to Microsoft.Authorization/* or Microsoft.Authorization/locks/* actions."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged",
+     "quote": "Grants full access to manage all resources, but does not allow you to assign roles in Azure RBAC, manage assignments in Azure Blueprints, or share image galleries."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q020",
+   "status": "corrected",
+   "note": "Key confirmed. ABAC conditions constrain the roles and the specific principals that receive them, not the members of a group, so the stem now targets the grp-auditors group itself.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "You need to delegate access management on resource group rg-finance to a security analyst. The analyst must be able to assign only the Reader and Storage Blob Data Reader roles to members of the grp-auditors Microsoft Entra group, and must be blocked from assigning privileged roles such as Owner or Contributor. What should you configure at the rg-finance scope?",
+     "to": "You need to delegate access management on resource group rg-finance to a security analyst. The analyst must be able to assign only the Reader and Storage Blob Data Reader roles, and only to the grp-auditors Microsoft Entra group, and must be blocked from assigning privileged roles such as Owner or Contributor. What should you configure at the rg-finance scope?",
+     "reason": "A role assignment condition can name specific principals such as a group, but cannot limit assignments to individual members of that group."
+    }
+   ],
+   "patch": {
+    "stem": "You need to delegate access management on resource group rg-finance to a security analyst. The analyst must be able to assign only the Reader and Storage Blob Data Reader roles, and only to the grp-auditors Microsoft Entra group, and must be blocked from assigning privileged roles such as Owner or Contributor. What should you configure at the rg-finance scope?"
+   },
+   "optionNotes": {
+    "a": "User Access Administrator lets the analyst assign any role, and Azure Policy does not create deny assignments. An ABAC condition is the built-in way to limit both the roles and the principals a delegate can assign.",
+    "c": "`Owner` grants unrestricted role assignment permissions, and a `CanNotDelete` lock only blocks deletion rather than new role assignments.",
+    "d": "`Security Admin` manages Microsoft Defender for Cloud rather than RBAC delegation, and `Privileged Role Administrator` applies to Microsoft Entra directory roles."
+   },
+   "references": [
+    {
+     "title": "Delegate Azure access management to others - Azure ABAC",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/delegate-role-assignments-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/delegate-role-assignments-overview",
+     "quote": "Alice can constrain the roles that Dara can assign, constrain the principals that Dara can assign roles to"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/delegate-role-assignments-overview",
+     "quote": "has been designed for delegating role assignment management to others."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q021",
+   "status": "corrected",
+   "note": "Deployment stack deny settings on a managed resource group never apply to its child scopes, so the stem now places the deny assignment on the managed storage account. Deny precedence confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "An operations engineer is assigned the Owner role on subscription Sub-Prod and Storage Account Contributor on resource group rg-data. An Azure deployment stack creates a system-managed DenyWriteAndDelete deny assignment on rg-data whose excludePrincipals list includes only the BreakGlassAdmins group, which the engineer does not belong to. What happens when the engineer attempts to update firewall rules on storage account stprod01 in rg-data?",
+     "to": "An operations engineer is assigned the Owner role on subscription Sub-Prod and Storage Account Contributor on resource group rg-data. An Azure deployment stack manages storage account stprod01 in rg-data and has created a system-managed DenyWriteAndDelete deny assignment on that storage account. The excluded principals include only the BreakGlassAdmins group, which the engineer does not belong to. What happens when the engineer attempts to update firewall rules on stprod01?",
+     "reason": "A stack's deny assignment on a managed resource group does not apply to child resources, so the original scenario would not have blocked the storage account."
+    }
+   ],
+   "patch": {
+    "stem": "An operations engineer is assigned the Owner role on subscription Sub-Prod and Storage Account Contributor on resource group rg-data. An Azure deployment stack manages storage account stprod01 in rg-data and has created a system-managed DenyWriteAndDelete deny assignment on that storage account. The excluded principals include only the BreakGlassAdmins group, which the engineer does not belong to. What happens when the engineer attempts to update firewall rules on stprod01?"
+   },
+   "optionNotes": {
+    "a": "`Owner` permissions do not bypass or override a deny assignment at any scope.",
+    "b": "A more specific scope assignment like `Storage Account Contributor` on `rg-data` still cannot override an active deny assignment.",
+    "d": "Azure deny assignments immediately block unauthorized actions rather than routing requests to a PIM approval queue."
+   },
+   "references": [
+    {
+     "title": "List Azure deny assignments - Azure RBAC",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/deny-assignments"
+    },
+    {
+     "title": "'Azure Deployment Stacks: Create and deploy with Bicep - Azure Resource Manager | Microsoft Learn'",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview",
+     "quote": "If a deny assignment applies, access is blocked. Otherwise, evaluation continues."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks",
+     "quote": "When a deployment stack manages a resource group, the deny settings on the resource group never apply to its child scopes"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q022",
+   "status": "verified",
+   "note": "Confirmed that management roles give no Microsoft Entra blob data access; Storage Blob Data Contributor on the container is the least privileged role that can upload.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Storage Account Contributor` grants management-plane access to the storage account resource and keys, not Microsoft Entra ID data-plane blob write permissions.",
+    "b": "`Owner` grants management-plane control and role management only, so `--auth-mode login` blob uploads still fail with `AuthorizationPermissionMismatch`.",
+    "c": "`Storage Blob Data Reader` grants read-only access to blobs and cannot upload or write new blobs to the container."
+   },
+   "references": [
+    {
+     "title": "Authorize Blob Access with Microsoft Entra ID - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/authorize-access-azure-active-directory"
+    },
+    {
+     "title": "Assign an Azure Role for Blob Data Access - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/assign-azure-role-data-access"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/authorize-access-azure-active-directory",
+     "quote": "Only roles explicitly defined for data access permit a security principal to access blob data."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/assign-azure-role-data-access",
+     "quote": "The following example assigns the Storage Blob Data Contributor role to a user. The role assignment is scoped to the level of the container."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q023",
+   "status": "corrected",
+   "note": "Option d was wrong: a custom role with DataActions may list one management group, it just cannot be assigned at management group scope. NotActions and the 5,000 limit were confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "options.d",
+     "from": "When AssignableScopes includes a management group, you can specify only one management group and cannot include DataActions or NotDataActions in the role definition.",
+     "to": "AssignableScopes can list only one management group, and a custom role that has DataActions cannot be assigned at management group scope.",
+     "reason": "Option d said DataActions cannot be included when AssignableScopes has a management group; they can, but the role cannot be assigned at that scope."
+    },
+    {
+     "field": "explanation",
+     "from": "Control-plane operations such as Microsoft.Compute/virtualMachines/restart/action belong in Actions, and NotActions merely removes operations from that role's Actions list. Additionally, Azure RBAC restricts custom roles targeting a management group to a single management group in AssignableScopes and disallows DataActions or NotDataActions.",
+     "to": "Control-plane operations such as Microsoft.Compute/virtualMachines/restart/action belong in Actions, and NotActions only removes operations from that role; it is not a deny rule. A custom role can list only one management group in AssignableScopes. It may include DataActions, but such a role cannot be assigned at the management group scope itself.",
+     "reason": "Explanation repeated the same incorrect restriction."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Include Microsoft.Compute/virtualMachines/restart/action in Actions, and remember that NotActions only subtracts permissions from that custom role rather than denying permissions from other roles."
+     },
+     {
+      "id": "b",
+      "text": "Add Microsoft.Compute/virtualMachines/delete to NotDataActions to explicitly deny VM deletion even if the user holds Contributor."
+     },
+     {
+      "id": "c",
+      "text": "Keep total custom role definitions below 500 across the Microsoft Entra tenant because that is the hard directory limit."
+     },
+     {
+      "id": "d",
+      "text": "AssignableScopes can list only one management group, and a custom role that has DataActions cannot be assigned at management group scope."
+     }
+    ],
+    "explanation": "Control-plane operations such as Microsoft.Compute/virtualMachines/restart/action belong in Actions, and NotActions only removes operations from that role; it is not a deny rule. A custom role can list only one management group in AssignableScopes. It may include DataActions, but such a role cannot be assigned at the management group scope itself."
+   },
+   "optionNotes": {
+    "b": "VM deletion is a control-plane action rather than a data action, and neither `NotActions` nor `NotDataActions` acts as an explicit deny over other roles.",
+    "c": "Azure supports up to 5,000 custom role definitions per Microsoft Entra tenant, not 500."
+   },
+   "references": [
+    {
+     "title": "Azure custom roles - Azure RBAC",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/custom-roles"
+    },
+    {
+     "title": "Understand Azure role definitions - Azure RBAC",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/role-definitions"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/custom-roles",
+     "quote": "You can define only one management group in AssignableScopes of a custom role."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/custom-roles",
+     "quote": "You can create a custom role with DataActions and one management group in AssignableScopes."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/role-definitions",
+     "quote": "NotActions is not a deny rule – it is simply a convenient way to create a set of allowed actions"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q024",
+   "status": "verified",
+   "note": "Confirmed that Global Administrators have no Azure access by default and that the toggle grants User Access Administrator at root scope, which should then be turned off.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Global Administrator` manages Microsoft Entra ID and does not inherently hold Azure RBAC permissions on subscriptions.",
+    "c": "`Billing Administrator` manages purchases and invoices in Microsoft Entra ID and does not grant Azure RBAC control over subscription role assignments.",
+    "d": "Without first elevating access at the root scope, the `Global Administrator` lacks `Microsoft.Authorization/roleDefinitions/write` permissions on the `Tenant Root Group`."
+   },
+   "references": [
+    {
+     "title": "Elevate access to manage all Azure subscriptions and management groups",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/elevate-access-global-admin"
+    },
+    {
+     "title": "Azure roles, Microsoft Entra roles, and classic subscription administrator roles",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/elevate-access-global-admin",
+     "quote": "When you set the toggle to Yes, you are assigned the User Access Administrator role in Azure RBAC at root scope (/)."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles",
+     "quote": "by default, the Global Administrator doesn't have access to Azure resources."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q025",
+   "status": "verified",
+   "note": "Confirmed that NotActions is not a deny rule, so the User Access Administrator assignment inherited from the subscription still allows deleting the role assignment.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`NotActions` only subtracts permissions from that specific role definition and never acts as an explicit deny against other role assignments.",
+    "b": "Child scope assignments do not override or revoke permissions inherited from a parent scope in Azure RBAC.",
+    "d": "Within a single role definition, `NotActions` subtracts from `Actions`, so `GroupA`'s role itself does not grant delete permissions under `Microsoft.Authorization`."
+   },
+   "references": [
+    {
+     "title": "Understand Azure role definitions - Azure RBAC",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/role-definitions"
+    },
+    {
+     "title": "What is Azure role-based access control (Azure RBAC)?",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/role-definitions",
+     "quote": "NotActions is not a deny rule – it is simply a convenient way to create a set of allowed actions"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview",
+     "quote": "Azure RBAC is an additive model, so your effective permissions are the sum of your role assignments."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q026",
+   "status": "verified",
+   "note": "Confirmed that a read-only lock blocks listing storage account keys because List Keys is a POST request.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Owner` includes `Microsoft.Storage/storageAccounts/listKeys/action`, so RBAC permissions are not the cause of the `ScopeLocked` error.",
+    "b": "Resource locks are enforced by Azure Resource Manager across all clients, including Azure CLI, Azure PowerShell, REST API, and the Azure portal.",
+    "c": "Applying a `ReadOnly` lock does not mutate the `allowSharedKeyAccess` property on storage accounts; it blocks write and `POST` control-plane requests."
+   },
+   "references": [
+    {
+     "title": "Lock your Azure resources to protect your infrastructure - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+     "quote": "A read-only lock on a storage account prevents users from listing the account keys."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources",
+     "quote": "Locks prevent the POST method from sending data to the Azure Resource Manager API."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q027",
+   "status": "verified",
+   "note": "Confirmed that Modify changes tags on create or update, supports remediation tasks and needs a managed identity with Tag Contributor or Contributor rights.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "The `Append` effect cannot modify existing tag values or run remediation tasks to fix already-deployed resources, and `Reader` cannot write tags.",
+    "c": "The `Deny` effect blocks non-compliant deployments rather than adding tags and does not support remediation tasks.",
+    "d": "`AuditIfNotExists` only evaluates compliance and logs audit events without modifying tags or remediating resources."
+   },
+   "references": [
+    {
+     "title": "Azure Policy definitions modify effect - Azure Policy",
+     "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-modify"
+    },
+    {
+     "title": "Remediate non-compliant resources - Azure Policy",
+     "url": "https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-modify",
+     "quote": "If you're managing tags, it's recommended to use Modify instead of Append as Modify provides more operation types and the ability to remediate existing resources."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources",
+     "quote": "The managed identity needs to be assigned the minimum Azure role-based access control (Azure RBAC) role required to remediate resources."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q028",
+   "status": "verified",
+   "note": "Confirmed that exemptions have a Waiver or Mitigated category and an optional expiresOn date, while notScopes exclusions have no expiry.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Adding a resource to `notScopes` excludes it indefinitely without an automatic expiration timestamp or an `Exempt` audit trail.",
+    "c": "Setting `enforcementMode` to `DoNotEnforce` disables `Deny` enforcement for every subscription and storage account under `mg-prod`, not just `stlegacy01`.",
+    "d": "Resource locks protect against accidental deletion or modification and have no effect on Azure Policy evaluation."
+   },
+   "references": [
+    {
+     "title": "Details of the policy exemption structure - Azure Policy",
+     "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/exemption-structure"
+    },
+    {
+     "title": "Details of the policy assignment structure - Azure Policy",
+     "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/assignment-structure"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/exemption-structure",
+     "quote": "Waiver: The exemption is granted because the non-compliance state of the resource is temporarily accepted."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/exemption-structure",
+     "quote": "The object is preserved for record-keeping, but the exemption is no longer honored."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q029",
+   "status": "verified",
+   "note": "Confirmed six levels of management group depth and a single parent for every management group and subscription.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure supports up to six levels of management group depth, not counting the `Tenant Root Group` or the subscription level.",
+    "b": "Azure Policy definitions and initiatives can be assigned at any supported management group level within the six-level limit.",
+    "d": "Subscriptions can be organized under any child management group in the hierarchy, not just the `Tenant Root Group`."
+   },
+   "references": [
+    {
+     "title": "Organize your resources with management groups - Azure Governance - Azure governance",
+     "url": "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview",
+     "quote": "A management group tree can support up to six levels of depth."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/governance/management-groups/overview",
+     "quote": "Each management group and subscription can support only one parent."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q030",
+   "status": "verified",
+   "note": "Confirmed that resources do not inherit resource group tags by default; Azure Policy or Cost Management tag inheritance (some agreement types) can apply them to usage data.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "There is no seven-day wait. The charges are missing because the virtual machines themselves do not have the tag.",
+    "c": "Tags can be added, updated, or removed on running virtual machines without stopping or deallocating them.",
+    "d": "Tag names are case-insensitive for operations and Cost Management supports uppercase letters in tag keys."
+   },
+   "references": [
+    {
+     "title": "Use tags to organize your Azure resources and management hierarchy - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources"
+    },
+    {
+     "title": "Group and allocate costs using tag inheritance - Microsoft Cost Management",
+     "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/enable-tag-inheritance"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources",
+     "quote": "Resources don't inherit the tags you apply to a resource group or a subscription."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/enable-tag-inheritance",
+     "quote": "You don't have to tag every resource or rely on resources that emit usage to have their own tags."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q031",
+   "status": "corrected",
+   "note": "Only read-only locks block a move; a CanNotDelete lock does not, so the original key was unsupported. The scenario now uses a ReadOnly lock and includes the managed disks.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o3",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "You plan to move a virtual machine (vm-web01), its network interface, and its virtual network from resource group rg-east (in East US) under subscription Sub-A to resource group rg-west (in West Europe) under subscription Sub-B within the same Microsoft Entra tenant. You hold Owner on both subscriptions, and rg-east has a CanNotDelete lock. What must you do before running Move-AzResource so the move succeeds?",
+     "to": "You plan to move a virtual machine (vm-web01), its managed disks, its network interface, and its virtual network from resource group rg-east (in East US) under subscription Sub-A to resource group rg-west (in West Europe) under subscription Sub-B within the same Microsoft Entra tenant. You hold Owner on both subscriptions, and rg-east has a ReadOnly lock. What must you do before running Move-AzResource so the move succeeds?",
+     "reason": "A CanNotDelete lock does not block resource moves, so the lock in the scenario was changed to ReadOnly; managed disks must move with the virtual machine."
+    },
+    {
+     "field": "options.c",
+     "from": "Change the CanNotDelete lock on rg-east to a ReadOnly lock so source metadata remains protected during validation.",
+     "to": "Keep the ReadOnly lock on rg-east and add a CanNotDelete lock to rg-west so the resources stay protected during the move.",
+     "reason": "Options c and d were rewritten to match the ReadOnly lock scenario."
+    },
+    {
+     "field": "options.d",
+     "from": "Remove the CanNotDelete lock from rg-east because moving resources deletes them from the source resource group, whereas differing resource group regions do not block the move.",
+     "to": "Remove the ReadOnly lock from rg-east because a read-only lock on the source or destination blocks the move, whereas differing resource group regions do not.",
+     "reason": "Options c and d were rewritten to match the ReadOnly lock scenario."
+    },
+    {
+     "field": "explanation",
+     "from": "Moving resources deletes them from the source resource group and recreates their metadata association in the destination resource group, so a CanNotDelete lock on rg-east blocks the move and must be removed first. A resource group's region only stores deployment metadata and does not need to match the regions of resources inside it.",
+     "to": "Azure resources cannot be moved while a read-only lock exists on the source or destination resource group or subscription, so the ReadOnly lock on rg-east must be removed first (and can be recreated afterwards). A resource group's region does not have to match the region of its resources, and a move does not change where the resources are located.",
+     "reason": "The claim that a CanNotDelete lock blocks a move was false."
+    }
+   ],
+   "patch": {
+    "stem": "You plan to move a virtual machine (vm-web01), its managed disks, its network interface, and its virtual network from resource group rg-east (in East US) under subscription Sub-A to resource group rg-west (in West Europe) under subscription Sub-B within the same Microsoft Entra tenant. You hold Owner on both subscriptions, and rg-east has a ReadOnly lock. What must you do before running Move-AzResource so the move succeeds?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Recreate rg-west in East US because a destination resource group must be in the same region as the moved resources."
+     },
+     {
+      "id": "b",
+      "text": "Transfer Sub-A into a separate Microsoft Entra tenant so resource IDs do not collide during migration."
+     },
+     {
+      "id": "c",
+      "text": "Keep the ReadOnly lock on rg-east and add a CanNotDelete lock to rg-west so the resources stay protected during the move."
+     },
+     {
+      "id": "d",
+      "text": "Remove the ReadOnly lock from rg-east because a read-only lock on the source or destination blocks the move, whereas differing resource group regions do not."
+     }
+    ],
+    "explanation": "Azure resources cannot be moved while a read-only lock exists on the source or destination resource group or subscription, so the ReadOnly lock on rg-east must be removed first (and can be recreated afterwards). A resource group's region does not have to match the region of its resources, and a move does not change where the resources are located."
+   },
+   "optionNotes": {
+    "a": "Resources in East US can belong to a resource group located in West Europe, so rg-west does not need to be recreated.",
+    "b": "Moving resources between subscriptions requires both subscriptions to be in the same Microsoft Entra tenant.",
+    "c": "The ReadOnly lock still blocks the move, and an extra lock on the destination does nothing to remove that block."
+   },
+   "references": [
+    {
+     "title": "Move Azure resources to a new resource group or subscription - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription"
+    },
+    {
+     "title": "Lock your Azure resources to protect your infrastructure - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"
+    },
+    {
+     "title": "Move Azure Networking resources to new subscription or resource group - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-limitations/networking-move-limitations"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription",
+     "quote": "Azure resources can't be moved if a read-only lock exists on the source, destination resource group, or subscription."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription",
+     "quote": "Moving a resource only changes its associated resource group and doesn't alter the physical region of the resource."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q032",
+   "status": "verified",
+   "note": "Confirmed that budgets do not stop consumption, can trigger action groups for automation, and that the spending limit is unavailable for pay-as-you-go.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Forecasted` alerts provide early warning based on projected spend, but neither `Actual` nor `Forecasted` budgets suspend resources automatically.",
+    "c": "The Azure `Spending limit` feature applies only to specific credit-based offers (such as Azure Free Account or Visual Studio benefits), not Pay-As-You-Go subscriptions.",
+    "d": "Azure Policy `Audit` definitions only record compliance status and cannot link to Cost Management budgets to stop VMs."
+   },
+   "references": [
+    {
+     "title": "Tutorial - Create and manage budgets - Microsoft Cost Management",
+     "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+    },
+    {
+     "title": "Azure spending limit - Microsoft Cost Management",
+     "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/spending-limit"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets",
+     "quote": "Resources aren't affected, and your consumption isn't stopped."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/spending-limit",
+     "quote": "The spending limit isn’t available for subscriptions with commitment plans or with pay-as-you-go pricing."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q033",
+   "status": "corrected",
+   "note": "Advisor cost, reservation and savings plan recommendations confirmed. An unassociated public IP recommendation and the no-cost wording could not be confirmed and were replaced or removed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o3",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "A FinOps engineer needs a built-in, no-additional-cost Azure service that analyzes telemetry across all subscriptions in a management group to flag idle virtual machines, unassociated public IP addresses, and opportunities to buy Azure Reservations or Azure Savings Plans for compute. Which service should the engineer use?",
+     "to": "A FinOps engineer needs a built-in Azure service that analyzes usage telemetry across your subscriptions to flag underutilized virtual machines, idle virtual network gateways, and opportunities to buy Azure Reservations or Azure Savings Plans for compute. Which service should the engineer use?",
+     "reason": "No current Advisor cost recommendation for unassociated public IP addresses could be confirmed."
+    },
+    {
+     "field": "explanation",
+     "from": "Azure Advisor is a free built-in cloud consultant whose Cost category identifies underutilized or idle VMs, unused public IPs, and savings opportunities via Azure Reservations and Azure Savings Plans across subscriptions.",
+     "to": "Azure Advisor's Cost category identifies idle and underutilized resources, such as underused virtual machines and unused virtual network gateways, and recommends Azure Reservations and Azure Savings Plans.",
+     "reason": "Removed the unconfirmed public IP and free-of-charge statements."
+    }
+   ],
+   "patch": {
+    "stem": "A FinOps engineer needs a built-in Azure service that analyzes usage telemetry across your subscriptions to flag underutilized virtual machines, idle virtual network gateways, and opportunities to buy Azure Reservations or Azure Savings Plans for compute. Which service should the engineer use?",
+    "explanation": "Azure Advisor's Cost category identifies idle and underutilized resources, such as underused virtual machines and unused virtual network gateways, and recommends Azure Reservations and Azure Savings Plans."
+   },
+   "optionNotes": {
+    "a": "Azure Service Health tracks platform outages, planned maintenance, and service advisories rather than cost optimization.",
+    "b": "Microsoft Defender for Cloud focuses on security posture management and threat protection rather than compute reservation or idle VM cost savings.",
+    "d": "Azure Network Watcher provides network diagnostics and packet monitoring tools rather than subscription-wide cost recommendations."
+   },
+   "references": [
+    {
+     "title": "Cost recommendations - Azure Advisor",
+     "url": "https://learn.microsoft.com/en-us/azure/advisor/advisor-reference-cost-recommendations"
+    },
+    {
+     "title": "Savings plan recommendations - Microsoft Cost Management",
+     "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/purchase-recommendations"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/advisor/advisor-reference-cost-recommendations",
+     "quote": "Azure Advisor helps you optimize and reduce your overall Azure spend by identifying idle and underutilized resources."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/advisor/advisor-reference-cost-recommendations",
+     "quote": "Your virtual network gateway has zero connections, but it still incurs hourly gateway charges and related public IP address costs."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/purchase-recommendations",
+     "quote": "Azure Advisor provides one-year and three-year savings plan recommendations for each billing subscription."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q034",
+   "status": "verified",
+   "note": "Confirmed that DeployIfNotExists needs a managed identity with the defined roles, acts on create or update, and needs a remediation task for existing resources.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Setting `enforcementMode` to `DoNotEnforce` prevents `DeployIfNotExists` from executing its deployment template at all during resource creation.",
+    "d": "`DeployIfNotExists` policies are fully supported at management group scopes and do not need to be reassigned per resource group."
+   },
+   "references": [
+    {
+     "title": "Azure Policy definitions deployIfNotExists effect - Azure Policy",
+     "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-deploy-if-not-exists"
+    },
+    {
+     "title": "Remediate non-compliant resources - Azure Policy",
+     "url": "https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-deploy-if-not-exists",
+     "quote": "During an evaluation cycle, policy definitions with a DeployIfNotExists effect that match resources are marked as non-compliant, but no action is taken on that resource."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources",
+     "quote": "If the managed identity is missing roles, an error is displayed in the portal during the assignment of the policy or an initiative."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q035",
+   "status": "verified",
+   "note": "Confirmed that a directory transfer permanently deletes role assignments and custom roles and that managed identities and key vault tenant IDs must be redone.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Deployed Azure resources such as VMs, VNets, and storage accounts remain provisioned and running during a subscription directory transfer.",
+    "c": "Azure RBAC assignments are bound to tenant-specific security principal object IDs and are never automatically remapped by `UPN`.",
+    "d": "Custom RBAC roles are deleted during the transfer and Key Vaults retain the old tenant ID until explicitly updated."
+   },
+   "references": [
+    {
+     "title": "Transfer an Azure subscription to a different Microsoft Entra directory",
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/transfer-subscription"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/transfer-subscription",
+     "quote": "All custom roles are permanently deleted. You must re-create the custom roles and any role assignments."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/transfer-subscription",
+     "quote": "You must disable and re-enable the managed identities. You must re-create the role assignments."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q036",
+   "status": "corrected",
+   "note": "Group-based licensing gives users without a usage location the tenant location, so a missing value is not the cause. Option d and the explanation now describe an unsupported usage location, and the license is Microsoft 365 E5.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "You configure a dynamic security group grp-eu-sales with the rule (user.country -eq \"Germany\") -and (user.department -eq \"Sales\") and assign a Microsoft Entra ID P2 license to the group. A newly provisioned user matches the rule and joins grp-eu-sales, but group-based licensing reports an assignment error while sufficient licenses remain available. What is the most likely cause?",
+     "to": "You configure a dynamic security group grp-eu-sales with the rule (user.country -eq \"Germany\") -and (user.department -eq \"Sales\") and assign a Microsoft 365 E5 license to the group. A newly provisioned user matches the rule and joins grp-eu-sales, but group-based licensing reports an assignment error while sufficient licenses remain available. What is the most likely cause?",
+     "reason": "Changed to a license whose services are restricted by location."
+    },
+    {
+     "field": "options.b",
+     "from": "The user already has a direct Microsoft Entra ID P2 license, which causes a fatal license conflict error.",
+     "to": "The user already has a direct Microsoft 365 E5 license, which causes a fatal license conflict error.",
+     "reason": "A missing usage location does not fail group-based licensing; option d now states an unsupported location, and option b matches the new license."
+    },
+    {
+     "field": "options.d",
+     "from": "The user account is missing the Usage location (usageLocation) property required before Microsoft Entra ID can assign any license.",
+     "to": "The user's Usage location (usageLocation) is set to a country or region where the licensed services are not available.",
+     "reason": "A missing usage location does not fail group-based licensing; option d now states an unsupported location, and option b matches the new license."
+    },
+    {
+     "field": "explanation",
+     "from": "Microsoft Entra group-based licensing requires every user to have a valid Usage location (usageLocation) configured because Microsoft service availability varies by country/region. Even when country is populated for dynamic membership rules, omitting usageLocation causes license assignment to fail.",
+     "to": "Service availability varies by country or region, and group-based licensing fails with a usage location error when a user's usageLocation is not allowed for the license. The usageLocation property is separate from the country attribute used by the dynamic rule. If usageLocation is empty, group-based licensing uses the tenant location instead.",
+     "reason": "The claim that a missing usageLocation always makes assignment fail was false for group-based licensing."
+    }
+   ],
+   "patch": {
+    "stem": "You configure a dynamic security group grp-eu-sales with the rule (user.country -eq \"Germany\") -and (user.department -eq \"Sales\") and assign a Microsoft 365 E5 license to the group. A newly provisioned user matches the rule and joins grp-eu-sales, but group-based licensing reports an assignment error while sufficient licenses remain available. What is the most likely cause?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Dynamic security groups cannot be used as targets for Microsoft Entra group-based licensing."
+     },
+     {
+      "id": "b",
+      "text": "The user already has a direct Microsoft 365 E5 license, which causes a fatal license conflict error."
+     },
+     {
+      "id": "c",
+      "text": "The dynamic membership rule must use -match instead of -eq for string comparisons on user.country."
+     },
+     {
+      "id": "d",
+      "text": "The user's Usage location (usageLocation) is set to a country or region where the licensed services are not available."
+     }
+    ],
+    "explanation": "Service availability varies by country or region, and group-based licensing fails with a usage location error when a user's usageLocation is not allowed for the license. The usageLocation property is separate from the country attribute used by the dynamic rule. If usageLocation is empty, group-based licensing uses the tenant location instead."
+   },
+   "optionNotes": {
+    "a": "Group-based licensing works with security groups, including ones with dynamic membership.",
+    "b": "Holding the same product directly and through a group does not raise a conflict and consumes only one license.",
+    "c": "The `-eq` operator is valid for exact string matching on `user.country`, and the scenario states the user already joined `grp-eu-sales`."
+   },
+   "references": [
+    {
+     "title": "Assign or unassign licenses to a group in the Microsoft 365 admin center - Microsoft 365 admin",
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/admin/manage/manage-group-licenses"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/admin/manage/manage-group-licenses",
+     "quote": "Some Microsoft services aren’t available in all countries or regions."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/microsoft-365/admin/manage/manage-group-licenses",
+     "quote": "If a user has no usage location, group-based licensing uses the tenant location."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q037",
+   "status": "verified",
+   "note": "Confirmed the most restrictive guest access setting and the allow-list collaboration restriction for invitations.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d1",
+   "objectiveId": "az-104-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The `limited access` option still lets guests view some properties of other users and groups, and adding `partner.com` to the deny list blocks rather than allows that domain.",
+    "b": "Blocking all invitations prevents even `partner.com` guests from being invited, and Conditional Access does not control B2B invitation domain allowlists.",
+    "d": "Assigning `Directory Readers` expands rather than restricts directory visibility, allowing guests to read objects across the entire tenant."
+   },
+   "references": [
+    {
+     "title": "Restrict guest user access permissions - Microsoft Entra ID",
+     "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-restrict-guest-permissions"
+    },
+    {
+     "title": "Allow or block invitations - Microsoft Entra External ID",
+     "url": "https://learn.microsoft.com/en-us/entra/external-id/allow-deny-list"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/identity/users/users-restrict-guest-permissions",
+     "quote": "When guest access is restricted, guests can view only their own user profile."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/entra/external-id/allow-deny-list",
+     "quote": "To allow invitations only to partner organizations, add domains such as Contoso.com, Fabrikam.com, and Litware.com to an allow list."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q038",
+   "status": "verified",
+   "note": "Confirmed that a storage virtual network rule needs a service endpoint on the subnet. The NAT gateway note was fixed because IP rules do not work for same-region Azure traffic.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Subnet delegation is used for injecting dedicated managed services into a subnet and is not used by Azure Storage virtual network firewall rules.",
+    "c": "A NAT gateway only changes the outbound public IP address. It does not create a virtual network rule for the subnet, and IP network rules cannot restrict Azure services in the same region as the storage account.",
+    "d": "Accelerated Networking improves VM network throughput via SR-IOV and has no effect on Azure Storage firewall authorization."
+   },
+   "references": [
+    {
+     "title": "Firewall rules and network access for Azure Blob, Data Lake, Queue, and Table Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security"
+    },
+    {
+     "title": "'Guidelines & limitations: Azure Storage firewall | Microsoft Learn'",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security-limitations"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security",
+     "quote": "When you create network rules by using the Azure portal, it automatically creates these service endpoints as you select each target subnet."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security-limitations",
+     "quote": "You can't use IP network rules to restrict access to Azure services deployed in the same region as the storage account."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q039",
+   "status": "corrected",
+   "note": "Private DNS zone links for peered networks confirmed. PublicAccessNotPermitted is not a documented result of disabled public network access, so it was replaced by a generic HTTP 403.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "You configure an Azure Private Endpoint for the blob service of storage account stfinsecure01 in vnet-hub and set publicNetworkAccess to Disabled. You also create a Private DNS zone named privatelink.blob.core.windows.net with an A record pointing to the private endpoint IP address and link the zone to vnet-hub. Workloads on VMs in a peered virtual network named vnet-spoke fail to connect with PublicAccessNotPermitted errors even though peering is in the Connected state. What should you do to resolve the issue?",
+     "to": "You configure an Azure Private Endpoint for the blob service of storage account stfinsecure01 in vnet-hub and set publicNetworkAccess to Disabled. You also create a Private DNS zone named privatelink.blob.core.windows.net with an A record pointing to the private endpoint IP address and link the zone to vnet-hub. Workloads on VMs in a peered virtual network named vnet-spoke fail to connect with HTTP 403 errors even though peering is in the Connected state. What should you do to resolve the issue?",
+     "reason": "The error code PublicAccessNotPermitted refers to anonymous blob access, not to disabled public network access."
+    },
+    {
+     "field": "explanation",
+     "from": "VMs in vnet-spoke are receiving PublicAccessNotPermitted because DNS queries for stfinsecure01.blob.core.windows.net still resolve to the storage account's public IP address instead of the private endpoint IP. Linking the privatelink.blob.core.windows.net Private DNS zone to vnet-spoke enables Azure DNS to resolve the storage account FQDN to the private endpoint IP over the VNet peering.",
+     "to": "VMs in vnet-spoke are rejected because DNS queries for stfinsecure01.blob.core.windows.net still resolve to the storage account's public IP address, where public network access is disabled. Linking the privatelink.blob.core.windows.net Private DNS zone to vnet-spoke makes the name resolve to the private endpoint IP, which is reachable over the VNet peering.",
+     "reason": "Removed the same error code."
+    }
+   ],
+   "patch": {
+    "stem": "You configure an Azure Private Endpoint for the blob service of storage account stfinsecure01 in vnet-hub and set publicNetworkAccess to Disabled. You also create a Private DNS zone named privatelink.blob.core.windows.net with an A record pointing to the private endpoint IP address and link the zone to vnet-hub. Workloads on VMs in a peered virtual network named vnet-spoke fail to connect with HTTP 403 errors even though peering is in the Connected state. What should you do to resolve the issue?",
+    "explanation": "VMs in vnet-spoke are rejected because DNS queries for stfinsecure01.blob.core.windows.net still resolve to the storage account's public IP address, where public network access is disabled. Linking the privatelink.blob.core.windows.net Private DNS zone to vnet-spoke makes the name resolve to the private endpoint IP, which is reachable over the VNet peering."
+   },
+   "optionNotes": {
+    "a": "Traffic directly between peered VNets does not require forwarded traffic; the failure occurs because DNS resolves to the disabled public endpoint.",
+    "b": "Virtual network firewall rules apply to public endpoint traffic via service endpoints and cannot be used when `publicNetworkAccess` is `Disabled`.",
+    "d": "The trusted services exception applies to select Azure platform services over the public endpoint and does not grant access to standard VMs in a spoke VNet."
+   },
+   "references": [
+    {
+     "title": "Azure Private Endpoint DNS Integration Scenarios",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration"
+    },
+    {
+     "title": "Use private endpoints - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration",
+     "quote": "link the same private DNS zones to all spokes and hub virtual networks that contain clients that need DNS resolution from the zones."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration",
+     "quote": "You can extend this model to peered virtual networks associated to the same private endpoint."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q040",
+   "status": "verified",
+   "note": "Confirmed that a user delegation SAS is secured with Microsoft Entra credentials, while service and account SAS are signed with the account key.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "An Account SAS is always signed with one of the storage account access keys, which violates the audit requirement.",
+    "c": "A Service SAS is signed with the storage account key even when linked to a stored access policy.",
+    "d": "Restricting a Service SAS by protocol and IP address improves security, but the token is still signed with the storage account key."
+   },
+   "references": [
+    {
+     "title": "Grant limited access to data with shared access signatures (SAS) - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview",
+     "quote": "A user delegation SAS is secured with Microsoft Entra credentials instead of the account key, which provides superior security."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview",
+     "quote": "A service SAS is secured with the storage account key."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q041",
+   "status": "verified",
+   "note": "Confirmed that an ad hoc service SAS is signed with the account key and has no stored policy, so regenerating that key is the way to revoke it.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Adding a stored access policy after the fact has no effect on an ad-hoc SAS token because the token does not reference a policy identifier (`si`).",
+    "b": "Anonymous access settings only control unauthenticated requests and do not block valid SAS tokens.",
+    "c": "The `az storage account revoke-delegation-keys` command revokes User Delegation SAS tokens signed with Microsoft Entra ID, not Service SAS tokens signed with an account key."
+   },
+   "references": [
+    {
+     "title": "Create a service SAS - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/create-service-sas"
+    },
+    {
+     "title": "Grant limited access to data with shared access signatures (SAS) - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/create-service-sas",
+     "quote": "The account key that was used to create the SAS is regenerated."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q042",
+   "status": "verified",
+   "note": "Confirmed that a service SAS linked to a stored access policy takes its expiry and permissions from the policy, which can be changed server side.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure RBAC governs Microsoft Entra ID principals and does not manage the lifecycle or revocation of Service SAS tokens.",
+    "b": "Storing a SAS URI in Key Vault secures the secret at rest, but updating the secret does not revoke a SAS token that vendors already possess.",
+    "d": "Soft delete protects against accidental deletion of blobs and containers and does not control SAS token authorization or expiry."
+   },
+   "references": [
+    {
+     "title": "Grant limited access to data with shared access signatures (SAS) - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview"
+    },
+    {
+     "title": "Define a stored access policy - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/define-stored-access-policy"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview",
+     "quote": "When you associate a service SAS with a stored access policy, the SAS inherits the constraints—the start time, expiry time, and permissions—defined for the stored access policy."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q043",
+   "status": "verified",
+   "note": "Confirmed that stored access policies work only with a service SAS and that up to five can be set on a container.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A single container supports up to 5 stored access policies regardless of whether Microsoft Entra ID authentication is used elsewhere on the account.",
+    "c": "Stored access policies are defined on individual containers, file shares, queues, or tables—never at the storage account level.",
+    "d": "The `--as-user` flag specifically requests a User Delegation SAS for Blob Storage, whereas Account SAS tokens are always key-signed."
+   },
+   "references": [
+    {
+     "title": "Define a stored access policy - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/define-stored-access-policy"
+    },
+    {
+     "title": "Grant limited access to data with shared access signatures (SAS) - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/define-stored-access-policy",
+     "quote": "Stored access policies are not supported for the user delegation SAS or the account SAS."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q044",
+   "status": "verified",
+   "note": "Confirmed that disallowing Shared Key denies service and account SAS while a user delegation SAS is still permitted.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A Service SAS relies on Shared Key signing even when associated with a stored access policy, so it is rejected when `allowSharedKeyAccess` is `false`.",
+    "b": "Disabling Shared Key authorization blocks requests signed with either `key1` or `key2`.",
+    "c": "A standard storage account connection string embeds an account access key, which is blocked once Shared Key authorization is disabled."
+   },
+   "references": [
+    {
+     "title": "Prevent authorization with Shared Key - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent",
+     "quote": "Request is denied for all Azure Storage services."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent",
+     "quote": "Request is permitted. Microsoft recommends that you use a user delegation SAS when possible for superior security."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q045",
+   "status": "verified",
+   "note": "Confirmed that SMB access needs a share-level permission in addition to NTFS permissions, and that SMB Share Contributor grants read, write and delete.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The built-in `Contributor` role grants Azure Resource Manager management-plane access and does not authorize SMB data-plane access to Azure Files.",
+    "c": "Anonymous public access applies only to Azure Blob Storage containers and is not supported for Azure Files SMB shares.",
+    "d": "Service endpoints route Azure subnet traffic over the Azure backbone and do not resolve SMB share-level `Access Denied` authorization errors."
+   },
+   "references": [
+    {
+     "title": "Assign Share-Level Permissions for Azure Files",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-assign-share-level-permissions"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-assign-share-level-permissions",
+     "quote": "Grants read, write, and delete access on files and directories in Azure Files."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-assign-share-level-permissions",
+     "quote": "You can assign share-level permissions in two ways: to specific Microsoft Entra users or groups, or to all authenticated identities as a default share-level permission."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q046",
+   "status": "verified",
+   "note": "Confirmed that Microsoft Entra Kerberos gives hybrid users on Entra joined clients SMB access without domain controller connectivity, with share-level permissions still required.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Microsoft Entra Kerberos specifically eliminates the need for clients to reach on-premises domain controllers to obtain Kerberos tickets for Azure Files.",
+    "d": "Premium `BlockBlobStorage` accounts support only block blobs and append blobs, not Azure Files shares."
+   },
+   "references": [
+    {
+     "title": "Microsoft Entra Kerberos Authentication for Azure Files",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-auth-hybrid-identities-enable"
+    },
+    {
+     "title": "Overview - Azure Files Identity-Based Authentication",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-active-directory-overview"
+    },
+    {
+     "title": "Assign Share-Level Permissions for Azure Files",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-assign-share-level-permissions"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-active-directory-overview",
+     "quote": "This means end users can access Azure file shares without requiring network connectivity to domain controllers."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-auth-hybrid-identities-enable",
+     "quote": "Clients must be Microsoft Entra joined or Microsoft Entra hybrid joined."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q047",
+   "status": "corrected",
+   "note": "Key confirmed. The claim that NFS works exclusively on premium accounts is no longer true because NFS on HDD is in preview, so the explanation was updated.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o2",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Azure Files supports the NFS v4.1 protocol exclusively on Premium FileStorage storage accounts (SSD-backed). Standard general-purpose v2 (StorageV2) accounts only support the SMB protocol for Azure Files.",
+     "to": "NFS v4.1 Azure file shares run on FileStorage accounts, not on StorageV2 (general-purpose v2) accounts. Consistently low latency calls for the premium (SSD) tier. NFS on HDD is only available in preview and does not offer the same latency.",
+     "reason": "NFS is no longer limited to SSD: an HDD option is in preview."
+    }
+   ],
+   "patch": {
+    "explanation": "NFS v4.1 Azure file shares run on FileStorage accounts, not on StorageV2 (general-purpose v2) accounts. Consistently low latency calls for the premium (SSD) tier. NFS on HDD is only available in preview and does not offer the same latency."
+   },
+   "optionNotes": {
+    "a": "Standard `StorageV2` accounts support Azure Files over SMB only and cannot create NFS v4.1 file shares.",
+    "c": "Premium `BlockBlobStorage` accounts are dedicated to block blobs and append blobs and do not support Azure Files.",
+    "d": "Premium `PageBlobStorage` accounts are designed exclusively for high-performance page blobs and do not host Azure file shares."
+   },
+   "references": [
+    {
+     "title": "NFS file shares in Azure Files",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol",
+     "quote": "Typical I/O latencies for SSD Azure file shares are in the low-single-digit millisecond range for small I/O operations."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol",
+     "quote": "you can create separate SMB and NFS file shares within the same FileStorage storage account."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q048",
+   "status": "verified",
+   "note": "Confirmed that SFTP support for Blob Storage requires a hierarchical namespace.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "NFS v3 protocol support is an independent Blob Storage protocol option and is not a prerequisite for enabling SFTP.",
+    "c": "Static website hosting serves web content from the `$web` container and has no dependency relationship with SFTP.",
+    "d": "Blob change feed records ordered logs of blob mutations and is not required to enable SFTP."
+   },
+   "references": [
+    {
+     "title": "SFTP support for Azure Blob Storage - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/secure-file-transfer-protocol-support"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/secure-file-transfer-protocol-support",
+     "quote": "SFTP support requires hierarchical namespace to be enabled."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q049",
+   "status": "verified",
+   "note": "Confirmed that RA-GZRS combines zone redundancy in the primary region with read access to the secondary region.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`ZRS` protects against availability zone failures within one region, but it does not replicate data to a secondary region.",
+    "b": "`GRS` uses locally redundant storage in the primary region, so it does not guarantee writes survive a zone failure, and it does not allow reading the secondary before a failover.",
+    "c": "`GZRS` survives zonal failures and replicates to a secondary region, but secondary data cannot be read until a storage account failover occurs."
+   },
+   "references": [
+    {
+     "title": "Data redundancy - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy",
+     "quote": "Geo-zone-redundant storage (GZRS) uses ZRS in the primary region and also geo-replicates your data to a secondary region."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy",
+     "quote": "Whether your application requires read access to the replicated data in the secondary region during an outage in the primary region (geo-replication with read access)."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q050",
+   "status": "verified",
+   "note": "Confirmed that a customer-managed unplanned failover leaves the account as LRS in the new primary region and that recent writes can be lost.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Unplanned failover does not preserve `RA-GRS` automatically and cannot guarantee zero data loss due to asynchronous replication.",
+    "b": "Failover converts a `GRS`/`RA-GRS` account to `LRS` (not `ZRS`), and un-replicated writes from the failed primary are not automatically replayed.",
+    "d": "The account does not stay geo-redundant: it is converted to LRS in the new primary region."
+   },
+   "references": [
+    {
+     "title": "How Azure Storage account customer-managed unplanned failover works - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-failover-customer-managed-unplanned"
+    },
+    {
+     "title": "Azure storage disaster recovery planning and failover - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-disaster-recovery-guidance"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-failover-customer-managed-unplanned",
+     "quote": "The storage account is configured as LRS in the new primary region, and is no longer geo-redundant."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-failover-customer-managed-unplanned",
+     "quote": "replication to the secondary region might no longer be functioning"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q051",
+   "status": "verified",
+   "note": "Confirmed that object replication needs versioning on both accounts and change feed on the source, and does not support hierarchical namespace.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Hierarchical Namespace is actually incompatible with Object Replication; enabling it prevents you from creating replication policies.",
+    "c": "Object Replication works independently of storage account redundancy and supports `LRS`, `ZRS`, `GRS`, and `GZRS` accounts."
+   },
+   "references": [
+    {
+     "title": "Object replication overview - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/object-replication-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/object-replication-overview",
+     "quote": "Object replication requires that you enable blob versioning on both the source and destination accounts."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/object-replication-overview",
+     "quote": "Object replication isn't supported in accounts that have a hierarchical namespace enabled."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q052",
+   "status": "verified",
+   "note": "Confirmed that object replication is not supported on accounts with a hierarchical namespace.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Blob soft delete is compatible with Object Replication and does not disable the feature.",
+    "c": "Object Replication explicitly supports replicating block blobs between storage accounts in any two Azure regions or geographies.",
+    "d": "The destination container does not need to be empty, and pre-existing blobs do not prevent enabling Object Replication."
+   },
+   "references": [
+    {
+     "title": "Object replication overview - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/object-replication-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/object-replication-overview",
+     "quote": "Object replication isn't supported in accounts that have a hierarchical namespace enabled."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/object-replication-overview",
+     "quote": "The source and destination accounts might be in the same region or in different regions."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q053",
+   "status": "verified",
+   "note": "Confirmed that customer-managed keys for Azure Storage require soft delete and purge protection on the key vault.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Automated key rotation is optional, and Azure Disk Encryption is a VM disk setting unrelated to Storage Account SSE.",
+    "b": "Key Vault supports either RBAC or Vault access policies for CMK, and a Private Endpoint is not mandatory for CMK validation.",
+    "d": "Diagnostic logging is a monitoring best practice, and RBAC is already supported instead of legacy Vault access policies."
+   },
+   "references": [
+    {
+     "title": "Customer-managed keys for account encryption - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/customer-managed-keys-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/customer-managed-keys-overview",
+     "quote": "Soft delete is enabled."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/customer-managed-keys-overview",
+     "quote": "Purge protection is enabled."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q054",
+   "status": "verified",
+   "note": "Confirmed that account-level infrastructure encryption can only be set when the account is created; encryption scopes do not re-encrypt existing blobs.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The `requireInfrastructureEncryption` property is immutable after storage account creation and cannot be toggled with `az storage account update`.",
+    "c": "You cannot retroactively change the encryption scope of existing blobs in place without rewriting them, and account-level double encryption must be configured at account creation.",
+    "d": "Client-side encryption is implemented in application SDK code before upload and is not a setting on the Azure Storage firewall blade."
+   },
+   "references": [
+    {
+     "title": "Enable infrastructure encryption for double encryption of data - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/infrastructure-encryption-enable"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/infrastructure-encryption-enable",
+     "quote": "You can't enable or disable infrastructure encryption after you create the account."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q055",
+   "status": "verified",
+   "note": "Confirmed that azcopy sync compares names and last modified times and removes extra destination files only when --delete-destination is true or prompt.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`azcopy copy --recursive=true` uploads files but never deletes stale blobs from the destination container.",
+    "b": "Although `--overwrite=ifSourceNewer` skips unchanged files during a copy, `azcopy copy` does not remove deleted source files from the destination.",
+    "c": "Setting `--delete-destination=false` explicitly prevents AzCopy from deleting destination blobs that were removed locally."
+   },
+   "references": [
+    {
+     "title": "Synchronize with Azure Blob storage by using AzCopy v10",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azcopy-blobs-synchronize"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azcopy-blobs-synchronize",
+     "quote": "By default, the sync command compares file names and last modified timestamps."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azcopy-blobs-synchronize",
+     "quote": "Set the --delete-destination optional flag to a value of true or prompt to delete files in the destination directory if those files no longer exist in the source directory."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q056",
+   "status": "verified",
+   "note": "Confirmed that a private endpoint reached over VPN or ExpressRoute avoids an ISP block on TCP port 445.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Azure Files does not support changing the SMB listener port from `445` to `443`.",
+    "c": "TLS settings apply to REST/HTTPS traffic rather than SMB, and disabling SMB encryption does not bypass an ISP port `445` block.",
+    "d": "Changing the Azure Files access tier affects billing rates for storage and transactions, not network port requirements."
+   },
+   "references": [
+    {
+     "title": "Networking considerations for Azure Files",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-networking-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-networking-overview",
+     "quote": "A VPN or ExpressRoute connection carries SMB traffic to the private endpoint inside the connection, so the block doesn't apply."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q057",
+   "status": "verified",
+   "note": "Confirmed that among pay-as-you-go access tiers, cool has the lowest at-rest price and the highest transaction price.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The `Premium` tier requires provisioning a separate `FileStorage` account on SSDs and incurs significantly higher storage costs.",
+    "b": "`Transaction optimized` has the highest storage cost per GiB among Standard tiers and is intended for transaction-heavy workloads.",
+    "d": "Azure Files does not offer an `Archive` tier; `Archive` is available only for Azure Blob Storage."
+   },
+   "references": [
+    {
+     "title": "Understand Azure Files Billing",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/understanding-billing"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/understanding-billing",
+     "quote": "choose from the following access tiers: transaction optimized, hot, and cool."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/understanding-billing",
+     "quote": "Cool optimizes the price for workloads that don't have high activity, offering the lowest data at-rest storage price, but the highest transaction prices."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q058",
+   "status": "corrected",
+   "note": "Key confirmed: the account setting overrides container settings and Blob level blocks listing. The statement that new accounts disable it by default could not be confirmed from the documentation and was removed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o3",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "New Azure storage accounts disable Allow Blob anonymous access (allowBlobPublicAccess) by default, which overrides and locks container-level anonymous access settings. Once enabled at the account level, setting the container access level to Blob allows anonymous read access to individual blobs by exact URL while disallowing container enumeration (listing).",
+     "to": "The account-level Allow Blob anonymous access setting (allowBlobPublicAccess) overrides container settings, so while it is disabled the container access level stays Private. After enabling it, setting the container access level to Blob allows anonymous reads of individual blobs by URL without allowing the container to be listed.",
+     "reason": "The default for new accounts was not confirmed, so the claim was removed."
+    }
+   ],
+   "patch": {
+    "explanation": "The account-level Allow Blob anonymous access setting (allowBlobPublicAccess) overrides container settings, so while it is disabled the container access level stays Private. After enabling it, setting the container access level to Blob allows anonymous reads of individual blobs by URL without allowing the container to be listed."
+   },
+   "optionNotes": {
+    "a": "A data role assignment does not override the account-level setting, which is what locks the container access level.",
+    "c": "Setting the container access level to `Container` permits anonymous users to list all blobs in the container, which violates the requirement.",
+    "d": "Disabling `Secure transfer required` allows unencrypted HTTP traffic but does not unlock anonymous public access settings."
+   },
+   "references": [
+    {
+     "title": "Configure anonymous read access for containers and blobs - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-configure"
+    },
+    {
+     "title": "Remediate anonymous read access to blob data (Azure Resource Manager deployments) - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-configure",
+     "quote": "The storage account setting overrides the container setting."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q059",
+   "status": "verified",
+   "note": "Confirmed that a legal hold keeps blobs immutable until it is explicitly cleared, while unlocked time-based policies can be deleted.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A locked time-based retention policy cannot be removed early when the lawsuit concludes and would lock the blobs for the full 365 days.",
+    "b": "An unlocked time-based retention policy is meant only for testing and can be deleted by an administrator at any time, failing strict WORM compliance.",
+    "c": "An ARM `CanNotDelete` lock protects the storage account resource itself from deletion, not individual blobs inside a container from being overwritten or deleted."
+   },
+   "references": [
+    {
+     "title": "Immutable Storage for Blob Data Overview - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-legal-hold-overview"
+    },
+    {
+     "title": "Immutable Storage for Blob Data Overview - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-time-based-retention-policy-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-legal-hold-overview",
+     "quote": "A legal hold stores immutable data until the legal hold is explicitly cleared."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-time-based-retention-policy-overview",
+     "quote": "You can also delete an unlocked policy."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q060",
+   "status": "verified",
+   "note": "Confirmed the minimum storage periods (cool 30, cold 90, archive 180 days) and that cold is an online tier with lower storage cost than cool.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "The `Cool` tier (30-day minimum retention) is online, but its at-rest storage cost per GB is higher than the `Cold` tier.",
+    "c": "The `Archive` tier is offline (requiring hours to rehydrate before reading) and carries a 180-day early deletion period, which exceeds the 120-day retention.",
+    "d": "The `Hot` tier is optimized for frequently accessed data and has the highest at-rest storage cost."
+   },
+   "references": [
+    {
+     "title": "Access tiers for blob data - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+     "quote": "Data in the cold tier should be stored for a minimum of 90 days."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview",
+     "quote": "The cold tier has lower storage costs and higher access costs compared to the cool tier."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q061",
+   "status": "corrected",
+   "note": "Key confirmed. High priority rehydration might complete in under an hour for blobs below 10 GB but is not guaranteed, so the explanation was softened.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o3",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Microsoft recommends using Copy Blob to rehydrate an archived blob to a new destination blob in an online tier (Hot, Cool, or Cold) while leaving the source blob undisturbed in Archive. Selecting High rehydration priority completes rehydration in under one hour for objects smaller than 10 GB.",
+     "to": "Copy Blob can rehydrate an archived blob to a new destination blob in an online tier (Hot, Cool, or Cold) while leaving the source blob undisturbed in Archive. High rehydration priority might complete in less than one hour for objects smaller than 10 GB, although this is not guaranteed.",
+     "reason": "The documentation says high priority might complete in under an hour, not that it will."
+    }
+   ],
+   "patch": {
+    "explanation": "Copy Blob can rehydrate an archived blob to a new destination blob in an online tier (Hot, Cool, or Cold) while leaving the source blob undisturbed in Archive. High rehydration priority might complete in less than one hour for objects smaller than 10 GB, although this is not guaranteed."
+   },
+   "optionNotes": {
+    "a": "`Set Blob Tier` modifies the original blob in place (triggering early deletion charges if under 180 days), and `Standard` priority can take up to 15 hours.",
+    "b": "Using `Set Blob Tier` with `High` priority meets the speed target, but it moves the original blob out of `Archive`, violating the retention requirement.",
+    "d": "Blobs in the `Archive` tier are offline and cannot be directly downloaded until they are rehydrated to an online tier."
+   },
+   "references": [
+    {
+     "title": "Blob rehydration from the archive tier",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview",
+     "quote": "You can rehydrate an archived blob by copying it to a new blob in the hot, cool, or cold tier with the Copy Blob operation."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview",
+     "quote": "The rehydration request is prioritized over standard priority requests and might complete in less than one hour for objects under 10 GB in size."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q062",
+   "status": "verified",
+   "note": "Confirmed that blob soft delete does not protect against container deletion without container soft delete.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Individual soft-deleted blobs cannot be restored once their parent container has been permanently deleted.",
+    "c": "Blob soft delete and Container soft delete are configured independently; enabling Blob soft delete does not enable Container soft delete.",
+    "d": "Blob soft delete does not block container deletion commands; you would need a resource lock or immutability policy to prevent deletion."
+   },
+   "references": [
+    {
+     "title": "Soft Delete for Blobs to Recover Data - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview",
+     "quote": "Blobs in the deleted container aren't recoverable unless Container soft delete is enabled."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q063",
+   "status": "verified",
+   "note": "Confirmed that individual files can be restored from a share snapshot and that file share soft delete works only at the share level.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Files soft delete protects only against accidental deletion of an entire file share, not individual overwritten or deleted files inside an active share.",
+    "b": "Blob versioning is an Azure Blob Storage feature and does not apply to Azure Files shares.",
+    "c": "A storage account failover switches regions for disaster recovery and does not provide point-in-time file-level restoration."
+   },
+   "references": [
+    {
+     "title": "Use Azure Files Share Snapshots",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-snapshots-files"
+    },
+    {
+     "title": "Azure File Share Soft Delete",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-prevent-file-share-deletion"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-snapshots-files",
+     "quote": "You can use snapshots to restore individual files."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-prevent-file-share-deletion",
+     "quote": "Soft delete works only at the file share level."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q064",
+   "status": "corrected",
+   "note": "Access time tracking confirmed as the prerequisite. The documentation does not show that deployment fails without it, so the validation error was removed from the stem.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o3",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "You author a Blob lifecycle management policy on storage account stlogs01 to transition block blobs in the app-logs container from Hot to Cool using the condition daysAfterLastAccessTimeGreaterThan: 30, and to move them back to Hot if accessed again. When you try to deploy the policy, Azure returns a validation error. What prerequisite must you enable on stlogs01?",
+     "to": "You author a Blob lifecycle management policy on storage account stlogs01 to transition block blobs in the app-logs container from Hot to Cool using the condition daysAfterLastAccessTimeGreaterThan: 30, and to move them back to Hot if accessed again. Which prerequisite must you enable on stlogs01 for this rule to work as intended?",
+     "reason": "A validation error on deployment is not documented. The question sentence no longer repeats the wording of the answer."
+    },
+    {
+     "field": "explanation",
+     "from": "Lifecycle management rules that evaluate daysAfterLastAccessTimeGreaterThan or use enableAutoTierToHotFromCool require last access time tracking (enableLastAccessTimeTracking) to be enabled on the storage account first. Without it, Azure Storage does not record read timestamps for blobs.",
+     "to": "Conditions based on daysAfterLastAccessTimeGreaterThan, including the enableAutoTierToHotFromCool action, depend on last access time tracking being enabled on the storage account. Without it, Azure Storage does not use the LastAccessTime of each blob.",
+     "reason": "Reworded to match the documented behaviour."
+    }
+   ],
+   "patch": {
+    "stem": "You author a Blob lifecycle management policy on storage account stlogs01 to transition block blobs in the app-logs container from Hot to Cool using the condition daysAfterLastAccessTimeGreaterThan: 30, and to move them back to Hot if accessed again. Which prerequisite must you enable on stlogs01 for this rule to work as intended?",
+    "explanation": "Conditions based on daysAfterLastAccessTimeGreaterThan, including the enableAutoTierToHotFromCool action, depend on last access time tracking being enabled on the storage account. Without it, Azure Storage does not use the LastAccessTime of each blob."
+   },
+   "optionNotes": {
+    "b": "Blob change feed logs write and delete events for analytics or replication and is not required for lifecycle last-access rules.",
+    "c": "The default account access tier sets the inferred tier for newly uploaded blobs and does not enable access time tracking.",
+    "d": "Blob versioning preserves historical blob states on overwrite/delete and is not a prerequisite for last-access lifecycle rules."
+   },
+   "references": [
+    {
+     "title": "Azure Blob Storage lifecycle management policy structure - Azure Blob Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-policy-structure"
+    },
+    {
+     "title": "Configure a lifecycle management policy - Azure Blob Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-policy-configure"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-policy-structure",
+     "quote": "but you did not enable access time tracking, then the LastAccessTime is not used."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-policy-configure",
+     "quote": "Enable access time tracking if you want to include an action based on the time that the blob was last accessed with a read or write operation."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q065",
+   "status": "verified",
+   "note": "Confirmed that lifecycle rules can act on previous versions using their creation time. The baseBlob option note was tightened.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d2",
+   "objectiveId": "az-104-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Blob soft delete controls how long explicitly deleted blobs or versions are retained in a soft-deleted state; it does not automatically purge active previous versions.",
+    "b": "Disabling Blob versioning does not delete existing previous versions, and toggling it off creates protection gaps during active edits.",
+    "d": "`baseBlob` actions apply to current blobs, so this rule would not clean up previous versions and would instead target current data that has not been modified for 90 days."
+   },
+   "references": [
+    {
+     "title": "Azure Blob Storage lifecycle management policy structure - Azure Blob Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-policy-structure"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-policy-structure",
+     "quote": "A policy can operate on current versions, previous versions and snapshots"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-policy-structure",
+     "quote": "Rules for previous versions use the creation time of that version when the blob was first written"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q066",
+   "status": "verified",
+   "note": "Confirmed that az bicep decompile converts an ARM JSON template into a Bicep file.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`az bicep build` performs the reverse operation by compiling a `.bicep` file into an ARM JSON template.",
+    "c": "`az deployment group export` exports a template from an existing deployment in Azure rather than converting a local JSON file with a `--format bicep` switch.",
+    "d": "`az bicep format` standardizes indentation and style on an existing `.bicep` file and cannot convert ARM JSON."
+   },
+   "references": [
+    {
+     "title": "Decompile a JSON Azure Resource Manager template to Bicep - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/decompile"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/decompile",
+     "quote": "To decompile an ARM template JSON to Bicep, use:"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q067",
+   "status": "corrected",
+   "note": "Complete mode still deletes resources that are not in the template; Learn says it is not recommended and will be gradually deprecated, with no date, so the question stays in exams and the explanation says so.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "In Complete deployment mode, Azure Resource Manager deletes resources that exist in the target resource group if they are not specified in the deployed template. Because neither vnet-prod nor law-prod appears in storage.json, both are deleted, whereas Incremental mode (the default) leaves unspecified resources untouched.",
+     "to": "In Complete deployment mode, Azure Resource Manager deletes resources that exist in the target resource group if they are not specified in the deployed template. Because neither vnet-prod nor law-prod appears in storage.json, both are deleted, whereas Incremental mode (the default) leaves unspecified resources untouched. Complete mode is no longer recommended and will be gradually deprecated; use deployment stacks when you want resources removed, and run what-if first.",
+     "reason": "The explanation did not say that complete mode is not recommended and will be gradually deprecated."
+    }
+   ],
+   "patch": {
+    "explanation": "In Complete deployment mode, Azure Resource Manager deletes resources that exist in the target resource group if they are not specified in the deployed template. Because neither vnet-prod nor law-prod appears in storage.json, both are deleted, whereas Incremental mode (the default) leaves unspecified resources untouched. Complete mode is no longer recommended and will be gradually deprecated; use deployment stacks when you want resources removed, and run what-if first."
+   },
+   "optionNotes": {
+    "a": "Leaving unspecified resources unchanged is the behavior of `Incremental` mode, not `Complete` mode.",
+    "c": "`Complete` mode applies across resource types in the target resource group rather than selectively preserving Log Analytics workspaces.",
+    "d": "`Complete` mode works on populated resource groups and reconciles them to match the template rather than failing validation."
+   },
+   "references": [
+    {
+     "title": "Azure Resource Manager deployment modes",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes",
+     "quote": "In complete mode, Resource Manager deletes resources that exist in the resource group but aren't specified in the template."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes",
+     "quote": "Use deployment stacks to perform resource deletions when using ARM templates or Bicep files, as the complete mode will be gradually deprecated."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q068",
+   "status": "verified",
+   "note": "Confirmed that what-if predicts the changes without making any and reports change types such as Create, Delete, Ignore and Modify.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`az deployment group validate` checks template syntax and basic ARM schema rules but does not produce a resource-by-resource diff against live state.",
+    "b": "`az bicep lint` runs static code-quality checks locally against the `.bicep` file without querying Azure resources.",
+    "d": "The `--no-wait` flag immediately starts the real deployment asynchronously rather than performing a dry-run preview."
+   },
+   "references": [
+    {
+     "title": "Template deployment what-if - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-what-if"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-what-if",
+     "quote": "The what-if operation doesn't make any changes to existing resources."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q069",
+   "status": "verified",
+   "note": "Confirmed that the existing keyword with a scope property references a resource in another resource group without redeploying it.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Omitting the `existing` keyword causes ARM to attempt creating or overwriting `vnet-hub` in `rg-workloads`, which will fail or create a duplicate resource.",
+    "b": "The `reference()` function requires a full resource ID when targeting a resource in a different resource group and does not search the subscription by bare name.",
+    "c": "Setting `targetScope = 'tenant'` is used for tenant-level resources like management groups and does not allow direct resource-group-level VM deployment without scoped modules."
+   },
+   "references": [
+    {
+     "title": "Reference existing resource in Bicep - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/existing-resource"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/existing-resource",
+     "quote": "The resource doesn't deploy again when the existing keyword references it."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/existing-resource",
+     "quote": "Set the scope property to access a resource in a different scope."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q070",
+   "status": "verified",
+   "note": "Confirmed that exported templates can lack password parameters and usually need parameters added before reuse.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "ARM JSON templates are natively supported by `az deployment group create` and do not need to be converted to Bicep to deploy.",
+    "c": "Both `$schema` and `contentVersion` are required top-level properties in a valid ARM JSON template.",
+    "d": "Exporting a template does not create any lock or restriction tying the JSON file to the original resource group."
+   },
+   "references": [
+    {
+     "title": "Export template in Azure portal - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/export-template-portal"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/export-template-portal",
+     "quote": "Some password parameters might be missing from the exported templates."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/export-template-portal",
+     "quote": "To redeploy the template in other environments, you need to add parameters that increase the ability to configure the resources."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q071",
+   "status": "verified",
+   "note": "Confirmed that loops deploy in parallel by default and that the batchSize decorator limits how many instances deploy at once.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`@maxValue()` is a parameter validation decorator for integers and cannot be applied to a `resource` declaration.",
+    "b": "`dependsOn` expects resource or module symbolic references, not a `range()` integer array, and cannot throttle batch concurrency.",
+    "d": "`az deployment group create` does not have a `--max-parallel` flag to control template loop concurrency."
+   },
+   "references": [
+    {
+     "title": "Iterative loops in Bicep - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/loops"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/loops",
+     "quote": "To serially deploy instances of a resource, add the batchSize decorator."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q072",
+   "status": "verified",
+   "note": "Confirmed that secure parameter values are not saved to deployment history and that a Key Vault reference needs enabledForTemplateDeployment.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Base64 encoding is not encryption, and values stored in `variables` remain readable in source control and template metadata.",
+    "c": "Template `outputs` are stored in plaintext in deployment history and should never contain passwords or secrets."
+   },
+   "references": [
+    {
+     "title": "Key Vault secret with template - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/key-vault-parameter"
+    },
+    {
+     "title": "Parameters in templates - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/parameters"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/parameters",
+     "quote": "The value of a secure parameter isn't saved to the deployment history and isn't logged."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/key-vault-parameter",
+     "quote": "The vault must also have enabledForTemplateDeployment: true."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q073",
+   "status": "corrected",
+   "note": "Key confirmed. The Bicep source shows a module scope mismatch is BCP134 (BCP135 is for resource types), so the error code was fixed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "You are reviewing a Bicep file main.bicep that begins with targetScope = 'subscription', creates a new resource group rg using Microsoft.Resources/resourceGroups@2024-03-01, and invokes a child module vmModule from ./modules/vm.bicep to deploy a virtual machine inside that new resource group. The deployment currently fails during compilation with error BCP135 indicating that the module scope does not match its target scope. Which property must you add to the module vmModule declaration in main.bicep?",
+     "to": "You are reviewing a Bicep file main.bicep that begins with targetScope = 'subscription', creates a new resource group rg using Microsoft.Resources/resourceGroups@2024-03-01, and invokes a child module vmModule from ./modules/vm.bicep to deploy a virtual machine inside that new resource group. The deployment currently fails during compilation with error BCP134 indicating that the scope is not valid for the module. Which property must you add to the module vmModule declaration in main.bicep?",
+     "reason": "The error for a module with an invalid scope is BCP134, not BCP135."
+    }
+   ],
+   "patch": {
+    "stem": "You are reviewing a Bicep file main.bicep that begins with targetScope = 'subscription', creates a new resource group rg using Microsoft.Resources/resourceGroups@2024-03-01, and invokes a child module vmModule from ./modules/vm.bicep to deploy a virtual machine inside that new resource group. The deployment currently fails during compilation with error BCP134 indicating that the scope is not valid for the module. Which property must you add to the module vmModule declaration in main.bicep?"
+   },
+   "optionNotes": {
+    "b": "A Bicep file can declare only one `targetScope` per file, so you cannot switch `targetScope` mid-file.",
+    "c": "A location does not change where a module is deployed; only the `scope` property sets the module's deployment scope.",
+    "d": "Running `az deployment group create` against a template with `targetScope = 'subscription'` fails because the CLI deployment command scope must match the file's `targetScope`."
+   },
+   "references": [
+    {
+     "title": "Bicep modules - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/modules"
+    },
+    {
+     "title": "Use Bicep to deploy resources to subscription - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-to-subscription"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/modules",
+     "quote": "When you don't provide the scope property, the module is deployed at the parent's target scope."
+    },
+    {
+     "url": "https://raw.githubusercontent.com/Azure/bicep/main/src/Bicep.Core/Diagnostics/DiagnosticBuilder.cs",
+     "quote": "is not valid for this module. Permitted scopes:"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q074",
+   "status": "verified",
+   "note": "Confirmed that the EncryptionAtHost feature under Microsoft.Compute must be registered before encryption at host can be enabled.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Encryption at host operates on the Azure hypervisor host and does not use or require the guest-level Azure Disk Encryption extension.",
+    "b": "Assigning a Key Vault RBAC role does not register the `Microsoft.Compute/EncryptionAtHost` feature flag on the subscription.",
+    "c": "Encryption at host works with platform-managed keys by default without a Key Vault, and customer-managed keys require purge protection to be enabled rather than disabled."
+   },
+   "references": [
+    {
+     "title": "Enable end-to-end encryption using encryption at host - Azure portal - managed disks - Azure Virtual Machines",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal",
+     "quote": "az feature register --name EncryptionAtHost --namespace Microsoft.Compute"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal",
+     "quote": "to confirm that the registration state is Registered before you enable encryption at host."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q075",
+   "status": "verified",
+   "note": "Confirmed that a VM must be deallocated when the wanted size is not available on the current hardware cluster.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A guest OS restart keeps the VM allocated on the same physical host cluster, so unsupported sizes on that cluster still remain unavailable.",
+    "b": "`Standard_E8s_v5` supports Accelerated Networking, and removing the NIC does not move the VM to a different hardware cluster.",
+    "d": "The `s` in `Standard_E8s_v5` specifically indicates Premium Storage support, so downgrading the disk SKU is unnecessary and unhelpful."
+   },
+   "references": [
+    {
+     "title": "Resize a virtual machine - Azure Virtual Machines",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/resize-vm"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/resize-vm",
+     "quote": "Deallocation may be required if the new size isn’t available on the hardware cluster currently hosting the VM."
+    }
+   ]
+  }
+ ]
+}

@@ -7,3 +7,6 @@ data/
 .env.*
 !.env.example
 .vercel/
+
+# Source exam documents stay on this computer
+*.docx

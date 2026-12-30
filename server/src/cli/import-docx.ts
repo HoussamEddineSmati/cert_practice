@@ -4,9 +4,10 @@ import { importDocx } from '../importer/import.js';
 
 const config = loadConfig();
 try {
-  const { files, errors } = importDocx(config.rootDir, path.join(config.contentDir, 'questions'));
+  const { files, skipped, errors } = importDocx(config.rootDir, path.join(config.contentDir, 'questions'));
+  if (skipped.length > 0) console.log(`Skipped, no documents: ${skipped.join(', ')}`);
   if (errors.length > 0) {
-    console.error(`Import FAILED with ${errors.length} mismatch(es); nothing was written:`);
+    console.error(`Import FAILED with ${errors.length} error(s); nothing was written:`);
     for (const error of errors) console.error(`  - ${error}`);
     process.exitCode = 1;
   } else {

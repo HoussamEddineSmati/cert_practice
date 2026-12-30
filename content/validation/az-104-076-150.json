@@ -1,0 +1,2790 @@
+{
+ "examCode": "AZ-104",
+ "entries": [
+  {
+   "id": "az-104-q076",
+   "status": "verified",
+   "note": "Checked that zonal VMs in separate zones are the way to survive a zone outage and that Basic Load Balancer was retired on 30 September 2025. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Availability Sets only protect against rack-level failures within a single datacenter (99.95% SLA), and Basic Load Balancer is retired and not zone-redundant.",
+    "c": "Placing both VMs in the same Availability Zone leaves compute vulnerable to a single datacenter outage even if disks use `Premium_ZRS`.",
+    "d": "Proximity Placement Groups co-locate VMs physically close together to minimize network latency, which increases rather than reduces correlated failure risk."
+   },
+   "references": [
+    {
+     "title": "Reliability in Azure Virtual Machines",
+     "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-machines"
+    },
+    {
+     "title": "What is Azure Load Balancer? - Azure Load Balancer",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-machines",
+     "quote": "To maintain application availability during a zone failure, you can deploy multiple VMs in different zones"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-overview",
+     "quote": "On September 30, 2025, Basic Load Balancer was retired."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q077",
+   "status": "verified",
+   "note": "Checked Resource Mover's cross-region VM flow (validate, prepare, initiate, commit) and that a resource group move never changes a resource's region. No retirement notice found for Resource Mover.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Moving resources to a resource group located in another region only changes the resource group container metadata and leaves the VMs running in East US 2.",
+    "c": "`az resource move` supports moving resources between resource groups or subscriptions, not migrating VM compute and disks across regions.",
+    "d": "A VM's `location` property is immutable after creation and cannot be changed with `az vm update`."
+   },
+   "references": [
+    {
+     "title": "What is Azure Resource Mover?",
+     "url": "https://learn.microsoft.com/en-us/azure/resource-mover/overview"
+    },
+    {
+     "title": "Move Azure VMs across regions with Azure Resource Mover",
+     "url": "https://learn.microsoft.com/en-us/azure/resource-mover/tutorial-move-region-virtual-machines"
+    },
+    {
+     "title": "Move Azure resources to a new resource group or subscription - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/resource-mover/overview",
+     "quote": "Resource Mover helps you to move Azure resources between Azure regions."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/resource-mover/tutorial-move-region-virtual-machines",
+     "quote": "During the prepare process, the Azure Site Recovery Mobility agent is installed on the VMs to replicate them."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription",
+     "quote": "Moving a resource only changes its associated resource group and doesn't alter the physical region of the resource."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q078",
+   "status": "verified",
+   "note": "Checked that expand without downtime applies only to eligible data disks and that OS disks still require deallocation. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Live resizing without downtime applies only to supported data disks, not OS disks, and Azure does not automatically extend guest OS partitions.",
+    "b": "You cannot detach an active OS disk from a running VM, and attaching it as a data disk would prevent the VM from booting.",
+    "d": "Changing the VM compute SKU changes CPU, RAM, and temporary disk sizing, not the provisioned capacity of a managed OS disk."
+   },
+   "references": [
+    {
+     "title": "Expand Virtual Hard Disks Attached to a Windows VM in Azure - Azure Virtual Machines",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/windows/expand-os-disk"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/windows/expand-os-disk",
+     "quote": "OS disks and data disks that don't meet the requirements for expansion without downtime require deallocation."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q079",
+   "status": "corrected",
+   "note": "Encryption at host encrypts temporary disks with platform-managed keys only, so the stem's demand for customer-managed keys on the temporary disk could not be met by any option. Stem and explanation corrected; the note on Azure Disk Encryption wrongly said it does not cover caches.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "A financial services workload runs on latency-sensitive Azure virtual machines that use a local NVMe temporary disk and Read/Write host caching on Premium SSD data disks. Security policy requires end-to-end encryption of the temporary disk, OS/data disk host caches, and data in transit between the VM host and Azure Storage using customer-managed keys, without consuming guest VM CPU cycles. Which encryption feature meets all of these requirements?",
+     "to": "A financial services workload runs on latency-sensitive Azure virtual machines that use a local temporary disk and Read/Write host caching on Premium SSD data disks. Security policy requires encryption of the temporary disk and the OS/data disk host caches, encryption of data in transit between the VM host and Azure Storage, and customer-managed keys for the managed disks and their caches, without consuming guest VM CPU cycles. Which encryption feature meets all of these requirements?",
+     "reason": "Encryption at host supports only platform-managed keys for temporary disks, so the requirement for customer-managed keys must be limited to the managed disks and their caches."
+    },
+    {
+     "field": "explanation",
+     "from": "Encryption at host encrypts temporary disks, OS and data disk caches on the Azure host, and data flows between the host and Azure Storage without impacting guest VM CPU performance. Associating the VM's disks and host encryption with a Disk Encryption Set enables customer-managed keys stored in Azure Key Vault.",
+     "to": "Encryption at host encrypts the temporary disk and the OS and data disk caches on the VM host, and the data flows encrypted to Azure Storage without using guest VM CPU. Temporary disks use platform-managed keys. OS and data disks and their caches use customer-managed keys when the disks are associated with a Disk Encryption Set that references a key in Azure Key Vault.",
+     "reason": "The old text implied that customer-managed keys cover the temporary disk; they do not."
+    }
+   ],
+   "patch": {
+    "stem": "A financial services workload runs on latency-sensitive Azure virtual machines that use a local temporary disk and Read/Write host caching on Premium SSD data disks. Security policy requires encryption of the temporary disk and the OS/data disk host caches, encryption of data in transit between the VM host and Azure Storage, and customer-managed keys for the managed disks and their caches, without consuming guest VM CPU cycles. Which encryption feature meets all of these requirements?",
+    "explanation": "Encryption at host encrypts the temporary disk and the OS and data disk caches on the VM host, and the data flows encrypted to Azure Storage without using guest VM CPU. Temporary disks use platform-managed keys. OS and data disks and their caches use customer-managed keys when the disks are associated with a Disk Encryption Set that references a key in Azure Key Vault."
+   },
+   "optionNotes": {
+    "a": "Azure Disk Encryption can cover temporary disks and caches, but it runs inside the guest operating system and uses VM CPU, and it is scheduled for retirement on 15 September 2028.",
+    "b": "Default managed disk SSE with platform-managed keys neither encrypts local temporary disks and host caches nor uses customer-managed keys.",
+    "c": "Managed disks are not stored in user-managed storage accounts, and storage account firewall rules control network access rather than host disk encryption."
+   },
+   "references": [
+    {
+     "title": "Server-side encryption of Azure managed disks - Azure Virtual Machines",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption"
+    },
+    {
+     "title": "Overview of managed disk encryption options - Azure Virtual Machines",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption",
+     "quote": "Temporary disks and ephemeral OS disks are encrypted at rest with platform-managed keys when you enable end-to-end encryption."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption",
+     "quote": "Encryption at host doesn't use your VM's CPU and doesn't impact your VM's performance."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview",
+     "quote": "Azure Disk Encryption is scheduled for retirement on September 15, 2028."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q080",
+   "status": "verified",
+   "note": "Checked the move requirements: dependent resources move together, the VNet moves with its VMs, and the destination needs registered providers and enough quota. Both keyed options confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure natively supports moving VMs with managed disks across subscriptions; unmanaged disks are legacy and not required.",
+    "d": "Standalone virtual machines can be moved across subscriptions without belonging to an Availability Set."
+   },
+   "references": [
+    {
+     "title": "Move Azure resources to a new resource group or subscription - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription"
+    },
+    {
+     "title": "Special cases to move Azure VMs to new subscription or resource group - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-limitations/virtual-machines-move-limitations"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription",
+     "quote": "For a move across subscriptions, the resource and its dependent resources must be located in the same resource group and they must be moved together."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription",
+     "quote": "Before starting a move operation, check the subscription quota for the subscription to which you're moving resources."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-limitations/virtual-machines-move-limitations",
+     "quote": "Virtual machines in an existing virtual network can be moved to a new subscription only when the virtual network and all of its dependent resources are also moved."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q081",
+   "status": "verified",
+   "note": "Checked that only Flexible orchestration mixes Spot and on-demand instances, exposes standard VM APIs and scales to 1,000 VMs across zones. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Uniform orchestration uses a single homogeneous VM model and cannot mix standard pay-as-you-go VMs and Spot VMs within the same scale set.",
+    "c": "There is no `Classic` orchestration mode for Virtual Machine Scale Sets, and Cloud Services (classic) is retired.",
+    "d": "Single-placement-group Uniform scale sets are limited to 100 identical VMs and cannot mix multiple VM SKU families."
+   },
+   "references": [
+    {
+     "title": "Orchestration modes for Virtual Machine Scale Sets in Azure - Azure Virtual Machine Scale Sets",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes",
+     "quote": "Flexible orchestration provides a unified experience across the Azure VM ecosystem while offering enhanced availability guarantees (up to 1,000 VMs)."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes",
+     "quote": "you can use all of the standard VM APIs when managing Flexible orchestration instances"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q082",
+   "status": "corrected",
+   "note": "Key confirmed. The explanation said a scale-in that would flap goes ahead, but autoscale evaluates pending scale-ins and can skip or reduce them; explanation and one option note corrected.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Flapping occurs when scale-out and scale-in thresholds are too close together relative to the instance step size and cooldown window—adding 2 instances immediately drops average CPU below 55%, triggering a scale-in that pushes CPU back above 65%. Widening the gap between scale-out and scale-in thresholds, reducing the step size, and increasing the cooldown gives new instances time to stabilize and receive traffic before the next evaluation.",
+     "to": "Flapping is a loop in which one scale action triggers the opposite one, typically because the thresholds leave too little margin for the step size and the cooldown is too short for metrics to settle. Autoscale does estimate the effect of a scale-in and can skip or reduce it to avoid flapping, but you should still keep an adequate margin: widen the gap between the scale-out and scale-in thresholds, use a smaller step, and lengthen the cooldown.",
+     "reason": "The old text stated that the flapping scale-in is executed; autoscale checks for flapping before scaling in and may skip or reduce the action."
+    }
+   ],
+   "patch": {
+    "explanation": "Flapping is a loop in which one scale action triggers the opposite one, typically because the thresholds leave too little margin for the step size and the cooldown is too short for metrics to settle. Autoscale does estimate the effect of a scale-in and can skip or reduce it to avoid flapping, but you should still keep an adequate margin: widen the gap between the scale-out and scale-in thresholds, use a smaller step, and lengthen the cooldown."
+   },
+   "optionNotes": {
+    "a": "Increasing the step size to 4 with narrow thresholds worsens flapping because each scale-out causes an even steeper CPU drop below the scale-in threshold.",
+    "b": "Azure Monitor Autoscale does not automatically scale in without a configured scale-in rule, which would leave the scale set stuck at maximum capacity.",
+    "c": "Identical thresholds leave no margin at all, which is a documented cause of flapping."
+   },
+   "references": [
+    {
+     "title": "Autoscale flapping - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/autoscale/autoscale-flapping"
+    },
+    {
+     "title": "Understand autoscale settings in Azure Monitor - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/autoscale/autoscale-understanding-settings"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/autoscale/autoscale-flapping",
+     "quote": "Autoscale evaluates a pending scale-in action to see if it would cause flapping."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/autoscale/autoscale-flapping",
+     "quote": "To avoid flapping, keep adequate margins between scaling thresholds."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/autoscale/autoscale-understanding-settings",
+     "quote": "The cooldown allows the metrics to stabilize after the addition or removal of instances."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q083",
+   "status": "verified",
+   "note": "Checked that a VM can be added to an availability set only at creation, so it must be deleted and re-created from the retained disk and NIC. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Even when deallocated, an existing VM cannot be reassigned into an Availability Set through the **Availability + scaling** blade.",
+    "c": "The `availabilitySet` property is immutable after VM creation, so `az vm update` rejects attempts to modify it.",
+    "d": "Moving a VM between resource groups does not allow changing its Availability Set membership."
+   },
+   "references": [
+    {
+     "title": "Change a VM's availability set by using Azure PowerShell - Azure Virtual Machines",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/windows/change-availability-set"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/windows/change-availability-set",
+     "quote": "You can add a VM to an availability set only when you're creating the VM. To change the availability set, you need to delete and then re-create the VM."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q084",
+   "status": "corrected",
+   "note": "Key confirmed: geo-replication and private endpoints are Premium only. The explanation advertised content trust, which is being deprecated (removed 31 March 2028), so that claim was removed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o3",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "The Premium tier of Azure Container Registry is the only tier that supports geo-replication across multiple Azure regions and Azure Private Link endpoints. It also provides the highest storage limits, throughput, and content trust features.",
+     "to": "The Premium tier of Azure Container Registry is the only one of these tiers that supports geo-replication across multiple Azure regions and private endpoints through Azure Private Link. It also provides the highest included storage, throughput and concurrent operations.",
+     "reason": "Docker Content Trust is deprecated and will be removed on 31 March 2028, so it is no longer presented as a Premium advantage."
+    }
+   ],
+   "patch": {
+    "explanation": "The Premium tier of Azure Container Registry is the only one of these tiers that supports geo-replication across multiple Azure regions and private endpoints through Azure Private Link. It also provides the highest included storage, throughput and concurrent operations."
+   },
+   "optionNotes": {
+    "a": "The `Basic` tier is designed for learning and low-usage scenarios and does not support geo-replication or Private Link.",
+    "c": "The `Standard` tier offers more storage and throughput than `Basic`, but it does not support geo-replication or Private Link.",
+    "d": "`Isolated` is an Azure App Service plan tier, not a valid Azure Container Registry service tier."
+   },
+   "references": [
+    {
+     "title": "Azure Container Registry SKU Features and Limits - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-skus"
+    },
+    {
+     "title": "Manage Signed Images with Docker Content Trust in Azure Container Registry - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-content-trust"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-skus",
+     "quote": "Premium adds features such as geo-replication for high availability through managing a single registry across multiple regions"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-content-trust",
+     "quote": "DCT will be deprecated and completely removed on March 31, 2028."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q085",
+   "status": "verified",
+   "note": "az acr build without local Docker and AcrPull for the managed identity confirmed (ABAC-enabled registries use Container Registry Repository Reader instead). Two option notes wrongly said Reader and Contributor cannot pull images and were fixed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`az acr import` copies an existing image from a registry and cannot build from a local `Dockerfile`, and `Reader` grants more than the pull-only access that is needed.",
+    "c": "Enabling `Anonymous pull` allows unauthenticated public reads from the registry and violates least-privilege security rather than using managed identity authentication.",
+    "d": "A local Docker socket is unavailable without Docker installed, and `Contributor` on the resource group grants far more than permission to pull images."
+   },
+   "references": [
+    {
+     "title": "Automate Container Builds with Azure Container Registry Tasks - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-overview"
+    },
+    {
+     "title": "Azure Container Apps image pull from Azure Container Registry with managed identity",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull"
+    },
+    {
+     "title": "Enable Unauthenticated Anonymous Pull Access in Azure Container Registry - Azure Container Registry",
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/anonymous-pull-access"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-tasks-overview",
+     "quote": "You can build and push a single container image to a container registry on demand, in Azure, without needing a local Docker Engine installation."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull",
+     "quote": "You can use a user-assigned or system-assigned managed identity to authenticate with Azure Container Registry."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-registry/anonymous-pull-access",
+     "quote": "Enabling anonymous (unauthenticated) pull access makes all registry content publicly available for read (pull) actions."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q086",
+   "status": "verified",
+   "note": "OnFailure confirmed. The documentation says the platform may still restart a failed container even with Never, so the note on Never was corrected.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Always` restarts the container even after a successful exit with code `0`, causing the nightly ETL job to loop indefinitely.",
+    "b": "`Never` is not a retry policy: it does not promise a restart when the script fails, even though the platform might still restart a failed container.",
+    "d": "`UnlessStopped` is a Docker Engine restart policy and is not a supported `--restart-policy` value in Azure Container Instances."
+   },
+   "references": [
+    {
+     "title": "Restart policy for run-once tasks - Azure Container Instances",
+     "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-restart-policy"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-restart-policy",
+     "quote": "Containers in the container group are restarted only when the process executed in the container fails (when it terminates with a nonzero exit code)."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-restart-policy",
+     "quote": "If the container exits with a nonzero exit code, the platform might restart the container to attempt recovery."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q087",
+   "status": "verified",
+   "note": "Checked that an Azure Files volume persists beyond the container group, works only with Linux containers, and that emptyDir is lost when the group stops. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "An `emptyDir` volume shares data between containers while the group runs, but its contents are erased when the container group stops or is deleted.",
+    "b": "Azure Container Instances does not support directly attaching Azure Managed Disks to container groups.",
+    "c": "A `secret` volume mounts read-only sensitive files in memory and cannot be used as persistent read/write shared storage."
+   },
+   "references": [
+    {
+     "title": "Mount Azure Files volume to container group - Azure Container Instances",
+     "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-volume-azure-files"
+    },
+    {
+     "title": "Mount emptyDir volume to container group - Azure Container Instances",
+     "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-volume-emptydir"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-volume-azure-files",
+     "quote": "To persist state beyond the lifetime of the container, you must mount a volume from an external store."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-volume-emptydir",
+     "quote": "If you stop a container group, the emptyDir volume isn't persisted."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-volume-azure-files",
+     "quote": "You can only mount Azure Files shares to Linux containers."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q088",
+   "status": "verified",
+   "note": "Both keyed constraints confirmed: the subnet must be delegated and hold only container groups, and public IPs are not supported. The note on tiers was corrected because ACI has no Basic/Standard upgrade path for VNets.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Container Instances has no `Basic` tier to upgrade from, and virtual network deployment depends on a delegated subnet rather than a pricing tier.",
+    "c": "An NSG is optional for deploying a container group into a delegated subnet and does not cause the deployment failure described."
+   },
+   "references": [
+    {
+     "title": "Scenarios to use a virtual network with Azure Container Instances - Azure Container Instances",
+     "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-virtual-network-concepts"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-virtual-network-concepts",
+     "quote": "The subnet that you use for container groups can contain only container groups."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-virtual-network-concepts",
+     "quote": "Container groups deployed to a virtual network don't currently support exposing containers directly to the internet with a public IP address"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q089",
+   "status": "verified",
+   "note": "Checked the azure-servicebus scale rule with messageCount and scale to zero with minReplicas 0 and a custom scaler. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "CPU and memory scale rules in Azure Container Apps cannot scale an app down to zero replicas because at least one replica is needed to measure resource utilization.",
+    "b": "An `http` scale rule scales based on incoming HTTP request concurrency and does not monitor Azure Service Bus queue depth.",
+    "c": "Setting `minReplicas` to `1` keeps one replica running continuously even when the queue is empty, failing the scale-to-zero requirement."
+   },
+   "references": [
+    {
+     "title": "Scaling in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app",
+     "quote": "Once the queue length is 0, KEDA waits for 300 seconds (cool down period) before scaling the app to 0."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/scale-app",
+     "quote": "Azure Container Apps uses KEDA (Kubernetes Event-driven Autoscaling)."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q090",
+   "status": "verified",
+   "note": "Checked that traffic splitting between active revisions requires multiple revision mode and that weights total 100%. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "In `Single` revision mode, Azure Container Apps routes `100%` of traffic to the single latest revision and deactivates previous revisions.",
+    "c": "Deployment slots are a feature of Azure App Service, not Azure Container Apps, which uses revisions instead.",
+    "d": "Revision labels and ingress traffic weights operate only across revisions within the same Container App, not across separate environments."
+   },
+   "references": [
+    {
+     "title": "Traffic splitting in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/traffic-splitting"
+    },
+    {
+     "title": "Update and deploy changes in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/revisions"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/traffic-splitting",
+     "quote": "When you enable multiple revision mode in your container app, you can split incoming traffic between active revisions."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/revisions",
+     "quote": "You can have multiple active revisions, split traffic between revisions, and choose when to deprovision old revisions."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q091",
+   "status": "corrected",
+   "note": "The runtime reserves part of each profile node, so an 8 vCPU / 32 GiB replica cannot run on a D8 node; the keyed option now uses D16. Also fixed the Consumption-only limit, which is 2 vCPUs and 4 GiB.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o3",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "b: Create a Workload profiles Container Apps environment configured with Internal virtual network integration and add a Dedicated (D8) workload profile for the app.",
+     "to": "b: Create a Workload profiles Container Apps environment configured with Internal virtual network integration and add a Dedicated (D16) workload profile for the app.",
+     "reason": "A D8 node has 8 vCPUs and 32 GiB in total and the runtime reserves some of it, so a replica needing all 8 vCPUs and 32 GiB does not fit."
+    },
+    {
+     "field": "explanation",
+     "from": "The Consumption plan caps individual app replicas below 8 vCPUs / 32 GiB and runs on shared infrastructure. A Workload profiles environment lets you add a Dedicated profile (such as D8 with 8 vCPUs and 32 GiB RAM), and configuring Internal VNet integration ensures the environment's load balancer has only a private IP with no public endpoint.",
+     "to": "The general-purpose serverless Consumption profile tops out at 4 vCPUs and 8 GiB per replica, and legacy Consumption-only environments at 2 vCPUs and 4 GiB. A workload profiles environment lets you add a Dedicated profile. The runtime reserves some of each node, so an 8 vCPU / 32 GiB replica does not fit on a D8 node (8 vCPUs, 32 GiB) and needs D16. An internal environment has no public endpoint and is reached through a private IP address in the virtual network.",
+     "reason": "The old text said a D8 profile (8 vCPUs, 32 GiB) is enough for an 8 vCPU / 32 GiB replica, which ignores the reserved resources."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Create a Consumption-only Container Apps environment with External ingress and restrict inbound access to the VNet's public NAT Gateway IP."
+     },
+     {
+      "id": "b",
+      "text": "Create a Workload profiles Container Apps environment configured with Internal virtual network integration and add a Dedicated (D16) workload profile for the app."
+     },
+     {
+      "id": "c",
+      "text": "Create a Consumption-only Container Apps environment with Internal VNet integration and increase the container's resources.cpu property to 8."
+     },
+     {
+      "id": "d",
+      "text": "Create an Azure Container Instances container group with 8 vCPUs and attach it to an Azure Container Apps environment as a custom scaler."
+     }
+    ],
+    "explanation": "The general-purpose serverless Consumption profile tops out at 4 vCPUs and 8 GiB per replica, and legacy Consumption-only environments at 2 vCPUs and 4 GiB. A workload profiles environment lets you add a Dedicated profile. The runtime reserves some of each node, so an 8 vCPU / 32 GiB replica does not fit on a D8 node (8 vCPUs, 32 GiB) and needs D16. An internal environment has no public endpoint and is reached through a private IP address in the virtual network."
+   },
+   "optionNotes": {
+    "a": "`External` ingress exposes a public endpoint and a `Consumption`-only environment cannot provision dedicated `8` vCPU / `32` GiB compute profiles.",
+    "c": "A legacy Consumption-only environment limits a container app to 2 vCPUs and 4 GiB of memory, so it cannot be given 8 vCPUs.",
+    "d": "Azure Container Instances cannot be attached as compute nodes or custom scalers inside an Azure Container Apps environment."
+   },
+   "references": [
+    {
+     "title": "Workload profiles in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/workload-profiles-overview"
+    },
+    {
+     "title": "Containers in Azure Container Apps",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/containers"
+    },
+    {
+     "title": "Networking in an Azure Container Apps Environment",
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/networking"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/workload-profiles-overview",
+     "quote": "Keep in mind that the total resources available to your apps are slightly less than the profile's allocation"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/containers",
+     "quote": "Apps using the Consumption plan in a Consumption only environment are limited to a maximum of 2 cores and 4Gi of memory."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/container-apps/networking",
+     "quote": "Internal environments have no public endpoints and are deployed with a virtual IP mapped to an internal IP address."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q092",
+   "status": "corrected",
+   "note": "Key confirmed against the App Service limits. Basic now supports backups, so its option note was wrong, and 'lowest-cost tier' was narrowed to the listed tiers.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o4",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "The Standard (S1) App Service plan tier is the lowest-cost tier that supports custom domains with TLS, up to 5 deployment slots, rule-based autoscale up to 10 instances, and automated daily backups.",
+     "to": "Of the listed tiers, Standard (S1) is the cheapest that meets every requirement: custom domains with TLS, up to 5 deployment slots, rule-based autoscale up to 10 instances, and scheduled daily backups. Basic supports TLS and backups but has neither deployment slots nor autoscale, Shared cannot bind TLS certificates to a custom domain, and Isolated v2 costs more.",
+     "reason": "The unqualified 'lowest-cost tier' claim across all App Service tiers was not confirmed, so it is limited to the listed tiers."
+    }
+   ],
+   "patch": {
+    "explanation": "Of the listed tiers, Standard (S1) is the cheapest that meets every requirement: custom domains with TLS, up to 5 deployment slots, rule-based autoscale up to 10 instances, and scheduled daily backups. Basic supports TLS and backups but has neither deployment slots nor autoscale, Shared cannot bind TLS certificates to a custom domain, and Isolated v2 costs more."
+   },
+   "optionNotes": {
+    "a": "The `Shared` (`D1`) tier does not support TLS certificates, deployment slots, autoscale, or automated backups.",
+    "b": "The `Basic` (`B1`) tier supports custom domains, TLS and backups with manual scaling up to `3` instances, but has no deployment slots and no rule-based autoscale.",
+    "d": "The `Isolated v2` (`I1v2`) tier runs in an App Service Environment and meets the features, but incurs significantly higher cost than `Standard` (`S1`)."
+   },
+   "references": [
+    {
+     "title": "Back Up an App - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/manage-backup"
+    },
+    {
+     "title": "Azure subscription and service limits, quotas, and constraints - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits"
+    },
+    {
+     "title": "Install a TLS/SSL Certificate for Your App - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/manage-backup",
+     "quote": "Back up and restore is supported in the Basic, Standard, Premium, and Isolated tiers."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits",
+     "quote": "Staging slots per app 5 20 20"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate",
+     "quote": "The app's App Service plan must be in the Basic, Standard, Premium, or Isolated tier."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q093",
+   "status": "corrected",
+   "note": "Key confirmed. Explanation corrected because autoscale evaluates a pending scale-in and may skip it rather than triggering it immediately; one option note overstated flapping as guaranteed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o4",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Flapping occurs when scale-out and scale-in thresholds are too close together: adding an instance immediately lowers per-instance CPU below the scale-in threshold (65%), triggering an immediate scale-in. Widening the threshold gap and increasing the cool-down period gives metrics time to stabilize between scaling actions.",
+     "to": "Flapping is a loop in which one scale action triggers the opposite one, usually because the scale-out and scale-in thresholds are too close together (70% and 65% here). Autoscale can skip or reduce a scale-in that it estimates would flap, but you should still keep an adequate margin between the thresholds. Widening the gap and increasing the cool-down period gives metrics time to stabilize between scaling actions.",
+     "reason": "The old text said the scale-in is triggered immediately; autoscale checks for flapping first and may skip it."
+    }
+   ],
+   "patch": {
+    "explanation": "Flapping is a loop in which one scale action triggers the opposite one, usually because the scale-out and scale-in thresholds are too close together (70% and 65% here). Autoscale can skip or reduce a scale-in that it estimates would flap, but you should still keep an adequate margin between the thresholds. Widening the gap and increasing the cool-down period gives metrics time to stabilize between scaling actions."
+   },
+   "optionNotes": {
+    "a": "Setting minimum and maximum counts to the same value disables elasticity completely rather than fixing the autoscale rule configuration.",
+    "b": "Shortening the evaluation window and cool-down period makes autoscale react even faster to brief spikes, worsening flapping.",
+    "c": "Identical thresholds leave no margin whichever metric is used, which is a documented cause of flapping."
+   },
+   "references": [
+    {
+     "title": "Autoscale flapping - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/autoscale/autoscale-flapping"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/autoscale/autoscale-flapping",
+     "quote": "In cases where flapping could occur, autoscale may skip the scale action and reevaluate at the next run"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/autoscale/autoscale-flapping",
+     "quote": "To avoid flapping, keep adequate margins between scaling thresholds."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q094",
+   "status": "verified",
+   "note": "Checked the apex mapping records: an A record for @ to the app's IP and a TXT record named asuid. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A `CNAME` record cannot coexist with `MX` and `SOA` records at the zone apex, and `asuid.www` verifies the `www` subdomain rather than the apex.",
+    "b": "App Service inbound traffic uses the app's inbound IP (not outbound IP), and domain verification requires a `TXT` record rather than a `PTR` record.",
+    "d": "`NS` and `SRV` records are not used to map or verify custom domains for Azure App Service."
+   },
+   "references": [
+    {
+     "title": "Set Up an Existing Custom Domain Name for Your App - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-web-tutorial-custom-domain"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-web-tutorial-custom-domain",
+     "quote": "Don't use the CNAME record for the root domain."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-web-tutorial-custom-domain",
+     "quote": "For the root domain, App Service accesses the asuid TXT record to verify your ownership of the custom domain."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q095",
+   "status": "verified",
+   "note": "Checked that the free managed certificate is available from Basic, has no wildcard support, and that IP-based SSL needs Standard or higher. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o4",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "App Service Managed Certificates do not support wildcard certificates, and `IP-based SSL` requires `Standard` or higher rather than `Basic` (`B1`).",
+    "c": "Purchasing an App Service Certificate incurs extra cost, disabling `HTTPS Only` allows unencrypted HTTP, and `Client certificate mode` enforces mutual TLS (mTLS) rather than server TLS version limits.",
+    "d": "Self-signed certificates are untrusted by public browsers, and `IP-based SSL` is not supported on the `Basic` (`B1`) tier."
+   },
+   "references": [
+    {
+     "title": "Install a TLS/SSL Certificate for Your App - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate"
+    },
+    {
+     "title": "Secure Your Domain with TLS/SSL - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-bindings"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate",
+     "quote": "The free App Service managed certificate is a turn-key solution for helping to secure your custom DNS name in App Service."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate",
+     "quote": "Doesn't support wildcard certificates."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-bindings",
+     "quote": "IP-based SSL is supported only in the Standard tier or higher."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q096",
+   "status": "corrected",
+   "note": "Both keyed actions confirmed. The explanation said warm-up runs on the target slot; it runs on the staging (source) slot before traffic is switched.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o4",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Marking a connection string as a Deployment slot setting pins it to its respective slot so staging and production databases never cross during swaps. Configuring WEBSITE_SWAP_WARMUP_PING_PATH and WEBSITE_SWAP_WARMUP_PING_STATUSES forces App Service to send warm-up requests and confirm healthy responses on the target slot before shifting production traffic.",
+     "to": "Marking a connection string as a Deployment slot setting pins it to its slot, so staging and production databases never cross during swaps. WEBSITE_SWAP_WARMUP_PING_PATH and WEBSITE_SWAP_WARMUP_PING_STATUSES make App Service warm up a chosen endpoint on the staging (source) slot and require an accepted status code before production traffic is switched to it.",
+     "reason": "Warm-up requests are sent to the source (staging) slot, not the target slot."
+    }
+   ],
+   "patch": {
+    "explanation": "Marking a connection string as a Deployment slot setting pins it to its slot, so staging and production databases never cross during swaps. WEBSITE_SWAP_WARMUP_PING_PATH and WEBSITE_SWAP_WARMUP_PING_STATUSES make App Service warm up a chosen endpoint on the staging (source) slot and require an accepted status code before production traffic is switched to it."
+   },
+   "optionNotes": {
+    "b": "Disabling `Always On` allows the app to go idle and increases cold-start latency rather than warming up the slot.",
+    "d": "Leaving the production connection string unmarked causes the staging slot to connect to the production database before the swap and moves the setting unexpectedly on subsequent swaps or rollbacks."
+   },
+   "references": [
+    {
+     "title": "Set Up Staging Environments - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots",
+     "quote": "WEBSITE_SWAP_WARMUP_PING_PATH: The path to ping over HTTP to warm up your site."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots",
+     "quote": "If the returned status code isn't in the list, the warm-up and swap operations are stopped."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q097",
+   "status": "verified",
+   "note": "Checked the 10 GB custom backup limit and exclusion through _backup.filter in wwwroot. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Scaling out adds compute instances that share the same underlying App Service storage and does not increase the `10 GB` custom backup limit.",
+    "c": "Azure Backup via a Recovery Services vault does not support backing up Azure App Service web apps directly.",
+    "d": "`.gitignore` controls Git version tracking only and is completely ignored by the Azure App Service backup service."
+   },
+   "references": [
+    {
+     "title": "Back Up an App - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/manage-backup"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/manage-backup",
+     "quote": "To exclude folders and files from being stored in your future backups, create a _backup.filter file in the %HOME%\\site\\wwwroot folder of your app."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/manage-backup",
+     "quote": "Your app has over 10 GB of content. (That's the maximum amount you can back up at a time.)"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q098",
+   "status": "corrected",
+   "note": "Key confirmed. The explanation claimed enabling a private endpoint disables public access; public and private access can coexist until public network access is disabled.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o4",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "In Azure App Service, Private Endpoints control inbound traffic only (disabling public internet access once enabled), whereas Regional VNet Integration controls outbound traffic only via a subnet delegated to Microsoft.Web/serverFarms. Meeting both inbound privacy and outbound peered-VNet connectivity requires configuring both features together.",
+     "to": "In Azure App Service a private endpoint handles only inbound traffic, and regional VNet integration handles only outbound traffic through a subnet delegated to Microsoft.Web/serverFarms. A private endpoint does not by itself remove public access, so you must also disable public network access. Meeting both the inbound and the outbound requirement needs both features.",
+     "reason": "Private endpoints and public access can coexist, so creating the endpoint does not by itself disable public access."
+    }
+   ],
+   "patch": {
+    "explanation": "In Azure App Service a private endpoint handles only inbound traffic, and regional VNet integration handles only outbound traffic through a subnet delegated to Microsoft.Web/serverFarms. A private endpoint does not by itself remove public access, so you must also disable public network access. Meeting both the inbound and the outbound requirement needs both features."
+   },
+   "optionNotes": {
+    "a": "A Private Endpoint is strictly for inbound connectivity to the web app and cannot route outbound calls from the app into a virtual network.",
+    "b": "Regional VNet Integration is strictly for outbound connectivity and leaves the app's public inbound endpoint accessible unless restricted separately.",
+    "c": "Hybrid Connections are for outbound TCP relay to specific host:port endpoints, and Access Restrictions govern inbound traffic rather than outbound routing."
+   },
+   "references": [
+    {
+     "title": "Use Private Endpoints for Apps - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint"
+    },
+    {
+     "title": "Integrate your app with an Azure virtual network - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-vnet-integration"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint",
+     "quote": "The private endpoint is only used for incoming traffic to your app."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint",
+     "quote": "To ensure isolation, when you enable private endpoints to your app, be sure to disable public network access."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-vnet-integration",
+     "quote": "Virtual network integration is used only to make outbound calls from your app into your virtual network."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q099",
+   "status": "verified",
+   "note": "Checked the Front Door restriction pattern: the AzureFrontDoor.Backend service tag plus an X-Azure-FDID header filter. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Allowing `AzureFrontDoor.Backend` without the `X-Azure-FDID` header filter permits traffic proxied through any Azure customer's Front Door instance.",
+    "b": "Filtering on `X-Forwarded-For` from the `Internet` tag can be spoofed by attackers sending direct requests to `azurewebsites.net`.",
+    "d": "Regional VNet Integration and its subnet NSG apply to outbound traffic from the web app, not inbound traffic to the public App Service endpoint."
+   },
+   "references": [
+    {
+     "title": "Set Up Access Restrictions - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-ip-restrictions"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-ip-restrictions",
+     "quote": "To ensure traffic only originates from your specific instance, you need to further filter the incoming requests based on the unique HTTP header that Azure Front Door sends."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q100",
+   "status": "corrected",
+   "note": "Complete mode still deletes undeclared resources and Azure CLI prompts only with what-if confirmation. Explanation now says complete mode is not recommended and will be gradually deprecated (no retirement date announced); recheck when a date appears.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "In Complete deployment mode, Azure Resource Manager treats the template as the full desired state of the resource group and deletes any existing resources in that group that are not declared in the template. Without resource locks or --confirm-with-what-if, vm-prod-01 and stprodassets01 are deleted.",
+     "to": "In Complete deployment mode, Azure Resource Manager treats the template as the full desired state of the resource group and deletes existing resources that are not declared in it. Without resource locks or --confirm-with-what-if, vm-prod-01 and stprodassets01 are deleted without a confirmation prompt. Complete mode is no longer recommended and will be gradually deprecated; use deployment stacks when you want resources removed, and run what-if first.",
+     "reason": "The explanation did not say that complete mode is not recommended and is due to be deprecated."
+    }
+   ],
+   "patch": {
+    "explanation": "In Complete deployment mode, Azure Resource Manager treats the template as the full desired state of the resource group and deletes existing resources that are not declared in it. Without resource locks or --confirm-with-what-if, vm-prod-01 and stprodassets01 are deleted without a confirmation prompt. Complete mode is no longer recommended and will be gradually deprecated; use deployment stacks when you want resources removed, and run what-if first."
+   },
+   "optionNotes": {
+    "b": "Leaving undeclared existing resources untouched is the behavior of `Incremental` mode (the default), not `Complete` mode.",
+    "c": "`Complete` mode does not require an empty resource group; it intentionally reconciles the group by deleting unlisted resources.",
+    "d": "Azure CLI does not pause for confirmation in `Complete` mode unless `--confirm-with-what-if` (`-c`) is explicitly specified."
+   },
+   "references": [
+    {
+     "title": "Deployment modes - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes"
+    },
+    {
+     "title": "Azure Deployment Stacks: Create and deploy with Bicep - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-stacks"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes",
+     "quote": "In complete mode, Resource Manager deletes resources that exist in the resource group but aren't specified in the template."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes",
+     "quote": "as the complete mode will be gradually deprecated"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-modes",
+     "quote": "Complete mode is no longer recommended"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q101",
+   "status": "verified",
+   "note": "Checked that the EncryptionAtHost feature must be registered and an existing VM deallocated and reallocated. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Disk Encryption (ADE) cannot be combined with `Encryption at host` on the same VM, and the VM must still be deallocated to toggle the setting.",
+    "c": "`Standard_D4s_v5` supports `Encryption at host`; resizing to a `B`-series VM is unnecessary and does not resolve the failure.",
+    "d": "`Encryption at host` supports managed disks (as well as temp disks and disk caches) and does not require unmanaged disks."
+   },
+   "references": [
+    {
+     "title": "Enable end-to-end encryption using encryption at host - Azure CLI - managed disks - Azure Virtual Machines",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/linux/disks-enable-host-based-encryption-cli"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/linux/disks-enable-host-based-encryption-cli",
+     "quote": "You must enable the feature for your subscription before you use the EncryptionAtHost property for your VM/VMSS."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/linux/disks-enable-host-based-encryption-cli",
+     "quote": "Existing VMs must be deallocated and reallocated in order to be encrypted."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q102",
+   "status": "verified",
+   "note": "Checked manual upgrade behaviour, the health probe or extension requirement for rolling upgrades and that orchestration mode cannot be changed. Key confirmed; one option note about Automatic mode tightened.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d3",
+   "objectiveId": "az-104-d3-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Restarting does not apply a new model, and `Automatic` mode gives no guarantee about order and can take all instances down at once, with no health-gated batching.",
+    "b": "Under `Manual` upgrade policy, Azure never automatically upgrades existing instances regardless of how long you wait.",
+    "d": "You cannot convert an existing scale set in-place between `Uniform` and `Flexible` orchestration modes."
+   },
+   "references": [
+    {
+     "title": "Upgrade policy modes for Virtual Machine Scale Sets - Azure Virtual Machine Scale Sets",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-upgrade-policy"
+    },
+    {
+     "title": "Configure rolling upgrades on Virtual Machine Scale Sets - Azure Virtual Machine Scale Sets",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-configure-rolling-upgrades"
+    },
+    {
+     "title": "Orchestration modes for Virtual Machine Scale Sets in Azure - Azure Virtual Machine Scale Sets",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-upgrade-policy",
+     "quote": "Nothing happens automatically to the existing virtual machines when changes occur to the scale set model."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-configure-rolling-upgrades",
+     "quote": "the scale set must also have a health probe or use the application health extension to monitor application health."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes",
+     "quote": "The orchestration mode is defined when you create the scale set and cannot be changed or updated later."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q103",
+   "status": "verified",
+   "note": "Recalculated usable addresses with the five reserved IPs per subnet: /26 is the smallest listed prefix that holds 30 VMs. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A `/27` subnet has 32 total addresses and only 27 usable addresses after Azure reserves 5 IPs, which cannot fit 30 VMs.",
+    "c": "A `/28` subnet has 16 total addresses and only 11 usable addresses, far below the 30-VM requirement.",
+    "d": "A `/25` subnet provides 123 usable addresses, which meets capacity but does not minimize wasted address space."
+   },
+   "references": [
+    {
+     "title": "Azure Virtual Network FAQ",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq",
+     "quote": "Azure reserves the first four addresses and the last address, for a total of five IP addresses within each subnet."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q104",
+   "status": "verified",
+   "note": "Checked the gateway transit pairing: allow gateway transit on the hub link and use the remote gateway on the spoke link. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Enabling `Allow gateway transit` on the spoke is reversed because the gateway resides in `VNet-Hub`, not `VNet-Spoke1`.",
+    "c": "You cannot enable `Use the remote virtual network's gateway or Route Server` on the hub VNet that already hosts the gateway.",
+    "d": "Deploying a second VPN Gateway in `VNet-Spoke1` violates the requirement to avoid a separate gateway."
+   },
+   "references": [
+    {
+     "title": "Configure VPN gateway transit for virtual network peering - Azure VPN Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-peering-gateway-transit"
+    },
+    {
+     "title": "Azure Virtual Network Peering",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview",
+     "quote": "Gateway transit is a peering property that enables a virtual network to use a virtual private network or an ExpressRoute gateway in a peered virtual network."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q105",
+   "status": "verified",
+   "note": "Checked that Standard public IPs are static and can be zone-redundant and that Basic was retired; Standard IPs without zones are now zone-redundant too. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Basic SKU public IP addresses are retired and are incompatible with a Standard Load Balancer or availability zones.",
+    "b": "Standard SKU public IP addresses do not support `Dynamic` allocation, and pinning to `--zone 1` makes it zonal rather than zone-redundant.",
+    "d": "Specifying only `--zone 2` creates a zonal public IP that becomes unavailable if Availability Zone 2 fails."
+   },
+   "references": [
+    {
+     "title": "Public IP addresses in Azure - Azure Virtual Network",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-addresses"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-addresses",
+     "quote": "On September 30, 2025, Basic SKU public IPs were retired."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-addresses",
+     "quote": "All formerly Standard non-zonal IPs are now zone-redundant"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q106",
+   "status": "verified",
+   "note": "Checked that an NVA NIC needs Azure IP forwarding in addition to forwarding in the guest OS. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Virtual network gateway` is used for Azure VPN or ExpressRoute gateways, whereas an NVA requires next hop type `Virtual appliance`.",
+    "b": "Azure Route Server is only needed for dynamic BGP route exchange and is not required for static UDRs pointing to an NVA.",
+    "c": "A route table controls outbound routing for the subnet it is associated with, so `snet-web` must have the route table to send traffic to the NVA."
+   },
+   "references": [
+    {
+     "title": "Azure virtual network traffic routing",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"
+    },
+    {
+     "title": "Create, Change, or Delete Azure Network Interfaces",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-network-interface"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+     "quote": "Any network interface attached to a virtual machine that forwards network traffic to an address other than its own must have the Azure Enable IP forwarding option enabled for it."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-network-interface",
+     "quote": "While IP forwarding is an Azure setting, the VM must also run an application that's able to forward the traffic"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q107",
+   "status": "verified",
+   "note": "Checked that private subnets need an explicit outbound method, that UDRs with next hop Internet break in them, and NAT Gateway's inbound behaviour and port count. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Azure Private Link Service exposes your own private services over Private Endpoints and does not provide outbound internet access.",
+    "c": "A UDR with next hop `Internet` only defines routing; without an explicit outbound SNAT method on a private subnet, packets cannot traverse to the internet.",
+    "d": "Internal Load Balancers have private frontends and do not support outbound rules for internet egress."
+   },
+   "references": [
+    {
+     "title": "What Is Azure NAT Gateway?",
+     "url": "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview"
+    },
+    {
+     "title": "NAT Gateway Resource",
+     "url": "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-resource"
+    },
+    {
+     "title": "Default Outbound Access in Azure - Azure Virtual Network",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview",
+     "quote": "A NAT gateway doesn't permit unsolicited inbound connections from the internet."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-resource",
+     "quote": "Each public IP address for a NAT gateway provides 64,512 SNAT ports to make outbound connections."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access",
+     "quote": "Virtual machines in these private subnets can't rely on default outbound access."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q108",
+   "status": "verified",
+   "note": "Checked that peered virtual networks must have nonoverlapping address spaces; 10.10.16.0/20 lies inside 10.10.0.0/16. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Global virtual network peering works across all Azure public cloud regions, including between `West US 2` and `East US 2`.",
+    "c": "Peered virtual networks can reside in different resource groups, subscriptions, and even different Microsoft Entra tenants.",
+    "d": "Virtual network peering connects VNets directly over the Azure backbone and does not require VPN Gateways."
+   },
+   "references": [
+    {
+     "title": "Create, Change, or Delete Azure Virtual Network Peering",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering",
+     "quote": "The virtual networks you peer must have nonoverlapping IP address spaces."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q109",
+   "status": "verified",
+   "note": "Checked that IP flow verify names the NSG rule and Next hop returns the next hop type and route table. Both keyed tools confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`VPN troubleshoot` diagnoses Azure VPN Gateway and connection health rather than per-VM NSG rules or UDR next hops.",
+    "c": "`Packet capture` records raw network traffic on a VM for deep inspection but does not directly identify the matching NSG rule or route table entry."
+   },
+   "references": [
+    {
+     "title": "IP Flow Verify Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/ip-flow-verify-overview"
+    },
+    {
+     "title": "Next Hop Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/next-hop-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/ip-flow-verify-overview",
+     "quote": "IP flow verify returns Access denied or Access allowed, the name of the security rule that denies or allows the traffic"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/next-hop-overview",
+     "quote": "Next hop is a feature of Azure Network Watcher that gives you the Next hop type, IP address, and Route table ID of a specific destination IP address."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q110",
+   "status": "verified",
+   "note": "Checked route selection: longest prefix match first, then user-defined over BGP over system routes for equal prefixes. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Longest prefix match favors the more specific `/24` route over the broader `/16` route.",
+    "b": "For identical prefixes, User-Defined Routes always take precedence over BGP-learned routes.",
+    "d": "Azure deterministically breaks ties between UDRs and BGP routes rather than dropping packets."
+   },
+   "references": [
+    {
+     "title": "Azure virtual network traffic routing",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+     "quote": "Azure selects a route based on the destination IP address by using the longest prefix match algorithm."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+     "quote": "If multiple routes contain the same address prefix, Azure selects the route type based on the following priority:"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q111",
+   "status": "verified",
+   "note": "Checked that virtual network flow logs record allow or deny without NSGs and feed Traffic Analytics. Key confirmed; NSG flow log note now gives the 30 September 2027 retirement.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure NIC diagnostic settings only emit basic metrics like bytes sent/received and do not capture 5-tuple IP flow logs.",
+    "b": "NSG flow logs retire on 30 September 2027, can no longer be newly created, and cannot capture traffic on subnets without an NSG.",
+    "c": "Connection troubleshoot performs point-in-time synthetic connectivity checks rather than continuous flow metadata logging."
+   },
+   "references": [
+    {
+     "title": "Virtual Network Flow Logs - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview"
+    },
+    {
+     "title": "NSG Flow Logs Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview"
+    },
+    {
+     "title": "Traffic Analytics Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview",
+     "quote": "Virtual network flow logs also avoid the need to enable multiple-level flow logging"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview",
+     "quote": "Network security group (NSG) flow logs retire on September 30, 2027."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics",
+     "quote": "Traffic analytics analyzes raw flow logs and combines the log data with intelligence about security, topology, and geography."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q112",
+   "status": "verified",
+   "note": "Checked that a user-defined route overrides the system peering route, so the return path needs its own UDR to the NVA. Key confirmed; one option note named the wrong VNet.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Gateway transit only shares VPN or ExpressRoute gateways and does not alter spoke-to-spoke routing through an NVA.",
+    "c": "Disabling gateway route propagation only stops gateway-learned routes being applied to Spoke1's subnets; it does not change the peering route that Spoke2 uses for return traffic.",
+    "d": "NSGs already allow `VirtualNetwork` traffic by default; the timeout is caused by asymmetric routing rather than an NSG block."
+   },
+   "references": [
+    {
+     "title": "Azure virtual network traffic routing",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+     "quote": "If multiple routes contain the same address prefix, Azure selects the route type based on the following priority:"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+     "quote": "Azure selects a route based on the destination IP address by using the longest prefix match algorithm."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q113",
+   "status": "verified",
+   "note": "Checked NSG priority processing: lowest number first and processing stops at the first match. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Lower numeric priority values are evaluated first, so priority `150` takes precedence over priority `200`.",
+    "b": "NSGs do not give `Allow` rules automatic precedence over `Deny` rules; strictly the lowest matching priority number wins.",
+    "d": "A NIC-level NSG cannot override traffic that was already denied by the subnet-level NSG."
+   },
+   "references": [
+    {
+     "title": "Azure network security groups overview",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview",
+     "quote": "Once traffic matches a rule, processing stops."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview",
+     "quote": "Rules are processed in priority order, with lower numbers processed before higher numbers"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q114",
+   "status": "verified",
+   "note": "Checked the rule that all NICs in an application security group, and in source and destination groups of one rule, must be in the same virtual network. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "VNet peering does not lift the single-virtual-network boundary restriction for Application Security Groups.",
+    "c": "Route tables control packet forwarding and have no effect on ASG membership constraints.",
+    "d": "Azure Firewall cannot work around the ASG single-VNet membership requirement."
+   },
+   "references": [
+    {
+     "title": "Azure Application Security Groups Overview",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups",
+     "quote": "You can't add network interfaces from different virtual networks to the same application security group."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups",
+     "quote": "All network interfaces for both the source and destination application security groups must exist in the same virtual network."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q115",
+   "status": "verified",
+   "note": "Checked inbound evaluation order (subnet NSG, then NIC NSG), so the NIC NSG's default deny drops the traffic. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure evaluates both the subnet NSG and the NIC NSG sequentially rather than ignoring the subnet NSG.",
+    "b": "`AllowVnetInBound` is an allow rule for VNet/peered traffic and does not block internet packets.",
+    "c": "Priority `100` is the highest valid priority available for custom NSG rules (`100` through `4096`)."
+   },
+   "references": [
+    {
+     "title": "How Network Security Groups Filter Network Traffic in Azure",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-group-how-it-works"
+    },
+    {
+     "title": "Azure network security groups overview",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-group-how-it-works",
+     "quote": "For inbound traffic, Azure first processes the rules in a network security group associated with a subnet if one exists."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q116",
+   "status": "verified",
+   "note": "Checked the AzureBastionSubnet name, /26 minimum, Standard static public IP and lack of UDR support. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "The subnet must be named exactly `AzureBastionSubnet` with at least a `/26` prefix, and user-defined routes are unsupported on `AzureBastionSubnet`.",
+    "c": "`GatewaySubnet` is reserved for VPN and ExpressRoute gateways and cannot host Azure Bastion.",
+    "d": "Azure Bastion requires outbound HTTPS (`443`) to `AzureCloud` for control plane and diagnostics; blocking it breaks Bastion."
+   },
+   "references": [
+    {
+     "title": "About Azure Bastion configuration settings",
+     "url": "https://learn.microsoft.com/en-us/azure/bastion/configuration-settings"
+    },
+    {
+     "title": "Azure Bastion FAQ",
+     "url": "https://learn.microsoft.com/en-us/azure/bastion/bastion-faq"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/bastion/configuration-settings",
+     "quote": "the minimum AzureBastionSubnet size is /26 or larger"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/bastion/configuration-settings",
+     "quote": "The Public IP address SKU must be Standard."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/bastion/bastion-faq",
+     "quote": "UDR isn't supported on an Azure Bastion subnet."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q117",
+   "status": "verified",
+   "note": "Checked that native client connections need Standard or higher with the feature enabled; file transfer works through the tunnel command. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Assigning public IPs to VMs defeats the security purpose of Azure Bastion and does not enable `az network bastion ssh`.",
+    "b": "Shareable links are only supported on the `Standard` or `Premium` SKU and provide browser access rather than native CLI tunneling.",
+    "d": "Azure Bastion `Developer` SKU is a lightweight shared-infrastructure tier that does not support native client tunneling or deployment into `AzureBastionSubnet`."
+   },
+   "references": [
+    {
+     "title": "Configure Bastion for native client connections - Azure Bastion",
+     "url": "https://learn.microsoft.com/en-us/azure/bastion/native-client"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/bastion/native-client",
+     "quote": "Native client support requires the Standard SKU or higher (Standard or Premium)."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q118",
+   "status": "verified",
+   "note": "Checked that service endpoints cannot be used by on-premises traffic. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "VPN gateways tunnel encrypted packets at the IP layer and do not inspect or fail on TLS 1.3.",
+    "b": "Service endpoints do not allocate a private IP address for the storage account; only Private Endpoints do.",
+    "c": "Storage account firewalls do not have an `Allow gateway transit` setting."
+   },
+   "references": [
+    {
+     "title": "Azure virtual network service endpoints",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview"
+    },
+    {
+     "title": "What is a private endpoint? - Azure Private Link",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview",
+     "quote": "Endpoints can't be used for traffic from your on-premises services to Azure services."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q119",
+   "status": "verified",
+   "note": "Checked that a private endpoint gives a private IP reachable from on-premises over VPN or ExpressRoute. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Service endpoints still resolve to public IPs and are inaccessible from on-premises over ExpressRoute Private Peering, and allowing all Azure services weakens isolation.",
+    "c": "IP firewall rules operate on the SQL server's public endpoint rather than an RFC 1918 private IP.",
+    "d": "Azure Load Balancer cannot target an Azure SQL PaaS logical server as a backend pool member."
+   },
+   "references": [
+    {
+     "title": "What is a private endpoint? - Azure Private Link",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
+    },
+    {
+     "title": "Azure Private Endpoint private DNS zone values",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview",
+     "quote": "A private endpoint is a network interface that uses a private IP address from your virtual network."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview",
+     "quote": "On-premises environments that use VPN or Express Route"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q120",
+   "status": "verified",
+   "note": "Checked that a virtual network must be linked to the private DNS zone to resolve it; peering does not add the link. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`Allow forwarded traffic` controls Layer 3 packet forwarding across peering and does not share Private DNS zone resolution.",
+    "c": "`PrivateEndpointNetworkPolicies` enables NSGs and UDRs on the Private Endpoint subnet but does not affect DNS resolution.",
+    "d": "Adding another Private Endpoint in `VNet-Hub` still leaves `VNet-Spoke1` unlinked from the Private DNS zone."
+   },
+   "references": [
+    {
+     "title": "What is a virtual network link subresource of Azure DNS private zones",
+     "url": "https://learn.microsoft.com/en-us/azure/dns/private-dns-virtual-network-links"
+    },
+    {
+     "title": "Azure Private Endpoint private DNS zone values",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/private-dns-virtual-network-links",
+     "quote": "After you create a private DNS zone in Azure, you'll need to link a virtual network to it. Once linked, VMs hosted in that virtual network can access the private DNS zone."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q121",
+   "status": "verified",
+   "note": "Checked that network policies are disabled by default and must be enabled on the subnet for NSGs and UDRs to apply to private endpoints. Both keyed actions confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Service endpoints are separate from Private Endpoints and are not required for Private Endpoint NSG or UDR enforcement.",
+    "d": "Disabling public network access blocks internet access to the Key Vault but does not enable NSG or route table network policies on `snet-pe`."
+   },
+   "references": [
+    {
+     "title": "Manage network policies for private endpoints - Azure Private Link",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/disable-private-endpoint-network-policy"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/disable-private-endpoint-network-policy",
+     "quote": "By default, network policies are disabled for a subnet in a virtual network."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/disable-private-endpoint-network-policy",
+     "quote": "To use network policies like user-defined routes and network security group support, network policy support must be enabled for the subnet."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q122",
+   "status": "verified",
+   "note": "Checked that the registrar's NS records must delegate the domain to the Azure DNS name servers. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Virtual network links apply only to Azure Private DNS zones, not public Azure DNS zones.",
+    "b": "`PTR` records provide reverse DNS lookup (IP to hostname) and are not required for forward `A` record resolution.",
+    "c": "DNSSEC adds cryptographic signing for integrity but is not required for standard DNS resolution to function."
+   },
+   "references": [
+    {
+     "title": "Tutorial: Host your domain in Azure DNS",
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns",
+     "quote": "your registrar offers you the option to configure the name server (NS) records for your domain."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q123",
+   "status": "verified",
+   "note": "Checked the limits: one autoregistration zone per virtual network and up to 1,000 linked zones. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A VNet can be linked to many Private DNS zones simultaneously for resolution as long as only one has autoregistration enabled.",
+    "c": "Autoregistration is a feature exclusively of Azure Private DNS zones, not public Azure DNS zones.",
+    "d": "Multiple Private DNS zones in the same subscription can freely share the `.internal` suffix."
+   },
+   "references": [
+    {
+     "title": "What is autoregistration feature in Azure DNS private zones?",
+     "url": "https://learn.microsoft.com/en-us/azure/dns/private-dns-autoregistration"
+    },
+    {
+     "title": "Azure subscription and service limits, quotas, and constraints - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/private-dns-autoregistration",
+     "quote": "A specific virtual network can be linked to only one private DNS zone when automatic registration is enabled."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits",
+     "quote": "Number of private DNS zones a virtual network can get linked 1000"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q124",
+   "status": "verified",
+   "note": "Checked that an alias record can point the apex at a Traffic Manager profile with external endpoints. Microsoft now suggests Traffic Manager Linked Records for new setups, but alias records remain supported, so the key stands.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure DNS rejects creating a `CNAME` record at the zone apex (`@`) per DNS standards.",
+    "b": "Hardcoding an IP in a static `A` record breaks automatic failover and fails whenever Traffic Manager endpoints change.",
+    "d": "Web browsers do not use `SRV` records for HTTP/HTTPS hostname resolution at the zone apex."
+   },
+   "references": [
+    {
+     "title": "Alias records overview - Azure DNS",
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-alias"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-alias",
+     "quote": "Unlike CNAME records, alias records are created at the zone apex."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-alias",
+     "quote": "Alias records pointing to Traffic Manager profiles remain supported for backward compatibility."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q125",
+   "status": "verified",
+   "note": "Checked that Standard Load Balancer is closed to inbound flows unless an NSG allows them. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Floating IP (Direct Server Return) is used for specialized scenarios like SQL Always On or NVAs and requires loopback configuration on the VM, not standard NGINX load balancing.",
+    "c": "Changing from NIC-based to IP-based backend pools does not bypass the NSG allow rule requirement.",
+    "d": "The health probe is already reporting `100%` healthy, so changing the probe protocol will not resolve the blocked client traffic."
+   },
+   "references": [
+    {
+     "title": "Azure Load Balancer SKUs",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/skus"
+    },
+    {
+     "title": "Azure network security groups overview",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/skus",
+     "quote": "Closed to inbound flows unless allowed by a network security group."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q126",
+   "status": "verified",
+   "note": "Checked that HA ports rules (protocol All, ports 0) on an internal Standard Load Balancer cover all TCP and UDP flows. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Inbound NAT pools map specific port ranges directly to individual VM scale set instances rather than load balancing all flows across NVAs.",
+    "c": "TCP Reset sends RST packets when idle timeouts expire and does not configure all-port load balancing.",
+    "d": "Outbound rules are used for internet egress on public Load Balancers and are unsupported on internal Load Balancers."
+   },
+   "references": [
+    {
+     "title": "High availability ports overview in Azure - Azure Load Balancer",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-ha-ports-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-ha-ports-overview",
+     "quote": "The HA ports load-balancing rules are configured when you set the frontend and backend ports to 0 and the protocol to All."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q127",
+   "status": "verified",
+   "note": "Checked that Client IP session persistence is a source and destination IP two-tuple hash. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`None` uses a 5-tuple hash (including source port), which spreads multiple connections from the same client across different backend VMs.",
+    "b": "`Client IP and protocol` uses a 3-tuple hash, which changes backend selection if the client uses a different protocol.",
+    "c": "Cookie-based session affinity is a Layer 7 feature of Azure Application Gateway, not Layer 4 Azure Load Balancer."
+   },
+   "references": [
+    {
+     "title": "Azure Load Balancer distribution modes",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/distribution-mode-concepts"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/distribution-mode-concepts",
+     "quote": "Client IP (2-tuple) - Specifies that successive requests from the same client IP address are handled by the same backend instance."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q128",
+   "status": "verified",
+   "note": "Checked the probe source address, the AzureLoadBalancer tag and the default allow rule at priority 65001 that the custom deny overrides. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Standard Load Balancer frontend public IPs are static and do not change unexpectedly.",
+    "b": "Health probe responses are part of stateful inbound probe flows and do not require outbound `Internet` access.",
+    "d": "Changing rule `100` to `VirtualNetwork` breaks external user access and still fails to permit the `AzureLoadBalancer` probe tag."
+   },
+   "references": [
+    {
+     "title": "Azure Load Balancer health probes",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview"
+    },
+    {
+     "title": "Azure network security groups overview",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview",
+     "quote": "For Azure Load Balancer's health probe to mark up your instance, you must allow 168.63.129.16 IP address in any Azure network security groups and local firewall policies."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview",
+     "quote": "65001 AzureLoadBalancer 0-65535 0.0.0.0/0 0-65535 Any Allow"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q129",
+   "status": "verified",
+   "note": "Checked that NAT Gateway is the recommended remedy for SNAT exhaustion and takes precedence over load balancer outbound. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Increasing idle timeout keeps unused SNAT ports tied up longer, which worsens SNAT port exhaustion instead of fixing it.",
+    "c": "Session persistence only controls inbound flow distribution and has no effect on outbound SNAT port capacity.",
+    "d": "Health probes monitor backend availability for inbound traffic and do not increase available outbound SNAT ports."
+   },
+   "references": [
+    {
+     "title": "Source Network Address Translation (SNAT) for outbound connections - Azure Load Balancer",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-outbound-connections"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-outbound-connections",
+     "quote": "NAT Gateway is highly extensible, reliable, and doesn't have the same concerns about SNAT port exhaustion."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-outbound-connections",
+     "quote": "NAT Gateway takes precedence over other outbound connectivity methods, including a load balancer"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q130",
+   "status": "verified",
+   "note": "Checked that HTTP probes mark an instance up only on status 200, so a 302 fails the probe. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d4",
+   "objectiveId": "az-104-d4-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Increasing the probe interval only changes probe frequency; Load Balancer still rejects `302 Found` responses.",
+    "b": "`Floating IP` preserves the destination IP on forwarded packets and does not make probes follow HTTP redirects.",
+    "c": "NSGs filter Layer 3/4 packets and cannot inspect or allow specific HTTP status codes."
+   },
+   "references": [
+    {
+     "title": "Azure Load Balancer health probes",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview",
+     "quote": "The health probe is marked up when the instance responds with an HTTP status 200 within the timeout period."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview",
+     "quote": "Probe endpoint returns an HTTP response code other than 200"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q131",
+   "status": "verified",
+   "note": "Checked the 93-day platform metric retention and that Percentage CPU can be exported by diagnostic settings. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Summing CPU percentages produces distorted totals rather than peak utilization, and the native 93-day platform metrics retention period cannot be extended directly.",
+    "c": "The `Count` aggregation only counts metric samples rather than showing peak CPU percentage, and guest diagnostics do not alter platform metric retention.",
+    "d": "Alert processing rules modify or suppress fired alert notifications and do not archive or extend metric retention."
+   },
+   "references": [
+    {
+     "title": "Metrics in Azure Monitor - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/metrics/data-platform-metrics"
+    },
+    {
+     "title": "Supported metrics - Microsoft.Compute/virtualMachines - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-metrics/microsoft-compute-virtualmachines-metrics"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/metrics/data-platform-metrics",
+     "quote": "Platform and custom metrics are stored for 93 days"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/metrics/data-platform-metrics",
+     "quote": "You can send platform metrics for Azure Monitor resources to a Log Analytics workspace for long-term trending."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q132",
+   "status": "verified",
+   "note": "Checked the 90-day activity log retention and export by diagnostic setting to storage and Event Hubs. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Data Collection Rules and the Azure Monitor Agent collect guest OS telemetry from virtual machines rather than subscription-level Azure Activity Logs.",
+    "c": "VM insights monitors virtual machine performance and dependencies, not subscription-wide Activity Log events or real-time SIEM streaming.",
+    "d": "Manual CSV exports do not provide near-real-time streaming, and Application Insights is for application APM telemetry rather than Activity Log SIEM forwarding."
+   },
+   "references": [
+    {
+     "title": "Activity Log in Azure Monitor - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log"
+    },
+    {
+     "title": "Diagnostic Settings in Azure Monitor - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log",
+     "quote": "Azure retains activity log events for 90 days and then deletes them."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log",
+     "quote": "Create a diagnostic setting to send activity log entries to other destinations for extra retention time and functionality."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q133",
+   "status": "verified",
+   "note": "Checked the query against the documented Heartbeat example that takes max(TimeGenerated) per computer and then filters older than a threshold. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Filtering before aggregating returns historical heartbeat rows older than 15 minutes even for healthy machines that are still actively reporting.",
+    "b": "Using `min(TimeGenerated)` finds the earliest heartbeat in the query window, and `> ago(15m)` matches recent timestamps rather than stale ones.",
+    "d": "Agent availability heartbeats are recorded in the `Heartbeat` table, not as a performance counter inside the `Perf` table."
+   },
+   "references": [
+    {
+     "title": "Example log table queries for Heartbeat - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/queries/heartbeat"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/queries/heartbeat",
+     "quote": "| summarize LastHeartbeat=max(TimeGenerated) by Computer"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/queries/heartbeat",
+     "quote": "| where LastHeartbeat < ago(5h)"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q134",
+   "status": "verified",
+   "note": "Checked dynamic thresholds learning seasonality and the configurable violations-within-window setting. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Activity Log alerts monitor control-plane events such as resource modifications and service health, not performance metrics like `Percentage CPU`.",
+    "b": "A static threshold in a Log Search alert cannot automatically adapt to diurnal and weekly traffic baselines.",
+    "c": "A `Static` threshold relies on a fixed numeric value and does not learn seasonal workload variations."
+   },
+   "references": [
+    {
+     "title": "Create a Log Search alert rule with dynamic threshold - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-dynamic-thresholds"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-dynamic-thresholds",
+     "quote": "dynamic thresholds apply advanced machine learning"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-dynamic-thresholds",
+     "quote": "choose how many violations will trigger the alert within a specific time period."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q135",
+   "status": "verified",
+   "note": "Checked that suppression removes action groups on a recurring schedule while the alerts still fire and stay visible. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Disabling the alert rules prevents alerts from firing or being recorded in Azure Monitor during the window, violating the audit requirement.",
+    "c": "Modifying the Action Group affects alerts across other resource groups using that Action Group and requires risky manual or scripted reconfiguration.",
+    "d": "Setting severity to `Sev 4 - Verbose` does not suppress Action Group execution; Action Groups still run regardless of alert severity."
+   },
+   "references": [
+    {
+     "title": "Alert processing rules for Azure Monitor alerts - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-processing-rules"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-processing-rules",
+     "quote": "Those fired alerts will still be visible when you list your alerts in the portal, Azure Resource Graph, API, or PowerShell."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-processing-rules",
+     "quote": "You can select a one-time window for this rule to apply, or you can have a recurring window, such as a weekly recurrence."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q136",
+   "status": "corrected",
+   "note": "Checked that guest data needs the Azure Monitor Agent, a managed identity and an associated data collection rule. Key confirmed; the explanation now says the logs-based InsightsMetrics experience is classic.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "VM insights uses the Azure Monitor Agent (AMA), which requires a system-assigned or user-assigned managed identity on each VM to authenticate with Azure Monitor, along with an associated Data Collection Rule (DCR) that specifies the InsightsMetrics performance data stream and destination Log Analytics workspace. Without the agent and DCR association, guest-level metrics are never collected.",
+     "to": "VM insights uses the Azure Monitor Agent (AMA), which requires a system-assigned or user-assigned managed identity on each VM to authenticate with Azure Monitor, along with an associated Data Collection Rule (DCR) that specifies the InsightsMetrics performance data stream and destination Log Analytics workspace. Without the agent and DCR association, guest-level metrics are never collected. The InsightsMetrics table belongs to the classic logs-based experience; for new deployments Microsoft recommends OpenTelemetry metrics.",
+     "reason": "Added that the experience named in the question is now the classic one."
+    }
+   ],
+   "patch": {
+    "explanation": "VM insights uses the Azure Monitor Agent (AMA), which requires a system-assigned or user-assigned managed identity on each VM to authenticate with Azure Monitor, along with an associated Data Collection Rule (DCR) that specifies the InsightsMetrics performance data stream and destination Log Analytics workspace. Without the agent and DCR association, guest-level metrics are never collected. The InsightsMetrics table belongs to the classic logs-based experience; for new deployments Microsoft recommends OpenTelemetry metrics."
+   },
+   "optionNotes": {
+    "a": "The legacy Log Analytics Agent (`MMA`) is retired, and boot diagnostics only captures serial console output and screenshots rather than `InsightsMetrics`.",
+    "c": "Azure Monitor for Storage monitors Azure Storage accounts rather than VM guest operating system metrics, and `Monitoring Reader` grants read access rather than ingestion.",
+    "d": "Network Watcher VNet flow logs record IP traffic metadata at the virtual network layer and do not populate VM guest performance tables like `InsightsMetrics`."
+   },
+   "references": [
+    {
+     "title": "Azure Monitor Agent Requirements - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-requirements"
+    },
+    {
+     "title": "Enable VM monitoring in Azure Monitor - Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/vm/vminsights-enable"
+    },
+    {
+     "title": "Overview of VM monitoring in Azure Monitor",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/vm/vminsights-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-requirements",
+     "quote": "Managed identity must be enabled on Azure virtual machines."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/vm/vminsights-enable",
+     "quote": "When you create an association between a VM and a DCR, the agent downloads that DCR and begins data collection."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/vm/vminsights-overview",
+     "quote": "choose between OpenTelemetry metrics (recommended for new deployments) and logs-based metrics (classic for existing implementations)"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q137",
+   "status": "verified",
+   "note": "Checked the definitions of end-to-end and server latency and the guidance for a large gap between them. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Backend throttling would increase server-side processing time or produce `ThrottlingError` responses and lower availability rather than maintaining a 14 ms server latency.",
+    "b": "A regional outage with HTTP 503 errors would reduce the `Availability` metric below 100%.",
+    "d": "Blob soft delete only affects delete operations and retention; it does not introduce hundreds of milliseconds of read latency."
+   },
+   "references": [
+    {
+     "title": "Latency in Blob storage - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blobs-latency"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blobs-latency",
+     "quote": "If you review your end-to-end and server latency metrics, and find that end-to-end latency is significantly higher than server latency"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q138",
+   "status": "verified",
+   "note": "Checked that virtual network flow logs plus Traffic Analytics give geography, security and top-talker insight. Key confirmed; DDoS note updated to current naming.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`IP flow verify` is a point-in-time test tool for checking whether a single packet is allowed or denied, not a continuous traffic logging solution.",
+    "b": "`Next hop` verifies routing table paths for a specific destination IP and does not record or analyze live traffic flows, nor do Recovery Services vaults store network logs.",
+    "c": "DDoS protection mitigates attacks but provides no East-West flow telemetry or top-talker analytics."
+   },
+   "references": [
+    {
+     "title": "Traffic Analytics Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics"
+    },
+    {
+     "title": "Virtual Network Flow Logs - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics",
+     "quote": "Traffic analytics analyzes raw flow logs and combines the log data with intelligence about security, topology, and geography."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview",
+     "quote": "Identify top talkers in your network."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q139",
+   "status": "verified",
+   "note": "Checked IP flow verify for NSG evaluation and Next hop for the effective route. Both keyed tools confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`VPN troubleshoot` diagnoses site-to-site VPN gateway and connection health rather than NSG rule evaluation or ExpressRoute UDR paths.",
+    "c": "`Topology` generates a visual graph of network resources and relationships but does not evaluate packet-level NSG rules or effective routing next hops."
+   },
+   "references": [
+    {
+     "title": "IP Flow Verify Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/ip-flow-verify-overview"
+    },
+    {
+     "title": "Next Hop Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/next-hop-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/ip-flow-verify-overview",
+     "quote": "IP flow verify looks at the rules of all network security groups applied to a virtual machine's network interface"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/next-hop-overview",
+     "quote": "Knowing the next hop information helps you determine if traffic is being directed to the intended destination"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q140",
+   "status": "verified",
+   "note": "Checked Connection monitor's HTTP tests with valid status codes, latency and failed-check thresholds, topology and the source agent. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Packet capture` records raw `.cap` network traffic for short-term deep inspection and does not measure synthetic HTTP health or latency thresholds continuously.",
+    "c": "`Effective security rules` displays merged NSG rules applied to a NIC and provides no latency, packet loss, or HTTP endpoint probing.",
+    "d": "`Connection troubleshoot` is an on-demand point-in-time check that does not natively emit continuous time-series metrics or replace `Connection monitor`."
+   },
+   "references": [
+    {
+     "title": "Connection Monitor Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview"
+    },
+    {
+     "title": "Create a connection monitor - Azure Portal - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-create-using-portal"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview",
+     "quote": "If you use HTTP, the service calculates the number of HTTP responses that return a valid response code."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview",
+     "quote": "Connection monitor tests measure aggregated packet loss and network latency metrics across TCP, ICMP, and HTTP pings."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q141",
+   "status": "corrected",
+   "note": "Checked that redundancy is locked after backup is configured. The documented remedies both move protection to a new LRS vault, so the keyed option and explanation no longer suggest changing the old vault after deleting data.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o2",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "options",
+     "from": "c: Storage redundancy cannot be changed once items are protected in the vault; you must create a new Recovery Services vault with LRS configured before protecting items, or stop protection and delete all backup data from the existing vault first.",
+     "to": "c: Storage redundancy cannot be changed after backup is configured in the vault; create a new Recovery Services vault set to LRS and reconfigure protection there, deleting the old vault's backup data only if it no longer needs to be kept.",
+     "reason": "The documentation offers a new LRS vault as the way to change redundancy after protection is configured; it does not say the original vault can be changed once its data is deleted."
+    },
+    {
+     "field": "explanation",
+     "from": "A Recovery Services vault locks its storage replication type (GRS, LRS, or ZRS) as soon as backup items are registered or protected in the vault. To use LRS, you must configure the redundancy setting before registering any backup items in a new vault, or completely stop protection, remove all backup data (including soft-deleted items), and unregister containers first.",
+     "to": "You must set a Recovery Services vault's storage replication type before you configure backup; afterwards the option is disabled. To move to LRS, create a new vault and set it to LRS before protecting anything in it. If the old recovery points are not needed, stop protection, delete the data in the GRS vault and reconfigure backup in the new vault. If they must be kept, stop protection with retained data, move the VM to another resource group, and then protect it in the LRS vault.",
+     "reason": "Aligned with the two documented ways to move from GRS to LRS. Added the resource group move that is needed when the old recovery points are retained."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Storage redundancy can only be changed via Azure PowerShell Set-AzRecoveryServicesBackupProperty while backups are actively running."
+     },
+     {
+      "id": "b",
+      "text": "Changing storage redundancy requires assigning the Backup Operator role at the subscription scope before editing the vault."
+     },
+     {
+      "id": "c",
+      "text": "Storage redundancy cannot be changed after backup is configured in the vault; create a new Recovery Services vault set to LRS and reconfigure protection there, deleting the old vault's backup data only if it no longer needs to be kept."
+     },
+     {
+      "id": "d",
+      "text": "Geo-redundant storage is permanently mandatory for all Recovery Services vaults deployed in paired Azure regions."
+     }
+    ],
+    "explanation": "You must set a Recovery Services vault's storage replication type before you configure backup; afterwards the option is disabled. To move to LRS, create a new vault and set it to LRS before protecting anything in it. If the old recovery points are not needed, stop protection, delete the data in the GRS vault and reconfigure backup in the new vault. If they must be kept, stop protection with retained data, move the VM to another resource group, and then protect it in the LRS vault."
+   },
+   "optionNotes": {
+    "a": "PowerShell enforces the same backend restriction; `Set-AzRecoveryServicesBackupProperty` will fail once backup items exist in the vault.",
+    "b": "The option is disabled due to existing protected items, not missing `Backup Operator` permissions.",
+    "d": "Recovery Services vaults in paired regions support `LRS`, `ZRS` (in supported regions), and `GRS`; `GRS` is the default, not a mandatory requirement."
+   },
+   "references": [
+    {
+     "title": "Create and Configure Recovery Services Vaults - Azure Backup",
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-create-recovery-services-vault"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-create-recovery-services-vault",
+     "quote": "After you configure a backup, the option to modify is disabled."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-create-recovery-services-vault",
+     "quote": "you need to delete the current protection and data in the GRS vault and reconfigure backups."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-create-recovery-services-vault",
+     "quote": "move the VM to another resource group, and then help protect the VM in the LRS vault."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q142",
+   "status": "verified",
+   "note": "Checked that disks, PostgreSQL Flexible Server and vaulted blobs are protected from a Backup vault and the roles its identity needs for disks. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Recovery Services vaults do not have a Premium SKU tier that unlocks Azure Disk or PostgreSQL Flexible Server backups.",
+    "c": "The `MARS` agent runs inside Windows operating systems to back up files, folders, and system state; it cannot back up Azure Managed Disks or PaaS databases.",
+    "d": "Cross-Region Restore only enables restoring GRS-replicated data in a paired region and does not change the supported datasource types of a Recovery Services vault."
+   },
+   "references": [
+    {
+     "title": "Overview of the Backup vaults - Azure Backup",
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-vault-overview"
+    },
+    {
+     "title": "Back up Azure Managed Disks - Azure Backup",
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-managed-disks"
+    },
+    {
+     "title": "About Azure Database for PostgreSQL Flexible server backup - Azure Backup",
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-vault-overview",
+     "quote": "You can use Backup vaults to hold backup data for various Azure services, such as Azure Blob, Azure Database for PostgreSQL servers"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-managed-disks",
+     "quote": "Assign the Disk Backup Reader role to Backup Vault's managed identity on the Source disk that needs to be backed up."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q143",
+   "status": "verified",
+   "note": "Checked Enhanced policy: 4-hourly schedules, 1-30 days of instant restore (fewer with many daily snapshots) and Ultra Disk support. Key confirmed; a note implying only Enhanced supports Trusted Launch was corrected.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "An Azure VM can only be associated with a single backup policy at a time; multiple policies cannot be assigned concurrently.",
+    "b": "On-demand runs from a Standard policy do not raise its 1 to 5 day instant restore limit, and the Standard policy cannot protect Ultra Disks.",
+    "c": "Azure Disk Backup operates in the operational snapshot tier only and does not support multi-year vaulted GFS retention or Trusted Launch VM-level configuration backup."
+   },
+   "references": [
+    {
+     "title": "Back Up Azure VMs with the Enhanced Policy - Azure Backup",
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-vms-enhanced-policy"
+    },
+    {
+     "title": "Overview of Azure Disk Backup - Azure Backup",
+     "url": "https://learn.microsoft.com/en-us/azure/backup/disk-backup-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-vms-enhanced-policy",
+     "quote": "You can set the retention of a recovery snapshot from 1 to 30 days."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-vms-enhanced-policy",
+     "quote": "The Standard policy doesn't support protecting newer Azure offerings, such as Ultra Disk and Premium SSD v2."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/disk-backup-overview",
+     "quote": "Azure Disk backup supports only Operational Tier backup."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q144",
+   "status": "verified",
+   "note": "Checked File Recovery: a password-protected script (Python for Linux) gives read-only access to the recovery point without restoring the VM. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Replace existing` shuts down the VM and overwrites the entire OS disk, causing downtime and losing all changes made since the last backup.",
+    "c": "Restoring a full VM is slower, incurs extra compute/disk cost, and cannot share the same private IP address simultaneously in the same subnet.",
+    "d": "Cross-Region Restore restores a VM or disks into the paired Azure region for disaster recovery and does not directly extract files into an Azure File Share."
+   },
+   "references": [
+    {
+     "title": "Recover files and folders from Azure VM backup - Azure Backup",
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-restore-files-from-vm"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-restore-files-from-vm",
+     "quote": "for Linux Azure VMs, a Python script is generated"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-restore-files-from-vm",
+     "quote": "The script gives read-only access to a recovery point and is valid for only 12 hours."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q145",
+   "status": "verified",
+   "note": "Checked that the MARS agent backs up files, folders and system state from on-premises Windows to a Recovery Services vault. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The Site Recovery Mobility Service performs continuous block-level replication for disaster recovery failover rather than file/folder and System State backup.",
+    "b": "Microsoft Azure Backup Server (`MABS`) requires a dedicated server with local storage and SQL Server, which is unnecessary for backing up files and System State on a single standalone server.",
+    "c": "Azure Backup vaults do not support on-premises Windows file servers, and the Azure Monitor Agent collects telemetry rather than performing backups."
+   },
+   "references": [
+    {
+     "title": "About the MARS Agent - Azure Backup",
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-about-mars"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-about-mars",
+     "quote": "Azure Backup uses the Microsoft Azure Recovery Services (MARS) agent to back up and recover files, folders, and the volume or system state from an on-premises computer to Azure."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-about-mars",
+     "quote": "use the downloaded vault credentials to register the machine to the Recovery Services vault."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q146",
+   "status": "verified",
+   "note": "Checked that the vault must be outside the source region and the cache storage account in it. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Placing the Recovery Services vault in the source region `East US` prevents protecting `East US` VMs in ASR and would make recovery orchestration unavailable during an `East US` outage.",
+    "c": "The replication cache storage account must be in the source region (`East US`) to buffer disk write logs from source VMs; a target-region cache storage account is not supported.",
+    "d": "This reverses the required locations: the vault cannot be in the source region `East US`, and the cache storage account cannot be in the target region `West US 2`."
+   },
+   "references": [
+    {
+     "title": "Tutorial to set up Azure VM disaster recovery with Azure Site Recovery - Azure Site Recovery",
+     "url": "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-enable-replication"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-enable-replication",
+     "quote": "Create a Recovery Services vault in any region, except in the source region from which you want to replicate VMs."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-enable-replication",
+     "quote": "During replication, VM disk writes are sent to a cache storage account in the source region."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q147",
+   "status": "verified",
+   "note": "Checked the order: commit, re-protect, fail back, commit, re-protect. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "There is no `Cancel failover` operation to reverse a committed DR event, and you cannot fail back before committing and re-protecting in the reverse direction.",
+    "b": "`Test failover` creates isolated test VMs and cannot finalize an active failover or enable reverse replication before `Commit`.",
+    "d": "`Change recovery point` only switches snapshots prior to committing, and you cannot fail back to `North Europe` without first running `Re-protect`."
+   },
+   "references": [
+    {
+     "title": "Tutorial to fail over Azure VMs to a secondary region for disaster recovery with Azure Site Recovery. - Azure Site Recovery",
+     "url": "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-failover-failback"
+    },
+    {
+     "title": "Tutorial to fail back Azure VMs to a primary region during disaster recovery with Azure Site Recovery. - Azure Site Recovery",
+     "url": "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-failback"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-failover-failback",
+     "quote": "Make sure that VM Status is Failover committed before you start."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-failback",
+     "quote": "After failing back VMs to the primary region, you need to reprotect them, so that they start replicating to the secondary region again."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q148",
+   "status": "verified",
+   "note": "Checked ordered recovery plan groups with runbook pre-actions and that test failover does not affect production or replication. Both keyed features confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A `Planned failover` shuts down production VMs in the primary region and causes live downtime, which violates the non-disruptive drill requirement.",
+    "d": "Disabling replication breaks disaster recovery protection and is unnecessary because `Test failover` creates isolated clones without interrupting live replication."
+   },
+   "references": [
+    {
+     "title": "Run a test failover (disaster recovery drill) to Azure in Azure Site Recovery - Azure Site Recovery",
+     "url": "https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-test-failover-to-azure"
+    },
+    {
+     "title": "Create/customize recovery plans in Azure Site Recovery - Azure Site Recovery",
+     "url": "https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-create-recovery-plans"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-test-failover-to-azure",
+     "quote": "A test failover doesn't impact ongoing replication, or your production environment."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-create-recovery-plans",
+     "quote": "If you're replicating to Azure you can integrate Azure automation runbooks into your recovery plan."
+    }
+   ]
+  },
+  {
+   "id": "az-104-q149",
+   "status": "corrected",
+   "note": "Key confirmed. Explanation corrected: Backup reports need resource-specific mode (not just preferably), and 90 days of history needs more than the default 30-day workspace retention.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Azure Backup Reports are powered by Azure Monitor Workbooks backed by a Log Analytics workspace. You must configure diagnostic settings on each Recovery Services vault and Backup vault to route the CoreAzureBackup and AddonAzureBackup* log categories (preferably in Resource-specific table mode) to the centralized Log Analytics workspace.",
+     "to": "Azure Backup Reports are Azure Monitor workbooks over a Log Analytics workspace. Configure diagnostic settings on each vault to send the CoreAzureBackup and AddonAzureBackup* categories to that workspace in Resource-specific mode; data sent in Azure diagnostics mode does not appear in the reports (the storage category does not apply to Backup vaults). To see 90 days of history, raise the workspace retention above the default 30 days.",
+     "reason": "Resource-specific mode is required, not optional, and the default retention does not cover 90 days."
+    }
+   ],
+   "patch": {
+    "explanation": "Azure Backup Reports are Azure Monitor workbooks over a Log Analytics workspace. Configure diagnostic settings on each vault to send the CoreAzureBackup and AddonAzureBackup* categories to that workspace in Resource-specific mode; data sent in Azure diagnostics mode does not appear in the reports (the storage category does not apply to Backup vaults). To see 90 days of history, raise the workspace retention above the default 30 days."
+   },
+   "optionNotes": {
+    "b": "VM insights collects guest OS performance metrics rather than vault-level backup job, storage consumption, and policy compliance telemetry.",
+    "c": "Soft Delete and Immutability protect backup data against accidental or malicious deletion; they do not populate Backup Reports or emit backup metrics to Activity Logs.",
+    "d": "Manual CSV exports from individual vaults do not populate the built-in Azure Backup Reports workbook or automate cross-subscription reporting."
+   },
+   "references": [
+    {
+     "title": "Configure Azure Backup reports - Azure Backup",
+     "url": "https://learn.microsoft.com/en-us/azure/backup/configure-reports"
+    },
+    {
+     "title": "Diagnostic Events for Azure Backup users - Azure Backup",
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-diagnostic-events"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-diagnostic-events",
+     "quote": "If you try to send data for these events in the Azure diagnostics mode, no data will appear in Backup reports."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/configure-reports",
+     "quote": "By default, the data in a Log Analytics workspace is retained for 30 days."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-diagnostic-events",
+     "quote": "the Addon Azure Backup Storage event isn't applicable for Backup vault"
+    }
+   ]
+  },
+  {
+   "id": "az-104-q150",
+   "status": "corrected",
+   "note": "Checked built-in Azure Monitor alerts for failures and backup data deletion, routed with alert processing rules to action groups. Key confirmed; the explanation now mentions that ServiceNow ITSM actions are being deprecated.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-104-d5",
+   "objectiveId": "az-104-d5-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Built-in Azure Monitor alerts for Azure Backup automatically fire alerts for critical backup scenarios (such as backup/restore failures and deletion of backup data) natively in Azure Monitor. Combining them with an Alert processing rule scoped across subscriptions or vaults routes all triggered backup alerts to a shared Action Group configured with webhook and ITSM connectors.",
+     "to": "Built-in Azure Monitor alerts for Azure Backup automatically fire alerts for critical backup scenarios (such as backup/restore failures and deletion of backup data) natively in Azure Monitor. Combining them with an Alert processing rule scoped across subscriptions or vaults routes all triggered backup alerts to a shared Action Group configured with webhook and ITSM connectors. Microsoft is deprecating the use of ITSM actions to send alerts to ServiceNow, so check the currently supported connector for your ITSM tool.",
+     "reason": "Added the announced deprecation of ServiceNow ITSM actions."
+    }
+   ],
+   "patch": {
+    "explanation": "Built-in Azure Monitor alerts for Azure Backup automatically fire alerts for critical backup scenarios (such as backup/restore failures and deletion of backup data) natively in Azure Monitor. Combining them with an Alert processing rule scoped across subscriptions or vaults routes all triggered backup alerts to a shared Action Group configured with webhook and ITSM connectors. Microsoft is deprecating the use of ITSM actions to send alerts to ServiceNow, so check the currently supported connector for your ITSM tool."
+   },
+   "optionNotes": {
+    "a": "Classic backup alerts were deprecated on 31 March 2026; they were email notifications without webhook, ITSM or alert processing rule support.",
+    "b": "VM CPU metrics cannot reliably detect backup job failures or unauthorized backup data deletion events.",
+    "c": "Soft delete is a data-protection mechanism and does not natively open ITSM tickets without Azure Monitor alerting and an Action Group."
+   },
+   "references": [
+    {
+     "title": "Monitoring and reporting solutions for Azure Backup - Azure Backup",
+     "url": "https://learn.microsoft.com/en-us/azure/backup/monitoring-and-alerts-overview"
+    },
+    {
+     "title": "Manage Azure Monitor based alerts for Azure Backup - Azure Backup",
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-monitoring-alerts"
+    },
+    {
+     "title": "IT Service Management integration",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/itsmc-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/monitoring-and-alerts-overview",
+     "quote": "Classic alerts for Azure Backup will be deprecated on 31 March 2026."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/itsmc-overview",
+     "quote": "process of deprecating support for using ITSM actions to send alerts and events to ServiceNow"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-monitoring-alerts",
+     "quote": "you can use Azure Monitor's Alert Processing Rules and Action groups to route alerts to a wide range of notification channels."
+    }
+   ]
+  }
+ ]
+}

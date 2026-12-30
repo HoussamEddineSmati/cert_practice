@@ -42,7 +42,7 @@ export function Invitation({ detail }: { detail: CertificationDetail }) {
         </>
       ) : (
         <>
-          <h2 id="invitation-title">No practice questions yet</h2>
+          <h2 id="invitation-title">Coming soon</h2>
           <p>
             There are no {examCode} practice questions yet. The facts and skills on this page are there to study from.
           </p>

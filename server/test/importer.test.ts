@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -11,9 +11,11 @@ afterAll(removeTempDirs);
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 // The source documents are not in git, so a fresh checkout, CI included, has none.
-const missing = SOURCES.flatMap((s) => [s.questionsFile, s.answersFile]).filter((name) => !existsSync(path.join(root, name)));
-const skipped = missing.length > 0 ? ` - SKIPPED, not in the project root: ${missing.join(', ')}` : '';
-if (skipped) console.warn(`Import test skipped, missing source documents: ${missing.join(', ')}`);
+const present = SOURCES.filter(
+  (s) => existsSync(path.join(root, s.questionsFile)) && existsSync(path.join(root, s.answersFile)),
+);
+const skipped = present.length === 0 ? ' - SKIPPED, no source documents in the project root' : '';
+if (skipped) console.warn('Import test skipped, no source documents in the project root');
 
 describe.skipIf(skipped)(`import of the supplied documents (read only, output to a temp directory)${skipped}`, () => {
   let out: string;
@@ -23,10 +25,12 @@ describe.skipIf(skipped)(`import of the supplied documents (read only, output to
     imported = importDocx(root, out);
   });
 
-  it('yields 150 + 160 cross-checked questions', () => {
+  it('yields cross-checked questions for every present docx pair', () => {
     const { files, errors } = imported;
     expect(errors).toEqual([]);
-    expect(files.map((f) => f.questions.length)).toEqual([150, 160]);
+    expect(files.map((f) => [f.examCode, f.questions.length])).toEqual(
+      present.map((s) => [s.examCode, s.expectedCount]),
+    );
     for (const file of files) {
       for (const q of file.questions) {
         expect(q.options.map((o) => o.id)).toEqual(['a', 'b', 'c', 'd']);
@@ -37,9 +41,42 @@ describe.skipIf(skipped)(`import of the supplied documents (read only, output to
   });
 
   it('writes the files', () => {
-    const written = JSON.parse(readFileSync(path.join(out, 'ai-200.imported.json'), 'utf8'));
-    expect(written.questions[0]).toMatchObject({ id: 'ai-200-q001', number: 1, key: { optionIds: ['b'] } });
-    expect(existsSync(path.join(out, 'ai-901.imported.json'))).toBe(true);
+    const code = present[0]!.examCode.toLowerCase();
+    const written = JSON.parse(readFileSync(path.join(out, `${code}.imported.json`), 'utf8'));
+    expect(written).toEqual(imported.files[0]);
+    expect(written.questions[0]).toMatchObject({ id: `${code}-q001`, number: 1 });
+    for (const source of present) {
+      expect(existsSync(path.join(out, `${source.examCode.toLowerCase()}.imported.json`))).toBe(true);
+    }
+  });
+});
+
+describe('incomplete sets of documents', () => {
+  /** Never read: a lone document is reported by its name. */
+  const directory = (...names: string[]) => {
+    const dir = tempDir();
+    for (const name of names) writeFileSync(path.join(dir, name), 'not read');
+    return dir;
+  };
+
+  it('names the missing document of each half pair, goes on, and writes nothing', () => {
+    const [first, last] = [SOURCES[0]!, SOURCES.at(-1)!];
+    const out = path.join(tempDir(), 'questions');
+    const result = importDocx(directory(first.questionsFile, last.answersFile), out);
+    expect(result.errors).toEqual([
+      expect.stringContaining(`${first.examCode} ${first.answersFile} is missing`),
+      expect.stringContaining(`${last.examCode} ${last.questionsFile} is missing`),
+    ]);
+    expect(result.skipped).toEqual(SOURCES.slice(1, -1).map((s) => s.examCode));
+    expect(existsSync(out)).toBe(false);
+  });
+
+  it('fails when there is no document at all', () => {
+    const out = path.join(tempDir(), 'questions');
+    const result = importDocx(directory(), out);
+    expect(result.errors).toEqual([expect.stringContaining('no source documents found')]);
+    expect(result.skipped).toEqual(SOURCES.map((s) => s.examCode));
+    expect(existsSync(out)).toBe(false);
   });
 });
 

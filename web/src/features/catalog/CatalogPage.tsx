@@ -167,16 +167,23 @@ function CertificationCard({ certification: c, sample }: { certification: Certif
           </div>
           <div>
             <dt>Practice bank</dt>
-            <dd>{ready ? plural(c.eligibleQuestions, 'question') : 'No question bank yet'}</dd>
+            <dd>{ready ? plural(c.eligibleQuestions, 'question') : 'No questions yet'}</dd>
           </div>
         </dl>
       </div>
       <div className="cert-side">
         <WeightBar domains={c.domains} legend />
-        <Link to={path} className={`button${ready ? ' button-primary' : ''}`}>
-          {ready ? 'Set up practice' : 'View skills measured'}
-          <span className="sr-only"> for {c.examCode}</span>
-        </Link>
+        {ready ? (
+          <Link to={path} className="button button-primary">
+            Set up practice
+            <span className="sr-only"> for {c.examCode}</span>
+          </Link>
+        ) : (
+          // Still a link: the certification page has the facts and skills to study from.
+          <Link to={path} className="button" aria-label={`Coming soon: ${c.examCode}, view skills measured`}>
+            Coming soon
+          </Link>
+        )}
         {sample && c.sampleQuestions > 0 && (
           <Link to={samplePath(c.examCode)} className="sample-link">
             Try {plural(c.sampleQuestions, 'free question')}

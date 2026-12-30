@@ -1,0 +1,2963 @@
+{
+ "examCode": "AZ-700",
+ "entries": [
+  {
+   "id": "az-700-q001",
+   "status": "verified",
+   "note": "Confirmed Azure reserves five addresses per subnet, so a /25 gives 123 usable addresses (enough for 120 VMs) and a /26 gives 59. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A `/26` subnet provides only 59 usable IP addresses after Azure's five reserved addresses, which cannot host 120 VMs.",
+    "c": "A `/24` subnet provides 251 usable IP addresses, wasting more than twice the required address space.",
+    "d": "A `/27` subnet provides only 27 usable IP addresses, far fewer than the 120 required."
+   },
+   "references": [
+    {
+     "title": "Azure Virtual Network FAQ",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq",
+     "quote": "Azure reserves the first four addresses and the last address, for a total of five IP addresses within each subnet."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q002",
+   "status": "verified",
+   "note": "Checked that AzureFirewallSubnet and AzureFirewallManagementSubnet each need at least /26 and that forced tunneling requires the Management NIC. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`AzureFirewallSubnet` must be at least `/26`, and forced tunneling additionally requires `AzureFirewallManagementSubnet`.",
+    "c": "Azure Firewall does not use subnet delegation, and omitting `AzureFirewallManagementSubnet` prevents enabling forced tunneling.",
+    "d": "`GatewaySubnet` is used by VPN and ExpressRoute gateways, not for Azure Firewall management traffic."
+   },
+   "references": [
+    {
+     "title": "Azure Firewall Management NIC",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/management-nic"
+    },
+    {
+     "title": "Azure Firewall forced tunneling",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/forced-tunneling"
+    },
+    {
+     "title": "Azure Firewall FAQ",
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/firewall-faq"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/management-nic",
+     "quote": "the firewall routes its management traffic through the AzureFirewallManagementSubnet (minimum subnet size /26)"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/forced-tunneling",
+     "quote": "To support this configuration, you must create an Azure Firewall with the Firewall Management network interface enabled."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/firewall/firewall-faq",
+     "quote": "A /26 subnet ensures sufficient IP addresses for scaling as the Azure Firewall provisions extra virtual machine instances."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q003",
+   "status": "verified",
+   "note": "Checked the AzureBastionSubnet name, the /26 minimum and that no other resources may be in it. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The subnet name must be `AzureBastionSubnet`, the minimum prefix is `/26`, and no service endpoint is required.",
+    "b": "Azure Bastion requires a dedicated subnet and cannot share its subnet with jump-box VMs or other workloads.",
+    "d": "A `/28` prefix is too small for `AzureBastionSubnet`, and Azure Bastion does not use subnet delegation."
+   },
+   "references": [
+    {
+     "title": "About Azure Bastion configuration settings",
+     "url": "https://learn.microsoft.com/en-us/azure/bastion/configuration-settings"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/bastion/configuration-settings",
+     "quote": "Subnet size must be /26 or larger (/25, /24 etc.)."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/bastion/configuration-settings",
+     "quote": "When you deploy Azure Bastion using any SKU except the Bastion Developer offering, Bastion requires a dedicated subnet"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q004",
+   "status": "verified",
+   "note": "Checked that VPN and ExpressRoute gateways share GatewaySubnet, coexistence needs /27 or a shorter prefix, and NSGs on it are not supported. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure requires the exact subnet name `GatewaySubnet`; custom gateway subnet names are not recognized by virtual network gateways.",
+    "b": "A `/29` prefix does not have enough IP addresses to support zone-redundant gateways or VPN and ExpressRoute coexistence.",
+    "c": "Attaching a restrictive NSG to `GatewaySubnet` is unsupported and can disrupt gateway management and routing functionality."
+   },
+   "references": [
+    {
+     "title": "Configure ExpressRoute and S2S VPN coexisting connections with Azure PowerShell",
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-coexist-resource-manager"
+    },
+    {
+     "title": "Azure VPN Gateway configuration settings",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-coexist-resource-manager",
+     "quote": "The GatewaySubnet must be a /27 or a shorter prefix, such as /26 or /25."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings",
+     "quote": "Never deploy anything else (for example, more VMs) to the gateway subnet. The gateway subnet must be named 'GatewaySubnet' to work properly."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q005",
+   "status": "verified",
+   "note": "Checked that App Service virtual network integration needs an unused subnet delegated to Microsoft.Web/serverFarms. Key confirmed; reworded option note d, which stated a one-delegation limit the documentation does not clearly support.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Service endpoints route traffic to Azure PaaS services like Azure SQL Database and do not enable App Service VNet integration.",
+    "c": "Removing public IP addresses from existing VMs does not allow a populated subnet to be delegated to App Service.",
+    "d": "Adding delegations does not help: integration needs an unused subnet, and virtual machines are not a service that a subnet is delegated to."
+   },
+   "references": [
+    {
+     "title": "Integrate your app with an Azure virtual network - Azure App Service",
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-vnet-integration"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-vnet-integration",
+     "quote": "The feature requires an unused subnet that's an IPv4 /28 block or larger"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/app-service/overview-vnet-integration",
+     "quote": "a subnet delegation 'Microsoft.Web/serverFarms' might remain assigned to your subnet"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q006",
+   "status": "verified",
+   "note": "Checked that network policies for private endpoints are disabled by default and that NetworkSecurityGroupEnabled or Enabled turns on NSG enforcement. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Private endpoints do not use subnet delegation and can coexist in standard subnets with network policies configured.",
+    "c": "Service endpoints apply to outbound traffic toward PaaS public endpoints and do not enforce NSGs on private endpoints.",
+    "d": "`privateLinkServiceNetworkPolicies` applies only to subnets hosting Private Link Services, not Private Endpoints."
+   },
+   "references": [
+    {
+     "title": "Manage network policies for private endpoints - Azure Private Link",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/disable-private-endpoint-network-policy"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/disable-private-endpoint-network-policy",
+     "quote": "By default, network policies are disabled for a subnet in a virtual network."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/disable-private-endpoint-network-policy",
+     "quote": "The possible values for privateEndpointNetworkPolicies are Disabled, NetworkSecurityGroupEnabled, RouteTableEnabled, and Enabled."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q007",
+   "status": "verified",
+   "note": "Checked the /21 to /24 size range for a unified IPv4 custom prefix, RIR registration, the ROA and signed message, and ASN 8075. Keys confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "ExpressRoute is not required to onboard or advertise a Custom IP Address Prefix via Azure's Internet edge.",
+    "d": "Custom IP prefixes only produce `Standard` SKU static public IP prefixes and addresses; `Basic` SKU is unsupported and retired."
+   },
+   "references": [
+    {
+     "title": "Custom IP address prefix (BYOIP) - Azure Virtual Network",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/custom-ip-address-prefix"
+    },
+    {
+     "title": "Create a custom IPv4 address prefix in Azure - Azure Virtual Network",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/create-custom-ip-address-prefix-portal"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/custom-ip-address-prefix",
+     "quote": "A unified custom IPv4 Prefix must be between /21 and /24."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/create-custom-ip-address-prefix-portal",
+     "quote": "A Route Origin Authorization (ROA) document that authorizes Microsoft to advertise the address range must be completed by the customer"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q008",
+   "status": "verified",
+   "note": "Checked that a Microsoft-owned public IP prefix can be up to 16 addresses (/28) and is one contiguous range for allowlisting. Key confirmed; clarified option note b.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Individually allocated public IP addresses are not contiguous and cannot be summarized into a single partner firewall CIDR rule.",
+    "b": "A custom IP prefix is for a range you own and bring to Azure (at least /24 for IPv4), not a /28 taken from Azure's pool.",
+    "c": "A `/29` Public IP Prefix provides only 8 IP addresses, which will not accommodate the planned growth to 12 addresses."
+   },
+   "references": [
+    {
+     "title": "Azure Public IP address prefix - Azure Virtual Network",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-address-prefix"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-address-prefix",
+     "quote": "/28 (IPv4) or /124 (IPv6) = 16 addresses"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-address-prefix",
+     "quote": "You can add an entire prefix with a single firewall rule."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q009",
+   "status": "verified",
+   "note": "Checked that the Application Gateway subnet cannot hold other resource types and that /24 is recommended for v2. Key confirmed; fixed option note d, because private Application Gateway deployments do require subnet delegation.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "An Application Gateway subnet cannot host other resource types, and a `/26` subnet only provides 59 usable IPs, which cannot support 100 autoscale instances.",
+    "b": "Application Gateway cannot share a subnet with Private Endpoints or internal load balancers regardless of network policy settings.",
+    "d": "A /25 is smaller than the recommended /24, and delegation (required for private Application Gateway deployments) does not provide isolation or the extra addresses."
+   },
+   "references": [
+    {
+     "title": "Azure Application Gateway infrastructure configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/configuration-infrastructure"
+    },
+    {
+     "title": "Private Application Gateway deployment - Azure Application Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-private-deployment"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/configuration-infrastructure",
+     "quote": "But you can't deploy any other resource in the Application Gateway subnet."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/configuration-infrastructure",
+     "quote": "We recommend a minimum subnet size of /24."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-private-deployment",
+     "quote": "new and existing deployments of Private Application Gateway require Subnet Delegation to"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q010",
+   "status": "verified",
+   "note": "Checked that Standard load balancers and public IP addresses are closed to inbound connections until an NSG allows them. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`Standard` SKU public IP addresses always use static allocation and are assigned an IP immediately upon creation.",
+    "c": "Zone-redundant `Standard` SKU public IP addresses are specifically designed to front load balancers spanning all three Availability Zones.",
+    "d": "Azure DDoS Network Protection is an optional security service and is not required for a `Standard` SKU public IP to accept traffic."
+   },
+   "references": [
+    {
+     "title": "What is Azure Load Balancer? - Azure Load Balancer",
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-overview",
+     "quote": "Standard load balancers and public IP addresses are closed to inbound connections by default."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q011",
+   "status": "verified",
+   "note": "Checked that IPv6 subnets must be exactly /64 and that peered virtual networks cannot have overlapping address spaces. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "VNet peering rejects overlapping address spaces for both IPv4 and IPv6, even when using Unique Local Addresses (ULA).",
+    "c": "Azure strictly requires IPv6 subnets to be `/64`; `/80` subnet prefixes are not supported.",
+    "d": "You cannot subdivide a `/64` IPv6 VNet address space into `/65` subnets because every Azure IPv6 subnet must be `/64`."
+   },
+   "references": [
+    {
+     "title": "Overview of IPv6 for Azure Virtual Network",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/ipv6-overview"
+    },
+    {
+     "title": "Create, Change, or Delete Azure Virtual Network Peering",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/ipv6-overview",
+     "quote": "The subnets for IPv6 must be exactly /64 in size."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering",
+     "quote": "The virtual networks you peer must have nonoverlapping IP address spaces."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q012",
+   "status": "verified",
+   "note": "Checked that Azure-provided DNS resolves hostnames only within one virtual network. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure-provided DNS does resolve VM hostnames automatically when both VMs are in the same virtual network.",
+    "b": "VNet peering allows all IP traffic, including UDP port `53`, between peered VNets unless blocked by an NSG.",
+    "c": "Azure VNets use `168.63.129.16` automatically by default; manually adding it does not enable cross-VNet resolution."
+   },
+   "references": [
+    {
+     "title": "Azure Virtual Network Name Resolution Guide",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-name-resolution-for-vms-and-role-instances"
+    },
+    {
+     "title": "Create, Change, or Delete Azure Network Interfaces",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-network-interface"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-network-interface",
+     "quote": "The Azure-provided DNS server can resolve hostnames for resources assigned to the same virtual network."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q013",
+   "status": "verified",
+   "note": "Checked that a virtual network can have autoregistration with only one private DNS zone and can be linked to up to 1,000 zones for resolution. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Each virtual network link associates one virtual network with one Private DNS zone; a single link cannot span two zones.",
+    "c": "Enabling auto-registration on `apps.internal` registers VM records in the wrong zone and does not satisfy the `corp.internal` registration requirement.",
+    "d": "A VNet can link to up to 1,000 Private DNS zones for resolution; the one-zone limit applies only to auto-registration."
+   },
+   "references": [
+    {
+     "title": "What is autoregistration feature in Azure DNS private zones?",
+     "url": "https://learn.microsoft.com/en-us/azure/dns/private-dns-autoregistration"
+    },
+    {
+     "title": "Azure subscription and service limits, quotas, and constraints - Azure Resource Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/private-dns-autoregistration",
+     "quote": "A specific virtual network can be linked to only one private DNS zone when automatic registration is enabled."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q014",
+   "status": "verified",
+   "note": "Checked that delegation requires setting all four Azure DNS name servers at the registrar. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Virtual network links apply only to Azure Private DNS zones, not to Azure Public DNS zones.",
+    "b": "A `TXT` record does not delegate DNS authority from a parent registrar to Azure DNS.",
+    "d": "The `SOA` record is managed by Azure DNS and pointing it back to the registrar does not delegate the domain."
+   },
+   "references": [
+    {
+     "title": "Tutorial: Host your domain in Azure DNS",
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns",
+     "quote": "Use all four name servers, regardless of the name of your domain."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q015",
+   "status": "verified",
+   "note": "Checked that CNAME records are not allowed at the zone apex and that an Azure DNS alias record can point to a Front Door endpoint. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "DNS standards and Azure DNS do not allow creating a `CNAME` record at the zone apex (`@`).",
+    "c": "Hardcoding an IP address breaks connectivity if Azure Front Door's underlying anycast or endpoint IP addresses change.",
+    "d": "Delegating the zone apex via `NS` records to `azurefd.net` would break authoritative hosting of `contoso.com`."
+   },
+   "references": [
+    {
+     "title": "Alias records overview - Azure DNS",
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-alias"
+    },
+    {
+     "title": "Apex domains in Azure Front Door",
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/apex-domain"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-alias",
+     "quote": "Point to an Azure Front Door endpoint"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/frontdoor/apex-domain",
+     "quote": "The DNS protocol prevents the assignment of CNAME records at the zone apex."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q016",
+   "status": "verified",
+   "note": "Checked that each resolver endpoint needs its own subnet of /28 to /24 delegated to Microsoft.Network/dnsResolvers. Keys confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o2",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Inbound and outbound endpoints cannot be deployed into the same subnet; each requires its own dedicated subnet.",
+    "c": "A `/29` subnet is too small; Azure DNS Private Resolver enforces a minimum subnet size of `/28`."
+   },
+   "references": [
+    {
+     "title": "Azure DNS Private Resolver Overview",
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview",
+     "quote": "Multiple DNS resolver endpoints can't share a subnet."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview",
+     "quote": "A subnet must be a minimum of /28 address space or a maximum of /24 address space."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview",
+     "quote": "The subnet can only be delegated to Microsoft.Network/dnsResolvers and can't be used for other services."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q017",
+   "status": "verified",
+   "note": "Checked that a forwarding ruleset on the outbound endpoint applies to every linked virtual network and that Azure DNS has no zone transfers. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Azure Private DNS zones do not support standard AXFR/IXFR secondary zone transfers from on-premises Active Directory DNS servers.",
+    "c": "An outbound endpoint does not have a static targetable listener IP for client DNS queries; outbound forwarding works via linked forwarding rulesets.",
+    "d": "Forwarding rulesets must be associated with an outbound endpoint, not an inbound endpoint."
+   },
+   "references": [
+    {
+     "title": "Azure DNS Private Resolver endpoints and rulesets",
+     "url": "https://learn.microsoft.com/en-us/azure/dns/private-resolver-endpoints-rulesets"
+    },
+    {
+     "title": "FAQ - Azure DNS",
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-faq"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/private-resolver-endpoints-rulesets",
+     "quote": "When you link a ruleset to a virtual network, resources within that virtual network use the DNS forwarding rules enabled in the ruleset."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-faq",
+     "quote": "Azure DNS doesn't currently support zone transfers."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q018",
+   "status": "verified",
+   "note": "Checked that Azure DNS supports split-horizon with a public and a private zone of the same name. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A single public DNS zone cannot return different answers based on whether the requester is inside an Azure VNet or on the Internet.",
+    "b": "Azure Private DNS zones cannot be resolved directly from the public Internet.",
+    "d": "A `CNAME` record cannot point to an IP address, and returning a private RFC 1918 IP publicly breaks external user access."
+   },
+   "references": [
+    {
+     "title": "Azure Private DNS: Secure DNS for Virtual Networks",
+     "url": "https://learn.microsoft.com/en-us/azure/dns/private-dns-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/private-dns-overview",
+     "quote": "With Azure DNS, you can create zones with the same name that resolve to different answers from within a virtual network and from the public internet."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q019",
+   "status": "verified",
+   "note": "Checked that DNS servers set on a network interface take precedence over the virtual network setting. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Restarting a VM immediately triggers a DHCP renewal and applies VNet DNS changes unless overridden at the NIC level.",
+    "b": "Detaching a primary NIC is unnecessary and unsupported for single-NIC VMs; changing the NIC DNS setting suffices.",
+    "c": "VMs in a VNet can query custom DNS VMs directly over private IP without needing an Azure DNS Private Resolver."
+   },
+   "references": [
+    {
+     "title": "Azure Virtual Network Name Resolution Guide",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-name-resolution-for-vms-and-role-instances"
+    },
+    {
+     "title": "Create, Change, or Delete Azure Network Interfaces",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-network-interface"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-name-resolution-for-vms-and-role-instances",
+     "quote": "DNS servers specified for a network interface or cloud service get precedence over DNS servers specified for the virtual network."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-network-interface",
+     "quote": "The NIC can inherit the settings from the virtual network, or use its own unique settings that override the setting for the virtual network."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q020",
+   "status": "verified",
+   "note": "Checked that a blob private endpoint changes the public CNAME to the privatelink subdomain, served by the privatelink.blob.core.windows.net private zone. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Creating a private zone for `blob.core.windows.net` overrides DNS for all Azure Blob Storage accounts globally, breaking access to other storage accounts.",
+    "c": "Private Link DNS resolution must use an Azure Private DNS zone (or internal custom DNS), not an Azure Public DNS zone.",
+    "d": "Auto-registration applies only to Azure VMs in a linked VNet; Private Endpoints use Private DNS zone groups to manage `A` records."
+   },
+   "references": [
+    {
+     "title": "Use private endpoints - Azure Storage",
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints"
+    },
+    {
+     "title": "Azure Private Endpoint DNS Integration Scenarios",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration"
+    },
+    {
+     "title": "Azure Private Endpoint private DNS zone values",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints",
+     "quote": "When you create a private endpoint, the DNS CNAME resource record for the storage account is updated to an alias in a subdomain with the prefix"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration",
+     "quote": "With the DNS zone group, there's no need to write any extra CLI/PowerShell lines for every DNS zone."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q021",
+   "status": "corrected",
+   "note": "An inbound endpoint is the right design, but Microsoft says the on-premises conditional forwarder must target the public zone database.windows.net, not the privatelink zone. Options a and c and the explanation were fixed; the correct letter is unchanged.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "options.a",
+     "from": "Deploy an Azure DNS Private Resolver with an outbound endpoint in vnet-hub-01 and configure on-premises DNS servers to forward privatelink.database.windows.net to 168.63.129.16.",
+     "to": "Deploy an Azure DNS Private Resolver with an outbound endpoint in vnet-hub-01 and configure on-premises DNS servers to forward database.windows.net to 168.63.129.16.",
+     "reason": "Microsoft guidance is to conditionally forward the public DNS zone (database.windows.net), not the privatelink zone."
+    },
+    {
+     "field": "options.c",
+     "from": "Deploy an Azure DNS Private Resolver with an inbound endpoint in vnet-hub-01, link privatelink.database.windows.net to vnet-hub-01, and configure an on-premises conditional forwarder for privatelink.database.windows.net pointing to the inbound endpoint IP.",
+     "to": "Deploy an Azure DNS Private Resolver with an inbound endpoint in vnet-hub-01, link privatelink.database.windows.net to vnet-hub-01, and configure an on-premises conditional forwarder for database.windows.net pointing to the inbound endpoint IP.",
+     "reason": "Microsoft guidance is to conditionally forward the public DNS zone (database.windows.net), not the privatelink zone."
+    },
+    {
+     "field": "explanation",
+     "from": "An Azure DNS Private Resolver inbound endpoint provides a private IP address inside vnet-hub-01 that on-premises DNS servers can target with a conditional forwarder over ExpressRoute or VPN. Because privatelink.database.windows.net is linked to vnet-hub-01, the inbound endpoint automatically resolves records from that Private DNS zone and returns the private endpoint IPs to on-premises clients.",
+     "to": "An Azure DNS Private Resolver inbound endpoint provides a private IP address inside vnet-hub-01 that on-premises DNS servers can reach over ExpressRoute or VPN. Configure the on-premises conditional forwarder for the public zone, database.windows.net, rather than privatelink.database.windows.net, and point it to that address. Because privatelink.database.windows.net is linked to vnet-hub-01, the query follows the CNAME into the private zone and returns the private endpoint IP.",
+     "reason": "The imported text told on-premises DNS to forward the privatelink zone, contrary to Microsoft guidance."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Deploy an Azure DNS Private Resolver with an outbound endpoint in vnet-hub-01 and configure on-premises DNS servers to forward database.windows.net to 168.63.129.16."
+     },
+     {
+      "id": "b",
+      "text": "Link privatelink.database.windows.net directly to the ExpressRoute virtual network gateway and enable BGP DNS route propagation."
+     },
+     {
+      "id": "c",
+      "text": "Deploy an Azure DNS Private Resolver with an inbound endpoint in vnet-hub-01, link privatelink.database.windows.net to vnet-hub-01, and configure an on-premises conditional forwarder for database.windows.net pointing to the inbound endpoint IP."
+     },
+     {
+      "id": "d",
+      "text": "Deploy an Azure DNS Private Resolver in vnet-hub-01 with a DNS forwarding ruleset targeting 168.63.129.16 and link the ruleset to the on-premises subnet."
+     }
+    ],
+    "explanation": "An Azure DNS Private Resolver inbound endpoint provides a private IP address inside vnet-hub-01 that on-premises DNS servers can reach over ExpressRoute or VPN. Configure the on-premises conditional forwarder for the public zone, database.windows.net, rather than privatelink.database.windows.net, and point it to that address. Because privatelink.database.windows.net is linked to vnet-hub-01, the query follows the CNAME into the private zone and returns the private endpoint IP."
+   },
+   "optionNotes": {
+    "a": "On-premises servers cannot route directly to Azure's wire server IP `168.63.129.16`, and inbound queries from on-premises require an inbound endpoint, not an outbound endpoint.",
+    "b": "Private DNS zones are linked to virtual networks, not ExpressRoute gateways, and BGP does not propagate DNS zones.",
+    "d": "Forwarding rulesets handle outbound DNS queries from Azure VNets to external DNS servers and cannot be linked to on-premises subnets."
+   },
+   "references": [
+    {
+     "title": "Azure Private Endpoint DNS Integration Scenarios",
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration"
+    },
+    {
+     "title": "Azure DNS Private Resolver endpoints and rulesets",
+     "url": "https://learn.microsoft.com/en-us/azure/dns/private-resolver-endpoints-rulesets"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration",
+     "quote": "The conditional forwarding must be made to the recommended public DNS zone forwarder."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/private-resolver-endpoints-rulesets",
+     "quote": "Inbound endpoints provide an IP address to forward DNS queries from on-premises and other locations outside your virtual network."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q022",
+   "status": "verified",
+   "note": "Checked the two peering settings for gateway transit (allow on the hub, use remote gateway on the spoke). Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Enabling `Allow gateway transit` on the spoke is reversed because the gateway resides in `vnet-hub`, not in `vnet-spoke-app`.",
+    "c": "The hub VNet hosts the gateway and must advertise it via `Allow gateway transit` rather than attempting to consume a remote gateway.",
+    "d": "Deploying a second VPN Gateway in the spoke is unnecessary, adds cost, and prevents the spoke from using the hub gateway via transit."
+   },
+   "references": [
+    {
+     "title": "Azure Virtual Network Peering",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview"
+    },
+    {
+     "title": "Configure VPN gateway transit for virtual network peering - Azure VPN Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-peering-gateway-transit"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview",
+     "quote": "Gateway transit is a peering property that enables a virtual network to use a virtual private network or an ExpressRoute gateway in a peered virtual network."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-peering-gateway-transit",
+     "quote": "Enable 'SpokeRM' to use 'Hub-RM's' remote gateway or route server"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q023",
+   "status": "verified",
+   "note": "Checked that a mesh is regional unless global mesh is enabled and that Azure Policy drives dynamic network group membership. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A static network group requires manual membership updates, and hub-and-spoke topology routes traffic via a hub rather than direct mesh.",
+    "b": "Leaving `Enable mesh connectivity across regions` unchecked restricts mesh connectivity to VNets within the same Azure region only.",
+    "d": "Manual full-mesh peering of 45 VNets requires 990 bidirectional peerings, does not auto-onboard new VNets, and Azure Route Server does not create peerings."
+   },
+   "references": [
+    {
+     "title": "Connectivity Configurations in Azure Virtual Network Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network-manager/concept-connectivity-configuration"
+    },
+    {
+     "title": "What is a network group in Azure Virtual Network Manager?",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network-manager/concept-network-groups"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network-manager/concept-connectivity-configuration",
+     "quote": "You can enable a global mesh option in your connectivity configuration to establish connectivity between virtual networks across all Azure regions."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network-manager/concept-network-groups",
+     "quote": "Azure Policy evaluates conditions you define, and virtual networks that meet them join the group."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q024",
+   "status": "corrected",
+   "note": "RouteServerSubnet must now be /26 or larger, not /27. Option a, the explanation and option note b were fixed; branch-to-branch and ASN 65515 are confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o3",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options.a",
+     "from": "Create a dedicated subnet named RouteServerSubnet with a prefix size of /27 or larger.",
+     "to": "Create a dedicated subnet named RouteServerSubnet with a prefix size of /26 or larger.",
+     "reason": "The current minimum size of RouteServerSubnet is /26."
+    },
+    {
+     "field": "explanation",
+     "from": "Azure Route Server requires a dedicated subnet named RouteServerSubnet with a minimum address mask of /27 (or larger) and always uses the fixed BGP ASN 65515. To exchange routes between third-party NVAs and Azure VPN or ExpressRoute gateways, Branch-to-branch traffic must be enabled.",
+     "to": "Azure Route Server requires a dedicated subnet named RouteServerSubnet with a size of /26 or larger, and it uses the BGP ASN 65515, so the NVAs must use a different ASN. Route Server does not exchange routes between NVAs and VPN or ExpressRoute gateways until branch-to-branch traffic is enabled.",
+     "reason": "The imported text gave /27 as the minimum RouteServerSubnet size; it is /26."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Create a dedicated subnet named RouteServerSubnet with a prefix size of /26 or larger."
+     },
+     {
+      "id": "b",
+      "text": "Configure the SD-WAN NVAs to peer with Azure Route Server using BGP ASN 65514."
+     },
+     {
+      "id": "c",
+      "text": "Disable Branch-to-branch traffic on the Azure Route Server to prevent routing loops between the NVAs and ExpressRoute Gateway."
+     },
+     {
+      "id": "d",
+      "text": "Enable Branch-to-branch traffic on the Azure Route Server so routes are exchanged between the SD-WAN NVAs and the ExpressRoute Gateway."
+     }
+    ],
+    "explanation": "Azure Route Server requires a dedicated subnet named RouteServerSubnet with a size of /26 or larger, and it uses the BGP ASN 65515, so the NVAs must use a different ASN. Route Server does not exchange routes between NVAs and VPN or ExpressRoute gateways until branch-to-branch traffic is enabled."
+   },
+   "optionNotes": {
+    "b": "Nothing requires ASN 65514. The NVAs choose their own ASN, which only has to differ from the Route Server ASN (65515) and avoid reserved ASNs.",
+    "c": "Disabling `Branch-to-branch traffic` blocks route exchange between the NVAs and the ExpressRoute or VPN gateways."
+   },
+   "references": [
+    {
+     "title": "Quickstart: Create an Azure Route Server using Azure CLI",
+     "url": "https://learn.microsoft.com/en-us/azure/route-server/quickstart-create-route-server-cli"
+    },
+    {
+     "title": "Azure Route Server frequently asked questions",
+     "url": "https://learn.microsoft.com/en-us/azure/route-server/route-server-faq"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/route-server/quickstart-create-route-server-cli",
+     "quote": "Route Server requires a dedicated subnet named RouteServerSubnet with a minimum size of /26."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/route-server/route-server-faq",
+     "quote": "The Route Server exchanges these routes after you enable branch-to-branch in it."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/route-server/route-server-faq",
+     "quote": "When you configure BGP on your NVA, the ASN you choose must be different from the Route Server ASN."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q025",
+   "status": "verified",
+   "note": "Checked that stateful firewalls need both directions of a flow to pass through them, so vnet-db needs a return route via the NVA. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "VNet peering does not block SYN-ACK packets; it forwards packets strictly according to effective routes and security rules.",
+    "c": "Accelerated networking improves throughput and latency but is not required for an NVA NIC to perform IP forwarding.",
+    "d": "Setting next hop type `VnetLocal` sends traffic directly within the local VNet fabric rather than through the hub NVA."
+   },
+   "references": [
+    {
+     "title": "Deploy Highly Available NVAs - Azure Architecture Center",
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/networking/guide/network-virtual-appliance-high-availability"
+    },
+    {
+     "title": "Azure virtual network traffic routing",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/architecture/networking/guide/network-virtual-appliance-high-availability",
+     "quote": "Most stateful NVAs, such as firewalls, require traffic symmetry."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+     "quote": "Azure selects a route based on the destination IP address by using the longest prefix match algorithm."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q026",
+   "status": "verified",
+   "note": "Checked that NAT Gateway allocates SNAT ports on demand, 64,512 per public IP, for up to 16 IP addresses. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Basic SKU Public IPs are retired/deprecated, require 60 separate allowlisted IPs, and expose VMs to inbound internet risks.",
+    "b": "A UDR pointing `0.0.0.0/0` to `Internet` is already the default system route and does not provide predictable outbound IPs or additional SNAT ports.",
+    "c": "Azure Bastion provides inbound RDP/SSH administrative access and cannot act as an outbound HTTPS NAT proxy for VMs."
+   },
+   "references": [
+    {
+     "title": "Source Network Address Translation (SNAT) with Azure NAT Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-snat"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-snat",
+     "quote": "A single NAT gateway can scale up to 16 IP addresses. Each NAT gateway public IP address provides 64,512 SNAT ports to make outbound connections."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-snat",
+     "quote": "NAT gateway dynamically allocates SNAT ports across a subnet's private resources, such as virtual machines."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q027",
+   "status": "verified",
+   "note": "Checked that disabling gateway route propagation removes BGP routes from the spoke subnet and that it must not be disabled on GatewaySubnet. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Changing `0.0.0.0/0` to `VirtualNetworkGateway` forces internet traffic directly to the gateway and still bypasses Azure Firewall.",
+    "b": "Setting next hop `None` for `10.0.2.4/32` blackholes traffic destined for the Azure Firewall IP address itself.",
+    "d": "Disabling BGP route propagation on `GatewaySubnet` is unsupported and disrupts gateway routing."
+   },
+   "references": [
+    {
+     "title": "Azure virtual network traffic routing",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+     "quote": "When you disable route propagation, the system doesn't add routes to the route table of all subnets with virtual network gateway route propagation disabled."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+     "quote": "Route propagation shouldn't be disabled on GatewaySubnet."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q028",
+   "status": "verified",
+   "note": "Checked the three Route Server routing preferences; ASPath compares AS path length across ExpressRoute, VPN and NVA routes. Key confirmed; clarified option note c, since VPN preference also covers NVA routes.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`ExpressRoute` is the default preference and always prioritizes ExpressRoute over SD-WAN NVA routes even when the NVA has a shorter AS path.",
+    "c": "VPN preference favours routes from VPN gateways and NVAs over ExpressRoute regardless of AS path length, so the NVA would win even with a longer path.",
+    "d": "ExpressRoute private peering requires BGP and does not support static routing, and UDRs on `RouteServerSubnet` are not supported."
+   },
+   "references": [
+    {
+     "title": "Routing preference with Azure Route Server - Azure Route Server",
+     "url": "https://learn.microsoft.com/en-us/azure/route-server/hub-routing-preference"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/route-server/hub-routing-preference",
+     "quote": "Prioritizes routes based on Border Gateway Protocol (BGP) AS path length, regardless of source"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/route-server/hub-routing-preference",
+     "quote": "Routes from ExpressRoute take precedence over VPN and NVA routes"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q029",
+   "status": "verified",
+   "note": "Checked that security admin rules are evaluated before NSGs, Always Allow and Deny end evaluation, and Allow does not. Key confirmed; moved to the objective that covers Virtual Network Manager security.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d5",
+   "objectiveId": "az-700-d5-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "An AVNM `Allow` rule still forwards traffic to subnet and NIC NSGs for evaluation, so an application team's NSG deny rule would block the proxy traffic.",
+    "c": "Relying on default NSGs fails the requirement because application teams can add custom NSG allow rules opening inbound `TCP/22`.",
+    "d": "Deleting all NSGs strips application-level micro-segmentation and `Allow` alone does not override NSGs when present."
+   },
+   "references": [
+    {
+     "title": "Security admin rules in Azure Virtual Network Manager",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network-manager/concept-security-admins"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network-manager/concept-security-admins",
+     "quote": "Security admin rules have a higher priority than NSGs and are evaluated before NSG rules."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network-manager/concept-security-admins",
+     "quote": "With an Always Allow rule, the traffic goes directly to the resource and terminates further"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q030",
+   "status": "verified",
+   "note": "Checked that receiving forwarded traffic is off by default on a peering and must be enabled for traffic sent on by a hub NVA. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`Use the remote virtual network's gateway or Route Server` applies to VPN/ExpressRoute gateways and Route Server, not static NVA forwarding.",
+    "b": "`Allow gateway transit` is configured on a VNet hosting a gateway and does not permit NVA-forwarded spoke-to-spoke packets.",
+    "c": "Disabling `Allow virtual network access` blocks all communication across the VNet peering link completely."
+   },
+   "references": [
+    {
+     "title": "Create, Change, or Delete Azure Virtual Network Peering",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering",
+     "quote": "Enabling this option allows 'vnet-1' to receive traffic from virtual networks peered to the peered virtual network."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q031",
+   "status": "corrected",
+   "note": "Peering system routes are preferred even over more specific BGP routes, so the imported 10.50.0.0/16 peering route undermined the key. The peering prefix was changed to 10.50.2.0/24, which keeps c as the only answer.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o3",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "A virtual machine NIC in subnet snet-workloads displays the following effective routes for an outbound packet destined for 10.50.1.25: (1) System route 10.50.0.0/16 -> VNetPeering; (2) UDR 10.50.1.0/24 -> VirtualAppliance 10.0.1.4; (3) BGP route 10.50.1.0/25 -> VirtualNetworkGateway; (4) UDR 0.0.0.0/0 -> VirtualAppliance 10.0.1.4. Where will Azure route the packet to 10.50.1.25?",
+     "to": "A virtual machine NIC in subnet snet-workloads displays the following effective routes for an outbound packet destined for 10.50.1.25: (1) System route 10.50.2.0/24 -> VNetPeering; (2) UDR 10.50.1.0/24 -> VirtualAppliance 10.0.1.4; (3) BGP route 10.50.1.0/25 -> VirtualNetworkGateway; (4) UDR 0.0.0.0/0 -> VirtualAppliance 10.0.1.4. Where will Azure route the packet to 10.50.1.25?",
+     "reason": "With a 10.50.0.0/16 peering route, Azure prefers the peering system route over the more specific BGP route, so the keyed answer was not defensible."
+    },
+    {
+     "field": "explanation",
+     "from": "Azure always evaluates routing using longest prefix match (LPM) first, regardless of route source. Route source priority (UDR > BGP > System) only breaks ties when multiple routes have the exact same address prefix. Because 10.50.1.0/25 covers 10.50.1.0–10.50.1.127 and is more specific than /24, /16, and /0, Azure forwards 10.50.1.25 to VirtualNetworkGateway.",
+     "to": "Azure selects the route by longest prefix match first. The peering route 10.50.2.0/24 does not contain 10.50.1.25, and among the other routes 10.50.1.0/25 (10.50.1.0 to 10.50.1.127) is more specific than /24 and /0, so the packet goes to VirtualNetworkGateway. The order UDR, then BGP, then system applies only to routes with the same prefix. System routes for virtual network, peering and service endpoint traffic are an exception: they are preferred even over more specific BGP routes.",
+     "reason": "The imported text ignored that system routes for peering are preferred over more specific BGP routes, and it referred to the old /16 prefix."
+    }
+   ],
+   "patch": {
+    "stem": "A virtual machine NIC in subnet snet-workloads displays the following effective routes for an outbound packet destined for 10.50.1.25: (1) System route 10.50.2.0/24 -> VNetPeering; (2) UDR 10.50.1.0/24 -> VirtualAppliance 10.0.1.4; (3) BGP route 10.50.1.0/25 -> VirtualNetworkGateway; (4) UDR 0.0.0.0/0 -> VirtualAppliance 10.0.1.4. Where will Azure route the packet to 10.50.1.25?",
+    "explanation": "Azure selects the route by longest prefix match first. The peering route 10.50.2.0/24 does not contain 10.50.1.25, and among the other routes 10.50.1.0/25 (10.50.1.0 to 10.50.1.127) is more specific than /24 and /0, so the packet goes to VirtualNetworkGateway. The order UDR, then BGP, then system applies only to routes with the same prefix. System routes for virtual network, peering and service endpoint traffic are an exception: they are preferred even over more specific BGP routes."
+   },
+   "optionNotes": {
+    "a": "UDRs only beat BGP routes when both routes advertise the exact same prefix length; a more specific `/25` BGP route wins over a `/24` UDR.",
+    "b": "The peering route 10.50.2.0/24 does not contain 10.50.1.25, so it is not a candidate for this packet.",
+    "d": "Azure handles overlapping routes deterministically via longest prefix match and source tie-breaking rather than dropping traffic."
+   },
+   "references": [
+    {
+     "title": "Azure virtual network traffic routing",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+     "quote": "System routes for traffic related to virtual network, virtual network peerings, or virtual network service endpoints are preferred routes. They're preferred, even if BGP routes are more specific."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+     "quote": "Azure selects a route based on the destination IP address by using the longest prefix match algorithm."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q032",
+   "status": "verified",
+   "note": "Checked that IP flow verify evaluates NSG and Virtual Network Manager admin rules for a VM and names the deciding rule. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o4",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Packet capture requires the `NetworkWatcherAgent` VM extension and captures raw frames rather than immediately identifying the blocking NSG rule.",
+    "c": "VPN troubleshoot diagnoses site-to-site VPN gateways and connections, not VM-level NSG or security admin rules.",
+    "d": "Next hop determines the effective routing next hop for a destination IP but does not evaluate NSG or security admin rules."
+   },
+   "references": [
+    {
+     "title": "IP Flow Verify Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/ip-flow-verify-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/ip-flow-verify-overview",
+     "quote": "It helps you to troubleshoot virtual machine connectivity issues by checking network security group (NSG) rules and Azure Virtual Network Manager admin rules."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q033",
+   "status": "corrected",
+   "note": "VNet flow logs with Traffic Analytics is correct, but capture at private endpoint NICs is not supported; traffic to private endpoints is recorded at the source. The explanation and option note a were fixed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o4",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "VNet flow logs are the modern replacement for NSG flow logs (which are being retired) and capture IP traffic at the VNet, subnet, or NIC level—even without NSGs attached and including Private Endpoint flows. Enabling Traffic Analytics processes those flow logs into a Log Analytics workspace for visual dashboards, top talkers, and threat intelligence.",
+     "to": "Virtual network flow logs replace NSG flow logs, which retire on September 30, 2027. They can be enabled on a virtual network, subnet or NIC and record IP traffic even where no NSG is attached. Traffic to private endpoints is recorded at the source virtual machine, because capture on the private endpoint NIC itself isn't supported. Traffic Analytics processes the logs in a Log Analytics workspace to show top talkers, geographic maps and malicious flows.",
+     "reason": "The imported text implied private endpoint flows are captured without saying that capture at the private endpoint NIC is unsupported."
+    }
+   ],
+   "patch": {
+    "explanation": "Virtual network flow logs replace NSG flow logs, which retire on September 30, 2027. They can be enabled on a virtual network, subnet or NIC and record IP traffic even where no NSG is attached. Traffic to private endpoints is recorded at the source virtual machine, because capture on the private endpoint NIC itself isn't supported. Traffic Analytics processes the logs in a Log Analytics workspace to show top talkers, geographic maps and malicious flows."
+   },
+   "optionNotes": {
+    "a": "NSG flow logs retire on September 30, 2027, can no longer be newly created, and miss traffic where no NSG is applied; version 1 also lacks byte and packet counts.",
+    "c": "Connection Monitor performs synthetic end-to-end probe tests for latency and reachability rather than logging all production IP flows.",
+    "d": "Packet capture is an on-demand deep-inspection diagnostic tool and is unsuitable for continuous VNet-wide flow logging and analytics."
+   },
+   "references": [
+    {
+     "title": "Virtual Network Flow Logs - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview"
+    },
+    {
+     "title": "NSG Flow Logs Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview"
+    },
+    {
+     "title": "Traffic Analytics Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview",
+     "quote": "Capturing traffic at private endpoint (PE) NICs isn't currently supported."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview",
+     "quote": "Traffic to private endpoints can only be captured at source VM."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/traffic-analytics",
+     "quote": "Traffic analytics analyzes raw flow logs and combines the log data with intelligence about security, topology, and geography."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q034",
+   "status": "verified",
+   "note": "Checked that Connection Monitor uses the Network Watcher extension on Azure VMs, can target on-premises IP addresses and measures loss and latency. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "VNet flow logs record passive flow metadata and byte counts but do not send synthetic probes or measure round-trip latency.",
+    "b": "`Connection troubleshoot` is an on-demand point-in-time check and lacks continuous time-series latency/packet-loss telemetry and alerting.",
+    "c": "AMPLS secures private ingestion to Azure Monitor and `AzureActivity` records control-plane events, not network path latency."
+   },
+   "references": [
+    {
+     "title": "Connection Monitor Overview - Azure Network Watcher",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview",
+     "quote": "Connection monitor tests measure aggregated packet loss and network latency metrics across TCP, ICMP, and HTTP pings."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview",
+     "quote": "Supported source endpoints enabled with Network Watcher extension: Azure VMs, Azure virtual machine scale sets, and Azure Arc-enabled on-premises hosts."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q035",
+   "status": "verified",
+   "note": "Checked that DDoS Rapid Response and cost protection need DDoS Network Protection, and that notification, mitigation flow and report logs are available. Keys confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o4",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "DDoS IP Protection is a pay-per-IP SKU that explicitly excludes DDoS Rapid Response (DRR) support, cost protection, and WAF discounts.",
+    "d": "Default Azure DDoS Infrastructure Protection does not provide application-specific adaptive tuning, DRR support, cost protection, or detailed mitigation flow logs."
+   },
+   "references": [
+    {
+     "title": "Azure DDoS Protection Overview",
+     "url": "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview"
+    },
+    {
+     "title": "Tutorial: View Azure DDoS Protection logs in Log Analytics workspace",
+     "url": "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-view-diagnostic-logs"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview",
+     "quote": "DDoS IP Protection contains the same core engineering features as DDoS Network Protection, but will differ in the following value-added services: DDoS rapid response support"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-view-diagnostic-logs",
+     "quote": "DDoS Protection diagnostic logs provide you with the ability to view DDoS Protection notifications, mitigation reports and mitigation flow logs after a DDoS attack."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q036",
+   "status": "verified",
+   "note": "Checked that Azure Monitor Network Insights gives prebuilt topology, health and metrics across subscriptions with no configuration. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o4",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure Advisor Cost focuses on spend optimization rather than live network topology, health, and throughput metrics.",
+    "b": "IP flow verify tests a single 5-tuple flow on a single VM and does not offer multi-subscription health or topology views.",
+    "d": "Azure Service Health reports regional Azure platform outages and maintenance events, not resource-level network metrics or topologies."
+   },
+   "references": [
+    {
+     "title": "Network Insights",
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/network-insights-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/network-watcher/network-insights-overview",
+     "quote": "Azure Monitor Network Insights provides a comprehensive and visual representation through topology, health and metrics for all deployed network resources, without requiring any configuration."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q037",
+   "status": "corrected",
+   "note": "Release notes confirm Adaptive network hardening is deprecated (some reference pages still list it); the rewritten stem and option a rest on the current secure management ports and NSG recommendations and stand on their own.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o4",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "While reviewing Microsoft Defender for Cloud Secure Score, you notice a large deduction under the Restrict unauthorized network access security control. Multiple Windows and Linux VMs are flagged because their NSGs allow inbound TCP/3389 and TCP/22 from Any (*), and several subnets have overly permissive inbound port ranges compared to observed traffic. Which remediation approach directly addresses these Secure Score recommendations?",
+     "to": "While reviewing Microsoft Defender for Cloud Secure Score, you notice points missing under the Secure management ports and Restrict unauthorized network access security controls. Multiple Windows and Linux VMs are flagged because their NSGs allow inbound TCP/3389 and TCP/22 from Any (*), and several subnets have overly permissive inbound port ranges. Which remediation approach directly addresses these findings?",
+     "reason": "Open management ports belong to the Secure management ports control, not only Restrict unauthorized network access."
+    },
+    {
+     "field": "options.a",
+     "from": "Restrict management ports using Just-In-Time (JIT) VM access or Azure Bastion, and apply Adaptive Network Hardening (ANH) NSG rule recommendations.",
+     "to": "Restrict management ports by using Just-In-Time (JIT) VM access or Azure Bastion, and tighten the NSG inbound rules to only the required sources and ports.",
+     "reason": "Option a relied on Adaptive Network Hardening, which is no longer a current Defender for Cloud feature."
+    },
+    {
+     "field": "explanation",
+     "from": "Microsoft Defender for Cloud's Restrict unauthorized network access Secure Score control specifically recommends removing open internet management ports via Just-In-Time (JIT) VM access or Azure Bastion, and tightening NSGs using machine-learning-driven Adaptive Network Hardening (ANH) recommendations.",
+     "to": "Open RDP and SSH ports are addressed by the Secure management ports control: use Just-In-Time VM access or Azure Bastion instead of allowing TCP/3389 and TCP/22 from Any. The remaining network recommendations call for NSG inbound rules that do not allow broad sources or port ranges, so limit each rule to the sources and ports the workload needs.",
+     "reason": "The imported text recommended Adaptive Network Hardening and put management ports under the wrong control."
+    }
+   ],
+   "patch": {
+    "stem": "While reviewing Microsoft Defender for Cloud Secure Score, you notice points missing under the Secure management ports and Restrict unauthorized network access security controls. Multiple Windows and Linux VMs are flagged because their NSGs allow inbound TCP/3389 and TCP/22 from Any (*), and several subnets have overly permissive inbound port ranges. Which remediation approach directly addresses these findings?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Restrict management ports by using Just-In-Time (JIT) VM access or Azure Bastion, and tighten the NSG inbound rules to only the required sources and ports."
+     },
+     {
+      "id": "b",
+      "text": "Replace all Standard SKU Public IPs with Basic SKU Public IPs on the affected VMs."
+     },
+     {
+      "id": "c",
+      "text": "Disable Azure Network Watcher in the regions where the flagged VMs are deployed."
+     },
+     {
+      "id": "d",
+      "text": "Attach an Azure NAT Gateway to every subnet containing the flagged VMs."
+     }
+    ],
+    "explanation": "Open RDP and SSH ports are addressed by the Secure management ports control: use Just-In-Time VM access or Azure Bastion instead of allowing TCP/3389 and TCP/22 from Any. The remaining network recommendations call for NSG inbound rules that do not allow broad sources or port ranges, so limit each rule to the sources and ports the workload needs."
+   },
+   "optionNotes": {
+    "b": "Basic SKU public IP addresses are retired, and they allowed inbound traffic by default, so they would not reduce exposure.",
+    "c": "Disabling Network Watcher removes diagnostic capabilities and does not remediate exposed NSG management ports.",
+    "d": "Azure NAT Gateway controls outbound SNAT traffic and does not block inbound `TCP/3389` or `TCP/22` connections arriving at VM public IPs."
+   },
+   "references": [
+    {
+     "title": "Cloud Secure Score in Microsoft Defender for Cloud - Microsoft Defender for Cloud",
+     "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/secure-score-security-controls"
+    },
+    {
+     "title": "Reference table for all networking security recommendations - Microsoft Defender for Cloud",
+     "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-networking"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/secure-score-security-controls",
+     "quote": "Use these recommendations to reduce your exposure with tools like just-in-time VM access and network security groups."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-networking",
+     "quote": "Inbound rules should not allow access from 'Any' or 'Internet' ranges."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/release-notes-archive",
+     "quote": "Both Adaptive application controls, and Adaptive network hardening are now deprecated."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q038",
+   "status": "verified",
+   "note": "Checked that attack path analysis uses the cloud security graph to find exploitable multi-step paths and requires Defender CSPM. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Next hop only inspects packet routing for a single VM NIC and has no awareness of CVEs or Microsoft Entra ID permissions.",
+    "b": "The regulatory compliance dashboard tracks static control conformance against frameworks rather than modeling multi-hop exploit chains.",
+    "c": "DDoS Mitigation Reports summarize volumetric Layer 3/4 traffic drops and do not evaluate VM vulnerabilities or lateral movement paths."
+   },
+   "references": [
+    {
+     "title": "Security explorer and attack paths in Microsoft Defender for Cloud - Microsoft Defender for Cloud",
+     "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-attack-path"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-attack-path",
+     "quote": "uses the cloud security graph and a proprietary algorithm to find exploitable entry points that begin outside your organization"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q039",
+   "status": "verified",
+   "note": "Checked that Cloud Security Explorer runs graph-based queries over internet exposure, vulnerabilities and resources. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Network Watcher Topology visualizes VNet resource relationships within a scope but cannot filter resources by vulnerability CVE identifiers.",
+    "c": "Azure Monitor Activity Log records control-plane operations (such as resource creation or updates), not vulnerability and network exposure graphs.",
+    "d": "Azure Firewall IDPS signatures inspect live inline network packets and cannot inventory Azure VMs by installed software CVEs."
+   },
+   "references": [
+    {
+     "title": "Build queries with cloud security explorer - Microsoft Defender for Cloud",
+     "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/how-to-manage-cloud-security-explorer"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/how-to-manage-cloud-security-explorer",
+     "quote": "Run graph-based queries on the cloud security graph, Defender for Cloud's context engine."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q040",
+   "status": "corrected",
+   "note": "The customer, not Azure, signs the authorization message; the Whois/RDAP record holds the public certificate and the ROA needs only ASN 8075. Stem, option a and explanation were fixed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Your enterprise owns a contiguous /24 public IPv4 block registered with ARIN and wants to bring it into Azure as a Custom IP Address Prefix (BYOIP) to assign to an Azure NAT Gateway in East US. You run az network custom-ip prefix create and receive a ValidationId token, but the prefix remains in ValidationFailed state. Which prerequisite must you complete with your Regional Internet Registry (RIR) before Azure can provision and commission the prefix?",
+     "to": "Your enterprise owns a contiguous /24 public IPv4 block registered with ARIN and wants to bring it into Azure as a Custom IP Address Prefix (BYOIP) to assign to an Azure NAT Gateway in East US. You run az network custom-ip prefix create, but Azure fails to validate the range. Which prerequisites must you complete so that Azure can validate, provision and commission the prefix?",
+     "reason": "The imported stem mentioned a ValidationId token that is not part of the documented process."
+    },
+    {
+     "field": "options.a",
+     "from": "Publish a Route Origin Authorization (ROA) authorizing Microsoft ASN 8075 (and 12076 for reverse/validation as specified) and embed the Azure-signed validation message in the RIR WHOIS/IRR remarks record.",
+     "to": "Publish a Route Origin Authorization (ROA) authorizing Microsoft ASN 8075, add your public certificate to the range's Whois/RDAP record, and supply Azure with the authorization message signed with the matching private key.",
+     "reason": "The imported option named ASN 12076 and an Azure-signed message; the customer signs the message and only ASN 8075 is required for the public cloud."
+    },
+    {
+     "field": "explanation",
+     "from": "Azure BYOIP requires ownership and routing validation via an RPKI Route Origin Authorization (ROA) granting Microsoft's ASN (8075) permission to originate the prefix, plus a cryptographically signed validation string placed in the RIR's WHOIS/IRR record before commissioning.",
+     "to": "Azure BYOIP verifies routing authority and ownership. You create an RPKI Route Origin Authorization that allows Microsoft's ASN 8075 to originate the range, add a self-signed public certificate to the range's Whois/RDAP record, and sign an authorization message with the private key. That signed message is passed to Azure when you create the custom IP prefix.",
+     "reason": "The imported text said the signed validation string is placed in the RIR record; the certificate is placed there and the signed message goes to Azure."
+    }
+   ],
+   "patch": {
+    "stem": "Your enterprise owns a contiguous /24 public IPv4 block registered with ARIN and wants to bring it into Azure as a Custom IP Address Prefix (BYOIP) to assign to an Azure NAT Gateway in East US. You run az network custom-ip prefix create, but Azure fails to validate the range. Which prerequisites must you complete so that Azure can validate, provision and commission the prefix?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Publish a Route Origin Authorization (ROA) authorizing Microsoft ASN 8075, add your public certificate to the range's Whois/RDAP record, and supply Azure with the authorization message signed with the matching private key."
+     },
+     {
+      "id": "b",
+      "text": "Create a public Azure DNS zone for the /24 CIDR and add an A record pointing to the Azure NAT Gateway."
+     },
+     {
+      "id": "c",
+      "text": "Peer your on-premises router with Azure Route Server using BGP ASN 65515 to advertise the /24 into Azure."
+     },
+     {
+      "id": "d",
+      "text": "Split the /24 into four /26 custom IP prefixes because Azure rejects BYOIP prefixes larger than /26."
+     }
+    ],
+    "explanation": "Azure BYOIP verifies routing authority and ownership. You create an RPKI Route Origin Authorization that allows Microsoft's ASN 8075 to originate the range, add a self-signed public certificate to the range's Whois/RDAP record, and sign an authorization message with the private key. That signed message is passed to Azure when you create the custom IP prefix."
+   },
+   "optionNotes": {
+    "b": "Public Azure DNS `A` records do not validate IP block ownership or BGP origination rights with RIRs.",
+    "c": "Azure Route Server handles private VNet BGP routing and is not used to validate or advertise BYOIP public IPv4 ranges to the internet.",
+    "d": "The smallest range you can onboard is /24, so splitting it into /26 ranges is neither required nor accepted as the onboarded range."
+   },
+   "references": [
+    {
+     "title": "Create a custom IPv4 address prefix in Azure - Azure Virtual Network",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/create-custom-ip-address-prefix-portal"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/create-custom-ip-address-prefix-portal",
+     "quote": "To authorize Microsoft to associate a prefix with a customer subscription, a public certificate must be compared against a signed message."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/create-custom-ip-address-prefix-portal",
+     "quote": "A Route Origin Authorization (ROA) document that authorizes Microsoft to advertise the address range must be completed by the customer"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/create-custom-ip-address-prefix-portal",
+     "quote": "The Origin AS must be listed as 8075 for the Public Cloud."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q041",
+   "status": "corrected",
+   "note": "Checked that a standard Application Gateway v2 deployment does not support a 0.0.0.0/0 route through an appliance. Key confirmed; the explanation and notes now allow for private deployments with network isolation.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o1",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Application Gateway v2 requires unimpeded outbound management/control-plane communication to Azure endpoints; overriding 0.0.0.0/0 with a next hop other than Internet (forced tunneling to an NVA or VPN/ER gateway) breaks Application Gateway v2. You must keep 0.0.0.0/0 pointing to Internet on snet-appgw and only add more specific UDRs (e.g., RFC 1918 prefixes) if backend traffic needs inspection.",
+     "to": "In a standard deployment (without network isolation), Application Gateway v2 requires unimpeded outbound management/control-plane communication to Azure endpoints; overriding 0.0.0.0/0 with a next hop other than Internet (forced tunneling to an NVA or VPN/ER gateway) breaks Application Gateway v2. You must keep 0.0.0.0/0 pointing to Internet on snet-appgw and only add more specific UDRs (e.g., RFC 1918 prefixes) if backend traffic needs inspection. Private Application Gateway deployments with network isolation do allow a 0.0.0.0/0 route to a virtual appliance.",
+     "reason": "Private deployments with network isolation allow a default route to a virtual appliance. Stated the exception."
+    }
+   ],
+   "patch": {
+    "explanation": "In a standard deployment (without network isolation), Application Gateway v2 requires unimpeded outbound management/control-plane communication to Azure endpoints; overriding 0.0.0.0/0 with a next hop other than Internet (forced tunneling to an NVA or VPN/ER gateway) breaks Application Gateway v2. You must keep 0.0.0.0/0 pointing to Internet on snet-appgw and only add more specific UDRs (e.g., RFC 1918 prefixes) if backend traffic needs inspection. Private Application Gateway deployments with network isolation do allow a 0.0.0.0/0 route to a virtual appliance."
+   },
+   "optionNotes": {
+    "a": "Subnet delegation (required for private Application Gateway deployments) does not repair a default route that sends management traffic through the firewall.",
+    "b": "Application Gateway v2 supports autoscaling and recommends at least a `/24` subnet; shrinking to `/29` restricts capacity and does not fix forced tunneling.",
+    "d": "Application Gateway v2 does support UDRs, for example specific private prefixes for backend traffic; in a standard deployment only the management path through `0.0.0.0/0` must still go to `Internet`."
+   },
+   "references": [
+    {
+     "title": "Azure Application Gateway infrastructure configuration",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/configuration-infrastructure"
+    },
+    {
+     "title": "Private Application Gateway deployment - Azure Application Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-private-deployment"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/configuration-infrastructure",
+     "quote": "Ensure that all management/control plane traffic is sent directly to the internet and not through a virtual appliance."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-private-deployment",
+     "quote": "new and existing deployments of Private Application Gateway require Subnet Delegation to"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-private-deployment",
+     "quote": "you can forward traffic to a virtual appliance by defining a 0.0.0.0/0 route with a virtual appliance next hop."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q042",
+   "status": "verified",
+   "note": "Checked that inbound and outbound resolver endpoints need separate delegated subnets of /28 to /24. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d1",
+   "objectiveId": "az-700-d1-o2",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Inbound and outbound endpoints can never share a subnet regardless of size, and delegation to `Microsoft.Network/dnsResolvers` is mandatory.",
+    "c": "`GatewaySubnet` is strictly reserved for VPN and ExpressRoute gateways and cannot host Azure DNS Private Resolver endpoints.",
+    "d": "Azure DNS Private Resolver uses private IP addresses exclusively and does not support or require public IP addresses."
+   },
+   "references": [
+    {
+     "title": "Azure DNS Private Resolver Overview",
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview",
+     "quote": "Multiple DNS resolver endpoints can't share a subnet."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview",
+     "quote": "A subnet must be a minimum of /28 address space or a maximum of /24 address space."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q043",
+   "status": "verified",
+   "note": "Checked the SKU table: Generation2 VpnGw2AZ is 1.25 Gbps with BGP and zone redundancy, VpnGw1AZ is 650 Mbps and Basic lacks BGP. Key confirmed; non-AZ SKUs are no longer creatable.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`VpnGw1AZ` is only available on `Generation1` and supports a maximum aggregate throughput of 650 Mbps, which falls short of the 1.2 Gbps requirement.",
+    "c": "`VpnGw2` without the `AZ` suffix is not zone-redundant and cannot protect the gateway against an availability zone outage; new gateways also can no longer be created with it (since 1 November 2025).",
+    "d": "The `Basic` SKU is capped at 100 Mbps and does not support BGP dynamic routing or availability zone redundancy."
+   },
+   "references": [
+    {
+     "title": "About gateway SKUs",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/about-gateway-skus"
+    },
+    {
+     "title": "VPN Gateway SKU consolidation and migration",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/gateway-sku-consolidation"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/about-gateway-skus",
+     "quote": "VpnGw2AZ Max. 30 Max. 128 Max. 500 1.25 Gbps"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/about-gateway-skus",
+     "quote": "VpnGw1AZ Max. 30 Max. 128 Max. 250 650 Mbps"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/gateway-sku-consolidation",
+     "quote": "You can no longer create new VPN gateways (VpnGw1-5 SKUs) that aren't supported by an availability zone."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q044",
+   "status": "verified",
+   "note": "Checked the dual-redundancy design: two local network gateways and two connections give a full mesh of four tunnels with an active-active gateway. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "An active-active Azure VPN Gateway requires 2 public IP addresses, one per active instance; a single public IP only supports active-standby mode.",
+    "b": "A single local network gateway can only represent one on-premises VPN device public IP address, so two redundant on-premises devices require two local network gateways.",
+    "d": "Each VPN connection between an active-active Azure VPN Gateway and a local network gateway automatically creates two tunnels (one from each Azure instance), so only 2 connection resources are needed rather than 4."
+   },
+   "references": [
+    {
+     "title": "Design highly available gateway connectivity - Azure VPN Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-highlyavailable"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-highlyavailable",
+     "quote": "You create two local network gateways and two connections for your two on-premises VPN devices."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-highlyavailable",
+     "quote": "In this configuration, each Azure gateway instance has a unique public IP address"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q045",
+   "status": "verified",
+   "note": "Checked that policy-based gateways are Basic SKU, IKEv1, one tunnel and no point-to-site. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o1",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`PolicyBased` VPN gateways operate over the public internet and have no dependency on ExpressRoute.",
+    "c": "`PolicyBased` VPN gateways do use IPsec encryption (such as AES-256/AES-128 with IKEv1) rather than unencrypted GRE tunnels.",
+    "d": "`PolicyBased` VPN gateways route IPv4 subnets and do not require IPv6 address spaces."
+   },
+   "references": [
+    {
+     "title": "About gateway SKUs",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/about-gateway-skus"
+    },
+    {
+     "title": "Azure VPN Gateway FAQ",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/about-gateway-skus",
+     "quote": "1 S2S/connection tunnel; no P2S"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq",
+     "quote": "We don't support point-to-site for static routing VPN gateways or policy-based VPN gateways."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q046",
+   "status": "corrected",
+   "note": "Key confirmed, but the explanation listed ASN 8076 as reserved (the list has 8074) and suggested adding the BGP peer /32 prefix, which the FAQ says not to do. Explanation fixed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Azure VPN Gateway requires eBGP, meaning the on-premises ASN must differ from the Azure VPN Gateway ASN (65515) and must not conflict with Azure-reserved ASNs (8075, 8076, 12076, 65515, 65517–65520). You must specify the on-premises router's ASN and private BGP peer IP address on the local network gateway (and include the BGP peer /32 prefix if required by the router topology).",
+     "to": "BGP between Azure VPN Gateway and on-premises requires different ASNs on the two sides, so the on-premises router cannot use 65515. Azure also reserves ASNs 8074, 8075, 12076, 65515 and 65517-65520. Set the router's ASN (for example, 65010) and its BGP peer IP address on the local network gateway; you do not need to add a /32 route for the peer to the address space.",
+     "reason": "The imported list of reserved ASNs was wrong (8076 instead of 8074) and the advice about the BGP peer /32 prefix contradicted the VPN Gateway FAQ."
+    }
+   ],
+   "patch": {
+    "explanation": "BGP between Azure VPN Gateway and on-premises requires different ASNs on the two sides, so the on-premises router cannot use 65515. Azure also reserves ASNs 8074, 8075, 12076, 65515 and 65517-65520. Set the router's ASN (for example, 65010) and its BGP peer IP address on the local network gateway; you do not need to add a /32 route for the peer to the address space."
+   },
+   "optionNotes": {
+    "a": "Azure VPN Gateway does not support iBGP between the gateway and on-premises devices, so both sides cannot share ASN `65515`.",
+    "b": "ASN `65518` is reserved by Azure and cannot be assigned to an on-premises VPN device; additionally, BGP peering over S2S VPN uses private or APIPA peer IPs rather than the tunnel's public IP.",
+    "c": "Disabling BGP on the VPN connection resource prevents any BGP session from forming and defeats the goal of dynamic routing."
+   },
+   "references": [
+    {
+     "title": "Azure VPN Gateway FAQ",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq",
+     "quote": "Public ASNs: 8074, 8075, 12076"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq",
+     "quote": "You must assign different ASNs between your on-premises networks and your Azure virtual networks if you're connecting them together with BGP."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq",
+     "quote": "Azure VPN Gateway adds a host route internally to the on-premises BGP peer IP over the IPsec tunnel."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q047",
+   "status": "verified",
+   "note": "Checked that UsePolicyBasedTrafficSelectors needs a custom IPsec/IKE policy on a route-based, non-Basic gateway with an IKEv2 device. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "A single virtual network can contain at most one VPN gateway in its `GatewaySubnet`; you cannot deploy a second VPN gateway alongside the existing one.",
+    "c": "You cannot convert an existing `RouteBased` VPN gateway into a `PolicyBased` gateway in place, and doing so would break all other branch connections.",
+    "d": "Enabling BGP does not make a policy-based firewall accept wildcard `0.0.0.0/0` traffic selectors, and policy-based legacy firewalls typically do not use BGP."
+   },
+   "references": [
+    {
+     "title": "Connect VPN gateways to multiple on-premises policy-based VPN devices - Azure VPN Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-connect-multiple-policybased-rm-ps"
+    },
+    {
+     "title": "Cryptographic requirements for VPN gateways - Azure VPN Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-compliance-crypto"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-connect-multiple-policybased-rm-ps",
+     "quote": "You need to create an IPsec/IKE policy in order to enable \"UsePolicyBasedTrafficSelectors\" option on the connection."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-compliance-crypto",
+     "quote": "A custom IPsec/IKE policy is supported on all Azure VPN Gateway SKUs except the Basic SKU."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q048",
+   "status": "verified",
+   "note": "Checked that non-Basic SKUs need a /27 or larger GatewaySubnet, NSGs on it are unsupported and new gateways need a Standard public IP. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o1",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "The subnet must be named `GatewaySubnet` exactly, `/29` is insufficient, and `AZ` gateways require a `Standard` SKU public IP rather than `Basic`.",
+    "b": "NSGs should not be associated with `GatewaySubnet`, and a `Basic` SKU public IP cannot be used with `VpnGw2AZ`.",
+    "d": "`Standard` SKU public IP addresses only support static allocation (not dynamic), and service endpoints do not resolve the subnet sizing or NSG issues."
+   },
+   "references": [
+    {
+     "title": "Azure VPN Gateway configuration settings",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings"
+    },
+    {
+     "title": "Azure VPN Gateway FAQ",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings",
+     "quote": "all other SKUs require a gateway subnet of size /27 or larger"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq",
+     "quote": "you must use a Standard SKU public IP address when you create a new VPN gateway."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings",
+     "quote": "network security groups (NSGs) on the gateway subnet are not supported."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q049",
+   "status": "verified",
+   "note": "Checked that PFS and Quick Mode (Phase 2) parameters must match the device and that IKEDiagnosticLog is the log for this. Key confirmed as the only Phase 2 cause among the options.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A pre-shared key mismatch causes Phase 1 `IKE_AUTH` to fail with `AUTHENTICATION_FAILED` before `CREATE_CHILD_SA` is ever attempted.",
+    "c": "If UDP port 500 were blocked upstream, `IKE_SA_INIT` would time out and Phase 1 could never establish.",
+    "d": "An incorrect local network gateway public IP address would prevent Phase 1 `IKE_SA_INIT` packets from reaching the peer entirely."
+   },
+   "references": [
+    {
+     "title": "Azure VPN Gateway FAQ",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq"
+    },
+    {
+     "title": "Troubleshoot Azure VPN Gateway using diagnostic logs - Azure",
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/vpn-gateway/troubleshoot-vpn-with-azure-diagnostics"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq",
+     "quote": "Your on-premises VPN device configuration must match or contain the PFS group configured in the Azure IPsec/IKE policy."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/troubleshoot/azure/vpn-gateway/troubleshoot-vpn-with-azure-diagnostics",
+     "quote": "table offers verbose debug logging for IKE/IPsec."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q050",
+   "status": "corrected",
+   "note": "Extended network for Azure is still documented with no retirement announced and is the only option that keeps the original addresses on both sides; the explanation now states that the extension is not on the Windows Admin Center 2410 feed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o1",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "Azure Extended Network stretches an on-premises Layer 2 subnet into Azure so migrated VMs retain their original private IPv4 addresses while communicating with unmigrated on-premises hosts. It is deployed through Windows Admin Center using two Extended Network virtual appliances (one on-premises and one in Azure) that encapsulate Layer 2 frames in VXLAN over an existing site-to-site VPN or ExpressRoute link.",
+     "to": "Azure Extended Network stretches an on-premises Layer 2 subnet into Azure so migrated VMs retain their original private IPv4 addresses while communicating with unmigrated on-premises hosts. It is deployed through Windows Admin Center using two Extended Network virtual appliances (one on-premises and one in Azure) that encapsulate Layer 2 frames in VXLAN over an existing site-to-site VPN or ExpressRoute link. Note that Microsoft says the Azure Extended Network extension isn't currently available on the extension feed in Windows Admin Center version 2410, and that changing IP addresses is preferable when that is an option.",
+     "reason": "Added the documented availability limitation of the Windows Admin Center extension."
+    }
+   ],
+   "patch": {
+    "explanation": "Azure Extended Network stretches an on-premises Layer 2 subnet into Azure so migrated VMs retain their original private IPv4 addresses while communicating with unmigrated on-premises hosts. It is deployed through Windows Admin Center using two Extended Network virtual appliances (one on-premises and one in Azure) that encapsulate Layer 2 frames in VXLAN over an existing site-to-site VPN or ExpressRoute link. Note that Microsoft says the Azure Extended Network extension isn't currently available on the extension feed in Windows Admin Center version 2410, and that changing IP addresses is preferable when that is an option."
+   },
+   "optionNotes": {
+    "a": "Azure Virtual Network Peering only connects Azure virtual networks to other Azure virtual networks, not to an on-premises Hyper-V virtual switch.",
+    "b": "A Layer 3 User Defined Route cannot span a single `/24` broadcast domain across two sites simultaneously without causing routing conflicts or blackholing.",
+    "c": "Advertising the exact same `/24` subnet from both sites via BGP does not provide Layer 2 adjacency or per-host IP mobility during a phased migration."
+   },
+   "references": [
+    {
+     "title": "Extend your on-premises subnets into Azure using extended network for Azure",
+     "url": "https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/azure/azure-extended-network"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/azure/azure-extended-network",
+     "quote": "Extended network for Azure enables you to stretch an on-premises subnet into Azure to let on-premises virtual machines keep their original on-premises private IP addresses"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/azure/azure-extended-network",
+     "quote": "The Azure Extended Network extension (msft.sme.subnet-stretch) isn't currently available on the extension feed in Windows Admin Center version 2410."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q051",
+   "status": "verified",
+   "note": "Checked that custom Azure APIPA BGP addresses must be in 169.254.21.0 to 169.254.22.255 and the peer APIPA is set on the local network gateway. Keys confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o1",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "APIPA ranges (`169.254.0.0/16`) are link-local and cannot be added to an Azure virtual network's address space; they are configured exclusively in the VPN gateway's custom BGP IP settings.",
+    "d": "The `Basic` SKU does not support BGP or active-active mode, and `UseLocalAzureIpAddress` is used for private IP VPN connections over ExpressRoute rather than APIPA BGP."
+   },
+   "references": [
+    {
+     "title": "Configure BGP for Azure VPN Gateway - Azure VPN Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/bgp-howto"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/bgp-howto",
+     "quote": "configure a custom Azure APIPA BGP address in the range 169.254.21.0 through 169.254.22.255."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/bgp-howto",
+     "quote": "If a local network gateway uses an APIPA BGP peer IP, VPN Gateway uses the corresponding custom Azure APIPA address."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q052",
+   "status": "verified",
+   "note": "Checked the SKU table: VpnGw1AZ allows 250 OpenVPN/IKEv2 connections, VpnGw2AZ 500 and VpnGw3AZ 1,000. Key confirmed; non-AZ SKUs are no longer creatable.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`VpnGw1AZ` supports a maximum of 250 concurrent OpenVPN/IKEv2 Point-to-Site connections, which is insufficient for 400 concurrent developers.",
+    "b": "`VpnGw2` supports 500 OpenVPN connections, but it does not provide availability zone redundancy, and new gateways can no longer be created with it (since 1 November 2025).",
+    "d": "`VpnGw3AZ` supports up to 1,000 concurrent connections and meets the technical requirements, but it is more expensive than `VpnGw2AZ`."
+   },
+   "references": [
+    {
+     "title": "About gateway SKUs",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/about-gateway-skus"
+    },
+    {
+     "title": "VPN Gateway SKU consolidation and migration",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/gateway-sku-consolidation"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/about-gateway-skus",
+     "quote": "VpnGw2AZ Max. 30 Max. 128 Max. 500"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/about-gateway-skus",
+     "quote": "VpnGw1AZ Max. 30 Max. 128 Max. 250"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/gateway-sku-consolidation",
+     "quote": "You can no longer create new VPN gateways (VpnGw1-5 SKUs) that aren't supported by an availability zone."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q053",
+   "status": "corrected",
+   "note": "OpenVPN is still the answer, but the Azure VPN Client for Linux retired on 31 August 2026, so Microsoft Entra ID sign-in cannot be required on Linux. Linux was removed from the stem and the explanation updated.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o2",
+   "difficulty": "easy",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Your organization's remote workforce uses Windows, macOS, and Linux laptops and frequently connects from hotel and airport Wi-Fi networks that block UDP ports 500 and 4500. You need a single Point-to-Site VPN tunnel protocol that works across all three operating systems, traverses restrictive firewalls over TCP port 443, and supports Microsoft Entra ID authentication with MFA. Which tunnel type should you configure?",
+     "to": "Your organization's remote workforce uses Windows and macOS laptops and frequently connects from hotel and airport Wi-Fi networks that block UDP ports 500 and 4500. You need a single Point-to-Site VPN tunnel protocol that works on both operating systems, traverses restrictive firewalls over TCP port 443, and supports Microsoft Entra ID authentication with MFA. Which tunnel type should you configure?",
+     "reason": "The Azure VPN Client for Linux retired on 31 August 2026, so Entra ID authentication for Linux laptops is no longer supported."
+    },
+    {
+     "field": "explanation",
+     "from": "OpenVPN (SSL) operates over TCP port 443 (allowing it to traverse restrictive firewalls), supports Windows, macOS, Linux, iOS, and Android clients, and is the only Point-to-Site tunnel type on Azure VPN Gateway that supports native Microsoft Entra ID authentication and Conditional Access MFA.",
+     "to": "OpenVPN is a TLS-based protocol that uses TCP port 443 and is the Point-to-Site tunnel type that supports Microsoft Entra ID authentication, including Conditional Access MFA. The Azure VPN Client provides this sign-in on Windows and macOS; the Azure VPN Client for Linux retired on 31 August 2026.",
+     "reason": "The imported text presented Linux as supported for this Microsoft Entra ID scenario."
+    }
+   ],
+   "patch": {
+    "stem": "Your organization's remote workforce uses Windows and macOS laptops and frequently connects from hotel and airport Wi-Fi networks that block UDP ports 500 and 4500. You need a single Point-to-Site VPN tunnel protocol that works on both operating systems, traverses restrictive firewalls over TCP port 443, and supports Microsoft Entra ID authentication with MFA. Which tunnel type should you configure?",
+    "explanation": "OpenVPN is a TLS-based protocol that uses TCP port 443 and is the Point-to-Site tunnel type that supports Microsoft Entra ID authentication, including Conditional Access MFA. The Azure VPN Client provides this sign-in on Windows and macOS; the Azure VPN Client for Linux retired on 31 August 2026."
+   },
+   "optionNotes": {
+    "a": "`SSTP (SSL)` uses TCP port 443, but it only supports Windows clients and does not support Microsoft Entra ID authentication. It can also no longer be enabled on VPN gateways, and existing SSTP connections stop working on 31 March 2027.",
+    "b": "`IKEv2` requires UDP ports 500 and 4500 (which are blocked on the target Wi-Fi networks) and does not support Microsoft Entra ID authentication.",
+    "c": "IKEv2 and SSTP do not support Microsoft Entra ID authentication, and SSTP works only on Windows."
+   },
+   "references": [
+    {
+     "title": "About Azure Point-to-Site VPN connections - Azure VPN Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-about"
+    },
+    {
+     "title": "Transition from SSTP to OpenVPN or IKEv2",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/ikev2-openvpn-from-sstp"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-about",
+     "quote": "Microsoft Entra ID will only use the OpenVPN tunnel type since it's not supported by IKEv2."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-about",
+     "quote": "since most firewalls open TCP port 443 outbound, which TLS uses."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-about",
+     "quote": "The Azure VPN Client for Linux (Preview) retired on 31 August, 2026."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q054",
+   "status": "corrected",
+   "note": "The audience GUID in the imported options was wrong: the Microsoft-registered Azure VPN Client uses c632b3df-fb67-4d84-bdcf-b95ad541b5c8. Options a and d and the explanation were fixed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options.a",
+     "from": "Tenant https://login.microsoftonline.com/<TenantID>, Audience c632b3df-b676-4415-bd95-b4ad1d3ca814, and Issuer https://sts.windows.net/<TenantID>/",
+     "to": "Tenant https://login.microsoftonline.com/<TenantID>, Audience c632b3df-fb67-4d84-bdcf-b95ad541b5c8, and Issuer https://sts.windows.net/<TenantID>/",
+     "reason": "The imported audience GUID does not exist in the documentation; the Microsoft-registered value is c632b3df-fb67-4d84-bdcf-b95ad541b5c8."
+    },
+    {
+     "field": "options.d",
+     "from": "Tenant https://login.microsoftonline.com/common, Audience c632b3df-b676-4415-bd95-b4ad1d3ca814, and Issuer https://login.microsoftonline.com/common/",
+     "to": "Tenant https://login.microsoftonline.com/common, Audience c632b3df-fb67-4d84-bdcf-b95ad541b5c8, and Issuer https://login.microsoftonline.com/common/",
+     "reason": "The imported audience GUID does not exist in the documentation; the Microsoft-registered value is c632b3df-fb67-4d84-bdcf-b95ad541b5c8."
+    },
+    {
+     "field": "explanation",
+     "from": "Microsoft Entra ID authentication for the Microsoft-registered Azure VPN Client uses the Tenant URL https://login.microsoftonline.com/<TenantID>, the official Azure VPN Client application ID c632b3df-b676-4415-bd95-b4ad1d3ca814 as the Audience, and https://sts.windows.net/<TenantID>/ (including the trailing slash) as the Issuer.",
+     "to": "For the Microsoft-registered Azure VPN Client, the gateway uses the Tenant URL https://login.microsoftonline.com/<TenantID>, the Audience c632b3df-fb67-4d84-bdcf-b95ad541b5c8, and the Issuer https://sts.windows.net/<TenantID>/ with its trailing slash.",
+     "reason": "The imported text gave the wrong audience GUID."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Tenant https://login.microsoftonline.com/<TenantID>, Audience c632b3df-fb67-4d84-bdcf-b95ad541b5c8, and Issuer https://sts.windows.net/<TenantID>/"
+     },
+     {
+      "id": "b",
+      "text": "Tenant https://sts.windows.net/<TenantID>/, Audience https://management.azure.com/, and Issuer https://login.microsoftonline.com/<TenantID>"
+     },
+     {
+      "id": "c",
+      "text": "Tenant <TenantID>, Audience 00000003-0000-0000-c000-000000000000, and Issuer https://graph.microsoft.com/<TenantID>/"
+     },
+     {
+      "id": "d",
+      "text": "Tenant https://login.microsoftonline.com/common, Audience c632b3df-fb67-4d84-bdcf-b95ad541b5c8, and Issuer https://login.microsoftonline.com/common/"
+     }
+    ],
+    "explanation": "For the Microsoft-registered Azure VPN Client, the gateway uses the Tenant URL https://login.microsoftonline.com/<TenantID>, the Audience c632b3df-fb67-4d84-bdcf-b95ad541b5c8, and the Issuer https://sts.windows.net/<TenantID>/ with its trailing slash."
+   },
+   "optionNotes": {
+    "b": "This option swaps the Tenant and Issuer URLs and specifies the Azure Resource Manager URI instead of the Azure VPN Client Audience ID.",
+    "c": "Audience `00000003-0000-0000-c000-000000000000` is Microsoft Graph rather than Azure VPN Client, and the Issuer URL is invalid.",
+    "d": "Azure VPN Gateway requires your specific Microsoft Entra tenant ID in both the Tenant and Issuer URLs rather than the multi-tenant `common` endpoint."
+   },
+   "references": [
+    {
+     "title": "Configure P2S VPN gateway for Microsoft Entra ID authentication: Microsoft-registered client - Azure VPN Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-entra-gateway"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-entra-gateway",
+     "quote": "c632b3df-fb67-4d84-bdcf-b95ad541b5c8"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-entra-gateway",
+     "quote": "Include a trailing slash at the end of the Issuer value. Otherwise, the connection might fail."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q055",
+   "status": "corrected",
+   "note": "Second check: the RADIUS server only has to be reachable from the gateway, and peering adds system routes for the whole address space of both virtual networks; no option turns on gateway transit, so b is the only defensible answer.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options.b",
+     "from": "Enable AllowGatewayTransit on the hub-to-spoke peering and UseRemoteGateways on the spoke-to-hub peering, configure the NPS server's private IP and shared secret on the VPN gateway, and allow RADIUS UDP ports (1812/1813) from the GatewaySubnet.",
+     "to": "Configure the NPS server's private IP address and shared secret on the VPN gateway, and allow RADIUS UDP ports (1812/1813) from the GatewaySubnet to the NPS server.",
+     "reason": "Gateway transit settings are not required for the hub gateway to reach a server in a directly peered virtual network."
+    },
+    {
+     "field": "explanation",
+     "from": "The Azure VPN Gateway communicates with the RADIUS server over its private IP address. Because the NPS VM resides in a peered spoke VNet, gateway transit (AllowGatewayTransit on the hub peering and UseRemoteGateways on the spoke peering) must be enabled so the GatewaySubnet can route to the spoke, and the NPS server firewall/NSG must permit RADIUS traffic (default UDP 1812/1813) from the GatewaySubnet with a matching shared secret.",
+     "to": "The VPN gateway passes authentication messages to the RADIUS server, which must be reachable from the gateway. A server in a peered virtual network is reachable over the peering by its private IP address. Configure that address and the shared secret on the gateway, register the gateway as a RADIUS client on NPS, and allow UDP 1812/1813 from the GatewaySubnet. Gateway transit is a separate setting that lets the spoke use the hub gateway, for example so that VPN clients can reach spoke resources.",
+     "reason": "The imported text claimed gateway transit was needed for the GatewaySubnet to route to the spoke."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Assign a public IP address to the NPS server and enter that public IP in the Point-to-Site RADIUS server settings."
+     },
+     {
+      "id": "b",
+      "text": "Configure the NPS server's private IP address and shared secret on the VPN gateway, and allow RADIUS UDP ports (1812/1813) from the GatewaySubnet to the NPS server."
+     },
+     {
+      "id": "c",
+      "text": "Switch the VPN gateway authentication type to Azure certificate authentication and upload the NPS server's computer certificate as a root certificate."
+     },
+     {
+      "id": "d",
+      "text": "Deploy the NPS server directly inside the GatewaySubnet so it shares the same Layer 2 broadcast domain as the VPN gateway."
+     }
+    ],
+    "explanation": "The VPN gateway passes authentication messages to the RADIUS server, which must be reachable from the gateway. A server in a peered virtual network is reachable over the peering by its private IP address. Configure that address and the shared secret on the gateway, register the gateway as a RADIUS client on NPS, and allow UDP 1812/1813 from the GatewaySubnet. Gateway transit is a separate setting that lets the spoke use the hub gateway, for example so that VPN clients can reach spoke resources."
+   },
+   "optionNotes": {
+    "a": "The VPN gateway sends RADIUS packets over private VNet/peered/S2S routing rather than requiring a public IP address on the RADIUS server.",
+    "c": "Azure certificate authentication does not forward credentials to RADIUS/NPS, and uploading the NPS server certificate does not enable RADIUS authentication.",
+    "d": "You cannot deploy virtual machines or other workloads inside the `GatewaySubnet`; it is reserved exclusively for virtual network gateways."
+   },
+   "references": [
+    {
+     "title": "About Point-to-Site VPN",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-about"
+    },
+    {
+     "title": "Virtual network traffic routing",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"
+    },
+    {
+     "title": "Virtual network peering",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-about",
+     "quote": "The RADIUS server could be deployed on-premises or in your Azure virtual network."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-about",
+     "quote": "So Gateway reachability to the RADIUS server is important."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview",
+     "quote": "the system adds a route for each address range within the address space of each virtual network involved in the peering."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q056",
+   "status": "corrected",
+   "note": "DNS and include-route XML confirmed, but 0.0.0.0/1 routes are not supported on macOS and the VPN gateway provides no internet connectivity. Stem limited to Windows without an internet path through Azure Firewall; explanation updated.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "Remote users connect to your Azure hub virtual network using the Azure VPN Client with OpenVPN (SSL) and Microsoft Entra ID authentication. You need to ensure that clients resolve private DNS records hosted in Azure Private DNS zones via an Azure DNS Private Resolver (10.0.4.4) and route traffic destined for an Azure Firewall's internet-bound path (0.0.0.0/0 forced tunneling) through the VPN tunnel. How should you modify the downloaded azurevpnconfig.xml profile before distributing it?",
+     "to": "Remote users on Windows devices connect to your Azure hub virtual network by using the Azure VPN Client with OpenVPN (SSL) and Microsoft Entra ID authentication. Clients must resolve private DNS records hosted in Azure Private DNS zones through an Azure DNS Private Resolver inbound endpoint (10.0.4.4), and all of their traffic, including internet-bound traffic, must be forced into the VPN tunnel. How should you modify the downloaded azurevpnconfig.xml profile before distributing it?",
+     "reason": "The route form in option d does not work on macOS, and the VPN gateway does not provide an internet path as the imported stem implied."
+    },
+    {
+     "field": "explanation",
+     "from": "In azurevpnconfig.xml, custom DNS servers (such as the inbound endpoint IP of an Azure DNS Private Resolver) are configured inside <clientconfig><dnsservers><dnsserver>...</dnsserver></dnsservers></clientconfig>. Forced tunneling of all internet-bound traffic is configured by advertising 0.0.0.0/1 and 128.0.0.0/1 in <includeroutes> (or advertising them as custom routes on the VPN gateway).",
+     "to": "Custom DNS servers, such as the inbound endpoint of an Azure DNS Private Resolver, go in <clientconfig><dnsservers><dnsserver>. To force all traffic into the tunnel, add 0.0.0.0/1 and 128.0.0.0/1 under <includeroutes> (or advertise them as custom routes); newer Windows clients also accept 0.0.0.0/0, and macOS supports only 0/0. The VPN gateway itself does not provide internet connectivity, so internet-bound traffic sent to it is dropped.",
+     "reason": "The explanation now states the platform limits and that internet connectivity is not provided through the VPN gateway."
+    }
+   ],
+   "patch": {
+    "stem": "Remote users on Windows devices connect to your Azure hub virtual network by using the Azure VPN Client with OpenVPN (SSL) and Microsoft Entra ID authentication. Clients must resolve private DNS records hosted in Azure Private DNS zones through an Azure DNS Private Resolver inbound endpoint (10.0.4.4), and all of their traffic, including internet-bound traffic, must be forced into the VPN tunnel. How should you modify the downloaded azurevpnconfig.xml profile before distributing it?",
+    "explanation": "Custom DNS servers, such as the inbound endpoint of an Azure DNS Private Resolver, go in <clientconfig><dnsservers><dnsserver>. To force all traffic into the tunnel, add 0.0.0.0/1 and 128.0.0.0/1 under <includeroutes> (or advertise them as custom routes); newer Windows clients also accept 0.0.0.0/0, and macOS supports only 0/0. The VPN gateway itself does not provide internet connectivity, so internet-bound traffic sent to it is dropped."
+   },
+   "optionNotes": {
+    "a": "Adding `10.0.4.4` to `<excluderoutes>` bypasses the VPN for that IP instead of configuring it as a DNS server, and removing `<serverlist>` breaks the VPN gateway endpoint definition.",
+    "b": "Microsoft Entra ID authentication requires `OpenVPN` (not `IKEv2`), and `168.63.129.16` is Azure's internal virtual IP, which is not directly reachable from Point-to-Site VPN clients.",
+    "c": "`<fqdn>` is for the VPN gateway hostname, not DNS resolvers, and replacing `<aad>` with `<cert>` breaks Microsoft Entra ID authentication."
+   },
+   "references": [
+    {
+     "title": "Configure Azure VPN Client optional settings - Azure VPN Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/azure-vpn-client-optional-configurations"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/azure-vpn-client-optional-configurations",
+     "quote": "To add custom DNS servers, modify the downloaded profile XML file"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/azure-vpn-client-optional-configurations",
+     "quote": "You can advertise custom routes 0.0.0.0/1 and 128.0.0.0/1."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/azure-vpn-client-optional-configurations",
+     "quote": "Internet connectivity isn't provided through the VPN gateway. As a result, all traffic bound for the Internet is dropped."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q057",
+   "status": "corrected",
+   "note": "The missing trailing slash is the fault, but the audience GUID in the stem was wrong for the Microsoft-registered client, which would be a second fault. Stem and option note b now use c632b3df-fb67-4d84-bdcf-b95ad541b5c8.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o2",
+   "difficulty": "hard",
+   "corrections": [
+    {
+     "field": "stem",
+     "from": "After configuring Point-to-Site VPN with OpenVPN (SSL) and Microsoft Entra ID authentication on an Azure VPN Gateway, every user who attempts to connect using the Azure VPN Client receives a token validation error immediately after completing MFA sign-in. You inspect the gateway's Point-to-Site configuration and observe: Tenant = https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47, Audience = c632b3df-b676-4415-bd95-b4ad1d3ca814, Issuer = https://sts.windows.net/72f988bf-86f1-41af-91ab-2d7cd011db47. What is causing the authentication failure?",
+     "to": "After configuring Point-to-Site VPN with OpenVPN (SSL) and Microsoft Entra ID authentication on an Azure VPN Gateway, every user who attempts to connect using the Azure VPN Client receives a token validation error immediately after completing MFA sign-in. You inspect the gateway's Point-to-Site configuration and observe: Tenant = https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47, Audience = c632b3df-fb67-4d84-bdcf-b95ad541b5c8, Issuer = https://sts.windows.net/72f988bf-86f1-41af-91ab-2d7cd011db47. What is causing the authentication failure?",
+     "reason": "The imported audience GUID is not the Microsoft-registered Azure VPN Client value, which made the configuration wrong in two places."
+    }
+   ],
+   "patch": {
+    "stem": "After configuring Point-to-Site VPN with OpenVPN (SSL) and Microsoft Entra ID authentication on an Azure VPN Gateway, every user who attempts to connect using the Azure VPN Client receives a token validation error immediately after completing MFA sign-in. You inspect the gateway's Point-to-Site configuration and observe: Tenant = https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47, Audience = c632b3df-fb67-4d84-bdcf-b95ad541b5c8, Issuer = https://sts.windows.net/72f988bf-86f1-41af-91ab-2d7cd011db47. What is causing the authentication failure?"
+   },
+   "optionNotes": {
+    "a": "The Tenant URL for Azure VPN Gateway must be `https://login.microsoftonline.com/<TenantID>` without a `/v2.0` suffix.",
+    "b": "The audience c632b3df-fb67-4d84-bdcf-b95ad541b5c8 is the correct Microsoft-registered Azure VPN Client value; it is not tied to IKEv2, which does not support Microsoft Entra ID authentication.",
+    "d": "An address pool overlap causes routing failures after connection establishment rather than an authentication token validation error during sign-in."
+   },
+   "references": [
+    {
+     "title": "Configure P2S VPN gateway for Microsoft Entra ID authentication: Microsoft-registered client - Azure VPN Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-entra-gateway"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-entra-gateway",
+     "quote": "Include a trailing slash at the end of the Issuer value. Otherwise, the connection might fail."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-entra-gateway",
+     "quote": "c632b3df-fb67-4d84-bdcf-b95ad541b5c8"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q058",
+   "status": "corrected",
+   "note": "Device tunnels need IKEv2 with computer certificates, and the Basic SKU route-based gateway does support IKEv2. Option b and the explanation were fixed, and the SSTP retirement is noted.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o2",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options.b",
+     "from": "A RouteBased VPN gateway (VpnGw1 or higher, or AZ equivalent) configured with IKEv2 tunnel type and RADIUS or certificate-based authentication",
+     "to": "A RouteBased VPN gateway with the IKEv2 tunnel type, using certificate authentication for the device tunnel and certificate or RADIUS authentication for the user tunnel",
+     "reason": "The requirement of VpnGw1 or higher was not correct, because the Basic SKU supports IKEv2 for point-to-site."
+    },
+    {
+     "field": "explanation",
+     "from": "Windows Always On VPN device tunnels require IKEv2 with machine certificate authentication (and user tunnels use IKEv2 or SSTP with RADIUS/NPS or certificate authentication). On Azure, IKEv2 Point-to-Site VPN requires a RouteBased VPN gateway using VpnGw1 or higher (or AZ equivalents), as the Basic SKU does not support IKEv2.",
+     "to": "Always On device tunnels are established with IKEv2 and computer certificate authentication on domain-joined devices; user tunnels use IKEv2 or SSTP with certificate or RADIUS authentication. Azure therefore needs a route-based VPN gateway with IKEv2 enabled. The Basic SKU also supports IKEv2 but not RADIUS, so production designs normally use a VpnGw AZ SKU. SSTP can no longer be enabled on VPN gateways (since 31 August 2026), and existing SSTP connections stop working on 31 March 2027, so plan on IKEv2 for user tunnels.",
+     "reason": "The imported text said the Basic SKU does not support IKEv2. Added the SSTP retirement dates."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "A PolicyBased VPN gateway (Basic SKU) configured with SSTP and Microsoft Entra ID authentication"
+     },
+     {
+      "id": "b",
+      "text": "A RouteBased VPN gateway with the IKEv2 tunnel type, using certificate authentication for the device tunnel and certificate or RADIUS authentication for the user tunnel"
+     },
+     {
+      "id": "c",
+      "text": "An ExpressRoute gateway (ErGw2AZ) configured with OpenVPN and Azure Private Peering"
+     },
+     {
+      "id": "d",
+      "text": "A RouteBased VPN gateway configured exclusively with OpenVPN and Microsoft Entra ID authentication"
+     }
+    ],
+    "explanation": "Always On device tunnels are established with IKEv2 and computer certificate authentication on domain-joined devices; user tunnels use IKEv2 or SSTP with certificate or RADIUS authentication. Azure therefore needs a route-based VPN gateway with IKEv2 enabled. The Basic SKU also supports IKEv2 but not RADIUS, so production designs normally use a VpnGw AZ SKU. SSTP can no longer be enabled on VPN gateways (since 31 August 2026), and existing SSTP connections stop working on 31 March 2027, so plan on IKEv2 for user tunnels."
+   },
+   "optionNotes": {
+    "a": "`PolicyBased` gateways do not support Point-to-Site VPN at all, and `SSTP` cannot be used for Always On VPN device tunnels or Microsoft Entra ID auth.",
+    "c": "ExpressRoute gateways do not support Point-to-Site VPN connections or `OpenVPN` client tunnels.",
+    "d": "Windows Always On VPN uses the native Windows VPN stack (`IKEv2`/`SSTP`) rather than the Azure VPN Client `OpenVPN` protocol, and device tunnels do not use Microsoft Entra ID interactive user authentication."
+   },
+   "references": [
+    {
+     "title": "Configure an Always-On VPN tunnel - Azure VPN Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-howto-always-on-device-tunnel"
+    },
+    {
+     "title": "About Azure Point-to-Site VPN connections - Azure VPN Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-about"
+    },
+    {
+     "title": "Transition from SSTP to OpenVPN or IKEv2",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/ikev2-openvpn-from-sstp"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-howto-always-on-device-tunnel",
+     "quote": "The tunnel is only configurable for the Windows built-in VPN solution and is established using IKEv2 with computer certificate authentication."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/point-to-site-about",
+     "quote": "The Basic SKU supports IKEv2 for P2S connections but doesn't support IPv6 or RADIUS authentication."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/ikev2-openvpn-from-sstp",
+     "quote": "Existing SSTP-enabled gateways can no longer be used to establish SSTP connections."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q059",
+   "status": "verified",
+   "note": "Checked that Azure Network Adapter in Windows Admin Center builds a point-to-site connection with certificate authentication and configures the gateway. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o2",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Azure Network Adapter creates an internet-based Point-to-Site VPN tunnel and does not require ExpressRoute or Microsoft peering.",
+    "c": "`PolicyBased` VPN gateways do not support Point-to-Site VPN connections required by Azure Network Adapter.",
+    "d": "Azure Virtual WAN `Basic` hubs only support Site-to-Site VPN and do not support ExpressRoute gateways or Point-to-Site Azure Network Adapter connections."
+   },
+   "references": [
+    {
+     "title": "Connect server to Azure Virtual Network - Azure Network Adapter",
+     "url": "https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/azure/use-azure-network-adapter"
+    },
+    {
+     "title": "Azure VPN Gateway FAQ",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/azure/use-azure-network-adapter",
+     "quote": "The process automates configuring the virtual network gateway and the on-premises VPN client."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-vpn-faq",
+     "quote": "For the Resource Manager deployment model, you must have a route-based VPN type for your gateway."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q060",
+   "status": "verified",
+   "note": "Checked that ExpressRoute Direct gives dedicated 10, 100 or (by enrollment) 400 Gbps port pairs and that MACsec is only available on Direct. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o3",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Any-to-any (IPVPN) circuits are provisioned through a WAN service provider up to 10 Gbps per circuit and do not support MACsec encryption directly to Microsoft edge routers.",
+    "b": "CloudExchange co-location connects via a co-location provider's Ethernet exchange (up to 10 Gbps per circuit) and does not provide dedicated 100 Gbps ports or direct MACsec to Microsoft.",
+    "c": "Point-to-point Ethernet connections traverse a connectivity provider's Layer 2 link (up to 10 Gbps) and do not support ExpressRoute Direct's 100 Gbps capacity or MACsec."
+   },
+   "references": [
+    {
+     "title": "About Azure ExpressRoute Direct",
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-erdirect-about"
+    },
+    {
+     "title": "About encryption for Azure ExpressRoute",
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-erdirect-about",
+     "quote": "ExpressRoute Direct provides dual 400-Gbps, 100-Gbps or 10-Gbps connectivity that supports active-active connectivity at scale."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption",
+     "quote": "Therefore, it's available only on ExpressRoute Direct."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q061",
+   "status": "verified",
+   "note": "Checked that Premium is needed for cross-geography reach, more than 10 virtual network links and up to 10,000 private routes. Key confirmed; fixed option note a (Local can be changed to another SKU) and d.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Local reaches only one or two Azure regions in or near the peering metro and has the same limits as Standard: 10 virtual network links and 4,000 private peering routes.",
+    "c": "The `Standard` SKU regardless of billing model is limited to a single geopolitical region, 10 VNet links, and 4,000 private peering routes.",
+    "d": "Metered or Unlimited only changes how data transfer is billed; Standard keeps the same region, virtual network link and route limits."
+   },
+   "references": [
+    {
+     "title": "FAQ - Azure ExpressRoute",
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-faqs"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-faqs",
+     "quote": "You can increase the limit to 10,000 routes for private peering when using ExpressRoute premium."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-faqs",
+     "quote": "Connectivity can be expanded to cross geopolitical regions by enabling the ExpressRoute premium feature."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-faqs",
+     "quote": "You can have up to 10 virtual networks connections on a standard ExpressRoute circuit, and up to 100 on a premium ExpressRoute circuit."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q062",
+   "status": "verified",
+   "note": "Checked that a circuit owner issues an authorization that a gateway owner in another subscription redeems. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Moving the circuit into Subscription B is unnecessary and would disrupt central ownership and other subscriptions linked to the same circuit.",
+    "b": "VNet peering connects two Azure virtual networks together; it cannot peer a virtual network directly to an ExpressRoute circuit resource.",
+    "d": "Cross-subscription ExpressRoute circuit linking specifically uses circuit authorization keys rather than managed identity `Reader` RBAC assignments."
+   },
+   "references": [
+    {
+     "title": "Connect a virtual network to an ExpressRoute circuit - Azure PowerShell",
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-linkvnet-arm"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-linkvnet-arm",
+     "quote": "The circuit owner can create authorizations that can be redeemed by 'circuit users'."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q063",
+   "status": "corrected",
+   "note": "Global Reach needs a /29, but an authorization key is only needed when the circuits are in different subscriptions, which the stem does not say. Option a and the explanation were fixed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o3",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "options.a",
+     "from": "Enable ExpressRoute Global Reach between the Frankfurt and Singapore circuits using a dedicated /29 IPv4 peering subnet and an authorization key.",
+     "to": "Enable ExpressRoute Global Reach between the Frankfurt and Singapore circuits, using a dedicated /29 IPv4 subnet (plus an authorization key if the circuits are in different subscriptions).",
+     "reason": "The imported option required an authorization key, which applies only to circuits in different subscriptions."
+    },
+    {
+     "field": "explanation",
+     "from": "ExpressRoute Global Reach links two ExpressRoute circuits directly across Microsoft's global WAN so on-premises networks can exchange routes and pass traffic directly without transiting Azure VNets. Configuring Global Reach requires an authorization key from one circuit and a dedicated /29 IPv4 (or /125 IPv6) subnet for BGP peering between the circuits.",
+     "to": "ExpressRoute Global Reach connects the private peerings of two circuits over Microsoft's network so the on-premises sites exchange traffic without passing through Azure virtual networks. You supply a /29 IPv4 subnet for the connection; an authorization key is required only when the two circuits are in different Azure subscriptions.",
+     "reason": "The imported text said an authorization key is always required."
+    }
+   ],
+   "patch": {
+    "options": [
+     {
+      "id": "a",
+      "text": "Enable ExpressRoute Global Reach between the Frankfurt and Singapore circuits, using a dedicated /29 IPv4 subnet (plus an authorization key if the circuits are in different subscriptions)."
+     },
+     {
+      "id": "b",
+      "text": "Configure global VNet peering between two Azure virtual networks linked to the respective circuits and enable AllowGatewayTransit on both peerings."
+     },
+     {
+      "id": "c",
+      "text": "Enable ExpressRoute FastPath on both circuit connections to bridge the two on-premises sites."
+     },
+     {
+      "id": "d",
+      "text": "Configure Microsoft peering with identical Route Filters on both ExpressRoute circuits."
+     }
+    ],
+    "explanation": "ExpressRoute Global Reach connects the private peerings of two circuits over Microsoft's network so the on-premises sites exchange traffic without passing through Azure virtual networks. You supply a /29 IPv4 subnet for the connection; an authorization key is required only when the two circuits are in different Azure subscriptions."
+   },
+   "optionNotes": {
+    "b": "Azure ExpressRoute gateways do not support transitive routing between two ExpressRoute circuits through VNet peering; traffic will not transit from one ExpressRoute circuit to another via a VNet gateway.",
+    "c": "ExpressRoute FastPath bypasses the ExpressRoute gateway for on-premises-to-VNet traffic; it does not connect two on-premises ExpressRoute circuits to each other.",
+    "d": "Microsoft peering provides access to Microsoft 365 and Azure PaaS public endpoints, not direct private branch-to-branch connectivity."
+   },
+   "references": [
+    {
+     "title": "Azure ExpressRoute: Configure Global Reach",
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-set-global-reach"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-set-global-reach",
+     "quote": "If the two circuits are in different Azure subscriptions, you need authorization from one Azure subscription."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-set-global-reach",
+     "quote": "must be a /29 IPv4 subnet"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q064",
+   "status": "verified",
+   "note": "Checked the FastPath gateway list: Ultra Performance, ErGw3AZ, ErGwScale with at least 10 scale units. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`ErGw2AZ` does not support ExpressRoute FastPath, and BGP is already inherent to ExpressRoute private peering rather than a FastPath toggle.",
+    "b": "`HighPerformance` does not support FastPath or availability zone redundancy, and `RoutingWeight` only influences path preference across multiple circuits.",
+    "c": "`ErGw1AZ` does not support FastPath, and `UseLocalAzureIpAddress` applies to VPN gateways rather than ExpressRoute FastPath."
+   },
+   "references": [
+    {
+     "title": "Azure ExpressRoute FastPath: Features, availability, and limitations",
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/about-fastpath"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/about-fastpath",
+     "quote": "ErGwScale with a minimum of 10 scale units"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/about-fastpath",
+     "quote": "When you enable FastPath, network traffic bypasses the gateway and goes directly to virtual machines in your virtual network"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q065",
+   "status": "verified",
+   "note": "Checked that private peering reaches virtual networks and private endpoints, while public Azure PaaS endpoints need Microsoft peering with a route filter. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Azure private peering cannot route traffic to public Azure Storage endpoints, and Route Filters apply only to Microsoft peering.",
+    "c": "Microsoft peering requires public IP addresses and cannot route to Azure VNet private address spaces or Private Endpoints.",
+    "d": "ExpressRoute gateways do not perform NAT to public Azure PaaS endpoints over private peering."
+   },
+   "references": [
+    {
+     "title": "Azure ExpressRoute: circuits and peering",
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-circuit-peerings"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-circuit-peerings",
+     "quote": "Connectivity to Microsoft online services (Microsoft 365, Azure PaaS services, and Microsoft PSTN services) occurs through Microsoft peering."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-circuit-peerings",
+     "quote": "so you can connect to virtual machines and cloud services directly on their private IP addresses."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q066",
+   "status": "verified",
+   "note": "Checked that site-to-site VPN can run over ExpressRoute private peering using private IP addresses, and that MACsec needs ExpressRoute Direct. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o3",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "MACsec is only available on ExpressRoute Direct (10/100 Gbps dedicated ports) and only encrypts Layer 2 point-to-point links to the Microsoft edge, not end-to-end into the VNet.",
+    "c": "ExpressRoute gateways do not provide native TLS 1.3 or IPsec tunnel encryption offload.",
+    "d": "Azure Application Gateway is an HTTP/HTTPS Layer 7 load balancer and cannot terminate IPsec tunnels or sit in front of a `GatewaySubnet`."
+   },
+   "references": [
+    {
+     "title": "Site-to-Site VPN connections over ExpressRoute private peering - Azure VPN Gateway",
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/site-to-site-vpn-private-peering"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/site-to-site-vpn-private-peering",
+     "quote": "You can configure a Site-to-Site VPN to a virtual network gateway over an ExpressRoute private peering using an RFC 1918 IP address."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q067",
+   "status": "corrected",
+   "note": "Key confirmed, but BFD is on by default only for newer peerings; older ones need a peering reset. Explanation and option note a fixed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o3",
+   "difficulty": "medium",
+   "corrections": [
+    {
+     "field": "explanation",
+     "from": "By default, ExpressRoute BGP uses a 60-second keepalive and 180-second hold timer. Microsoft enables Bidirectional Forwarding Detection (BFD) by default on all ExpressRoute private peering interfaces on Microsoft's edge routers with 300 ms transmit/receive intervals and a multiplier of 3, so you only need to enable matching BFD parameters on your on-premises edge routers to achieve sub-second failover.",
+     "to": "Microsoft's edge routers typically use a 60-second BGP keepalive and a 180-second hold time, so failure detection can take up to three minutes. BFD is configured by default on the Microsoft side of newly created private and Microsoft peerings (older peerings need a reset), with a 300 ms interval. Configure BFD on both of your edge devices, for example interval 300, min_rx 300, multiplier 3, and tie it to the BGP session to detect failures in under a second.",
+     "reason": "The imported text said BFD is enabled on all private peering interfaces; circuits configured before August 2018 need a peering reset."
+    }
+   ],
+   "patch": {
+    "explanation": "Microsoft's edge routers typically use a 60-second BGP keepalive and a 180-second hold time, so failure detection can take up to three minutes. BFD is configured by default on the Microsoft side of newly created private and Microsoft peerings (older peerings need a reset), with a 300 ms interval. Configure BFD on both of your edge devices, for example interval 300, min_rx 300, multiplier 3, and tie it to the BGP session to detect failures in under a second."
+   },
+   "optionNotes": {
+    "a": "BFD is already configured by default on newer peerings, and older ones can be enabled by resetting the peering yourself; no support ticket is needed.",
+    "b": "Changing the ExpressRoute gateway SKU does not alter BGP hold timers or accelerate link failure detection.",
+    "d": "ExpressRoute Global Reach connects two ExpressRoute circuits together and does not implement sub-second link failure detection."
+   },
+   "references": [
+    {
+     "title": "Azure ExpressRoute: Configure BFD",
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-bfd"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-bfd",
+     "quote": "BFD is configured by default under all the newly created ExpressRoute private and Microsoft peering interfaces on the MSEEs."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-bfd",
+     "quote": "To enable BFD under an already existing private or Microsoft peering, you'll need to reset the peering."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q068",
+   "status": "verified",
+   "note": "Checked that connection weight steers Azure-to-on-premises traffic and Local Preference steers on-premises-to-Azure traffic. Keys confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "User Defined Routes on `GatewaySubnet` cannot target a specific ExpressRoute circuit connection as a next hop and do not control ExpressRoute circuit path selection.",
+    "c": "Disabling BGP on `Circuit-Secondary` prevents automatic failover during an outage and requires manual intervention to restore connectivity."
+   },
+   "references": [
+    {
+     "title": "Link a virtual network to ExpressRoute circuits - Azure portal",
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-linkvnet-portal-resource-manager"
+    },
+    {
+     "title": "Optimize routing for Azure ExpressRoute",
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-optimize-routing"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-howto-linkvnet-portal-resource-manager",
+     "quote": "The connection with the higher routing weight is the preferred circuit."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-optimize-routing",
+     "quote": "Higher local preferences are more preferred."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q069",
+   "status": "verified",
+   "note": "Checked the 4,000 prefix limit on Standard private peering, that the BGP session drops above it and that Premium allows 10,000. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o3",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "`GatewaySubnet` IP consumption depends on the gateway SKU instances, not the number of BGP prefixes advertised from on-premises.",
+    "b": "Route Filters only apply to Microsoft peering and have no effect on Azure private peering BGP sessions.",
+    "d": "BFD monitors link-layer liveliness independently of BGP prefix counts and does not drop sessions due to exceeding 4,000 routes."
+   },
+   "references": [
+    {
+     "title": "Azure ExpressRoute: Routing requirements",
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-routing"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-routing",
+     "quote": "The BGP session drops if the number of prefixes exceeds the limit."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-routing",
+     "quote": "You can increase this limit to 10,000 IPv4 prefixes by enabling the ExpressRoute premium add-on."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q070",
+   "status": "verified",
+   "note": "Checked that Basic Virtual WAN is site-to-site VPN only and Standard adds ExpressRoute and transit. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o4",
+   "difficulty": "easy",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "`Basic` Virtual WAN supports Site-to-Site VPN only and does not support ExpressRoute, Point-to-Site User VPN, or VNet-to-VNet/branch-to-branch transit.",
+    "c": "You cannot deploy an ExpressRoute gateway into a `Basic` Virtual WAN hub, and Global Reach does not add Virtual WAN transit capabilities.",
+    "d": "`Local` is an Azure ExpressRoute circuit SKU, not an Azure Virtual WAN SKU."
+   },
+   "references": [
+    {
+     "title": "Azure Virtual WAN Overview",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about",
+     "quote": "You can upgrade from Basic to Standard, but can't revert from Standard back to Basic."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about",
+     "quote": "All hubs are connected in full mesh in a Standard Virtual WAN"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q071",
+   "status": "verified",
+   "note": "Checked the /24 minimum and /23 recommendation for hub address space and the automatic full mesh in Standard Virtual WAN. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "A `/27` address space is too small for a virtual hub (minimum is `/24`), and you cannot manually create VNet peerings between Virtual WAN hubs.",
+    "c": "Virtual hubs within the same Virtual WAN must have unique, non-overlapping address spaces to route traffic between hubs.",
+    "d": "A spoke virtual network can only be connected to a single virtual hub at a time."
+   },
+   "references": [
+    {
+     "title": "Azure Virtual WAN FAQ",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-faq"
+    },
+    {
+     "title": "Tutorial: Create site-to-site connections using Virtual WAN - Azure Virtual WAN",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-site-to-site-portal"
+    },
+    {
+     "title": "Azure Virtual WAN Overview",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-faq",
+     "quote": "while the minimum address space for a Virtual WAN hub is /24, it is recommended to specify a /23 address space or larger during hub creation."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-site-to-site-portal",
+     "quote": "The minimum address space is /24 to create a hub."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about",
+     "quote": "All hubs are connected in full mesh in a Standard Virtual WAN"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q072",
+   "status": "verified",
+   "note": "Checked that a VPN scale unit is 500 Mbps and an ExpressRoute scale unit is 2 Gbps, giving 4 and 3 units. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "2 S2S VPN scale units only provide 1 Gbps (insufficient for 2 Gbps), and 6 ExpressRoute scale units provide 12 Gbps (double the required capacity).",
+    "b": "2 S2S VPN scale units only deliver 1 Gbps of aggregate throughput, falling short of the 2 Gbps requirement.",
+    "d": "6 ExpressRoute scale units provide 12 Gbps of throughput, which overprovisions the 6 Gbps requirement and unnecessarily increases cost."
+   },
+   "references": [
+    {
+     "title": "Azure Virtual WAN FAQ",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-faq"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-faq",
+     "quote": "1 scale unit of VPN = 500 Mbps. 1 scale unit of ExpressRoute = 2 Gbps."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q073",
+   "status": "verified",
+   "note": "Checked that routing infrastructure units set hub router throughput and VM capacity (2 units: 3 Gbps and 2,000 VMs, up to 50 Gbps). Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Site-to-Site VPN gateway scale units only affect encrypted branch-to-hub VPN traffic and do not scale VNet-to-VNet router throughput.",
+    "b": "ExpressRoute gateway scale units only scale traffic traversing ExpressRoute circuits, not intra-Azure VNet-to-VNet flows.",
+    "c": "`Basic` Virtual WAN does not support VNet-to-VNet routing through a virtual hub at all."
+   },
+   "references": [
+    {
+     "title": "About virtual hub settings - Azure Virtual WAN",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/hub-settings"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/hub-settings",
+     "quote": "Routing infrastructure units determine the throughput of the virtual hub router, and the number of virtual machines that can be deployed"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/hub-settings",
+     "quote": "This supports 3-Gbps aggregate throughput and 2,000 connected VMs"
+    }
+   ]
+  },
+  {
+   "id": "az-700-q074",
+   "status": "verified",
+   "note": "Checked against the custom isolation scenario: branches stay associated to the default table and association plus propagation isolate the two VNets. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o4",
+   "difficulty": "medium",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "b": "Associating VNets to `noneRouteTable` prevents them from learning any routes from `VNet-Shared` or on-premises branches, breaking required connectivity.",
+    "c": "Keeping both `VNet-Prod` and `VNet-Dev` in `defaultRouteTable` allows them to learn each other's routes whenever they propagate to `defaultRouteTable`.",
+    "d": "Propagating both `VNet-Prod` and `VNet-Dev` into a shared `RT_Isolated` route table allows them to route directly to each other instead of isolating them."
+   },
+   "references": [
+    {
+     "title": "Scenario: Custom isolation for VNets - Azure Virtual WAN",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/scenario-isolate-vnets-custom"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/scenario-isolate-vnets-custom",
+     "quote": "Remember, the branches always have to be associated to the Default routing table."
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/scenario-isolate-vnets-custom",
+     "quote": "the goal is to prevent a specific set of VNets from being able to reach other specific set of VNets."
+    }
+   ]
+  },
+  {
+   "id": "az-700-q075",
+   "status": "verified",
+   "note": "Checked that Internet and Private Traffic routing policies send internet, branch, virtual network and inter-hub traffic to the hub firewall. Key confirmed.",
+   "checkedAt": "2026-12-30",
+   "domainId": "az-700-d2",
+   "objectiveId": "az-700-d2-o4",
+   "difficulty": "hard",
+   "corrections": [],
+   "patch": {},
+   "optionNotes": {
+    "a": "Maintaining manual UDRs on every spoke subnet creates heavy administrative overhead and does not govern inter-hub or branch-to-VNet inspection inside the virtual hub.",
+    "c": "Azure Firewall does not establish BGP sessions with spoke VMs, and `noneRouteTable` disables hub routing for associated connections.",
+    "d": "Disabling branch-to-branch connectivity breaks branch-to-branch routing, and manual static routes in `defaultRouteTable` do not automatically scale or handle inter-hub inspection cleanly like Routing Intent."
+   },
+   "references": [
+    {
+     "title": "How to configure Virtual WAN Hub routing policies - Azure Virtual WAN",
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/how-to-routing-policies"
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/how-to-routing-policies",
+     "quote": "all branch-to-branch, branch-to-virtual network, virtual network-to-branch, and inter-hub traffic is sent via Azure Firewall"
+    },
+    {
+     "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/how-to-routing-policies",
+     "quote": "Each Virtual WAN Hub can have at most one Internet Traffic Routing Policy and one Private Traffic Routing Policy, each with a single Next Hop resource."
+    }
+   ]
+  }
+ ]
+}
