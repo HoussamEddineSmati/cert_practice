@@ -154,6 +154,12 @@ describe('configuration', () => {
     expect(calls.map((c) => c.path)).toContain('/certifications/AI-200');
   });
 
+  it('leads back to the exams under the name the header gives them', async () => {
+    config();
+    await screen.findByRole('heading', { level: 1, name: 'Azure AI Engineer' });
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Exams Library' })).toHaveAttribute('href', '/certifications');
+  });
+
   it('offers to resume unfinished sessions and still to start another', async () => {
     const calls = config(undefined, [summary()]);
     const resume = await screen.findByRole('link', { name: /^Resume/ });

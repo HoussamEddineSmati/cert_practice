@@ -1,4 +1,4 @@
-# Azure practice exams: architecture and contract
+# ChampionCert: architecture and contract
 
 Owner: tech lead. Agents implement this; propose changes in your report, do not change it silently.
 

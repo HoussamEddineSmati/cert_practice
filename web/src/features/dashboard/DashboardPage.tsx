@@ -109,12 +109,12 @@ function Content({ data, reload }: { data: Dashboard; reload: () => void }) {
                   <p className="progress-links">
                     {c.incorrectCount > 0 && (
                       <Link to={`/certifications/${encodeURIComponent(c.examCode)}?mode=incorrect`}>
-                        Practise {plural(c.incorrectCount, 'incorrect question')}
+                        Practice {plural(c.incorrectCount, 'incorrect question')}
                       </Link>
                     )}
                     {c.flaggedCount > 0 && (
                       <Link to={`/certifications/${encodeURIComponent(c.examCode)}?mode=flagged`}>
-                        Practise {plural(c.flaggedCount, 'flagged question')}
+                        Practice {plural(c.flaggedCount, 'flagged question')}
                       </Link>
                     )}
                   </p>
@@ -147,7 +147,7 @@ function Content({ data, reload }: { data: Dashboard; reload: () => void }) {
                   className="button button-small"
                   to={`/certifications/${encodeURIComponent(area.examCode)}?mode=custom&objective=${encodeURIComponent(area.id)}`}
                 >
-                  Practise
+                  Practice
                   <span className="sr-only"> {area.name}</span>
                 </Link>
               </li>

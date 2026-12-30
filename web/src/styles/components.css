@@ -49,61 +49,68 @@
   z-index: var(--z-sticky-nav);
 }
 
-/* nav */
+/* nav: a floating glass bar. The exam screen has its own header, in exam.css. */
+.topbar.nav {
+  top: var(--space-sm);
+  width: calc(100% - 2 * var(--gutter));
+  max-width: calc(var(--container) - 2 * var(--gutter));
+  margin: var(--space-sm) auto 0;
+  border-radius: var(--radius-card);
+  font-family: var(--font-ui);
+}
 .nav.glass {
-  background: var(--color-nav);
-  color: var(--color-nav-ink);
+  background: var(--header-bg);
+  color: var(--header-ink);
   box-shadow:
-    inset 0 -1px 0 var(--color-nav-wash),
-    var(--shadow-float);
+    inset 0 1px 0 var(--header-rim),
+    inset 0 0 0 1px var(--header-border),
+    var(--header-shadow);
 }
 .nav.glass::before {
   display: none;
 }
 .nav :focus-visible {
-  outline-color: var(--color-nav-ink);
+  outline-color: var(--header-ink);
 }
 .nav-inner {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-sm);
   width: 100%;
-  max-width: var(--container);
-  min-height: var(--nav-height);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
+  min-height: var(--header-height);
+  padding-inline: var(--space-md) var(--space-sm);
 }
 .wordmark {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   min-height: var(--control-touch);
-  margin-inline-end: auto;
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   text-decoration: none;
   white-space: nowrap;
 }
-.wordmark-mark {
-  display: grid;
-  gap: var(--space-2xs);
-  width: 22px;
+.wordmark-accent {
+  color: var(--header-accent);
 }
-.wordmark-mark i {
-  height: 4px;
-  background: var(--color-nav-ink);
-}
-.wordmark-mark i:nth-child(2) {
-  width: 72%;
-  background: var(--palette-rose);
-}
-.wordmark-mark i:nth-child(3) {
-  width: 46%;
-  background: var(--palette-mauve);
+.cap-mark {
+  width: 34px;
+  height: auto;
 }
 .nav-links {
   display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+.nav-main {
+  display: flex;
+  flex: 1;
+  justify-content: center;
   gap: var(--space-2xs);
 }
 .nav-links a,
@@ -121,7 +128,6 @@
   align-items: center;
   gap: var(--space-2xs);
   min-width: 0;
-  margin-inline-start: var(--space-sm);
 }
 .nav-account button {
   border: 0;
@@ -132,6 +138,15 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+.nav-links a.nav-signin {
+  color: var(--header-accent);
+  font-weight: var(--weight-bold);
+}
+.nav-links a.nav-cta {
+  justify-content: center;
+  padding-inline: var(--space-md);
+  font-weight: var(--weight-bold);
+}
 .nav-user {
   max-width: 10rem;
   overflow: hidden;
@@ -140,24 +155,27 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Darkening, not lightening, keeps the ivory label above 4.5:1. */
-.nav-links a[aria-current='page'] {
-  background: var(--color-nav-current);
-  box-shadow: inset 0 -2px 0 var(--palette-rose);
+.nav-links a[aria-current='page']:not(.nav-cta) {
+  background: var(--header-wash);
+  box-shadow: inset 0 -2px 0 var(--header-accent);
 }
 @media (hover: hover) {
-  .nav-links a:hover,
+  .nav-links a:hover:not(.nav-cta),
   .nav-account button:hover:not(:disabled),
-  .nav .icon-button:hover {
-    background: var(--color-nav-current);
-    color: var(--color-nav-ink);
+  .nav .icon-button:hover:not(:disabled) {
+    background: var(--header-wash);
   }
-}
-.nav .icon-button {
-  color: var(--color-nav-ink);
 }
 .nav .nav-menu {
   display: none;
+}
+@media (min-width: 75rem) {
+  .nav-main {
+    gap: var(--space-md);
+  }
+  .nav-main a {
+    padding-inline: var(--space-sm);
+  }
 }
 /* Wide enough for every link, a name and Sign out on one line; narrower gets the menu. */
 @media (max-width: 64rem) {
@@ -168,31 +186,75 @@
     flex-wrap: wrap;
     gap: var(--space-2xs);
   }
+  .wordmark {
+    margin-inline-end: auto;
+  }
   .nav-links {
     display: none;
     order: 4;
+    flex: none;
     width: 100%;
+    max-height: calc(100dvh - var(--header-height) - var(--space-xl));
+    overflow-y: auto;
     flex-direction: column;
+    align-items: stretch;
+    gap: 0;
     padding-block-end: var(--space-sm);
+    font-size: var(--text-md);
   }
   .nav-links.is-open {
     display: flex;
+  }
+  /* for the same reason the focus ring is drawn inside */
+  .nav-links :focus-visible {
+    outline-offset: -2px;
+  }
+  /* inside the rose button: navy, as its text is, with rose showing around it */
+  .nav .nav-links a.button-rose:focus-visible {
+    outline-color: var(--rose-ink);
+    outline-offset: -4px;
+  }
+  .nav-main {
+    flex: none;
+    flex-direction: column;
   }
   .nav-links a,
   .nav-account button {
     min-height: var(--control-touch);
   }
+  /* the menu scrolls, so a glow would be cut off at its edges */
+  .nav .nav-links a.button-rose {
+    box-shadow: none;
+  }
   .nav-account {
     flex-direction: column;
     align-items: stretch;
-    gap: 0;
-    margin: var(--space-2xs) 0 0;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-2xs);
     padding-block-start: var(--space-2xs);
-    border-top: var(--rule-hair) solid var(--color-nav-wash);
+    border-top: var(--rule-hair) solid var(--header-border);
   }
   .nav-user {
     max-width: 100%;
     padding-block: var(--space-xs);
+  }
+}
+
+/* the one filled rose button, used by the header and the landing page */
+.button-rose,
+.nav-links a.button-rose {
+  border: var(--rule-hair) solid var(--rose-edge);
+  background: var(--rose-fill);
+  color: var(--rose-ink);
+  box-shadow: var(--rose-glow);
+}
+.nav .button-rose:focus-visible {
+  outline-color: var(--header-ink);
+}
+@media (hover: hover) {
+  .button-rose:hover,
+  .nav-links a.button-rose:hover {
+    background: var(--rose-fill-hover);
   }
 }
 
@@ -799,7 +861,7 @@
     background: var(--color-glass-solid);
   }
   .nav.glass {
-    background: var(--color-nav-solid);
+    background: var(--header-bg-solid);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -809,7 +871,7 @@
     backdrop-filter: none;
   }
   .nav.glass {
-    background: var(--color-nav-solid);
+    background: var(--header-bg-solid);
   }
   .glass::before {
     display: none;

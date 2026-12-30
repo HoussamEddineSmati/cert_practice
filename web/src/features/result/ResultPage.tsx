@@ -122,7 +122,7 @@ function Result({ result }: { result: AttemptResult }) {
         </button>
         {missed > 0 && (
           <button type="button" className="button" disabled={busy} onClick={() => void practiseIncorrect()}>
-            Practise incorrect
+            Practice incorrect
           </button>
         )}
       </div>

@@ -16,6 +16,12 @@ const PATHS = {
   plus: 'M10 4v12M4 10h12',
   external: 'M11 4h5v5M16 4l-7 7M14 12v4H4V6h4',
   grip: 'M7 5v.1M13 5v.1M7 10v.1M13 10v.1M7 15v.1M13 15v.1',
+  arrow: 'M4 10h12M11 5l5 5-5 5',
+  'arrow-back': 'M16 10H4M9 5l-5 5 5 5',
+  sparkle: 'M8 3l1.6 4.4L14 9l-4.4 1.6L8 15l-1.6-4.4L2 9l4.4-1.6zM15 2.5v3M13.5 4h3M15 13.5v3M13.5 15h3',
+  star: 'M10 2.5l2.3 4.8 5.2.7-3.8 3.6.9 5.2-4.6-2.5-4.6 2.5.9-5.2L2.500 8l5.2-.7z',
+  chat: 'M3 4.5h10v7H8l-3 2.500v-2.500H3zM15 8h2v6.500h-1.500V17l-3-2.500H9',
+  resume: 'M3.5 10a6.500 6.500 0 101.9-4.600M3.500 3v3.500H7M10 6.500V10l2.500 1.5',
 } as const;
 
 export type IconName = keyof typeof PATHS;

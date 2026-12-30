@@ -186,7 +186,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     if (api) reply.header('cache-control', 'no-store');
     if (password !== undefined) {
       if (!hasPassword(request.headers.authorization, password)) {
-        reply.header('www-authenticate', 'Basic realm="Azure practice", charset="UTF-8"');
+        reply.header('www-authenticate', 'Basic realm="ChampionCert", charset="UTF-8"');
         return reply.code(401).send(apiError('UNAUTHORIZED', 'A password is required'));
       }
     } else if (!LOCAL_HOSTS.has(hostnameOf(`http://${request.headers.host ?? ''}`) ?? '')) {

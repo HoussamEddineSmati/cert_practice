@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · job: try · idea: "The official skills weighting, drawn as bands, is the spine of every screen" · vibe: "calm, precise, a quiet exam room"
- * paper: #f2e9e4 · accent: #c9ada7 · display: Piazzolla · body: IBM Plex Sans · hero: the headline beside a glass sheet laid over the real domain weights · nav: slate glass bar · footer: independence statement · imagery: the product · signature: the domain weight bands
+ * paper: #f2e9e4 · accent: #c9ada7 · display: Piazzolla · body: IBM Plex Sans · hero: the headline beside a drawn example exam behind glass · nav: floating glass bar, set in Inter like the landing page · footer: independence statement · imagery: the product · signature: the domain weight bands
  * axes: light/roman-serif/warm · posture: committed · contrast: pass · fold: pass · modes: light+dark · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, many states per screen; one container recipe and one control height throughout */
 /* Hallmark · answered F7 · controls share one bordered recipe on purpose, so every field and button in the exam reads as operable */
@@ -33,14 +33,11 @@
   --color-success-wash: #e2eade;
   --color-error: #8a3232;
   --color-error-wash: #f4e0dc;
-  --color-nav: rgba(74, 78, 105, 0.92);
   --color-nav-solid: var(--palette-slate);
   --color-nav-ink: var(--palette-ivory);
   --color-nav-wash: rgba(242, 233, 228, 0.16);
-  --color-nav-current: rgba(34, 34, 59, 0.6);
   --color-glass: rgba(251, 248, 246, 0.76);
   --color-glass-solid: #fbf8f6;
-  --color-glass-featured: rgba(251, 248, 246, 0.88);
   --color-rim: rgba(251, 248, 246, 0.95);
   --color-rim-soft: rgba(251, 248, 246, 0.35);
   --color-backdrop: rgba(34, 34, 59, 0.55);
@@ -55,6 +52,8 @@
   --font-display: 'Piazzolla Variable', ui-serif, serif;
   --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
   --font-code: 'IBM Plex Mono', ui-monospace, monospace;
+  /* the landing page and the site header only */
+  --font-ui: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
@@ -101,6 +100,52 @@
   --z-sticky-nav: 300;
   --z-toast: 500;
 
+  /* site header: a floating glass bar */
+  --header-height: 60px;
+  --header-bg: rgba(251, 248, 246, 0.82);
+  --header-bg-solid: #fbf8f6;
+  --header-ink: var(--palette-navy);
+  --header-accent: #76494f;
+  --header-border: rgba(154, 140, 152, 0.3);
+  --header-rim: #fff;
+  --header-wash: rgba(74, 78, 105, 0.11);
+  --header-shadow: 0 10px 30px rgba(34, 34, 59, 0.1);
+  --cap: var(--palette-navy);
+  --cap-tassel: #a57c80;
+
+  /* the rose button: navy on it in both themes, never below 6:1 */
+  --rose-fill: linear-gradient(180deg, #dfc9c4, #c9ada7 55%, #bfa09b);
+  --rose-fill-hover: linear-gradient(180deg, #ead9d5, #d8c0bb 55%, #cbb0ab);
+  --rose-ink: var(--palette-navy);
+  --rose-edge: #a98a8c;
+  --rose-glow: 0 0 0 1px rgba(255, 255, 255, 0.55) inset, 0 8px 22px rgba(169, 138, 140, 0.42);
+
+  /* landing page */
+  --landing-container: 78.75rem;
+  --landing-backdrop:
+    radial-gradient(52rem 36rem at 92% 2%, rgba(154, 140, 152, 0.3), transparent 70%),
+    radial-gradient(44rem 34rem at 0% 62%, rgba(201, 173, 167, 0.34), transparent 70%),
+    radial-gradient(40rem 32rem at 68% 24%, rgba(255, 255, 255, 0.75), transparent 70%);
+  --landing-glass: rgba(253, 251, 250, 0.6);
+  --landing-glass-strong: rgba(251, 248, 246, 0.84);
+  --landing-glass-solid: #fbf8f6;
+  --landing-inset: rgba(255, 255, 255, 0.62);
+  --landing-border: rgba(255, 255, 255, 0.95);
+  --landing-line: rgba(154, 140, 152, 0.34);
+  --landing-rim: #fff;
+  --landing-shadow: 0 16px 38px rgba(34, 34, 59, 0.11);
+  --landing-accent: #805a5f;
+  --landing-track: rgba(154, 140, 152, 0.4);
+  --landing-picked: rgba(201, 173, 167, 0.44);
+  --landing-picked-edge: #98787c;
+  --landing-halo: rgba(201, 173, 167, 0.3);
+  --iris-1: #c98aa6;
+  --iris-2: #7fa3d6;
+  --iris-3: #86bfae;
+  --iris-4: #a592c2;
+  --iris-light: #fff;
+  --iris-body: rgba(154, 140, 152, 0.2);
+
   color-scheme: light;
 }
 
@@ -122,10 +167,8 @@
   --color-success-wash: #2b3d45;
   --color-error: #eeb0aa;
   --color-error-wash: #47304a;
-  --color-nav: rgba(74, 78, 105, 0.82);
   --color-glass: rgba(54, 54, 86, 0.78);
   --color-glass-solid: #30304e;
-  --color-glass-featured: rgba(54, 54, 86, 0.9);
   --color-rim: rgba(242, 233, 228, 0.34);
   --color-rim-soft: rgba(242, 233, 228, 0.1);
   --color-backdrop: rgba(18, 18, 34, 0.7);
@@ -136,6 +179,44 @@
   --band-3: #6d719a;
   --band-4: #d4c9d2;
   --band-5: #56526f;
+
+  --header-bg: rgba(66, 66, 93, 0.88);
+  --header-bg-solid: #42425d;
+  --header-ink: var(--palette-ivory);
+  --header-accent: #e3cac5;
+  --header-border: rgba(242, 233, 228, 0.2);
+  --header-rim: rgba(242, 233, 228, 0.22);
+  --header-wash: rgba(242, 233, 228, 0.09);
+  --header-shadow: 0 12px 32px rgba(8, 8, 20, 0.38);
+  --cap: var(--palette-rose);
+  --cap-tassel: #e8d6d1;
+
+  --rose-edge: #e2cbc6;
+  --rose-glow: 0 0 0 1px rgba(255, 255, 255, 0.4) inset, 0 0 24px rgba(201, 173, 167, 0.5);
+
+  --landing-backdrop:
+    radial-gradient(40rem 32rem at 72% 26%, rgba(201, 173, 167, 0.17), transparent 70%),
+    radial-gradient(56rem 40rem at 22% 4%, rgba(74, 78, 105, 0.16), transparent 70%),
+    radial-gradient(48rem 30rem at 50% 64%, rgba(10, 10, 24, 0.3), transparent 75%);
+  --landing-glass: rgba(242, 233, 228, 0.085);
+  --landing-glass-strong: rgba(70, 70, 96, 0.82);
+  --landing-glass-solid: #3a3a55;
+  --landing-inset: rgba(242, 233, 228, 0.07);
+  --landing-border: rgba(242, 233, 228, 0.24);
+  --landing-line: rgba(242, 233, 228, 0.18);
+  --landing-rim: rgba(242, 233, 228, 0.24);
+  --landing-shadow: 0 18px 42px rgba(8, 8, 20, 0.42);
+  --landing-accent: #ead5d0;
+  --landing-track: rgba(242, 233, 228, 0.2);
+  --landing-picked: rgba(201, 173, 167, 0.24);
+  --landing-picked-edge: #d5b9b3;
+  --landing-halo: rgba(201, 173, 167, 0.16);
+  --iris-1: #f0c2d6;
+  --iris-2: #a9c8f4;
+  --iris-3: #b8e8d6;
+  --iris-4: #cdbbe8;
+  --iris-light: #fff;
+  --iris-body: rgba(216, 214, 238, 0.2);
 
   color-scheme: dark;
 }

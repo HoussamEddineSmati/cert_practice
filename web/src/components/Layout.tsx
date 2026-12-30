@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthProvider.tsx';
 import { authPath } from '../features/auth/paths.ts';
 import { useSignOut } from '../features/auth/useSignOut.tsx';
 import { useTheme } from '../lib/theme.ts';
+import { CapMark } from './CapMark.tsx';
 import { Icon } from './Icon.tsx';
 
-const LINKS: { to: string; label: string; only?: 'signed-in' | 'admin' }[] = [
-  { to: '/certifications', label: 'Certifications' },
+const LINKS: { to: string; label: string; only?: 'signed-out' | 'signed-in' | 'admin' }[] = [
+  { to: '/certifications', label: 'Exams Library' },
+  // Sections of the landing page, offered to someone who has not signed in.
+  { to: '/#practice-tests', label: 'Practice Tests', only: 'signed-out' },
+  { to: '/#features', label: 'Performance Analytics', only: 'signed-out' },
   { to: '/dashboard', label: 'Dashboard', only: 'signed-in' },
   { to: '/history', label: 'History', only: 'signed-in' },
   { to: '/admin', label: 'Question bank', only: 'admin' },
@@ -24,10 +28,14 @@ export function ThemeToggle() {
 }
 
 export function Layout() {
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash, key } = useLocation();
   const { user } = useAuth();
   const signOut = useSignOut();
-  const links = LINKS.filter((link) => !link.only || (user && (link.only !== 'admin' || user.isAdmin)));
+  const links = LINKS.filter((link) => {
+    if (!link.only) return true;
+    if (link.only === 'signed-out') return !user;
+    return !!user && (link.only !== 'admin' || user.isAdmin);
+  });
   // Moving between sign-in and sign-up keeps where the person was heading.
   const next = pathname === '/login' || pathname === '/signup' ? new URLSearchParams(search).get('next') : null;
   const [open, setOpen] = useState(false);
@@ -36,14 +44,26 @@ export function Layout() {
 
   useEffect(() => {
     setOpen(false);
-    if (previous.current !== pathname) {
-      previous.current = pathname;
+    const section = hash ? document.getElementById(hash.slice(1)) : null;
+    if (section) {
+      // A link to part of a page: the router does not scroll there by itself.
+      section.focus({ preventScroll: true });
+      section.scrollIntoView?.();
+    } else if (previous.current !== pathname) {
       window.scrollTo?.(0, 0);
       main.current?.focus({ preventScroll: true });
     }
+    previous.current = pathname;
     // Glass mounted by this route gets its lensing (Chromium only; a no-op elsewhere).
     (window as { LiquidGlassRefraction?: { refresh: () => void } }).LiquidGlassRefraction?.refresh();
-  }, [pathname]);
+    // `key` changes on every navigation, so the same link followed twice works twice.
+  }, [pathname, hash, key]);
+
+  // Already on the landing page, the logo changes no path, so nothing else would scroll.
+  // A click that opens another tab leaves this one where it is.
+  const backToTop = (event: MouseEvent) => {
+    if (pathname === '/' && !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) window.scrollTo?.(0, 0);
+  };
 
   return (
     <div className="shell">
@@ -52,13 +72,11 @@ export function Layout() {
       </a>
       <header className="topbar nav glass glass-text" data-refract="0.8">
         <div className="nav-inner">
-          <Link to="/" className="wordmark" aria-label="Azure practice exams, home">
-            <span className="wordmark-mark" aria-hidden="true">
-              <i />
-              <i />
-              <i />
+          <Link to="/" className="wordmark" aria-label="ChampionCert, home" onClick={backToTop}>
+            <CapMark />
+            <span>
+              Champion<span className="wordmark-accent">Cert</span>
             </span>
-            <span>Azure practice</span>
           </Link>
           <button
             type="button"
@@ -71,11 +89,21 @@ export function Layout() {
             <Icon name={open ? 'cross' : 'menu'} />
           </button>
           <nav id="nav-links" className={`nav-links${open ? ' is-open' : ''}`} aria-label="Main">
-            {links.map((link) => (
-              <NavLink key={link.to} to={link.to}>
-                {link.label}
-              </NavLink>
-            ))}
+            <div className="nav-main">
+              {links.map((link) =>
+                link.to.includes('#') ? (
+                  // Not a NavLink: it would call every section of the landing page the current page.
+                  // The menu takes room above the page: it has to be closed before the section is scrolled to.
+                  <Link key={link.to} to={link.to} onClick={() => setOpen(false)}>
+                    {link.label}
+                  </Link>
+                ) : (
+                  <NavLink key={link.to} to={link.to}>
+                    {link.label}
+                  </NavLink>
+                ),
+              )}
+            </div>
             <div className="nav-account">
               {user ? (
                 <>
@@ -89,8 +117,12 @@ export function Layout() {
                 </>
               ) : (
                 <>
-                  <NavLink to={authPath('/login', next)}>Sign in</NavLink>
-                  <NavLink to={authPath('/signup', next)}>Sign up</NavLink>
+                  <NavLink to={authPath('/login', next)} className="nav-signin">
+                    Sign In
+                  </NavLink>
+                  <NavLink to={authPath('/signup', next)} className="nav-cta button-rose">
+                    Start Free Practice
+                  </NavLink>
                 </>
               )}
             </div>

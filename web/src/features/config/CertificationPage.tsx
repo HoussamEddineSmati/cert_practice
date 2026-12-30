@@ -52,7 +52,7 @@ function Detail({ detail }: { detail: CertificationDetail }) {
     <div className="page certification">
       <header className="page-head">
         <p className="breadcrumb">
-          <Link to="/certifications">Certifications</Link>
+          <Link to="/certifications">Exams Library</Link>
         </p>
         <h1>{detail.title}</h1>
         <p>

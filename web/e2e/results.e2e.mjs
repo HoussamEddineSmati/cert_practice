@@ -76,7 +76,7 @@ export default function results(scenario, env) {
     assert.equal(await page.evaluate(() => Object.keys(localStorage).filter((k) => /^azp:(unsaved|pos):/.test(k)).length), 0);
   });
 
-  scenario('review with explanations and links, then retake, practise and resume', async () => {
+  scenario('review with explanations and links, then retake, practice and resume', async () => {
     const { page } = await env.open();
     const result = (await env.api('GET', `/attempts/${attempt}/result`)).data;
     await page.goto(`/exam/${attempt}/result`);
@@ -104,7 +104,7 @@ export default function results(scenario, env) {
 
     // Practise what was answered wrong or left blank.
     await page.goto(`/exam/${attempt}/result`);
-    await page.getByRole('button', { name: 'Practise incorrect' }).click();
+    await page.getByRole('button', { name: 'Practice incorrect' }).click();
     await page.waitForURL((url) => !url.pathname.includes(attempt) && url.pathname.startsWith('/exam/'));
     await loaded(page);
     const incorrect = (await env.api('GET', `/attempts/${attemptIdOf(page)}`)).data;
@@ -128,7 +128,7 @@ export default function results(scenario, env) {
 
     // Practise the flagged ones from the dashboard.
     await page.goto('/dashboard');
-    await page.getByRole('link', { name: 'Practise 2 flagged questions' }).click();
+    await page.getByRole('link', { name: 'Practice 2 flagged questions' }).click();
     assert.ok(await page.getByRole('radio', { name: /Flagged questions/ }).isChecked());
     await page.getByRole('button', { name: 'Start exam' }).click();
     await page.waitForURL(/\/exam\//);
@@ -143,7 +143,7 @@ export default function results(scenario, env) {
     const [weak] = dashboard.weakAreas;
     assert.ok(weak, 'there is a weak area');
     await page.goto('/dashboard');
-    await page.locator('.weak-list li', { hasText: weak.name }).getByRole('link', { name: /Practise/ }).click();
+    await page.locator('.weak-list li', { hasText: weak.name }).getByRole('link', { name: /Practice/ }).click();
     assert.ok(await page.getByRole('radio', { name: /Custom session/ }).isChecked());
     assert.ok(await page.getByRole('checkbox', { name: weak.name }).isChecked());
     await page.getByRole('button', { name: 'Start exam' }).click();

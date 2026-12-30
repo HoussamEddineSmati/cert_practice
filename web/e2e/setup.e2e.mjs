@@ -6,8 +6,8 @@ export default function setup(scenario, env) {
   scenario('catalog: search, level filter, exams without questions, lower-case address', async () => {
     const { page } = await env.open();
     await page.goto('/');
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Certifications' }).click();
-    await page.getByRole('heading', { level: 1, name: 'Certifications' }).waitFor();
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Exams Library' }).click();
+    await page.getByRole('heading', { level: 1, name: 'Exams Library' }).waitFor();
 
     const search = page.getByRole('searchbox', { name: 'Search' });
     await search.fill('ai-200');

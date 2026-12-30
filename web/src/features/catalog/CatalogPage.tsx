@@ -21,7 +21,7 @@ export function filterCertifications(list: CertificationSummary[], search: strin
 }
 
 export function CatalogPage() {
-  useTitle('Certifications');
+  useTitle('Exams Library');
   const { data, error, loading, reload } = useAsync(api.certifications, 'certifications');
   const [params, setParams] = useSearchParams();
   const search = params.get('q') ?? '';
@@ -43,7 +43,7 @@ export function CatalogPage() {
   return (
     <div className="page catalog">
       <header className="page-head">
-        <h1>Certifications</h1>
+        <h1>Exams Library</h1>
         <p>Pick an exam. Weights show how Microsoft divides each one.</p>
       </header>
 

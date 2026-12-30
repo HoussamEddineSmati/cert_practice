@@ -211,7 +211,7 @@ describe('sign-in and sign-up forms', () => {
     await heading('Sign in');
     await user.click(screen.getByRole('link', { name: 'Create an account' }));
     expect(router.path).toBe('/signup?next=%2Fhistory');
-    expect(nav().getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=%2Fhistory');
+    expect(nav().getByRole('link', { name: 'Sign In' })).toHaveAttribute('href', '/login?next=%2Fhistory');
     await user.click(within(screen.getByRole('main')).getByRole('link', { name: 'Sign in' }));
     expect(router.path).toBe('/login?next=%2Fhistory');
     await signIn(user);
@@ -274,8 +274,8 @@ describe('guards', () => {
     renderApp(path);
     await screen.findByRole('navigation', { name: 'Main' });
     expect(router.path).toBe(path);
-    expect(nav().getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
-    expect(nav().getByRole('link', { name: 'Sign up' })).toBeInTheDocument();
+    expect(nav().getByRole('link', { name: 'Sign In' })).toBeInTheDocument();
+    expect(nav().getByRole('link', { name: 'Start Free Practice' })).toBeInTheDocument();
     for (const name of ['Dashboard', 'History', 'Question bank']) {
       expect(nav().queryByRole('link', { name })).not.toBeInTheDocument();
     }
@@ -342,7 +342,7 @@ describe('guards', () => {
     await heading('Dashboard');
     expect(nav().getByRole('link', { name: 'Question bank' })).toBeInTheDocument();
     expect(nav().getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
-    expect(nav().queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
+    expect(nav().queryByRole('link', { name: 'Sign In' })).not.toBeInTheDocument();
   });
 
   it('tells anyone else that they have no access', async () => {
@@ -546,7 +546,7 @@ describe('a shared browser', () => {
     expect(localStorage.getItem(positionKey(ATTEMPT))).toBeNull();
     expect(localStorage.getItem(THEME_KEY)).toBe('dark');
     expect(localStorage.getItem(AUTH_KEY)).toMatch(/^out:/);
-    expect(nav().getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+    expect(nav().getByRole('link', { name: 'Sign In' })).toBeInTheDocument();
   });
 
   it.each([

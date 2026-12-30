@@ -1,6 +1,6 @@
-# Azure practice exams
+# ChampionCert
 
-A local practice platform for Microsoft Azure certification exams, with an account per learner. The specification is in `docs/CONTRACT.md`.
+ChampionCert is a local practice platform for Microsoft Azure certification exams, with an account per learner. The specification is in `docs/CONTRACT.md`.
 
 Scores here are practice scores. They are not Microsoft's scaled 700/1000 score and do not predict a real exam result.
 
