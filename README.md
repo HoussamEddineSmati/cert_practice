@@ -118,3 +118,9 @@ Loading, validation, sessions, scoring, analytics and the database need no chang
 ## Access
 
 There are no accounts. The server binds to `127.0.0.1` only, answers only requests addressed to localhost, and rejects changes sent from other web origins. Do not expose it to a network.
+
+### Private trial on Vercel
+
+`api/index.js` and `vercel.json` run the same server as one Vercel function. Set the environment variable `APP_PASSWORD` (12 characters or more) in the Vercel project first; without it the function refuses to start. The browser asks for it on every page; any user name works.
+
+This is for trying the app only. The database is in the function's temporary directory, so attempts, reviews and imports disappear when Vercel replaces the instance, and two instances do not share them. Everyone with the password shares one history and can use the admin screens. Real use needs accounts and a hosted database.

@@ -4,6 +4,7 @@ import path from 'node:path';
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyError, type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import type { ApiError } from '../../shared/contract.js';
+import { hasPassword } from './access.js';
 import type { Config } from './config.js';
 import { formatIssue, loadContent } from './content/loader.js';
 import { openDatabase } from './db/database.js';
@@ -23,12 +24,22 @@ export interface AppOptions {
   clock?: Clock;
   rng?: Rng;
   logger?: boolean;
+  /** Set only when hosted: every request then needs this password, and any host name is accepted. */
+  password?: string;
 }
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const BODY_LIMIT = 64 * 1024;
 const INTERNAL_MESSAGE = 'Something went wrong on the server';
+
+function hostOf(url: string): string | null {
+  try {
+    return new URL(url).host;
+  } catch {
+    return null;
+  }
+}
 
 function hostnameOf(url: string): string | null {
   try {
@@ -95,17 +106,26 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   };
   const sessions = new SessionService(services);
 
-  // There are no accounts: access control is the loopback bind plus these two checks, which stop
-  // other web pages (and DNS rebinding) from reaching the local server through the browser.
+  // There are no accounts. Locally, access control is the loopback bind plus the host and origin checks,
+  // which stop other web pages (and DNS rebinding) from reaching the server through the browser.
+  // When hosted, the shared password replaces the host check.
+  const { password } = options;
   app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
     reply.header('x-content-type-options', 'nosniff');
     reply.header('x-frame-options', 'DENY');
     if (isApi(request.url)) reply.header('cache-control', 'no-store');
-    if (!LOCAL_HOSTS.has(hostnameOf(`http://${request.headers.host ?? ''}`) ?? '')) {
+    if (password !== undefined) {
+      if (!hasPassword(request.headers.authorization, password)) {
+        reply.header('www-authenticate', 'Basic realm="Azure practice", charset="UTF-8"');
+        return reply.code(401).send(apiError('UNAUTHORIZED', 'A password is required'));
+      }
+    } else if (!LOCAL_HOSTS.has(hostnameOf(`http://${request.headers.host ?? ''}`) ?? '')) {
       return reply.code(403).send(apiError('FORBIDDEN', 'This server only answers to localhost'));
     }
     const { origin } = request.headers;
-    if (!SAFE_METHODS.has(request.method) && origin !== undefined && !LOCAL_HOSTS.has(hostnameOf(origin) ?? '')) {
+    const sameSite = (value: string): boolean =>
+      password === undefined ? LOCAL_HOSTS.has(hostnameOf(value) ?? '') : hostOf(value) === request.headers.host;
+    if (!SAFE_METHODS.has(request.method) && origin !== undefined && !sameSite(origin)) {
       return reply.code(403).send(apiError('FORBIDDEN', 'Cross-origin requests are not allowed'));
     }
   });
