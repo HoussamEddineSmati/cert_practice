@@ -1,7 +1,11 @@
-/** All HTTP routes. Handlers only parse input and call a service. */
-import type { FastifyInstance } from 'fastify';
+/**
+ * The application's HTTP routes; sign-in is in auth.ts. Handlers only parse input and call a service.
+ * A route needs a signed-in user unless it is marked public, and one under /admin an administrator.
+ */
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { difficultySchema, statusSchema, typeSchema } from '../content/schema.js';
+import { unauthenticated } from '../errors.js';
 import type { AdminService } from '../services/admin.js';
 import type { ProgressService } from '../services/progress.js';
 import type { SessionService } from '../services/sessions.js';
@@ -49,39 +53,48 @@ const importQuerySchema = z.object({ dryRun: optional(z.enum(['true', 'false']))
 
 type ById = { Params: { id: string } };
 
+/** The hook in app.ts has already turned away requests without a user; this keeps the type honest. */
+function userId(request: FastifyRequest): string {
+  if (!request.user) throw unauthenticated();
+  return request.user.id;
+}
+
 export function apiRoutes(sessions: SessionService, progress: ProgressService, admin: AdminService) {
   return async (app: FastifyInstance): Promise<void> => {
-    app.get('/health', async () => ({ ok: true }));
+    const open = { config: { public: true } };
+    app.get('/health', open, async () => ({ ok: true }));
 
-    app.get('/certifications', async () => progress.certifications());
+    app.get('/certifications', open, async () => progress.certifications());
     app.get<{ Params: { examCode: string } }>('/certifications/:examCode', async (request) =>
-      progress.certification(request.params.examCode),
+      progress.certification(userId(request), request.params.examCode),
     );
 
     app.post('/attempts', async (request, reply) => {
       reply.code(201);
-      return sessions.create(parse(attemptConfigSchema, request.body));
+      return sessions.create(userId(request), parse(attemptConfigSchema, request.body));
     });
-    app.get('/attempts', async (request) => sessions.list(parse(attemptQuerySchema, request.query)));
-    app.get<ById>('/attempts/:id', async (request) => sessions.session(request.params.id));
+    app.get('/attempts', async (request) => sessions.list(userId(request), parse(attemptQuerySchema, request.query)));
+    app.get<ById>('/attempts/:id', async (request) => sessions.session(userId(request), request.params.id));
     app.put<{ Params: { id: string; questionId: string } }>('/attempts/:id/items/:questionId', async (request) => {
       const { answer, flagged } = parse(itemSchema, request.body);
-      return sessions.saveItem(request.params.id, request.params.questionId, answer, flagged);
+      return sessions.saveItem(userId(request), request.params.id, request.params.questionId, answer, flagged);
     });
-    app.post<ById>('/attempts/:id/submit', async (request) => sessions.submit(request.params.id));
-    app.get<ById>('/attempts/:id/result', async (request) => sessions.result(request.params.id));
+    app.post<ById>('/attempts/:id/submit', async (request) => sessions.submit(userId(request), request.params.id));
+    app.get<ById>('/attempts/:id/result', async (request) => sessions.result(userId(request), request.params.id));
     app.post<ById>('/attempts/:id/retake', async (request, reply) => {
       const { sameQuestions } = parse(retakeSchema, request.body);
       reply.code(201);
-      return sessions.retake(request.params.id, sameQuestions);
+      return sessions.retake(userId(request), request.params.id, sameQuestions);
     });
     app.delete<ById>('/attempts/:id', async (request, reply) => {
-      sessions.discard(request.params.id);
+      sessions.discard(userId(request), request.params.id);
       return reply.code(204).send();
     });
 
-    app.get('/dashboard', async () => progress.dashboard());
-    app.post('/progress/reset', async (request) => progress.reset(parse(resetSchema, request.body).examCode));
+    app.get('/dashboard', async (request) => progress.dashboard(userId(request)));
+    app.post('/progress/reset', async (request) =>
+      progress.reset(userId(request), parse(resetSchema, request.body).examCode),
+    );
 
     app.get('/admin/summary', async () => admin.summary());
     app.get('/admin/questions', async (request) => admin.list(parse(questionQuerySchema, request.query)));

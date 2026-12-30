@@ -89,15 +89,16 @@ const toRecord = (row: AttemptRow): AttemptRecord => ({
 export class AttemptRepository {
   constructor(private readonly db: Database) {}
 
-  insert(attempt: AttemptRecord, items: ItemSnapshot[]): void {
+  insert(userId: string, attempt: AttemptRecord, items: ItemSnapshot[]): void {
     transaction(this.db, () => {
       this.db
         .prepare(
-          `INSERT INTO attempts (id, exam_code, certification_title, mode, config, status, started_at, deadline_at, total, groups)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO attempts (id, user_id, exam_code, certification_title, mode, config, status, started_at, deadline_at, total, groups)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           attempt.id,
+          userId,
           attempt.examCode,
           attempt.certificationTitle,
           attempt.mode,
@@ -128,18 +129,25 @@ export class AttemptRepository {
     });
   }
 
-  find(id: string): AttemptRecord | null {
-    const row = this.db.prepare('SELECT * FROM attempts WHERE id = ?').get(id) as AttemptRow | undefined;
+  /** Null when the attempt is another user's, exactly as when there is none. */
+  find(userId: string, id: string): AttemptRecord | null {
+    const row = this.db.prepare('SELECT * FROM attempts WHERE id = ? AND user_id = ?').get(id, userId) as AttemptRow | undefined;
     return row ? toRecord(row) : null;
   }
 
+  /** For an attempt already obtained through `find` or `timedInProgress`. */
   items(attemptId: string): ItemRecord[] {
     const rows = this.db.prepare('SELECT * FROM attempt_items WHERE attempt_id = ? ORDER BY position').all(attemptId);
     return rows.map((row) => this.toItem(row));
   }
 
-  item(attemptId: string, questionId: string): ItemRecord | null {
-    const row = this.db.prepare('SELECT * FROM attempt_items WHERE attempt_id = ? AND question_id = ?').get(attemptId, questionId);
+  item(userId: string, attemptId: string, questionId: string): ItemRecord | null {
+    const row = this.db
+      .prepare(
+        `SELECT i.* FROM attempt_items i JOIN attempts a ON a.id = i.attempt_id
+         WHERE i.attempt_id = ? AND i.question_id = ? AND a.user_id = ?`,
+      )
+      .get(attemptId, questionId, userId);
     return row ? this.toItem(row) : null;
   }
 
@@ -155,10 +163,13 @@ export class AttemptRepository {
     };
   }
 
-  saveItem(attemptId: string, questionId: string, answer: Answer | null, flagged: boolean): void {
+  saveItem(userId: string, attemptId: string, questionId: string, answer: Answer | null, flagged: boolean): void {
     this.db
-      .prepare('UPDATE attempt_items SET answer = ?, flagged = ? WHERE attempt_id = ? AND question_id = ?')
-      .run(answer === null ? null : JSON.stringify(answer), flagged ? 1 : 0, attemptId, questionId);
+      .prepare(
+        `UPDATE attempt_items SET answer = ?, flagged = ?
+         WHERE attempt_id = ? AND question_id = ? AND attempt_id IN (SELECT id FROM attempts WHERE user_id = ?)`,
+      )
+      .run(answer === null ? null : JSON.stringify(answer), flagged ? 1 : 0, attemptId, questionId, userId);
   }
 
   /** Records the grades and closes the attempt in one step; does nothing if it is already closed. */
@@ -179,15 +190,19 @@ export class AttemptRepository {
     });
   }
 
+  /** Every user's: the clock runs out for all of them alike. */
   timedInProgress(): AttemptRecord[] {
     const rows = this.db.prepare(`SELECT * FROM attempts WHERE status = 'in-progress' AND deadline_at IS NOT NULL`).all();
     return (rows as unknown as AttemptRow[]).map(toRecord);
   }
 
   /** Newest first. */
-  summaries(filter: { examCode?: string | undefined; status?: AttemptStatus | undefined; id?: string } = {}): AttemptSummary[] {
-    const where: string[] = [];
-    const params: string[] = [];
+  summaries(
+    userId: string,
+    filter: { examCode?: string | undefined; status?: AttemptStatus | undefined; id?: string } = {},
+  ): AttemptSummary[] {
+    const where = ['a.user_id = ?'];
+    const params = [userId];
     for (const [column, value] of [
       ['a.exam_code', filter.examCode],
       ['a.status', filter.status],
@@ -202,7 +217,7 @@ export class AttemptRepository {
         `SELECT a.*,
            (SELECT COUNT(*) FROM attempt_items i WHERE i.attempt_id = a.id AND i.answer IS NOT NULL) AS answered,
            (SELECT COUNT(*) FROM attempt_items i WHERE i.attempt_id = a.id AND i.flagged = 1) AS flagged
-         FROM attempts a ${where.length > 0 ? `WHERE ${where.join(' AND ')}` : ''}
+         FROM attempts a WHERE ${where.join(' AND ')}
          ORDER BY a.started_at DESC, a.rowid DESC`,
       )
       .all(...params) as unknown as (AttemptRow & { answered: number; flagged: number })[];
@@ -223,17 +238,17 @@ export class AttemptRepository {
     }));
   }
 
-  /** Every item of every submitted attempt, oldest submission first. */
-  submittedItems(examCode?: string): SubmittedItem[] {
+  /** Every item of the user's submitted attempts, oldest submission first. */
+  submittedItems(userId: string, examCode?: string): SubmittedItem[] {
     const rows = this.db
       .prepare(
         `SELECT i.attempt_id, a.exam_code, i.question_id, i.domain_id, i.domain_name, i.objective_id, i.objective_name,
                 i.outcome, i.flagged
          FROM attempt_items i JOIN attempts a ON a.id = i.attempt_id
-         WHERE a.status = 'submitted' ${examCode === undefined ? '' : 'AND a.exam_code = ?'}
+         WHERE a.user_id = ? AND a.status = 'submitted' ${examCode === undefined ? '' : 'AND a.exam_code = ?'}
          ORDER BY a.submitted_at, a.rowid, i.position`,
       )
-      .all(...(examCode === undefined ? [] : [examCode]));
+      .all(userId, ...(examCode === undefined ? [] : [examCode]));
     return rows.map((r) => ({
       attemptId: String(r.attempt_id),
       examCode: String(r.exam_code),
@@ -247,18 +262,23 @@ export class AttemptRepository {
     }));
   }
 
-  discard(id: string): void {
-    this.db.prepare(`DELETE FROM attempts WHERE id = ? AND status = 'in-progress'`).run(id);
+  discard(userId: string, id: string): void {
+    this.db.prepare(`DELETE FROM attempts WHERE id = ? AND user_id = ? AND status = 'in-progress'`).run(id, userId);
   }
 
   /** Items follow through the foreign key. */
-  reset(examCode: string | null): number {
+  reset(userId: string, examCode: string | null): number {
     return transaction(this.db, () => {
       const result =
         examCode === null
-          ? this.db.prepare('DELETE FROM attempts').run()
-          : this.db.prepare('DELETE FROM attempts WHERE exam_code = ?').run(examCode);
+          ? this.db.prepare('DELETE FROM attempts WHERE user_id = ?').run(userId)
+          : this.db.prepare('DELETE FROM attempts WHERE user_id = ? AND exam_code = ?').run(userId, examCode);
       return Number(result.changes);
     });
+  }
+
+  /** Gives attempts made before there were accounts to their owner. */
+  claimUnowned(userId: string): void {
+    this.db.prepare('UPDATE attempts SET user_id = ? WHERE user_id IS NULL').run(userId);
   }
 }

@@ -1,6 +1,10 @@
 import { Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout.tsx';
 import { AdminPage } from './features/admin/AdminPage.tsx';
+import { AuthProvider, useAuth } from './features/auth/AuthProvider.tsx';
+import { GuestOnly, RequireAdmin, RequireAuth } from './features/auth/guards.tsx';
+import { LoginPage } from './features/auth/LoginPage.tsx';
+import { SignupPage } from './features/auth/SignupPage.tsx';
 import { CatalogPage } from './features/catalog/CatalogPage.tsx';
 import { CertificationPage } from './features/config/CertificationPage.tsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
@@ -13,18 +17,38 @@ import { ReviewPage } from './features/result/ReviewPage.tsx';
 
 export function App() {
   return (
-    <Routes>
+    <AuthProvider>
+      <Screens />
+    </AuthProvider>
+  );
+}
+
+function Screens() {
+  const { user } = useAuth();
+  return (
+    // Keyed by account, so that nothing one has loaded or typed is left on screen for the next.
+    <Routes key={user?.id ?? 'guest'}>
       {/* The exam screen has its own header and command bar, and no site chrome. */}
-      <Route path="/exam/:id" element={<ExamPage />} />
+      <Route element={<RequireAuth />}>
+        <Route path="/exam/:id" element={<ExamPage />} />
+      </Route>
       <Route element={<Layout />}>
         <Route index element={<LandingPage />} />
         <Route path="/certifications" element={<CatalogPage />} />
-        <Route path="/certifications/:code" element={<CertificationPage />} />
-        <Route path="/exam/:id/result" element={<ResultPage />} />
-        <Route path="/exam/:id/review" element={<ReviewPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/history" element={<HistoryPage />} />
-        <Route path="/admin" element={<AdminPage />} />
+        <Route element={<GuestOnly />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+        </Route>
+        <Route element={<RequireAuth />}>
+          <Route path="/certifications/:code" element={<CertificationPage />} />
+          <Route path="/exam/:id/result" element={<ResultPage />} />
+          <Route path="/exam/:id/review" element={<ReviewPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route element={<RequireAdmin />}>
+            <Route path="/admin" element={<AdminPage />} />
+          </Route>
+        </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

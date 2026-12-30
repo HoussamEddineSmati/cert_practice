@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useAuth } from '../features/auth/AuthProvider.tsx';
+import { authPath } from '../features/auth/paths.ts';
+import { useSignOut } from '../features/auth/useSignOut.tsx';
 import { useTheme } from '../lib/theme.ts';
 import { Icon } from './Icon.tsx';
 
-const LINKS = [
+const LINKS: { to: string; label: string; only?: 'signed-in' | 'admin' }[] = [
   { to: '/certifications', label: 'Certifications' },
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/history', label: 'History' },
-  { to: '/admin', label: 'Question bank' },
+  { to: '/dashboard', label: 'Dashboard', only: 'signed-in' },
+  { to: '/history', label: 'History', only: 'signed-in' },
+  { to: '/admin', label: 'Question bank', only: 'admin' },
 ];
 
 export function ThemeToggle() {
@@ -21,7 +24,12 @@ export function ThemeToggle() {
 }
 
 export function Layout() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const { user } = useAuth();
+  const signOut = useSignOut();
+  const links = LINKS.filter((link) => !link.only || (user && (link.only !== 'admin' || user.isAdmin)));
+  // Moving between sign-in and sign-up keeps where the person was heading.
+  const next = pathname === '/login' || pathname === '/signup' ? new URLSearchParams(search).get('next') : null;
   const [open, setOpen] = useState(false);
   const main = useRef<HTMLElement>(null);
   const previous = useRef(pathname);
@@ -63,11 +71,29 @@ export function Layout() {
             <Icon name={open ? 'cross' : 'menu'} />
           </button>
           <nav id="nav-links" className={`nav-links${open ? ' is-open' : ''}`} aria-label="Main">
-            {LINKS.map((link) => (
+            {links.map((link) => (
               <NavLink key={link.to} to={link.to}>
                 {link.label}
               </NavLink>
             ))}
+            <div className="nav-account">
+              {user ? (
+                <>
+                  <span className="nav-user" title={`${user.name} (${user.email})`}>
+                    <span className="sr-only">Signed in as </span>
+                    <bdi>{user.name}</bdi>
+                  </span>
+                  <button type="button" onClick={signOut.start} disabled={signOut.busy}>
+                    {signOut.busy ? 'Signing out' : 'Sign out'}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <NavLink to={authPath('/login', next)}>Sign in</NavLink>
+                  <NavLink to={authPath('/signup', next)}>Sign up</NavLink>
+                </>
+              )}
+            </div>
           </nav>
           <ThemeToggle />
         </div>
@@ -84,6 +110,7 @@ export function Layout() {
           <p>Practice scores do not predict or guarantee a result on a real exam.</p>
         </div>
       </footer>
+      {signOut.dialog}
     </div>
   );
 }

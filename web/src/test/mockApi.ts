@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import type { AuthUser } from '../../../shared/contract.ts';
 
 export interface Call {
   method: string;
@@ -9,6 +10,17 @@ export interface Call {
 type Reply = { status?: number; body?: unknown };
 type Handler = (call: Call) => Reply | Promise<Reply>;
 
+export const signedInUser: AuthUser = {
+  id: 'user-1',
+  email: 'ada@example.com',
+  name: 'Ada Lovelace',
+  isAdmin: true,
+  hasPassword: true,
+  hasGoogle: false,
+};
+/** Every test is signed in unless it says otherwise. */
+const SIGNED_IN: Handler = () => ({ body: { user: signedInUser, googleEnabled: false } });
+
 /** A small stand-in for the server, used only by tests. Keys are "METHOD /path" without /api. */
 export function mockApi(routes: Record<string, Handler>) {
   const calls: Call[] = [];
@@ -18,8 +30,11 @@ export function mockApi(routes: Record<string, Handler>) {
       path: url.replace(/^\/api/, ''),
       body: typeof init.body === 'string' ? JSON.parse(init.body) : undefined,
     };
-    calls.push(call);
-    const handler = routes[`${call.method} ${call.path.split('?')[0]}`];
+    const key = `${call.method} ${call.path.split('?')[0]}`;
+    const fallback = key === 'GET /auth/session' && !routes[key];
+    // `calls` is what the screens asked for; the default sign-in is not part of that.
+    if (!fallback) calls.push(call);
+    const handler = fallback ? SIGNED_IN : routes[key];
     const reply = handler
       ? Promise.resolve(handler(call))
       : // Not NOT_FOUND: that code means the attempt is gone, which a test has to say on purpose.

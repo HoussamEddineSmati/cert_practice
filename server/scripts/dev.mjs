@@ -1,9 +1,16 @@
 // Runs the API (port 4310) and the web dev server (port 5310) together, without extra dependencies.
 import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { parseEnv } from 'node:util';
 
 const env = { ...process.env };
-if (env.PORT) env.API_TARGET ??= `http://127.0.0.1:${env.PORT}`;
+// The server reads the root .env itself; only PORT is needed here, for the proxy. As there, a real variable wins.
+const envFile = fileURLToPath(new URL('../../.env', import.meta.url));
+const port = env.PORT ?? (existsSync(envFile) ? parseEnv(readFileSync(envFile, 'utf8')).PORT : undefined);
+if (port) env.API_TARGET ??= `http://127.0.0.1:${port}`;
+// Browsers use the web dev server, so Google sign-in has to come back to it.
+env.PUBLIC_URL ||= 'http://127.0.0.1:5310';
 const windows = process.platform === 'win32';
 
 const children = ['server', 'web'].map((folder) =>

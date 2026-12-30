@@ -126,6 +126,13 @@ export interface Dashboard {
   weakAreas: WeakArea[];          // objectives with >= 3 answered and < 70%, worst first, max 8
 }
 
+// ---- accounts
+export interface AuthUser { id: string; email: string; name: string; isAdmin: boolean; hasPassword: boolean; hasGoogle: boolean }
+export interface AuthState { user: AuthUser | null; googleEnabled: boolean }
+export interface SignupRequest { name: string; email: string; password: string }
+export interface LoginRequest { email: string; password: string }
+export type AuthErrorCode = 'google_failed' | 'google_cancelled' | 'google_unverified' | 'google_link_required';
+
 // ---- admin
 export interface AdminQuestionRow {
   id: string; examCode: string; type: QuestionType; stem: string; topic: string; domainId: string; objectiveId: string;

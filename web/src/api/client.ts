@@ -28,7 +28,25 @@ export interface RequestOptions {
 /** A request with no answer by then is given up and treated like a network failure. */
 export const REQUEST_TIMEOUT_MS = 15_000;
 
+/** Counts sign-ins and sign-outs, so that a late 401 from before one is not taken for news. */
+let generation = 0;
+export const sessionGeneration = () => generation;
+export const nextSession = () => {
+  generation += 1;
+};
+
+const unauthenticated = new Set<() => void>();
+
+/** Called when the server says there is no session any more. */
+export function onUnauthenticated(listener: () => void): () => void {
+  unauthenticated.add(listener);
+  return () => {
+    unauthenticated.delete(listener);
+  };
+}
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const sentIn = generation;
   const { method = 'GET', body, signal, keepalive, timeoutMs = REQUEST_TIMEOUT_MS } = options;
   const controller = new AbortController();
   let timedOut = false;
@@ -86,6 +104,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   if (!response.ok) {
     const error = (payload as Partial<ApiError> & { errors?: unknown }).error;
+    // UNAUTHORIZED is the hosted site's own password, not our session.
+    if (response.status === 401 && error?.code === 'UNAUTHENTICATED' && sentIn === generation) {
+      for (const listener of [...unauthenticated]) listener();
+    }
     throw new ApiRequestError(
       response.status,
       error?.code ?? 'HTTP_ERROR',

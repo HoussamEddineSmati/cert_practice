@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
-import { MemoryRouter, useNavigate, type NavigateFunction } from 'react-router-dom';
+import { MemoryRouter, useLocation, useNavigate, type NavigateFunction } from 'react-router-dom';
 import { vi } from 'vitest';
 import type { Answer, AttemptResult, AttemptSession, Dashboard, ReviewItem } from '../../../shared/contract.ts';
 import { App } from '../App.tsx';
@@ -10,9 +10,11 @@ import type { Call } from './mockApi.ts';
 
 export const ATTEMPT = 'attempt-1';
 
-export const router: { navigate: NavigateFunction } = { navigate: () => {} };
+export const router: { navigate: NavigateFunction; path: string } = { navigate: () => {}, path: '' };
 function Spy() {
   router.navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  router.path = pathname + search;
   return null;
 }
 

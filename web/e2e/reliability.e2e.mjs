@@ -89,14 +89,23 @@ export default function reliability(scenario, env) {
     await env.api('DELETE', `/attempts/${session.id}`);
   });
 
+  // Blocking cookies would also block signing in, so only storage and locks are refused here.
   scenario('with site data blocked the exam still opens and saves', async () => {
-    const { page } = await env.openBlocked();
+    const { page, context } = await env.open();
+    await context.addInitScript(() => {
+      const deny = () => {
+        throw new DOMException('Site data is blocked', 'SecurityError');
+      };
+      for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { get: deny });
+      Object.defineProperty(navigator, 'locks', { value: { request: async () => deny() } });
+    });
     const { session, singles } = await choiceSession(env);
     const [one] = singles;
     await page.goto(`/exam/${session.id}`);
     await page.getByRole('button', { name: 'Question list' }).waitFor();
     const denied = await page.evaluate(() => navigator.locks.request('probe', () => 'granted').catch((e) => e.name));
-    assert.equal(denied, 'SecurityError', 'site data is blocked in this profile');
+    assert.equal(denied, 'SecurityError', 'locks are refused in this profile');
+    assert.equal(await page.evaluate(() => { try { return localStorage.length; } catch (e) { return e.name; } }), 'SecurityError');
     await goTo(page, one.number);
     await option(page, 0).click();
     await expectSaved(env.api, session.id, one.q.id, picked(one.q, 0));

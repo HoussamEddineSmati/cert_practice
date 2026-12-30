@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
+import { resetAccount } from '../features/auth/account.ts';
 import { resetQueues } from '../features/exam/saveQueue.ts';
 import { resetTabLocks } from '../features/exam/tabLock.ts';
 import { resetUnanswered } from '../lib/useStartAttempt.ts';
@@ -27,5 +28,6 @@ afterEach(() => {
   resetTabLocks();
   resetQueues();
   resetUnanswered();
+  resetAccount();
   localStorage.clear();
 });

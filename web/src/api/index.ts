@@ -5,14 +5,17 @@ import type {
   AttemptResult,
   AttemptSession,
   AttemptSummary,
+  AuthState,
   BankQuestion,
   CertificationDetail,
   CertificationSummary,
   Dashboard,
   ImportReport,
   ItemState,
+  LoginRequest,
   Page,
   QuestionGroup,
+  SignupRequest,
   ValidationStatus,
 } from '../../../shared/contract.ts';
 import { ApiRequestError, request } from './client.ts';
@@ -29,6 +32,11 @@ function query(params: Record<string, string | number | undefined>): string {
 }
 
 export const api = {
+  session: (signal?: AbortSignal) => request<AuthState>('/auth/session', { signal }),
+  signup: (body: SignupRequest) => request<AuthState>('/auth/signup', { method: 'POST', body }),
+  login: (body: LoginRequest) => request<AuthState>('/auth/login', { method: 'POST', body }),
+  logout: () => request<void>('/auth/logout', { method: 'POST' }),
+
   certifications: (signal?: AbortSignal) => request<CertificationSummary[]>('/certifications', { signal }),
   certification: (examCode: string, signal?: AbortSignal) =>
     request<CertificationDetail>(`/certifications/${id(examCode)}`, { signal }),

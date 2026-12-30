@@ -225,8 +225,41 @@ export const config = (extra: Partial<AttemptConfig> = {}): AttemptConfig => ({
   ...extra,
 });
 
+export const PASSWORD = 'a long test password';
+export const OWNER = 'owner@example.com';
+
+/** The `name=value` of a cookie the response sets, ready to send back. */
+export function cookieFrom(response: { headers: Record<string, unknown> }, name = 'azp_session'): string {
+  const header = response.headers['set-cookie'];
+  const found = [header].flat().find((value) => typeof value === 'string' && value.startsWith(`${name}=`));
+  if (typeof found !== 'string') throw new Error(`no ${name} cookie was set`);
+  return found.split(';')[0]!;
+}
+
+export async function signUp(app: FastifyInstance, email = OWNER, headers: Record<string, string> = {}): Promise<string> {
+  const payload = { name: email.split('@')[0]!, email, password: PASSWORD };
+  const response = await app.inject({ method: 'POST', url: '/api/auth/signup', headers, payload });
+  if (response.statusCode !== 201) throw new Error(`could not sign up: ${response.body}`);
+  return cookieFrom(response);
+}
+
+/** Calls the API as whoever holds `cookie`; nobody when it is empty. */
+export const client =
+  (app: FastifyInstance, cookie = '') =>
+  async <T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, body?: unknown): Promise<{ status: number; body: T }> => {
+    const response = await app.inject({
+      method,
+      url: `/api${url}`,
+      headers: cookie ? { cookie } : {},
+      ...(body === undefined ? {} : { payload: body as object }),
+    });
+    return { status: response.statusCode, body: (response.body === '' ? undefined : response.json()) as T };
+  };
+
 export interface Harness {
   app: FastifyInstance;
+  /** The session of the first account, which owns the data and is an administrator. */
+  cookie: string;
   clock: FakeClock;
   contentDir: string;
   dbPath: string;
@@ -236,7 +269,10 @@ export interface Harness {
   restart(): Promise<Harness>;
 }
 
-export async function harness(fixture: Fixture, existing?: { contentDir: string; dbPath: string; clock: FakeClock }): Promise<Harness> {
+export async function harness(
+  fixture: Fixture,
+  existing?: { contentDir: string; dbPath: string; clock: FakeClock; cookie?: string },
+): Promise<Harness> {
   const contentDir = existing?.contentDir ?? writeContent(fixture);
   const dbPath = existing?.dbPath ?? path.join(tempDir(), 'test.db');
   const clock = existing?.clock ?? new FakeClock();
@@ -246,12 +282,11 @@ export async function harness(fixture: Fixture, existing?: { contentDir: string;
     rng: seededRng(7),
   });
 
-  const request: Harness['request'] = async (method, url, body) => {
-    const response = await app.inject({ method, url: `/api${url}`, ...(body === undefined ? {} : { payload: body as object }) });
-    return { status: response.statusCode, body: (response.body === '' ? undefined : response.json()) as never };
-  };
+  const cookie = existing?.cookie ?? (await signUp(app));
+  const request: Harness['request'] = client(app, cookie);
   return {
     app,
+    cookie,
     clock,
     contentDir,
     dbPath,
@@ -265,7 +300,7 @@ export async function harness(fixture: Fixture, existing?: { contentDir: string;
       request('PUT', `/attempts/${attemptId}/items/${questionId}`, { answer, flagged }),
     async restart() {
       await app.close();
-      return harness(fixture, { contentDir, dbPath, clock });
+      return harness(fixture, { contentDir, dbPath, clock, cookie });
     },
   };
 }

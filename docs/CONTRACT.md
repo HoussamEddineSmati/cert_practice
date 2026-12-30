@@ -15,7 +15,7 @@ server/                      Fastify + node:sqlite + zod, own package.json, port
 web/                         React + Vite + TypeScript, own package.json, port 5310, proxies /api
 ```
 
-- Node 24. `node:sqlite` avoids a native dependency. Single local learner, no accounts.
+- Node 24. `node:sqlite` avoids a native dependency. Accounts with email and password or Google; attempts, dashboard and progress belong to a user (see Accounts below).
 - Root `package.json` (backend owns) only orchestrates: `install:all`, `dev`, `build`, `test`, `start`, `import:docx`, `check:content`. In production `start` serves `web/dist` from the Fastify server on 4310, with SPA fallback.
 - Content JSON is the source of truth for questions. At boot the server merges imported + overlay + generated, validates with zod, and upserts into SQLite. Admin review decisions live in their own table, survive re-seeding and win over the seeded status.
 - Every attempt snapshots its questions (including key, explanation, option order), so later edits never change history.
@@ -169,6 +169,13 @@ export interface AdminQuestionRow {
   id: string; examCode: string; type: QuestionType; stem: string; topic: string; domainId: string; objectiveId: string;
   difficulty: Difficulty; origin: Origin; status: ValidationStatus; corrections: number; source: BankQuestion['source'];
 }
+// ---- accounts
+export interface AuthUser { id: string; email: string; name: string; isAdmin: boolean; hasPassword: boolean; hasGoogle: boolean }
+export interface AuthState { user: AuthUser | null; googleEnabled: boolean }
+export interface SignupRequest { name: string; email: string; password: string }
+export interface LoginRequest { email: string; password: string }
+export type AuthErrorCode = 'google_failed' | 'google_cancelled' | 'google_unverified' | 'google_link_required';
+
 export interface Page<T> { items: T[]; page: number; pageSize: number; total: number }
 export interface AdminSummary { examCode: string; total: number; byStatus: Record<ValidationStatus, number>; byOrigin: Record<Origin, number>; byType: Partial<Record<QuestionType, number>> }
 export interface ImportReport { ok: boolean; added: number; updated: number; unchanged: number; errors: { path: string; message: string }[] }
@@ -199,6 +206,30 @@ export interface ApiError { error: { code: string; message: string; details?: un
 | POST /admin/import?dryRun=true | `ContentBundle` | `ImportReport`; 422 with the report if invalid |
 
 Errors: `ApiError` with 400 `VALIDATION`, 404 `NOT_FOUND`, 409, 422, 500 `INTERNAL` (no stack traces). Reject mutating requests whose Origin is present and not localhost/127.0.0.1. PUT accepts a 3 second grace after `deadlineAt`. Overdue attempts get `submittedAt = deadlineAt`, `autoSubmitted = true`.
+
+## Accounts
+
+| Route | Body | Response |
+|---|---|---|
+| GET /auth/session | | 200 `AuthState`, `user` null when signed out |
+| POST /auth/signup | `SignupRequest` | 201 `AuthState`, sets the session cookie; 409 `EMAIL_TAKEN`; 400 `VALIDATION` with `details: [{ path, message }]` |
+| POST /auth/login | `LoginRequest` | 200 `AuthState`, sets the cookie; 401 `INVALID_CREDENTIALS`, the same for an unknown address, a wrong password and a Google-only account; 429 `TOO_MANY_ATTEMPTS` |
+| POST /auth/logout | | 204, deletes the session and clears the cookie; also when signed out |
+| GET /auth/google/start?next=/path | | 302 to Google; 404 when Google is not configured |
+| GET /auth/google/callback | | 302 to `next` (default `/dashboard`) signed in, or to `/login?error=<AuthErrorCode>&next=...`; 404 when not configured |
+
+- Public: `/health`, `/auth/*` and `GET /certifications` (the list only). Every other route under `/api`, unknown ones included, needs a session: 401 `UNAUTHENTICATED`. `/admin/*` also needs `isAdmin`: 403 `FORBIDDEN`. `UNAUTHORIZED` remains the code of the hosted Basic password. A route is protected unless it declares `config: { public: true }`.
+- Another user's attempt behaves exactly like a missing one: 404 on every attempt route. Lists, dashboard, practice pools and reset cover the signed-in user only. The question bank and admin reviews are shared.
+- `name` is trimmed, 1 to 80 characters. `email` is trimmed, lower-cased, valid, at most 254. `password` is 10 to 200 characters and is not trimmed. Login does not apply the minimum: a short password is just a wrong one.
+- Session: 32 random bytes, only the SHA-256 stored, fixed 30 day expiry, a new token at every sign-in. Cookie `azp_session`: HttpOnly, SameSite=Lax, Path=/, Secure when hosted or `PUBLIC_URL` is https.
+- Passwords: scrypt, N=2^17 r=8 p=1, random salt, parameters stored with the hash. 10 failed logins per address per 15 minutes, counted in memory.
+- Google: authorization code flow with PKCE (S256), state and nonce, scope `openid email profile`. The flow is bound to the browser by a cookie, works once and expires after 10 minutes. `iss`, `aud`, `exp`, `nonce` and `email_verified` are checked. Users are identified by `sub`.
+- A Google address that equals an account not linked to Google is not linked automatically: `google_link_required`, and the next successful password login to that account, in the same browser within 10 minutes, links it. An address whose account is linked to a different Google id gives `google_failed`.
+- `next` must be a path on this site; `//`, backslashes, control characters, absolute URLs and dot segments that resolve to a path starting with `//` fall back to `/dashboard`.
+- Local server (no `APP_PASSWORD`): the first account becomes administrator and owns the attempts that had no owner. Hosted: never. `ADMIN_EMAILS` grants administrator only through a Google sign-in.
+- Configuration: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `PUBLIC_URL`, `ADMIN_EMAILS`. Google is on when id and secret are set and, when hosted, `PUBLIC_URL` too. The redirect URI is `PUBLIC_URL` + `/api/auth/google/callback`; a start request on another host is redirected to `PUBLIC_URL` first.
+- Database version 3 adds `users`, `user_sessions`, `oauth_flows`, `pending_links` and `attempts.user_id`.
+- There is no password reset or email verification. On Vercel the database is temporary, so accounts and sessions vanish and are not shared between instances until a hosted database is added.
 
 ## Content files
 

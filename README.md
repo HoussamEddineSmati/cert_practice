@@ -1,6 +1,6 @@
 # Azure practice exams
 
-A local, single-learner practice platform for Microsoft Azure certification exams. The specification is in `docs/CONTRACT.md`.
+A local practice platform for Microsoft Azure certification exams, with an account per learner. The specification is in `docs/CONTRACT.md`.
 
 Scores here are practice scores. They are not Microsoft's scaled 700/1000 score and do not predict a real exam result.
 
@@ -43,6 +43,36 @@ npm run check:content
 
 Content is read when the server starts, so restart it after changing anything under `content/`.
 
+### Accounts
+
+Everything except the list of certifications needs a signed-in user. Sign up with a name, an email address and a password of 10 to 200 characters, or use Google once it is set up. Each user sees only their own attempts, dashboard and progress. A sign-in lasts 30 days.
+
+- **Existing data.** On a local server the first account ever created, by password or by Google, becomes the administrator and takes over every attempt made before there were accounts. Create your own account first.
+- **Back up first.** Starting this version upgrades `data/app.db`, and an earlier version cannot open it afterwards. To be able to go back, stop the server and copy `data/app.db` together with `app.db-wal` and `app.db-shm`, if present.
+- **Administrators** can use the admin screens. Besides the first local account, an address listed in `ADMIN_EMAILS` becomes an administrator when it signs in with Google. A password sign-up does not prove who owns an address, so it grants nothing. Removing an address from the list does not take the role away.
+- **A Google address that already has a password account** is not linked automatically, since anyone could have registered it. The login page asks for the password; signing in with it within 10 minutes, in the same browser, links the two.
+- There is **no password reset and no email verification**. A forgotten password cannot be recovered in the app.
+- Ten failed logins for one address within 15 minutes block it until they age out. The count is kept in memory.
+
+### Sign in with Google
+
+Optional; without it only email and password are offered.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), create or pick a project.
+2. Open **Google Auth Platform** (under **APIs & Services**, the **OAuth consent screen**). Fill in the app name and contact addresses and choose the **External** audience. Only the `openid`, `email` and `profile` scopes are used. While the app is in **Testing**, add each account that should be able to sign in as a test user, or publish it.
+3. Under **Clients**, create a client of type **Web application** and add the **Authorized redirect URIs** you need, exactly as written:
+
+   | Used by | Redirect URI |
+   |---|---|
+   | `npm run dev` | `http://127.0.0.1:5310/api/auth/google/callback` |
+   | `npm start` | `http://127.0.0.1:4310/api/auth/google/callback` |
+   | Hosted | `https://<your-host>/api/auth/google/callback` |
+
+4. Copy `.env.example` to `.env` and set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Keep the secret out of git; `.env` is ignored.
+5. Restart the server.
+
+If you change `PORT`, the `npm start` redirect URI changes with it; `npm run dev` stays on 5310. A local server is reached as `127.0.0.1`; starting a Google sign-in from `localhost` moves to `127.0.0.1` first.
+
 ### End-to-end tests
 
 `npm run test:e2e` builds, starts the built server on a free port with `web/dist`, the real `content/` and a temporary database, runs the scenarios in `web/e2e/`, then stops the server and deletes the temporary directory, also when a test fails. It never touches `data/app.db`: before the first scenario it checks that the server is using the empty temporary database. It takes about two minutes, one of which is a real one-minute exam running out.
@@ -51,11 +81,18 @@ It uses `playwright-core` with an installed Google Chrome or Microsoft Edge; no 
 
 ### Environment variables
 
+The server also reads a `.env` file in the project root, if there is one (see `.env.example`). Variables already set in the environment win, even when empty.
+
 | Name | Default | Meaning |
 |---|---|---|
-| `PORT` | `4310` | API port |
+| `PORT` | `4310` | API port. `npm run dev` points the web server's `/api` proxy at it, also when it is set in `.env` |
 | `DB_PATH` | `data/app.db` | Database file; relative paths start at the project root |
 | `CONTENT_DIR` | `content` | Content directory; relative paths start at the project root |
+| `GOOGLE_CLIENT_ID` | | OAuth client id. Google sign-in is on when this and the secret are set |
+| `GOOGLE_CLIENT_SECRET` | | OAuth client secret |
+| `PUBLIC_URL` | `http://127.0.0.1:<PORT>` | The address browsers use, without a path. `npm run dev` uses `http://127.0.0.1:5310` whatever `.env` says. Required for Google sign-in when hosted; an `https` address makes cookies `Secure` |
+| `ADMIN_EMAILS` | | Comma-separated addresses that become administrators when they sign in with Google |
+| `APP_PASSWORD` | | Vercel only: the shared password in front of the hosted trial |
 
 In PowerShell: `$env:PORT = '4400'; npm start`.
 
@@ -117,10 +154,14 @@ Loading, validation, sessions, scoring, analytics and the database need no chang
 
 ## Access
 
-There are no accounts. The server binds to `127.0.0.1` only, answers only requests addressed to localhost, and rejects changes sent from other web origins. Do not expose it to a network.
+The server binds to `127.0.0.1` only, answers only requests addressed to localhost, and rejects changes sent from other web origins. On top of that, the API needs a signed-in user, apart from the health check, the sign-in routes and the list of certifications. It is still meant for one machine: do not expose it to a network.
+
+Passwords are stored as salted scrypt hashes and session tokens as SHA-256 hashes. The session cookie is `HttpOnly` and `SameSite=Lax`.
 
 ### Private trial on Vercel
 
 `api/index.js` and `vercel.json` run the same server as one Vercel function. Set the environment variable `APP_PASSWORD` (12 characters or more) in the Vercel project first; without it the function refuses to start. The browser asks for it on every page; any user name works.
 
-This is for trying the app only. The database is in the function's temporary directory, so attempts, reviews and imports disappear when Vercel replaces the instance, and two instances do not share them. Everyone with the password shares one history and can use the admin screens. Real use needs accounts and a hosted database.
+**The database on Vercel is temporary.** It lives in the function's temporary directory, so accounts, sessions, attempts, reviews and imports vanish when Vercel replaces the instance, and two instances do not share them: you can be signed out, or be told your account does not exist, at any moment. A Google sign-in can also fail if its two requests reach different instances. This is for trying the app only; real use needs a hosted database, which has not been added.
+
+The shared password comes before the accounts: visitors enter it, then sign up or sign in. No account becomes administrator by being first. To have an administrator, set up Google sign-in (with `PUBLIC_URL` set to the deployment's `https` address) and list your address in `ADMIN_EMAILS`. Set these variables in the Vercel project settings.

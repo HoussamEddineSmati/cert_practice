@@ -139,6 +139,28 @@ describe('M2: recovering a lost create reply', () => {
     expect(posts(calls)).toBe(2);
   });
 
+  it.each([
+    ['opens', 1, '/exam/lost'],
+    ['opens', 1500, '/exam/lost'],
+    ['does not open', 5000, '/'],
+  ])('%s an attempt stamped %i ms before the request, when the earlier list is unknown', async (_name, early, path) => {
+    // Frozen, so the request is sent at exactly the time the stamp is measured from.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    let posted = false;
+    const calls = mockApi({
+      'POST /attempts': () => {
+        posted = true;
+        return offline();
+      },
+      'GET /attempts': () => (posted ? { body: [{ ...listed('lost'), startedAt: inMs(-early) }] } : offline()),
+      'GET /attempts/lost': () => ({ body: session({ id: 'lost', config }) }),
+    });
+    const view = hook();
+    await act(() => view.result.current.start({ config }));
+    expect(view.result.current.path).toBe(path);
+    expect(posts(calls)).toBe(1);
+  });
+
   it('tells a retake of the same questions from one with new questions', async () => {
     const retake = (sameQuestions: boolean) => ({ config, retake: { of: 'done', sameQuestions } });
     const state: Server = { reply: false, list: true, cut: true, attempts: {} };

@@ -24,7 +24,7 @@ export class ProgressService {
     }));
   }
 
-  certification(examCode: string): CertificationDetail {
+  certification(userId: string, examCode: string): CertificationDetail {
     const certification = this.services.certifications.get(examCode);
     if (!certification) throw notFound(`Certification ${examCode}`);
     this.sessions.finalizeOverdue();
@@ -38,7 +38,7 @@ export class ProgressService {
       cells.set(key, cell);
     }
     const ids = new Set(eligible.map((c) => c.id));
-    const pools = practicePools(this.services.attempts.submittedItems(examCode));
+    const pools = practicePools(this.services.attempts.submittedItems(userId, examCode));
     const available = (pool: Set<string>) => [...pool].filter((id) => ids.has(id)).length;
 
     return {
@@ -55,19 +55,19 @@ export class ProgressService {
     };
   }
 
-  dashboard(): Dashboard {
+  dashboard(userId: string): Dashboard {
     this.sessions.finalizeOverdue();
-    const attempts = this.services.attempts.summaries();
+    const attempts = this.services.attempts.summaries(userId);
     const examCodes = new Set(attempts.map((a) => a.examCode));
     return buildDashboard({
       attempts,
-      items: this.services.attempts.submittedItems(),
+      items: this.services.attempts.submittedItems(userId),
       eligible: new Map([...examCodes].map((code) => [code, new Set(this.services.bank.eligible(code).map((c) => c.id))])),
       questionsAnswered: attempts.filter((a) => a.status === 'submitted').reduce((sum, a) => sum + a.answered, 0),
     });
   }
 
-  reset(examCode: string | null): { deletedAttempts: number } {
-    return { deletedAttempts: this.services.attempts.reset(examCode) };
+  reset(userId: string, examCode: string | null): { deletedAttempts: number } {
+    return { deletedAttempts: this.services.attempts.reset(userId, examCode) };
   }
 }

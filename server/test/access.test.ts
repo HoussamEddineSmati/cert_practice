@@ -2,7 +2,7 @@ import path from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
-import { removeTempDirs, writeContent, writeJson } from './helpers.js';
+import { removeTempDirs, signUp, writeContent, writeJson } from './helpers.js';
 
 const password = 'correct horse: battery';
 const basic = (value: string) => `Basic ${Buffer.from(`me:${value}`).toString('base64')}`;
@@ -42,11 +42,12 @@ describe('password-protected hosting', () => {
   });
 
   it('accepts changes from its own origin only', async () => {
+    const cookie = await signUp(app, 'me@example.com', { host, authorization: basic(password) });
     const reset = (origin: string) =>
       app.inject({
         method: 'POST',
         url: '/api/progress/reset',
-        headers: { host, origin, authorization: basic(password) },
+        headers: { host, origin, cookie, authorization: basic(password) },
         payload: { examCode: null, confirm: 'RESET' },
       });
     expect((await reset(`https://${host}`)).statusCode).toBe(200);

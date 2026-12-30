@@ -5,27 +5,48 @@ import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyError, type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import type { ApiError } from '../../shared/contract.js';
 import { hasPassword } from './access.js';
-import type { Config } from './config.js';
+import { DEFAULT_PORT, type Config } from './config.js';
 import { formatIssue, loadContent } from './content/loader.js';
 import { openDatabase } from './db/database.js';
 import { systemRng, type Rng } from './domain/random.js';
 import { systemClock, type Clock } from './domain/timer.js';
 import { AppError } from './errors.js';
+import { AccountRepository, type UserRecord } from './repo/accounts.js';
 import { AttemptRepository } from './repo/attempts.js';
 import { BankRepository } from './repo/bank.js';
 import { apiRoutes } from './routes/api.js';
+import { authRoutes } from './routes/auth.js';
+import { readCookie, SESSION_COOKIE } from './routes/cookies.js';
 import { AdminService } from './services/admin.js';
+import { AuthService } from './services/auth.js';
 import type { Services } from './services/context.js';
+import { GoogleClient } from './services/google.js';
 import { ProgressService } from './services/progress.js';
 import { SessionService } from './services/sessions.js';
 
+declare module 'fastify' {
+  interface FastifyRequest {
+    /** The signed-in user, on API requests. */
+    user: UserRecord | null;
+  }
+  interface FastifyContextConfig {
+    /** API routes need a signed-in user unless they say otherwise. */
+    public?: boolean;
+  }
+}
+
+type AccountConfig = Pick<Config, 'port' | 'publicUrl' | 'googleClientId' | 'googleClientSecret' | 'adminEmails'>;
+
 export interface AppOptions {
-  config: Pick<Config, 'contentDir' | 'dbPath' | 'webDist'>;
+  config: Pick<Config, 'contentDir' | 'dbPath' | 'webDist'> & Partial<AccountConfig>;
   clock?: Clock;
   rng?: Rng;
-  logger?: boolean;
+  /** `true` logs to standard output; an object receives the log lines instead. */
+  logger?: boolean | { write(line: string): void };
   /** Set only when hosted: every request then needs this password, and any host name is accepted. */
   password?: string;
+  /** Used to reach Google; tests replace it. */
+  fetch?: typeof fetch;
 }
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -55,6 +76,25 @@ const apiError = (code: string, message: string, details?: unknown): ApiError =>
 
 const isApi = (url: string): boolean => /^\/api(\/|\?|$)/i.test(url);
 
+/** Google puts a one-time code in the callback address, which the request log would otherwise keep. */
+const redact = (url: string): string => url.replace(/([?&](?:code|state)=)[^&#]*/gi, '$1[redacted]');
+
+function loggerOptions(logger: AppOptions['logger']) {
+  if (!logger) return false;
+  return {
+    level: 'info',
+    ...(logger === true ? {} : { stream: logger }),
+    serializers: {
+      req: (request: FastifyRequest) => ({
+        method: request.method,
+        url: redact(request.url),
+        host: request.host,
+        remoteAddress: request.ip,
+      }),
+    },
+  };
+}
+
 /** Answers requests too broken for Node to parse, which never reach Fastify. */
 function clientError(error: NodeJS.ErrnoException, socket: Socket): void {
   if (error.code === 'ECONNRESET' || !socket.writable) return void socket.destroy();
@@ -69,7 +109,7 @@ function clientError(error: NodeJS.ErrnoException, socket: Socket): void {
 
 export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const app = Fastify({
-    logger: options.logger ? { level: 'info' } : false,
+    logger: loggerOptions(options.logger),
     bodyLimit: BODY_LIMIT,
     clientErrorHandler: clientError,
     // Errors raised before a route is reached, such as an undecodable URL, bypass the error handler.
@@ -106,14 +146,38 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   };
   const sessions = new SessionService(services);
 
-  // There are no accounts. Locally, access control is the loopback bind plus the host and origin checks,
-  // which stop other web pages (and DNS rebinding) from reaching the server through the browser.
-  // When hosted, the shared password replaces the host check.
   const { password } = options;
+  const hosted = password !== undefined;
+  const { googleClientId: clientId, googleClientSecret: clientSecret } = options.config;
+  const publicUrl = options.config.publicUrl ?? (hosted ? null : `http://127.0.0.1:${options.config.port ?? DEFAULT_PORT}`);
+  const accounts = new AccountRepository(db);
+  const auth = new AuthService({
+    db,
+    accounts,
+    attempts: services.attempts,
+    clock: services.clock,
+    adminEmails: new Set(options.config.adminEmails),
+    firstUserIsOwner: !hosted,
+  });
+  const google =
+    clientId && clientSecret && publicUrl
+      ? new GoogleClient({ clientId, clientSecret, publicUrl, accounts, clock: services.clock, fetch: options.fetch ?? fetch })
+      : null;
+  if (!google && (clientId || clientSecret)) {
+    app.log.warn('Google sign-in is off: it needs GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and, when hosted, PUBLIC_URL');
+  }
+
+  // Locally, the loopback bind plus the host and origin checks stop other web pages (and DNS rebinding)
+  // from reaching the server through the browser; when hosted, the shared password replaces the host
+  // check. On top of either, everything under /api that is not public needs a signed-in user.
+  app.decorateRequest('user', null);
   app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
+    // The matched route counts as well as the address, which can spell /api in escapes.
+    const route = request.routeOptions.url ?? '';
+    const api = route.startsWith('/api/') || isApi(request.url);
     reply.header('x-content-type-options', 'nosniff');
     reply.header('x-frame-options', 'DENY');
-    if (isApi(request.url)) reply.header('cache-control', 'no-store');
+    if (api) reply.header('cache-control', 'no-store');
     if (password !== undefined) {
       if (!hasPassword(request.headers.authorization, password)) {
         reply.header('www-authenticate', 'Basic realm="Azure practice", charset="UTF-8"');
@@ -127,6 +191,13 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
       password === undefined ? LOCAL_HOSTS.has(hostnameOf(value) ?? '') : hostOf(value) === request.headers.host;
     if (!SAFE_METHODS.has(request.method) && origin !== undefined && !sameSite(origin)) {
       return reply.code(403).send(apiError('FORBIDDEN', 'Cross-origin requests are not allowed'));
+    }
+    if (!api) return;
+    request.user = auth.userFor(readCookie(request, SESSION_COOKIE));
+    if (request.routeOptions.config?.public) return;
+    if (!request.user) return reply.code(401).send(apiError('UNAUTHENTICATED', 'Sign in to continue'));
+    if (/^\/api\/admin(\/|$)/.test(route) && !request.user.isAdmin) {
+      return reply.code(403).send(apiError('FORBIDDEN', 'Only an administrator can do this'));
     }
   });
 
@@ -151,6 +222,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   await app.register(apiRoutes(sessions, new ProgressService(services, sessions), new AdminService(services)), {
     prefix: '/api',
   });
+  await app.register(authRoutes(auth, google, hosted || publicUrl?.startsWith('https:') === true), { prefix: '/api/auth' });
 
   const serveWeb = existsSync(path.join(options.config.webDist, 'index.html'));
   if (serveWeb) await app.register(fastifyStatic, { root: options.config.webDist });

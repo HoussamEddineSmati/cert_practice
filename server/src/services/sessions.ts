@@ -38,7 +38,7 @@ export class SessionService {
 
   // ---- creation
 
-  create(config: AttemptConfig): AttemptSession {
+  create(userId: string, config: AttemptConfig): AttemptSession {
     const certification = this.certification(config.examCode);
     this.checkFilters(certification, config);
     this.finalizeOverdue();
@@ -46,7 +46,7 @@ export class SessionService {
     const { bank, rng } = this.services;
     let candidates = bank.eligible(config.examCode);
     if (config.mode === 'incorrect' || config.mode === 'flagged') {
-      const pool = practicePools(this.services.attempts.submittedItems(config.examCode))[config.mode];
+      const pool = practicePools(this.services.attempts.submittedItems(userId, config.examCode))[config.mode];
       candidates = candidates.filter((c) => pool.has(c.id));
     }
     const unfiltered = candidates;
@@ -64,22 +64,22 @@ export class SessionService {
     } else {
       units = selectIndividually(candidates, config.questionCount, rng);
     }
-    return this.start(certification, config, units);
+    return this.start(userId, certification, config, units);
   }
 
-  retake(id: string, sameQuestions: boolean): AttemptSession {
-    const original = this.current(id);
+  retake(userId: string, id: string, sameQuestions: boolean): AttemptSession {
+    const original = this.current(userId, id);
     if (original.status === 'in-progress') throw attemptInProgress();
-    if (!sameQuestions) return this.create(original.config);
+    if (!sameQuestions) return this.create(userId, original.config);
 
     const certification = this.certification(original.examCode);
     const wanted = new Set(this.services.attempts.items(id).map((i) => i.questionId));
     // Questions withdrawn since the original attempt are left out.
     const candidates = this.services.bank.eligible(original.examCode).filter((c) => wanted.has(c.id));
-    return this.start(certification, original.config, toUnits(candidates));
+    return this.start(userId, certification, original.config, toUnits(candidates));
   }
 
-  private start(certification: Certification, config: AttemptConfig, units: Candidate[][]): AttemptSession {
+  private start(userId: string, certification: Certification, config: AttemptConfig, units: Candidate[][]): AttemptSession {
     if (units.length === 0) throw noQuestions();
     const { bank, rng, clock, attempts } = this.services;
 
@@ -112,7 +112,7 @@ export class SessionService {
       scorePercent: null,
       groups: [...groups.values()],
     };
-    attempts.insert(record, items);
+    attempts.insert(userId, record, items);
     return this.toSession(record, attempts.items(record.id));
   }
 
@@ -134,20 +134,20 @@ export class SessionService {
 
   // ---- while in progress
 
-  session(id: string): AttemptSession {
-    const attempt = this.current(id);
+  session(userId: string, id: string): AttemptSession {
+    const attempt = this.current(userId, id);
     if (attempt.status !== 'in-progress') throw attemptFinished();
     return this.toSession(attempt, this.services.attempts.items(id));
   }
 
-  saveItem(id: string, questionId: string, answer: unknown, flagged: boolean): ItemState {
-    const attempt = this.current(id);
+  saveItem(userId: string, id: string, questionId: string, answer: unknown, flagged: boolean): ItemState {
+    const attempt = this.current(userId, id);
     if (attempt.status !== 'in-progress') throw attemptFinished();
-    const item = this.services.attempts.item(id, questionId);
+    const item = this.services.attempts.item(userId, id, questionId);
     if (!item) throw notFound('Question in this attempt');
 
     const stored = this.checkAnswer(item, answer);
-    this.services.attempts.saveItem(id, questionId, stored, flagged);
+    this.services.attempts.saveItem(userId, id, questionId, stored, flagged);
     return { questionId, answer: stored, flagged };
   }
 
@@ -162,29 +162,29 @@ export class SessionService {
     return module.isAnswered(parsed.data) ? parsed.data : null;
   }
 
-  discard(id: string): void {
-    const attempt = this.current(id);
+  discard(userId: string, id: string): void {
+    const attempt = this.current(userId, id);
     if (attempt.status !== 'in-progress') throw attemptFinished();
-    this.services.attempts.discard(id);
+    this.services.attempts.discard(userId, id);
   }
 
   // ---- submission and results
 
-  submit(id: string): AttemptResult {
-    const attempt = this.current(id);
+  submit(userId: string, id: string): AttemptResult {
+    const attempt = this.current(userId, id);
     if (attempt.status === 'in-progress') this.finalize(attempt);
-    return this.toResult(this.require(id));
+    return this.toResult(userId, this.require(userId, id));
   }
 
-  result(id: string): AttemptResult {
-    const attempt = this.current(id);
+  result(userId: string, id: string): AttemptResult {
+    const attempt = this.current(userId, id);
     if (attempt.status === 'in-progress') throw attemptInProgress();
-    return this.toResult(attempt);
+    return this.toResult(userId, attempt);
   }
 
-  list(filter: { examCode?: string | undefined; status?: AttemptStatus | undefined }): AttemptSummary[] {
+  list(userId: string, filter: { examCode?: string | undefined; status?: AttemptStatus | undefined }): AttemptSummary[] {
     this.finalizeOverdue();
-    return this.services.attempts.summaries(filter);
+    return this.services.attempts.summaries(userId, filter);
   }
 
   /** Every read path goes through this or `current`, so an expired attempt is never seen as open. */
@@ -195,17 +195,17 @@ export class SessionService {
     }
   }
 
-  private require(id: string): AttemptRecord {
-    const attempt = this.services.attempts.find(id);
+  private require(userId: string, id: string): AttemptRecord {
+    const attempt = this.services.attempts.find(userId, id);
     if (!attempt) throw notFound('Attempt');
     return attempt;
   }
 
-  private current(id: string): AttemptRecord {
-    const attempt = this.require(id);
+  private current(userId: string, id: string): AttemptRecord {
+    const attempt = this.require(userId, id);
     if (attempt.status !== 'in-progress' || !isOverdue(attempt.deadlineAt, this.services.clock())) return attempt;
     this.finalize(attempt);
-    return this.require(id);
+    return this.require(userId, id);
   }
 
   private finalize(attempt: AttemptRecord): void {
@@ -253,7 +253,7 @@ export class SessionService {
     };
   }
 
-  private toResult(attempt: AttemptRecord): AttemptResult {
+  private toResult(userId: string, attempt: AttemptRecord): AttemptResult {
     const items = this.services.attempts.items(attempt.id);
     const score = scoreOutcomes(items.map((i) => i.outcome!));
     const domains = this.services.certifications.get(attempt.examCode)?.domains ?? [];
@@ -269,7 +269,7 @@ export class SessionService {
     });
 
     return {
-      summary: this.services.attempts.summaries({ id: attempt.id })[0]!,
+      summary: this.services.attempts.summaries(userId, { id: attempt.id })[0]!,
       config: attempt.config,
       correct: score.correct,
       incorrect: score.incorrect,

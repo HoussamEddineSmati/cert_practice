@@ -1,5 +1,5 @@
 import type { SessionQuestion } from '../../../../shared/contract.ts';
-import { isApiError } from '../../api/client.ts';
+import { isApiError, sessionGeneration } from '../../api/client.ts';
 import type { ItemValue } from './reducer.ts';
 
 export interface SaveStatus {
@@ -30,6 +30,8 @@ interface Entry {
   inFlight: boolean;
   failures: number;
   rejected: boolean;
+  /** Refused only for want of a session: it goes once the same person has signed in again. */
+  awaitingSignIn: boolean;
   timer: ReturnType<typeof setTimeout> | null;
 }
 
@@ -83,7 +85,7 @@ export function fitsQuestion(value: ItemValue, question: SessionQuestion): boole
 }
 
 /** Answers that mean "not now" rather than "never". */
-const TRANSIENT = [408, 425, 429];
+const TRANSIENT = [401, 408, 425, 429];
 
 /**
  * Optimistic saving. One request per question at a time and always the newest value, so an
@@ -112,7 +114,7 @@ export class SaveQueue {
   }
 
   private entry(value: ItemValue): Entry {
-    return { value, inFlight: false, failures: 0, rejected: false, timer: null };
+    return { value, inFlight: false, failures: 0, rejected: false, awaitingSignIn: false, timer: null };
   }
 
   private get storage() {
@@ -147,9 +149,15 @@ export class SaveQueue {
     };
   }
 
-  /** A request is out, or a retry is due. Refused and never-sent changes only wait. */
+  /**
+   * A request is out, a retry is due, or a change is waiting for a sign-in: the queue must be
+   * kept. Refused and never-sent changes only wait.
+   */
   get sending(): boolean {
-    return !this.halted && [...this.entries.values()].some((entry) => entry.inFlight || entry.timer !== null);
+    return (
+      !this.halted &&
+      [...this.entries.values()].some((entry) => entry.inFlight || entry.timer !== null || entry.awaitingSignIn)
+    );
   }
 
   subscribe(listener: () => void): () => void {
@@ -213,7 +221,9 @@ export class SaveQueue {
     if (entry.timer) clearTimeout(entry.timer);
     entry.timer = null;
     entry.inFlight = true;
+    entry.awaitingSignIn = false;
     const sent = entry.value;
+    const sentIn = sessionGeneration();
     try {
       await this.options.send(questionId, sent, this.inFlightAbort.signal);
     } catch (error) {
@@ -222,6 +232,15 @@ export class SaveQueue {
       if (isApiError(error, 'ATTEMPT_FINISHED')) return this.finish();
       if (isApiError(error, 'NOT_FOUND') && error.status === 404) return this.vanish();
       entry.failures += 1;
+      // Signed out: nothing is wrong with the change, and repeating it now would not help.
+      if (isApiError(error, 'UNAUTHENTICATED')) {
+        // Signed in again while this was on its way.
+        if (sessionGeneration() !== sentIn) return this.pump(questionId);
+        entry.awaitingSignIn = true;
+        entry.rejected = false;
+        this.emit();
+        return;
+      }
       // A rejected request (4xx) will not succeed by repeating it; wait for the learner.
       const rejected =
         isApiError(error) && error.status >= 400 && error.status < 500 && !TRANSIENT.includes(error.status);
@@ -281,7 +300,13 @@ export class SaveQueue {
       const unsubscribe = this.subscribe(() => {
         if (this.halted) done(false);
         else if (!this.entries.size) done(true);
-        else if ([...this.entries.values()].every((entry) => entry.rejected && !entry.inFlight)) done(skipRejected);
+        else {
+          // Nothing more will happen: what is left was refused, or waits for a sign-in.
+          const left = [...this.entries.values()];
+          if (left.every((entry) => !entry.inFlight && (entry.rejected || entry.awaitingSignIn))) {
+            done(skipRejected && left.every((entry) => entry.rejected));
+          }
+        }
       });
       const timer = setTimeout(() => done(false), timeoutMs);
       signal?.addEventListener('abort', abort);
@@ -357,6 +382,15 @@ export const existingQueue = (attemptId: string): SaveQueue | undefined => queue
 export function releaseQueue(attemptId: string, takenOver = false) {
   queues.get(attemptId)?.suspend(takenOver);
   queues.delete(attemptId);
+}
+
+/** Stop every queue of this tab without touching what is stored. */
+export function releaseAllQueues() {
+  for (const attemptId of [...queues.keys()]) releaseQueue(attemptId);
+}
+
+export function retryAllQueues() {
+  for (const queue of queues.values()) queue.retryNow();
 }
 
 /** Clear everything this browser holds about an attempt. */

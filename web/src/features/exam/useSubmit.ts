@@ -4,6 +4,7 @@ import type { AttemptResult } from '../../../../shared/contract.ts';
 import { api } from '../../api/index.ts';
 import { isApiError } from '../../api/client.ts';
 import { errorMessage } from '../../components/States.tsx';
+import { currentUserId } from '../auth/account.ts';
 import { attemptsChanged } from '../../lib/attemptEvents.ts';
 import { existingQueue, forgetAttempt, releaseQueue, type SaveQueue } from './saveQueue.ts';
 
@@ -39,7 +40,7 @@ export function useSubmit(attemptId: string, queue: SaveQueue, timeUp: boolean) 
       if (!left.current) {
         forgetAttempt(attemptId);
         attemptsChanged();
-        navigate(`/exam/${encodeURIComponent(attemptId)}/result`, { replace: true, state: { result, unsent } });
+        navigate(`/exam/${encodeURIComponent(attemptId)}/result`, { replace: true, state: { result, unsent, owner: currentUserId() } });
         return;
       }
       // The learner navigated away; a late reply must not pull them back. If the exam has been opened

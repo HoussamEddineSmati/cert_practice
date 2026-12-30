@@ -22,6 +22,7 @@ import {
   overlayEntry,
   removeTempDirs,
   SECRET,
+  signUp,
   typedQuestions,
   writeContent,
   writeJson,
@@ -251,7 +252,12 @@ describe('input checking', () => {
   it('only answers local callers and limits body sizes', async () => {
     const h = await start(plain);
     const post = (headers: Record<string, string>, payload = '{"examCode":null,"confirm":"RESET"}') =>
-      h.app.inject({ method: 'POST', url: '/api/progress/reset', headers: { 'content-type': 'application/json', ...headers }, payload });
+      h.app.inject({
+        method: 'POST',
+        url: '/api/progress/reset',
+        headers: { 'content-type': 'application/json', cookie: h.cookie, ...headers },
+        payload,
+      });
     expect((await post({ origin: 'https://evil.example' })).statusCode).toBe(403);
     expect((await post({ origin: 'null' })).statusCode).toBe(403);
     expect((await post({ host: 'evil.example' })).statusCode).toBe(403);
@@ -502,7 +508,8 @@ describe('serving the web build', () => {
       config: { contentDir: writeContent(plain), dbPath: path.join(tempDir(), 'web.db'), webDist },
     });
     try {
-      const get = (url: string) => app.inject({ method: 'GET', url });
+      const cookie = await signUp(app);
+      const get = (url: string) => app.inject({ method: 'GET', url, headers: { cookie } });
       expect((await get('/')).body).toContain('shell');
       expect((await get('/exam/123?x=1')).body).toContain('shell');
       expect((await get('/assets/app.js')).statusCode).toBe(200);

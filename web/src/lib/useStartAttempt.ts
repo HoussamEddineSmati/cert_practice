@@ -23,6 +23,9 @@ interface Unanswered {
 
 const unanswered = new Map<string, Unanswered>();
 
+/** `startedAt` is the server's clock and `since` the browser's, which may run a little ahead. */
+const CLOCK_SKEW_MS = 2000;
+
 /** Settings in a comparable form: the order of the filters means nothing. */
 const settings = (c: AttemptConfig) =>
   JSON.stringify([
@@ -53,7 +56,7 @@ const openAttempts = (examCode: string) => api.attempts({ examCode, status: 'in-
 async function findCreated(lost: Unanswered, config: AttemptConfig): Promise<string | null | undefined> {
   try {
     for (const { id, startedAt } of await openAttempts(config.examCode)) {
-      if (lost.known.has(id) || Date.parse(startedAt) < lost.since) continue;
+      if (lost.known.has(id) || Date.parse(startedAt) < lost.since - CLOCK_SKEW_MS) continue;
       try {
         if (settings((await api.attempt(id)).config) === settings(config)) return id;
       } catch (failure) {

@@ -84,6 +84,48 @@ export const MIGRATIONS: readonly (string | ((db: DatabaseSync) => void))[] = [
   );
   `,
   tieReviewsToContent,
+  // Accounts. Attempts from before them have no owner until the first local account claims them.
+  `
+  CREATE TABLE users (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    password_hash TEXT,
+    google_sub TEXT UNIQUE,
+    is_admin INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  );
+
+  -- Only hashes of the tokens held by browsers are stored, here and below.
+  CREATE TABLE user_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+  );
+  CREATE INDEX user_sessions_user ON user_sessions (user_id);
+
+  -- A Google sign-in that has been started and has not come back yet.
+  CREATE TABLE oauth_flows (
+    token_hash TEXT PRIMARY KEY,
+    state TEXT NOT NULL,
+    code_verifier TEXT NOT NULL,
+    nonce TEXT NOT NULL,
+    next TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+  );
+
+  -- A Google identity waiting for the password of the account that has its email address.
+  CREATE TABLE pending_links (
+    token_hash TEXT PRIMARY KEY,
+    email TEXT NOT NULL,
+    google_sub TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+  );
+
+  ALTER TABLE attempts ADD COLUMN user_id TEXT REFERENCES users (id) ON DELETE CASCADE;
+  CREATE INDEX attempts_user ON attempts (user_id, exam_code, status);
+  `,
 ];
 
 /**

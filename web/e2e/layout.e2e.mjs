@@ -55,8 +55,17 @@ export default function layout(scenario, env) {
           assert.ok(caption.height < 60, `the table caption is one line at ${width} (${caption.height}px)`);
         }
       }
-      if (width < 768) {
+      const signedOut = await env.open({ account: null, viewport: { width, height: 800 } });
+      for (const path of ['/login', '/signup']) {
+        await signedOut.page.goto(path);
+        await signedOut.page.locator('.auth-card').waitFor();
+        await expectNoOverflow(signedOut.page, `${path} at ${width}`);
+      }
+      // Up to 64rem the links, the account among them, are behind the menu button.
+      if (width <= 1024) {
+        await page.goto('/dashboard');
         await page.getByRole('button', { name: 'Menu' }).click();
+        await page.getByRole('button', { name: 'Sign out' }).waitFor();
         await expectNoOverflow(page, `the menu at ${width}`);
       }
 
