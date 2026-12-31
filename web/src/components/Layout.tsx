@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthProvider.tsx';
 import { authPath } from '../features/auth/paths.ts';
@@ -47,7 +47,9 @@ export function Layout() {
   // Mounted by a move within the app: from an exam, which has no frame, or on signing in or out.
   const arriving = useRef(useNavigationType() !== 'POP');
 
-  useEffect(() => {
+  // A layout effect: focus has to move before the new page can be used. An ordinary effect runs a frame
+  // later, and takes the focus back from someone who has already gone to a field.
+  useLayoutEffect(() => {
     setOpen(false);
     const section = hash ? document.getElementById(hash.slice(1)) : null;
     if (section) {
@@ -60,9 +62,12 @@ export function Layout() {
     }
     arriving.current = false;
     previous.current = pathname;
-    // Glass mounted by this route gets its lensing (Chromium only; a no-op elsewhere).
-    (window as { LiquidGlassRefraction?: { refresh: () => void } }).LiquidGlassRefraction?.refresh();
     // `key` changes on every navigation, so the same link followed twice works twice.
+  }, [pathname, hash, key]);
+
+  // Glass mounted by this route gets its lensing (Chromium only; a no-op elsewhere).
+  useEffect(() => {
+    (window as { LiquidGlassRefraction?: { refresh: () => void } }).LiquidGlassRefraction?.refresh();
   }, [pathname, hash, key]);
 
   // Already on the landing page, the logo changes no path, so nothing else would scroll.
