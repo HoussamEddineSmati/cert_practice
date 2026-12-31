@@ -101,6 +101,9 @@ export default function setup(scenario, env) {
       await page.goto('/certifications/AI-200');
       const startButton = page.getByRole('button', { name: 'Start exam' });
       const panel = page.locator('.config-start');
+      // The height to compare with is the one in the page's own font.
+      await startButton.waitFor();
+      await page.evaluate(() => document.fonts.ready);
       const before = (await panel.boundingBox()).height;
       await startButton.click();
       await page.getByRole('alert').waitFor();

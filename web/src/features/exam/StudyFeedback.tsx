@@ -1,5 +1,5 @@
 /** Under a study question: the button that checks it, then what the check found. */
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { Answer, QuestionFeedback, SessionQuestion } from '../../../../shared/contract.ts';
 import { Icon } from '../../components/Icon.tsx';
 import { Notice } from '../../components/States.tsx';
@@ -35,7 +35,9 @@ export function StudyFeedback({ question, answer, feedback, earlier, takeFocus }
   takeFocus: () => boolean;
 }) {
   const verdict = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
+  // A layout effect: the control that had the focus has just gone. An ordinary effect runs a moment
+  // later, and takes the focus back from someone who has already moved on.
+  useLayoutEffect(() => {
     if (!takeFocus()) return;
     verdict.current?.focus({ preventScroll: true });
     verdict.current?.scrollIntoView?.({ block: 'nearest' });
