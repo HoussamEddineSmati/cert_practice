@@ -325,7 +325,8 @@ export default function a11y(scenario, env) {
         await route.fulfill({ status: 500, json: { error: { code: 'INTERNAL', message: 'Something went wrong on the server' } } });
       });
       await page.goto('/dashboard');
-      await page.locator('.skeleton').waitFor();
+      // The page's own, not the one shown while the session is asked for, which has no heading.
+      await page.locator('.main .skeleton').waitFor();
       await run(page, 'dashboard, loading');
       release();
       await page.getByRole('alert').waitFor();
@@ -418,9 +419,14 @@ export default function a11y(scenario, env) {
       await becomes(() => focused(heading(page, number)), true, `focus on the heading of question ${number}`);
     };
 
+    // The order is shuffled, so question 1 may be of any type: stay only if it is the one on screen.
+    let shown = 1;
     for (const type of ['single', 'multiple', 'true-false', 'yes-no', 'matching', 'ordering']) {
       const index = session.questions.findIndex((q) => q.type === type);
-      if (index) await jump(index + 1);
+      if (index + 1 !== shown) {
+        shown = index + 1;
+        await jump(shown);
+      }
       const question = session.questions[index];
       await typeAnswer(page, question, await correctAnswer(env.api, question));
     }
