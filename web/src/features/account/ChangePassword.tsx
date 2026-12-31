@@ -6,7 +6,8 @@ import { api } from '../../api/index.ts';
 import { Done, FormError, PASSWORD_MIN, passwordError, PasswordField, useAuthForm } from '../auth/AuthForm.tsx';
 import { useAuth } from '../auth/AuthProvider.tsx';
 
-export function ChangePassword({ user }: { user: AuthUser }) {
+/** `onChanged` is told that every other session has ended. */
+export function ChangePassword({ user, onChanged }: { user: AuthUser; onChanged: () => void }) {
   const { update, emailEnabled } = useAuth();
   const [done, setDone] = useState(false);
   const { values, set, errors, formError, busy, form, submit, reset } = useAuthForm({
@@ -21,6 +22,7 @@ export function ChangePassword({ user }: { user: AuthUser }) {
       update(await api.changePassword(body));
       reset();
       setDone(true);
+      onChanged();
     },
     explain: (failure) => {
       if (isApiError(failure, 'INVALID_CREDENTIALS')) {

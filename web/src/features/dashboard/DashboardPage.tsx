@@ -1,56 +1,67 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { AttemptSummary, Dashboard } from '../../../../shared/contract.ts';
+import type { AttemptSummary, Dashboard, StudyPlanView } from '../../../../shared/contract.ts';
 import { api } from '../../api/index.ts';
 import { isApiError } from '../../api/client.ts';
 import { AttemptTable } from '../../components/AttemptTable.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { EmptyState, errorMessage, ErrorState, Notice, Skeleton } from '../../components/States.tsx';
 import { ScoreChart } from '../../components/ScoreChart.tsx';
+import { StudyTag } from '../../components/StudyTag.tsx';
 import { formatDateTime, formatDuration, formatPercent, MODE_LABELS, plural } from '../../lib/format.ts';
 import { onAttemptsChanged } from '../../lib/attemptEvents.ts';
-import { useAsync } from '../../lib/useAsync.ts';
+import { useAsync, type AsyncState } from '../../lib/useAsync.ts';
 import { useTitle } from '../../lib/useTitle.ts';
 import { forgetAttempt } from '../exam/saveQueue.ts';
+import { PlanCards } from '../plans/PlanCards.tsx';
 import { ResetProgress } from './ResetProgress.tsx';
 
 export function DashboardPage() {
   useTitle('Dashboard');
   const { data, error, loading, reload } = useAsync(api.dashboard, 'dashboard');
+  const plans = useAsync(api.plans, 'plans');
   useEffect(() => onAttemptsChanged(reload), [reload]);
+  useEffect(() => onAttemptsChanged(plans.reload), [plans.reload]);
 
   return (
     <div className="page dashboard">
       <header className="page-head">
         <h1>Dashboard</h1>
       </header>
-      {data ? <Content data={data} reload={reload} /> : loading ? <Skeleton label="Loading your progress" /> : <ErrorState error={error} onRetry={reload} />}
+      {data ? <Content data={data} plans={plans} reload={reload} /> : loading ? <Skeleton label="Loading your progress" /> : <ErrorState error={error} onRetry={reload} />}
     </div>
   );
 }
 
-function Content({ data, reload }: { data: Dashboard; reload: () => void }) {
+const score = (value: number | null) => (value === null ? 'None yet' : formatPercent(value));
+
+function Content({ data, plans, reload }: { data: Dashboard; plans: AsyncState<StudyPlanView[]>; reload: () => void }) {
   const { totals, inProgress, recent, byCertification, weakAreas } = data;
-  const nothing = !totals.examsCompleted && !inProgress.length;
+  const nothing = !totals.examsCompleted && !inProgress.length && !recent.length;
 
   if (nothing) {
     return (
-      <EmptyState
-        title="No attempts yet"
-        action={
-          <Link to="/certifications" className="button button-primary">
-            Choose a certification
-          </Link>
-        }
-      >
-        Scores, weak areas and unfinished exams appear here after your first session.
-      </EmptyState>
+      <>
+        {!!plans.data?.length && <PlanCards plans={plans} />}
+        <EmptyState
+          title="No attempts yet"
+          action={
+            <Link to="/certifications" className="button button-primary">
+              Choose a certification
+            </Link>
+          }
+        >
+          Scores, weak areas and unfinished exams appear here after your first session.
+        </EmptyState>
+      </>
     );
   }
 
   return (
     <>
       {inProgress.length > 0 && <InProgress attempts={inProgress} reload={reload} />}
+
+      <PlanCards plans={plans} />
 
       <dl className="totals" aria-label="Totals">
         <div>
@@ -89,15 +100,15 @@ function Content({ data, reload }: { data: Dashboard; reload: () => void }) {
                     </div>
                     <div>
                       <dt>Average</dt>
-                      <dd>{formatPercent(c.averageScore)}</dd>
+                      <dd>{score(c.averageScore)}</dd>
                     </div>
                     <div>
                       <dt>Best</dt>
-                      <dd>{formatPercent(c.bestScore)}</dd>
+                      <dd>{score(c.bestScore)}</dd>
                     </div>
                     <div>
                       <dt>Latest</dt>
-                      <dd>{formatPercent(c.lastScore)}</dd>
+                      <dd>{score(c.lastScore)}</dd>
                     </div>
                     <div>
                       <dt>Questions seen</dt>
@@ -204,14 +215,14 @@ function InProgress({ attempts, reload }: { attempts: AttemptSummary[]; reload: 
 
   return (
     <section aria-labelledby="resume-title">
-      <h2 id="resume-title">Unfinished exams</h2>
+      <h2 id="resume-title">{attempts.some((a) => a.study) ? 'Unfinished sessions' : 'Unfinished exams'}</h2>
       <ul className="resume-list">
         {attempts.map((a) => (
           <li key={a.id} className="card">
             <div>
               <p className="code">{a.examCode}</p>
               <p>
-                <strong>{MODE_LABELS[a.mode]}</strong>, {a.answered} of {a.total} answered
+                {a.study && <StudyTag />} <strong>{MODE_LABELS[a.mode]}</strong>, {a.answered} of {a.total} answered
               </p>
               <p className="fine">
                 {a.deadlineAt ? `Clock running, ends ${formatDateTime(a.deadlineAt)}` : `Untimed, started ${formatDateTime(a.startedAt)}`}
@@ -232,7 +243,7 @@ function InProgress({ attempts, reload }: { attempts: AttemptSummary[]; reload: 
       </ul>
       <Dialog
         open={discarding !== null}
-        title="Discard this exam?"
+        title={discarding?.study ? 'Discard this study session?' : 'Discard this exam?'}
         onClose={() => {
           setDiscarding(null);
           setError('');
@@ -243,7 +254,7 @@ function InProgress({ attempts, reload }: { attempts: AttemptSummary[]; reload: 
               Keep it
             </button>
             <button type="button" className="button button-danger" disabled={busy} onClick={() => void discard()}>
-              {busy ? 'Discarding' : 'Discard exam'}
+              {busy ? 'Discarding' : discarding?.study ? 'Discard session' : 'Discard exam'}
             </button>
           </>
         }

@@ -1,6 +1,7 @@
 /**
  * What search engines and link previews are told: the tags of each page, robots.txt and the sitemap.
- * Everything written here comes from the catalog, the bank and PUBLIC_URL, never from the request.
+ * Everything written here comes from the catalog, the bank and PUBLIC_URL, never from the request, but for
+ * the exam code in a plan page's title.
  */
 import type { Certification } from '../../../shared/contract.js';
 import { isLoopback } from './address.js';
@@ -90,6 +91,10 @@ export function otherMeta(pathname: string): PageMeta {
   if (/^\/reset-password\/?$/i.test(pathname)) return privateMeta(`Reset password | ${SITE}`);
   if (/^\/verify-email\/?$/i.test(pathname)) return privateMeta(`Verify email | ${SITE}`);
   if (/^\/account\/?$/i.test(pathname)) return privateMeta(`Account | ${SITE}`);
+  if (/^\/unsubscribe\/?$/i.test(pathname)) return privateMeta(`Unsubscribe | ${SITE}`);
+  // The one thing taken from the address, and only when it has the shape of an exam code.
+  const plan = /^\/plans\/([a-z]{2,4}-\d{2,4})\/?$/i.exec(pathname)?.[1];
+  if (plan) return privateMeta(`Study plan for ${plan.toUpperCase()} | ${SITE}`);
   return privateMeta(SITE);
 }
 

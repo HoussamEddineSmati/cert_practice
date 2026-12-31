@@ -1,7 +1,7 @@
 /** What anyone can see without an account: a certification page, the free sample, and the way in. */
 import assert from 'node:assert/strict';
 import { PASSWORD } from './harness.mjs';
-import { contrast, emptyExams, expectNoOverflow } from './helpers.mjs';
+import { becomes, contrast, emptyExams, expectNoOverflow } from './helpers.mjs';
 
 const WIDTHS = [360, 390, 768, 1024, 1280, 1440, 1920];
 const field = (page, label) => page.getByLabel(label, { exact: true });
@@ -119,8 +119,10 @@ export default function publicPages(scenario, env) {
       const written = [/<title>([^<]*)<\/title>/, /<meta name="description" content="([^"]*)"/].map((found) => unescape(found.exec(html)[1]));
       await page.goto(path);
       await page.locator(ready).first().waitFor();
-      const shown = [await page.title(), await page.locator('meta[name="description"]').getAttribute('content')];
-      assert.deepEqual(shown, written, path);
+      // The app sets both in an effect, a moment after the content is on screen.
+      const shown = async () =>
+        JSON.stringify([await page.title(), await page.locator('meta[name="description"]').getAttribute('content')]);
+      await becomes(shown, JSON.stringify(written), path);
     }
   });
 

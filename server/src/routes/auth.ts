@@ -5,12 +5,13 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { AuthState } from '../../../shared/contract.js';
-import { emailSchema, nameSchema, passwordSchema, safeNext } from '../domain/account.js';
+import { deviceLabel, emailSchema, nameSchema, passwordSchema, safeNext } from '../domain/account.js';
 import { AppError, notFound, RetryLater } from '../errors.js';
-import type { SessionProof, UserRecord } from '../repo/accounts.js';
+import type { SessionProof, SessionRecord, UserRecord } from '../repo/accounts.js';
 import { PENDING_SECONDS, SESSION_SECONDS, toAuthUser, type AuthService } from '../services/auth.js';
 import type { CredentialService } from '../services/credentials.js';
 import type { GoogleClient } from '../services/google.js';
+import type { TwoFactorService } from '../services/two-factor.js';
 import { FLOW_COOKIE, LINK_COOKIE, readCookie, SESSION_COOKIE, setCookie } from './cookies.js';
 import { parse } from './validate.js';
 
@@ -30,6 +31,18 @@ const changeSchema = z.object({ currentPassword: z.string().min(1).max(200), new
 const single = z.string().max(4000).optional().catch(undefined);
 const callbackSchema = z.object({ state: single, code: single, error: single });
 
+/** What a browser is told about its sign-in. A session that was just made has confirmed nothing: pass null. */
+export type AuthStates = (user: UserRecord | null, session: SessionRecord | null) => AuthState;
+
+export const authStates =
+  (googleEnabled: boolean, emailEnabled: boolean, remindersEnabled: boolean, twoFactor: TwoFactorService): AuthStates =>
+  (user, session) => ({
+    user: user ? toAuthUser(user, twoFactor.state(user, session)) : null,
+    googleEnabled,
+    emailEnabled,
+    remindersEnabled,
+  });
+
 export function authRoutes(
   auth: AuthService,
   credentials: CredentialService,
@@ -37,18 +50,15 @@ export function authRoutes(
   secure: boolean,
   /** The client's network where it can be trusted, for the limits; null otherwise. */
   addressOf: (request: FastifyRequest) => string | null,
+  state: AuthStates,
 ) {
-  const state = (user: UserRecord | null): AuthState => ({
-    user: user ? toAuthUser(user) : null,
-    googleEnabled: google !== null,
-    emailEnabled: credentials.emailEnabled,
-  });
+  const device = (request: FastifyRequest): string => deviceLabel(request.headers['user-agent']);
 
   const sessionCookie = (reply: FastifyReply, token: string): void =>
     setCookie(reply, SESSION_COOKIE, token, { maxAge: SESSION_SECONDS, path: '/', secure });
 
   const signIn = async (request: FastifyRequest, reply: FastifyReply, userId: string, proof: SessionProof): Promise<void> => {
-    sessionCookie(reply, await auth.startSession(userId, readCookie(request, SESSION_COOKIE), proof));
+    sessionCookie(reply, await auth.startSession(userId, readCookie(request, SESSION_COOKIE), proof, device(request)));
   };
 
   const shortLived = (reply: FastifyReply, name: string, value: string): void =>
@@ -64,14 +74,14 @@ export function authRoutes(
     // No HEAD twin: these two change state.
     const browserOnly = { ...open, exposeHeadRoute: false };
 
-    app.get('/session', open, async (request) => state(request.user));
+    app.get('/session', open, async (request) => state(request.user, request.authSession));
 
     app.post('/signup', open, async (request, reply) => {
       const user = await auth.signup(parse(signupSchema, request.body), addressOf(request));
       await signIn(request, reply, user.id, { passwordHash: user.passwordHash! });
       credentials.sendVerification(user, addressOf(request));
       reply.code(201);
-      return state(user);
+      return state(user, null);
     });
 
     app.post('/login', open, async (request, reply) => {
@@ -79,7 +89,7 @@ export function authRoutes(
       const { user, linked } = await auth.login(body, readCookie(request, LINK_COOKIE), addressOf(request));
       await signIn(request, reply, user.id, { passwordHash: user.passwordHash! });
       if (linked) shortLived(reply, LINK_COOKIE, '');
-      return state(user);
+      return state(user, null);
     });
 
     app.post('/logout', open, async (request, reply) => {
@@ -116,8 +126,8 @@ export function authRoutes(
 
     app.post('/password', async (request, reply) => {
       const body = parse(changeSchema, request.body);
-      sessionCookie(reply, await credentials.changePassword(request.user!, body));
-      return state(request.user);
+      sessionCookie(reply, await credentials.changePassword(request.user!, body, device(request)));
+      return state(request.user, null);
     });
 
     app.get<{ Querystring: { next?: unknown } }>('/google/start', browserOnly, async (request, reply) => {

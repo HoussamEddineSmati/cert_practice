@@ -41,6 +41,8 @@ export interface ItemRecord extends ItemSnapshot {
   answer: Answer | null;
   flagged: boolean;
   outcome: Outcome | null;
+  /** When a study answer was checked, which also fixed it. */
+  checkedAt: string | null;
 }
 
 export interface SubmittedItem {
@@ -53,7 +55,22 @@ export interface SubmittedItem {
   objectiveName: string;
   outcome: Outcome;
   flagged: boolean;
+  /** From a study session, whose answers were shown: not part of any score. */
+  study: boolean;
 }
+
+/** One question of the user's that counts as seen, and when it was answered; null when it was not. */
+export interface Activity {
+  examCode: string;
+  questionId: string;
+  at: string | null;
+}
+
+/** Attempts from before study mode have no such setting. */
+const toConfig = (json: string): AttemptConfig => {
+  const config = JSON.parse(json) as AttemptConfig;
+  return { ...config, study: config.study === true };
+};
 
 interface AttemptRow {
   id: string;
@@ -78,7 +95,7 @@ const toRecord = (row: Row): AttemptRecord => {
     examCode: r.exam_code,
     certificationTitle: r.certification_title,
     mode: r.mode,
-    config: JSON.parse(r.config) as AttemptConfig,
+    config: toConfig(r.config),
     status: r.status,
     startedAt: r.started_at,
     deadlineAt: r.deadline_at,
@@ -98,6 +115,7 @@ const toItem = (row: Row): ItemRecord => ({
   answer: row.answer === null ? null : (JSON.parse(String(row.answer)) as Answer),
   flagged: row.flagged === 1,
   outcome: row.outcome as Outcome | null,
+  checkedAt: row.checked_at === null ? null : String(row.checked_at),
 });
 
 export const toSummary = (attempt: AttemptRecord, answered: number, flagged: number): AttemptSummary => ({
@@ -113,7 +131,8 @@ export const toSummary = (attempt: AttemptRecord, answered: number, flagged: num
   answered,
   flagged,
   scorePercent: attempt.scorePercent,
-  passedBenchmark: attempt.scorePercent === null ? null : attempt.scorePercent >= BENCHMARK_PERCENT,
+  passedBenchmark: attempt.scorePercent === null || attempt.config.study ? null : attempt.scorePercent >= BENCHMARK_PERCENT,
+  study: attempt.config.study,
 });
 
 const attemptStatement = (userId: string, id: string): Statement =>
@@ -253,19 +272,68 @@ export class AttemptRepository {
     return row ? { attempt: toRecord(row), item: item ? toItem(item) : null } : null;
   }
 
-  /** False when the attempt is no longer open: an answer never lands after submission. */
+  /**
+   * False when the answer was checked, or the attempt is no longer open: an answer never lands after
+   * either.
+   */
   async saveItem(userId: string, attemptId: string, questionId: string, answer: Answer | null, flagged: boolean): Promise<boolean> {
-    const changes = await this.db.run(
-      `UPDATE attempt_items SET answer = ?, flagged = ?
-       WHERE attempt_id = ? AND question_id = ?
-         AND attempt_id IN (SELECT id FROM attempts WHERE user_id = ? AND status = 'in-progress')`,
+    return this.updateItem(userId, attemptId, questionId, 'answer = ?, flagged = ?', [
       answer === null ? null : JSON.stringify(answer),
       flagged ? 1 : 0,
+    ], 'AND checked_at IS NULL');
+  }
+
+  /** For a checked item, of which only the flag can still change. */
+  async saveFlag(userId: string, attemptId: string, questionId: string, flagged: boolean): Promise<boolean> {
+    return this.updateItem(userId, attemptId, questionId, 'flagged = ?', [flagged ? 1 : 0]);
+  }
+
+  /** Saves and locks in one statement, so that of two checks only one sets the answer. False as for `saveItem`. */
+  async checkItem(userId: string, attemptId: string, questionId: string, answer: Answer, at: string): Promise<boolean> {
+    return this.updateItem(userId, attemptId, questionId, 'answer = ?, checked_at = ?', [JSON.stringify(answer), at], 'AND checked_at IS NULL');
+  }
+
+  private async updateItem(
+    userId: string,
+    attemptId: string,
+    questionId: string,
+    set: string,
+    values: Value[],
+    condition = '',
+  ): Promise<boolean> {
+    const changes = await this.db.run(
+      `UPDATE attempt_items SET ${set}
+       WHERE attempt_id = ? AND question_id = ? ${condition}
+         AND attempt_id IN (SELECT id FROM attempts WHERE user_id = ? AND status = 'in-progress')`,
+      ...values,
       attemptId,
       questionId,
       userId,
     );
     return changes > 0;
+  }
+
+  /**
+   * What counts towards study plans: every question of a submitted attempt, and the checked ones of an
+   * open study session. `since` leaves out attempts submitted before it.
+   */
+  async activity(userId: string, examCodes: string[], since = ''): Promise<Activity[]> {
+    const rows = await this.db.all(
+      `SELECT a.exam_code, i.question_id,
+              COALESCE(i.checked_at, CASE WHEN a.status = 'submitted' AND i.answer IS NOT NULL THEN a.submitted_at END) AS at
+       FROM attempts a JOIN attempt_items i ON i.attempt_id = a.id
+       WHERE a.user_id = ? AND a.exam_code IN (SELECT value FROM json_each(?))
+         AND (a.status = 'in-progress' OR a.submitted_at >= ?)
+         AND (a.status = 'submitted' OR i.checked_at IS NOT NULL)`,
+      userId,
+      JSON.stringify(examCodes),
+      since,
+    );
+    return rows.map((r) => ({
+      examCode: String(r.exam_code),
+      questionId: String(r.question_id),
+      at: r.at === null ? null : String(r.at),
+    }));
   }
 
   /**
@@ -329,7 +397,7 @@ export class AttemptRepository {
   async submittedItems(userId: string, examCode?: string): Promise<SubmittedItem[]> {
     const rows = await this.db.all(
       `SELECT i.attempt_id, a.exam_code, i.question_id, i.domain_id, i.domain_name, i.objective_id, i.objective_name,
-              i.outcome, i.flagged
+              i.outcome, i.flagged, json_extract(a.config, '$.study') AS study
        FROM attempt_items i JOIN attempts a ON a.id = i.attempt_id
        WHERE a.user_id = ? AND a.status = 'submitted' ${examCode === undefined ? '' : 'AND a.exam_code = ?'}
        ORDER BY a.submitted_at, a.rowid, i.position`,
@@ -346,6 +414,7 @@ export class AttemptRepository {
       objectiveName: String(r.objective_name),
       outcome: r.outcome as Outcome,
       flagged: r.flagged === 1,
+      study: r.study === 1,
     }));
   }
 

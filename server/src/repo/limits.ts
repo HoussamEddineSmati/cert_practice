@@ -19,8 +19,8 @@ export const rule = (allowance: Allowance, ...parts: string[]): Rule => ({
   key: createHash('sha256').update(parts.join('|')).digest('hex'),
 });
 
-/** What `take` counted, so that it can be given back. */
-export type Held = { key: string; expiresAt: number }[];
+/** What `take` counted, so that it can be given back; `hits` is the count it brought the window to. */
+export type Held = { key: string; expiresAt: number; hits: number }[];
 
 export type Taken = { held: Held } | { retryAfterSeconds: number };
 
@@ -53,14 +53,16 @@ export class LimitRepository {
          SELECT key, 1, expires FROM wanted
          WHERE NOT EXISTS (SELECT 1 FROM wanted w JOIN rate_limits r ON r.key = w.key WHERE r.hits >= w.cap)
          ON CONFLICT (key) DO UPDATE SET hits = hits + 1
-         RETURNING key, expires_at`,
+         RETURNING key, hits, expires_at`,
         ...rules.flatMap((r) => [r.key, r.limit, now + r.seconds * 1000]),
       ),
       sql(`SELECT key, hits, expires_at FROM rate_limits WHERE key IN (${keys.map(() => '?').join(', ')})`, ...keys),
     ]);
     const [counted, stored] = results.slice(-2);
     if (counted!.rows.length > 0) {
-      return { held: counted!.rows.map((r) => ({ key: String(r.key), expiresAt: Number(r.expires_at) })) };
+      return {
+        held: counted!.rows.map((r) => ({ key: String(r.key), expiresAt: Number(r.expires_at), hits: Number(r.hits) })),
+      };
     }
     const full = stored!.rows.filter((row) => Number(row.hits) >= rules.find((r) => r.key === row.key)!.limit);
     return { retryAfterSeconds: secondsUntil(Math.max(...full.map((row) => Number(row.expires_at))), now) };

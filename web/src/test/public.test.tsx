@@ -173,7 +173,7 @@ describe('signing in and out on a certification page', () => {
   it('says so when the session ends under the person', async () => {
     let ended = false;
     server(true, {}, {
-      'GET /auth/session': () => ({ body: { user: ended ? null : signedInUser, googleEnabled: false, emailEnabled: false } }),
+      'GET /auth/session': () => ({ body: { user: ended ? null : signedInUser, googleEnabled: false, emailEnabled: false, remindersEnabled: false } }),
       'GET /attempts': () => {
         ended = true;
         return fail(401, 'UNAUTHENTICATED')();

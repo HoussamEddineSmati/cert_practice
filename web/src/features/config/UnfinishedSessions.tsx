@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api/index.ts';
+import { StudyTag } from '../../components/StudyTag.tsx';
 import { onAttemptsChanged } from '../../lib/attemptEvents.ts';
 import { formatDateTime, MODE_LABELS } from '../../lib/format.ts';
 import { useAsync } from '../../lib/useAsync.ts';
@@ -32,7 +33,7 @@ export function UnfinishedSessions({ examCode }: { examCode: string }) {
         {data.map((attempt) => (
           <li key={attempt.id}>
             <span>
-              {MODE_LABELS[attempt.mode]}, {attempt.answered} of {attempt.total} answered.{' '}
+              {attempt.study && <StudyTag />} {MODE_LABELS[attempt.mode]}, {attempt.answered} of {attempt.total} answered.{' '}
               {attempt.deadlineAt
                 ? `Clock running, ends ${formatDateTime(attempt.deadlineAt)}.`
                 : `Untimed, started ${formatDateTime(attempt.startedAt)}.`}

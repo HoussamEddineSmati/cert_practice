@@ -55,4 +55,20 @@ export const busy = (): RetryLater => new RetryLater(503, 'BUSY', 'The server is
 /** The cap over all mail is reached. Only for a signed-in user: to anyone else it could tell what exists. */
 export const mailUnavailable = (seconds: number): RetryLater =>
   new RetryLater(503, 'MAIL_UNAVAILABLE', 'Email cannot be sent at the moment. Try again later', seconds);
+export const notStudy = (): AppError => new AppError(409, 'NOT_STUDY', 'Only a study session shows answers while it is open');
+export const answerLocked = (): AppError => new AppError(409, 'ANSWER_LOCKED', 'This answer has been checked and cannot change');
+export const incompleteAnswer = (): AppError => new AppError(422, 'INCOMPLETE_ANSWER', 'Complete the answer before checking it');
+export const currentSession = (): AppError =>
+  new AppError(409, 'CURRENT_SESSION', 'This is the session you are using. Sign out to end it');
+export const forbidden = (message: string): AppError => new AppError(403, 'FORBIDDEN', message);
+export const reauthRequired = (): AppError => new AppError(403, 'REAUTH_REQUIRED', 'Sign in again, then set up two-step sign-in');
+export const passwordRequired = (): AppError => invalid('Enter your password', [{ path: 'password', message: 'Required' }]);
+export const invalidCode = (): AppError => new AppError(401, 'INVALID_CODE', 'That code is not correct');
+export const tooManyCodes = (seconds: number): RetryLater =>
+  new RetryLater(429, 'TOO_MANY_ATTEMPTS', 'Too many wrong codes. Try again later', seconds);
+export const twoFactorEnabled = (): AppError => new AppError(409, 'TWO_FACTOR_ENABLED', 'Two-step sign-in is already on');
+export const twoFactorNotEnabled = (): AppError => new AppError(409, 'TWO_FACTOR_NOT_ENABLED', 'Two-step sign-in is not on');
+export const twoFactorNotSetUp = (): AppError => new AppError(409, 'TWO_FACTOR_NOT_SET_UP', 'Start the setup again');
+export const twoFactorUnavailable = (): AppError =>
+  new AppError(503, 'TWO_FACTOR_UNAVAILABLE', 'The server cannot read your authenticator secret. Use a recovery code');
 export const noQuestions = (): AppError => new AppError(422, 'NO_QUESTIONS', 'No questions match this configuration');

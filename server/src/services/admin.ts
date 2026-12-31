@@ -1,5 +1,6 @@
 /** Question bank review and bundle import. */
 import type {
+  AdminLogEntry,
   AdminQuestionRow,
   AdminSummary,
   BankQuestion,
@@ -12,8 +13,29 @@ import { emptyRegistry, readBundle } from '../content/bundle.js';
 import { canonical, fingerprint } from '../content/integrity.js';
 import type { LoadedContent, LoadedGroup } from '../content/model.js';
 import { AppError, notFound } from '../errors.js';
+import type { AdminActor, AdminLogRepository, AdminLogRow } from '../repo/admin-log.js';
 import type { QuestionFilter } from '../repo/bank.js';
 import type { Services } from './context.js';
+
+/** A log row in words, built from what was recorded. */
+function summarize({ action, details }: AdminLogRow): string {
+  switch (action) {
+    case 'question-review':
+      return `Status from ${details.from} to ${details.to}. Note: ${details.note}`;
+    case 'import':
+      return `Imported a bundle: ${details.added} added, ${details.updated} updated, ${details.unchanged} unchanged`;
+    case 'admin-granted':
+      return 'Became an administrator through ADMIN_EMAILS';
+    case 'two-factor-enabled':
+      return 'Turned two-step sign-in on';
+    case 'two-factor-disabled':
+      return 'Turned two-step sign-in off';
+    case 'two-factor-recovery-used':
+      return 'Used a recovery code';
+    case 'two-factor-codes-replaced':
+      return 'Replaced the recovery codes';
+  }
+}
 
 export class AdminService {
   constructor(
@@ -22,7 +44,17 @@ export class AdminService {
     private readonly content: Pick<LoadedContent, 'questions' | 'groups'>,
     /** Called after a change to the bank. */
     private readonly changed: () => void,
+    private readonly actions: AdminLogRepository,
   ) {}
+
+  async log(page: number, pageSize: number): Promise<Page<AdminLogEntry>> {
+    const { rows, total } = await this.actions.page(page, pageSize);
+    const items = rows.map((row): AdminLogEntry => {
+      const { id, at, actor, action, target } = row;
+      return { id, at, actor, action, target, summary: summarize(row) };
+    });
+    return { items, page, pageSize, total };
+  }
 
   summary(): Promise<AdminSummary[]> {
     return this.services.bank.summary();
@@ -40,34 +72,45 @@ export class AdminService {
     return { question: stored.question, group: group?.group ?? null };
   }
 
-  async review(id: string, status: ValidationStatus, note: string): Promise<BankQuestion> {
-    const stored = await this.services.bank.find(id);
-    if (!stored) throw notFound('Question');
-    if (stored.hasProblems && (status === 'verified' || status === 'corrected')) {
-      throw new AppError(
-        422,
-        'INVALID_QUESTION',
-        `This question cannot be approved until its content is fixed. ${stored.question.validation.note}`,
-      );
-    }
-    await this.services.bank.addReview(id, status, note, this.services.clock().toISOString());
+  async review(actor: AdminActor, id: string, status: ValidationStatus, note: string): Promise<BankQuestion> {
+    const { db, bank, clock } = this.services;
+    // The decision and the record of it, together.
+    await db.transaction(async () => {
+      const stored = await bank.find(id);
+      if (!stored) throw notFound('Question');
+      if (stored.hasProblems && (status === 'verified' || status === 'corrected')) {
+        throw new AppError(
+          422,
+          'INVALID_QUESTION',
+          `This question cannot be approved until its content is fixed. ${stored.question.validation.note}`,
+        );
+      }
+      await bank.addReview(id, status, note, clock().toISOString());
+      await this.actions.add(actor, 'question-review', id, { from: stored.question.validation.status, to: status, note });
+    });
     this.changed();
-    return (await this.services.bank.find(id))!.question;
+    return (await bank.find(id))!.question;
   }
 
   /**
    * Validates the whole bundle first; nothing is written when there is any error. A real import checks
    * and writes in one transaction, so that two of them cannot both pass against the same bank.
    */
-  async import(raw: unknown, dryRun: boolean): Promise<ImportReport> {
-    const check = () => this.checkAndSave(raw, dryRun);
-    if (dryRun) return check();
-    const report = await this.services.db.transaction(check);
+  async import(actor: AdminActor, raw: unknown, dryRun: boolean): Promise<ImportReport> {
+    if (dryRun) return (await this.checkAndSave(raw, true)).report;
+    const report = await this.services.db.transaction(async () => {
+      const { report, examCodes } = await this.checkAndSave(raw, false);
+      if (report.ok) {
+        const { added, updated, unchanged } = report;
+        await this.actions.add(actor, 'import', examCodes.join(', ') || null, { added, updated, unchanged });
+      }
+      return report;
+    });
     this.changed();
     return report;
   }
 
-  private async checkAndSave(raw: unknown, dryRun: boolean): Promise<ImportReport> {
+  private async checkAndSave(raw: unknown, dryRun: boolean): Promise<{ report: ImportReport; examCodes: string[] }> {
     const { bank, certifications } = this.services;
     const existingGroups = await bank.groups();
     // What a content file holds counts as content's also while it is not in the stored bank yet.
@@ -129,8 +172,9 @@ export class AdminService {
     }
 
     report.ok = report.errors.length === 0;
-    if (!report.ok) return { ...report, added: 0, updated: 0, unchanged: 0 };
+    const named = [...new Set([...examCodes, ...bundle.groups.map((g) => g.examCode)])].sort();
+    if (!report.ok) return { report: { ...report, added: 0, updated: 0, unchanged: 0 }, examCodes: named };
     if (!dryRun && groups.length + writes.length > 0) await bank.saveAdmin(groups, writes);
-    return report;
+    return { report, examCodes: named };
   }
 }

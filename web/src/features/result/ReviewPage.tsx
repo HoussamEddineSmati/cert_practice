@@ -4,10 +4,13 @@ import type { AttemptResult, QuestionGroup, ReviewItem } from '../../../../share
 import { Icon } from '../../components/Icon.tsx';
 import { RichText, SectionBody } from '../../components/RichText.tsx';
 import { EmptyState, ErrorState, Skeleton } from '../../components/States.tsx';
+import { StudyTag } from '../../components/StudyTag.tsx';
 import { capitalize, TYPE_LABELS } from '../../lib/format.ts';
 import { useTitle } from '../../lib/useTitle.ts';
 import { QuestionView } from '../questions/registry.tsx';
+import { Corrections } from './Corrections.tsx';
 import { Explanation } from './Explanation.tsx';
+import { OUTCOME } from './outcome.ts';
 import { useResult } from './useResult.ts';
 
 const FILTERS = [
@@ -56,7 +59,8 @@ function Review({ result, attemptId }: { result: AttemptResult; attemptId: strin
       <header className="page-head">
         <h1>Review your answers</h1>
         <p>
-          <span className="code">{result.summary.examCode}</span> {result.summary.certificationTitle}.{' '}
+          <span className="code">{result.summary.examCode}</span> {result.summary.study && <StudyTag />}{' '}
+          {result.summary.certificationTitle}.{' '}
           <Link to={`/exam/${encodeURIComponent(attemptId)}/result`}>Back to the result</Link>
         </p>
       </header>
@@ -90,12 +94,6 @@ function Review({ result, attemptId }: { result: AttemptResult; attemptId: strin
     </>
   );
 }
-
-const OUTCOME = {
-  correct: { icon: 'check', word: 'Correct' },
-  incorrect: { icon: 'cross', word: 'Incorrect' },
-  unanswered: { icon: 'dash', word: 'Unanswered' },
-} as const;
 
 export function ReviewCard({ item, number, group, objective }: {
   item: ReviewItem;
@@ -153,38 +151,7 @@ export function ReviewCard({ item, number, group, objective }: {
 
       <Explanation explanation={question.explanation} references={question.references} />
 
-      {question.corrections.length > 0 && (
-        <section className="corrections">
-          <h3>Corrections to the supplied source</h3>
-          <p className="fine">
-            Option letters quoted here, such as a or b, are the letters in the source file. This review shows options
-            without letters and may list them in another order.
-          </p>
-          <ul>
-            {question.corrections.map((correction, index) => (
-              <li key={index}>
-                <p>
-                  <strong>{capitalize(correction.field)}</strong>: {correction.reason}
-                </p>
-                <dl>
-                  <div>
-                    <dt>Source said</dt>
-                    <dd>
-                      <RichText text={correction.from} />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Changed to</dt>
-                    <dd>
-                      <RichText text={correction.to} />
-                    </dd>
-                  </div>
-                </dl>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <Corrections corrections={question.corrections} />
       <dl className="review-meta">
         <div>
           <dt>Objective</dt>

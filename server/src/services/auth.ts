@@ -1,16 +1,19 @@
 /** Accounts and the sessions that keep them signed in. */
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import type { AuthUser, LoginRequest, SignupRequest } from '../../../shared/contract.js';
+import type { AuthUser, LoginRequest, SessionInfo, SignupRequest, TwoFactorState } from '../../../shared/contract.js';
 import { isUniqueViolation, type Database } from '../db/database.js';
 import type { Limits } from '../domain/limits.js';
 import { hashPassword, verifyPassword } from '../domain/password.js';
 import type { Clock } from '../domain/timer.js';
-import { emailTaken, invalidCredentials, tooManyAttempts, tooManySignups, type RetryLater } from '../errors.js';
-import type { AccountRepository, SessionProof, UserRecord } from '../repo/accounts.js';
+import { currentSession, emailTaken, invalidCredentials, notFound, tooManyAttempts, tooManySignups, type RetryLater } from '../errors.js';
+import type { AccountRepository, SessionProof, SessionRecord, UserRecord } from '../repo/accounts.js';
+import type { AdminLogRepository } from '../repo/admin-log.js';
 import type { AttemptRepository } from '../repo/attempts.js';
 import { rule, type Held, type LimitRepository, type Rule } from '../repo/limits.js';
 
 export const SESSION_SECONDS = 30 * 24 * 60 * 60;
+/** How stale "last seen" may be, so that most requests write nothing. */
+export const SEEN_SECONDS = 10 * 60;
 /** How long a Google sign-in, or a link waiting for a password, stays good. */
 export const PENDING_SECONDS = 10 * 60;
 
@@ -33,7 +36,7 @@ export type GoogleSignIn =
   | { kind: 'conflict' };
 
 /** Field by field, so that no hash or Google id can slip into a response. */
-export const toAuthUser = (user: UserRecord): AuthUser => ({
+export const toAuthUser = (user: UserRecord, twoFactor: TwoFactorState): AuthUser => ({
   id: user.id,
   email: user.email,
   name: user.name,
@@ -41,12 +44,14 @@ export const toAuthUser = (user: UserRecord): AuthUser => ({
   hasPassword: user.passwordHash !== null,
   hasGoogle: user.googleSub !== null,
   emailVerified: user.emailVerifiedAt !== null,
+  twoFactor,
 });
 
 export interface AuthOptions {
   db: Database;
   accounts: AccountRepository;
   attempts: AttemptRepository;
+  adminLog: AdminLogRepository;
   clock: Clock;
   counters: LimitRepository;
   limits: Limits;
@@ -69,22 +74,62 @@ export class AuthService {
 
   // ---- sessions
 
-  async userFor(token: string | undefined): Promise<UserRecord | null> {
+  async signedIn(token: string | undefined): Promise<{ user: UserRecord; session: SessionRecord } | null> {
     if (!token) return null;
-    return this.options.accounts.sessionUser(hashToken(token), this.options.clock().toISOString());
+    const { accounts, clock } = this.options;
+    const now = clock();
+    const found = await accounts.sessionUser(hashToken(token), now.toISOString());
+    if (!found) return null;
+    const after = secondsFrom(now, -SEEN_SECONDS);
+    if ((found.session.lastSeenAt ?? '') < after) {
+      // Not worth failing a request over.
+      await accounts.touchSession(found.session.tokenHash, now.toISOString(), after).catch(() => undefined);
+    }
+    return found;
+  }
+
+  /** The current one first, then the newest. */
+  async sessions(userId: string, current: SessionRecord): Promise<SessionInfo[]> {
+    const listed = await this.options.accounts.listSessions(userId, this.options.clock().toISOString());
+    return listed
+      .map(({ id, device, createdAt, lastSeenAt, tokenHash }) => ({
+        id,
+        device,
+        createdAt,
+        lastSeenAt,
+        current: tokenHash === current.tokenHash,
+      }))
+      .sort((a, b) => Number(b.current) - Number(a.current));
+  }
+
+  /** Another of the user's sessions. The current one ends by signing out, which also clears the cookie. */
+  async endOtherSession(userId: string, id: string, current: SessionRecord): Promise<void> {
+    const { accounts } = this.options;
+    if (await accounts.deleteOwnSession(userId, id, current.tokenHash)) return;
+    if (await accounts.isCurrentSession(userId, id, current.tokenHash)) throw currentSession();
+    throw notFound('Session');
+  }
+
+  async endOtherSessions(userId: string, current: SessionRecord): Promise<{ ended: number }> {
+    return { ended: await this.options.accounts.deleteOtherSessions(userId, current.tokenHash) };
+  }
+
+  async rename(user: UserRecord, name: string): Promise<UserRecord> {
+    await this.options.accounts.setName(user.id, name);
+    return { ...user, name };
   }
 
   /**
    * Always a new token; the one the browser held before stops working. `proof` is the password hash or
    * Google id that was just checked: should it be changed or removed meanwhile, no session is made.
    */
-  async startSession(userId: string, previousToken: string | undefined, proof: SessionProof): Promise<string> {
+  async startSession(userId: string, previousToken: string | undefined, proof: SessionProof, device: string): Promise<string> {
     const { accounts, clock } = this.options;
     const now = clock();
     const token = newToken();
     const replaces = previousToken ? hashToken(previousToken) : undefined;
     const expiresAt = secondsFrom(now, SESSION_SECONDS);
-    const made = await accounts.insertSession(hashToken(token), userId, now.toISOString(), expiresAt, { replaces, ...proof });
+    const made = await accounts.insertSession(hashToken(token), userId, now.toISOString(), expiresAt, { replaces, device, ...proof });
     if (!made) throw invalidCredentials();
     return token;
   }
@@ -168,7 +213,7 @@ export class AuthService {
     const sub = await accounts.takePendingLink(hashToken(linkToken), user.email, clock().toISOString());
     if (sub === null) return false;
     try {
-      return await accounts.linkGoogle(user.id, sub, clock().toISOString());
+      return await accounts.linkGoogle(user.id, sub, clock().toISOString(), user.passwordHash!);
     } catch (error) {
       // Another account took this Google id in the meantime.
       if (isUniqueViolation(error, 'users.google_sub')) return false;
@@ -190,8 +235,12 @@ export class AuthService {
     };
     /** For an account that has this Google id already. */
     const signedIn = async (user: UserRecord): Promise<GoogleSignIn> => {
-      if (isAdmin && !user.isAdmin) await accounts.makeAdmin(user.id);
-      else tellRefused(user);
+      if (isAdmin && !user.isAdmin) {
+        // Both or neither, and once however many sign-ins arrive together.
+        await db.transaction(async () => {
+          if (await accounts.makeAdmin(user.id)) await this.logAdminGrant(user);
+        });
+      } else tellRefused(user);
       if (user.emailVerifiedAt === null && user.email === email) await accounts.markVerified(user.id, clock().toISOString());
       return { kind: 'signed-in', userId: user.id, googleSub: sub };
     };
@@ -208,6 +257,7 @@ export class AuthService {
       const holder = await accounts.findByEmail(email);
       if (!holder) {
         const user = await this.create({ email, name, passwordHash: null, googleSub: sub, isAdmin });
+        if (isAdmin) await this.logAdminGrant(user);
         created = true;
         tellRefused(user);
         return { kind: 'signed-in', userId: user.id, googleSub: sub };
@@ -216,6 +266,7 @@ export class AuthService {
       // Nobody has shown that the address is theirs, and Google has now shown whose it is.
       if (this.options.takesOverUnverified && authoritative && holder.emailVerifiedAt === null) {
         await accounts.takeOver(holder.id, { sub, name, email, isAdmin }, clock().toISOString());
+        if (isAdmin && !holder.isAdmin) await this.logAdminGrant(holder);
         return { kind: 'signed-in', userId: holder.id, googleSub: sub };
       }
       // Anyone could have registered this address with a password, so its owner has to prove they know it.
@@ -240,11 +291,16 @@ export class AuthService {
     return outcome;
   }
 
+  private async logAdminGrant({ id, email }: Pick<UserRecord, 'id' | 'email'>): Promise<void> {
+    await this.options.adminLog.add({ id, email }, 'admin-granted', email, { through: 'ADMIN_EMAILS' });
+  }
+
   private async create(fields: Pick<UserRecord, 'email' | 'name' | 'passwordHash' | 'googleSub' | 'isAdmin'>): Promise<UserRecord> {
     const { db, accounts, attempts, clock, firstUserIsOwner } = this.options;
     const createdAt = clock().toISOString();
     // An account made through Google has an address Google has verified.
-    const user: UserRecord = { ...fields, id: randomUUID(), createdAt, emailVerifiedAt: fields.googleSub ? createdAt : null };
+    const emailVerifiedAt = fields.googleSub ? createdAt : null;
+    const user: UserRecord = { ...fields, id: randomUUID(), createdAt, emailVerifiedAt, twoFactorEnabledAt: null };
     if (!firstUserIsOwner) {
       await accounts.insert(user);
       return user;

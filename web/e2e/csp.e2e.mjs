@@ -62,6 +62,8 @@ export default function csp(scenario, env) {
           ['/dashboard', titled('Dashboard')],
           ['/history', titled('History')],
           ['/account', titled('Account')],
+          ['/plans/AI-200', titled('Study plan for AI-200')],
+          ['/unsubscribe#token=made-up', titled('Reminder emails')],
           ['/certifications/AI-200', titled('Your practice session')],
           [`/exam/${finished}/result`, titled('Your score')],
           [`/exam/${finished}/review`, (page) => page.getByRole('article').first()],
@@ -69,7 +71,7 @@ export default function csp(scenario, env) {
         ],
       },
       // The owner, for the administrator's page.
-      { account: undefined, pages: [['/admin', titled('Question bank')]] },
+      { account: undefined, pages: [['/admin', titled('Question bank')], ['/admin?tab=log', titled('Admin log')]] },
     ];
 
     for (const colorScheme of ['light', 'dark']) {

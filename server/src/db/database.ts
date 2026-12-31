@@ -244,6 +244,67 @@ export const MIGRATIONS: readonly (string | Conversion)[] = [
   );
   CREATE INDEX email_tokens_user ON email_tokens (user_id);
   `,
+  // Sessions that can be listed, two-step sign-in, the admin log, study mode, study plans and reminders.
+  // Additive: the version before this one names its columns when it writes, so it works beside these.
+  `
+  -- Sessions made by the version before this one have no id until they are first listed.
+  ALTER TABLE user_sessions ADD COLUMN id TEXT;
+  ALTER TABLE user_sessions ADD COLUMN last_seen_at TEXT;
+  ALTER TABLE user_sessions ADD COLUMN device TEXT;
+  ALTER TABLE user_sessions ADD COLUMN two_factor_at TEXT;
+  UPDATE user_sessions SET id = lower(hex(randomblob(16))), last_seen_at = created_at, device = 'Unknown device';
+  CREATE UNIQUE INDEX user_sessions_id ON user_sessions (id);
+  CREATE INDEX user_sessions_expiry ON user_sessions (expires_at);
+  CREATE INDEX oauth_flows_expiry ON oauth_flows (expires_at);
+  CREATE INDEX pending_links_expiry ON pending_links (expires_at);
+  CREATE INDEX email_tokens_expiry ON email_tokens (expires_at);
+
+  -- The secret is encrypted (domain/totp.ts). It is pending until two_factor_enabled_at is set.
+  ALTER TABLE users ADD COLUMN two_factor_secret TEXT;
+  ALTER TABLE users ADD COLUMN two_factor_enabled_at TEXT;
+  ALTER TABLE users ADD COLUMN two_factor_step INTEGER;
+  CREATE TABLE recovery_codes (
+    user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    code_hash TEXT NOT NULL,
+    PRIMARY KEY (user_id, code_hash)
+  );
+
+  -- Only ever added to. No reference to users: what was done stays on record.
+  CREATE TABLE admin_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    at TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    user_email TEXT NOT NULL,
+    action TEXT NOT NULL,
+    target TEXT,
+    details TEXT NOT NULL
+  );
+
+  -- Set when a study answer is checked; from then on the answer is fixed.
+  ALTER TABLE attempt_items ADD COLUMN checked_at TEXT;
+
+  CREATE TABLE study_plans (
+    user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    exam_code TEXT NOT NULL,
+    target_date TEXT NOT NULL,
+    days TEXT NOT NULL,
+    questions_per_day INTEGER NOT NULL,
+    reminders INTEGER NOT NULL,
+    time_zone TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, exam_code)
+  );
+  CREATE INDEX study_plans_reminders ON study_plans (user_id) WHERE reminders = 1;
+
+  -- The day, in UTC, of the last reminder: claimed before sending, so that none goes twice.
+  ALTER TABLE users ADD COLUMN reminded_on TEXT;
+  CREATE TABLE unsubscribe_tokens (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    expires_at TEXT NOT NULL
+  );
+  CREATE INDEX unsubscribe_tokens_expiry ON unsubscribe_tokens (expires_at);
+  `,
 ];
 
 /**

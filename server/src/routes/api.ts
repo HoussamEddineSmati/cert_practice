@@ -6,6 +6,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { difficultySchema, statusSchema, typeSchema } from '../content/schema.js';
 import { notFound, unauthenticated } from '../errors.js';
+import type { UserRecord } from '../repo/accounts.js';
 import type { AdminService } from '../services/admin.js';
 import type { CatalogService } from '../services/catalog.js';
 import type { ProgressService } from '../services/progress.js';
@@ -26,10 +27,12 @@ const attemptConfigSchema = z.object({
   timeLimitMinutes: z.number().int().min(1).max(240).nullable(),
   shuffleQuestions: z.boolean(),
   shuffleOptions: z.boolean(),
+  study: z.boolean().default(false),
 });
 
 /** The answer itself is checked by the question's type module. */
 const itemSchema = z.object({ answer: z.object({}).loose().nullable(), flagged: z.boolean() });
+const checkSchema = z.object({ answer: z.object({}).loose().nullable() });
 
 const attemptQuerySchema = z.object({
   examCode: optional(shortText),
@@ -47,6 +50,11 @@ const questionQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(200).default(25),
 });
 
+const logQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(100_000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(200).default(25),
+});
+
 const reviewSchema = z.object({ status: statusSchema, note: z.string().trim().min(1, 'a note is required').max(2_000) });
 const retakeSchema = z.object({ sameQuestions: z.boolean() });
 const resetSchema = z.object({ examCode: shortText.nullable(), confirm: z.literal('RESET') });
@@ -56,10 +64,11 @@ type ById = { Params: { id: string } };
 type ByExam = { Params: { examCode: string } };
 
 /** The hook in app.ts has already turned away requests without a user; this keeps the type honest. */
-function userId(request: FastifyRequest): string {
+function signedIn(request: FastifyRequest): UserRecord {
   if (!request.user) throw unauthenticated();
-  return request.user.id;
+  return request.user;
 }
+const userId = (request: FastifyRequest): string => signedIn(request).id;
 
 export function apiRoutes(
   sessions: SessionService,
@@ -97,6 +106,10 @@ export function apiRoutes(
       const { answer, flagged } = parse(itemSchema, request.body);
       return sessions.saveItem(userId(request), request.params.id, request.params.questionId, answer, flagged);
     });
+    app.post<{ Params: { id: string; questionId: string } }>('/attempts/:id/items/:questionId/check', async (request) => {
+      const { answer } = parse(checkSchema, request.body);
+      return sessions.check(userId(request), request.params.id, request.params.questionId, answer);
+    });
     app.post<ById>('/attempts/:id/submit', async (request) => sessions.submit(userId(request), request.params.id));
     app.get<ById>('/attempts/:id/result', async (request) => sessions.result(userId(request), request.params.id));
     app.post<ById>('/attempts/:id/retake', async (request, reply) => {
@@ -115,15 +128,19 @@ export function apiRoutes(
     );
 
     app.get('/admin/summary', async () => admin.summary());
+    app.get('/admin/log', async (request) => {
+      const { page, pageSize } = parse(logQuerySchema, request.query);
+      return admin.log(page, pageSize);
+    });
     app.get('/admin/questions', async (request) => admin.list(parse(questionQuerySchema, request.query)));
     app.get<ById>('/admin/questions/:id', async (request) => admin.detail(request.params.id));
     app.post<ById>('/admin/questions/:id/review', async (request) => {
       const { status, note } = parse(reviewSchema, request.body);
-      return admin.review(request.params.id, status, note);
+      return admin.review(signedIn(request), request.params.id, status, note);
     });
     app.post('/admin/import', { bodyLimit: IMPORT_BODY_LIMIT }, async (request, reply) => {
       const dryRun = parse(importQuerySchema, request.query).dryRun === 'true';
-      const report = await admin.import(request.body, dryRun);
+      const report = await admin.import(signedIn(request), request.body, dryRun);
       if (!report.ok) reply.code(422);
       return report;
     });

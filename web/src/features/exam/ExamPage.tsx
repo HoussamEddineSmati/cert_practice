@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import type { AttemptSession } from '../../../../shared/contract.ts';
 import { api } from '../../api/index.ts';
 import { isApiError } from '../../api/client.ts';
 import { Icon } from '../../components/Icon.tsx';
@@ -9,25 +10,57 @@ import { useAsync } from '../../lib/useAsync.ts';
 import { useTitle } from '../../lib/useTitle.ts';
 import { clockOffset } from './countdown.ts';
 import { ExamRunner } from './ExamRunner.tsx';
+import type { ItemValue } from './reducer.ts';
 import { AttemptGone } from './AttemptGone.tsx';
-import { fitsQuestion, forgetAttempt, queueFor, type SaveQueueOptions } from './saveQueue.ts';
+import {
+  fitsQuestion,
+  forgetAttempt,
+  isStudy,
+  queueFor,
+  rememberStudy,
+  type SaveQueue,
+  type SaveQueueOptions,
+} from './saveQueue.ts';
 import { useTabLock } from './tabLock.ts';
+
+/**
+ * A checked answer is the server's, whatever this browser still holds: only a mark can be newer.
+ * Exams have no checked questions, so nothing happens to them.
+ */
+function keepCheckedAnswers(session: AttemptSession, queue: SaveQueue, before: Record<string, ItemValue>) {
+  for (const item of session.items) {
+    if (!session.checked[item.questionId]) continue;
+    const held = queue.pendingValues()[item.questionId] ?? before[item.questionId];
+    delete before[item.questionId];
+    if (!held) continue;
+    queue.discard([item.questionId]);
+    if (held.flagged !== item.flagged) queue.enqueue(item.questionId, { answer: item.answer, flagged: held.flagged });
+  }
+}
 
 export function ExamPage() {
   const { id = '' } = useParams();
   return <Exam key={id} attemptId={id} />;
 }
 
+/** Stays true once seen: what is stored goes when the attempt does. */
+function useStudyKind(attemptId: string): boolean {
+  const study = useRef(false);
+  study.current ||= isStudy(attemptId);
+  return study.current;
+}
+
 /** Only the tab that holds the attempt loads it, saves to it or keeps its clock. */
 function Exam({ attemptId }: { attemptId: string }) {
-  useTitle('Exam');
   const { state, generation, takeOver } = useTabLock(attemptId);
+  const study = useStudyKind(attemptId);
+  useTitle(study ? 'Study session' : 'Exam');
 
   if (state === 'blocked') {
     return (
       <main className="exam-loading">
         <EmptyState
-          title="This exam is open in another tab"
+          title={`This ${study ? 'study session' : 'exam'} is open in another tab`}
           action={
             <div className="actions">
               <button type="button" className="button button-primary" onClick={takeOver}>
@@ -40,8 +73,8 @@ function Exam({ attemptId }: { attemptId: string }) {
             </div>
           }
         >
-          Only one tab can work on an exam at a time, so that answers are not overwritten. Using this tab makes the other
-          one inactive.
+          Only one tab can work on {study ? 'a study session' : 'an exam'} at a time, so that answers are not overwritten.
+          Using this tab makes the other one inactive.
         </EmptyState>
       </main>
     );
@@ -49,7 +82,7 @@ function Exam({ attemptId }: { attemptId: string }) {
   if (state === 'checking') {
     return (
       <main className="exam-loading">
-        <Skeleton rows={4} label="Loading your exam" />
+        <Skeleton rows={4} label={study ? 'Loading your study session' : 'Loading your exam'} />
       </main>
     );
   }
@@ -58,6 +91,7 @@ function Exam({ attemptId }: { attemptId: string }) {
 
 function Session({ attemptId }: { attemptId: string }) {
   const navigate = useNavigate();
+  const study = useStudyKind(attemptId);
   const send: SaveQueueOptions['send'] = (questionId, value, signal, keepalive) =>
     api.saveItem(attemptId, questionId, value, { signal, keepalive });
 
@@ -65,8 +99,12 @@ function Session({ attemptId }: { attemptId: string }) {
     const queue = queueFor(attemptId, send);
     // Taken before the request: a save that lands while it is in flight must not be lost.
     const before = queue.pendingValues();
-    const session = await api.attempt(attemptId, signal);
+    const loaded = await api.attempt(attemptId, signal);
+    // A server without study mode sends no checked questions at all.
+    const session: AttemptSession = { ...loaded, checked: loaded.checked ?? {} };
+    if (session.config.study) rememberStudy(attemptId);
     queue.prune(session.questions);
+    keepCheckedAnswers(session, queue, before);
     const pending = queue.pendingValues();
     const byId = new Map(session.questions.map((question) => [question.id, question]));
     // A dropped value must not hide what the server holds.
@@ -101,15 +139,15 @@ function Session({ attemptId }: { attemptId: string }) {
   }, [gone, attemptId]);
 
   if (data) return <ExamRunner {...data} />;
-  if (gone) return <AttemptGone />;
+  if (gone) return <AttemptGone study={study} />;
 
   return (
     <main className="exam-loading">
       {loading || finished ? (
-        <Skeleton rows={4} label="Loading your exam" />
+        <Skeleton rows={4} label={study ? 'Loading your study session' : 'Loading your exam'} />
       ) : (
         <>
-          <ErrorState error={error} onRetry={reload} title="The exam could not be opened" />
+          <ErrorState error={error} onRetry={reload} title={study ? 'The study session could not be opened' : 'The exam could not be opened'} />
           <p>
             <Link to="/dashboard">Go to the dashboard</Link>
           </p>

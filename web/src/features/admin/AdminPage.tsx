@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { AdminSummary, ValidationStatus } from '../../../../shared/contract.ts';
 import { api } from '../../api/index.ts';
-import { EmptyState, ErrorState, Skeleton } from '../../components/States.tsx';
+import { Pagination } from '../../components/Pagination.tsx';
+import { EmptyState, ErrorState, Notice, Skeleton } from '../../components/States.tsx';
 import { capitalize, plural, TYPE_LABELS } from '../../lib/format.ts';
 import { useAsync } from '../../lib/useAsync.ts';
 import { useTitle } from '../../lib/useTitle.ts';
+import { useAuth } from '../auth/AuthProvider.tsx';
+import { AdminLog } from './AdminLog.tsx';
 import { ImportPanel } from './ImportPanel.tsx';
 import { QuestionDetail } from './QuestionDetail.tsx';
+import { useReloadAfterStepUp } from './useReloadAfterStepUp.ts';
 
 export const STATUSES: ValidationStatus[] = ['verified', 'corrected', 'needs-review', 'outdated', 'unreviewed'];
 export const statusLabel = (status: ValidationStatus) => capitalize(status.replace('-', ' '));
@@ -16,6 +20,50 @@ const PAGE_SIZE = 25;
 const FILTER_KEYS = ['examCode', 'status', 'type', 'origin', 'domainId', 'q'] as const;
 
 export function AdminPage() {
+  const [params] = useSearchParams();
+  return params.get('tab') === 'log' ? <LogTab /> : <Questions />;
+}
+
+function Header() {
+  const { user } = useAuth();
+  const log = useSearchParams()[0].get('tab') === 'log';
+  return (
+    <>
+      <header className="page-head">
+        <h1>Question bank</h1>
+        <p>Only verified and corrected questions appear in exams.</p>
+      </header>
+      {user?.twoFactor.available && !user.twoFactor.enabled && (
+        <Notice>
+          <p>Protect the question bank with two-step sign-in.</p>
+          <Link to="/account#two-step" className="link-alone">
+            Set it up on your account page
+          </Link>
+        </Notice>
+      )}
+      <nav className="tabs" aria-label="Question bank sections">
+        <Link to="/admin" aria-current={log ? undefined : 'page'}>
+          Questions
+        </Link>
+        <Link to="/admin?tab=log" aria-current={log ? 'page' : undefined}>
+          Admin log
+        </Link>
+      </nav>
+    </>
+  );
+}
+
+function LogTab() {
+  useTitle('Admin log');
+  return (
+    <div className="page admin">
+      <Header />
+      <AdminLog />
+    </div>
+  );
+}
+
+function Questions() {
   useTitle('Question bank');
   const [params, setParams] = useSearchParams();
   const selected = params.get('question');
@@ -33,6 +81,8 @@ export function AdminPage() {
     (signal) => (filters.examCode ? api.certification(filters.examCode, signal).then((c) => c.domains) : Promise.resolve([])),
     `domains-${filters.examCode}`,
   );
+  useReloadAfterStepUp(summary);
+  useReloadAfterStepUp(list);
 
   const [search, setSearch] = useState(filters.q);
   useEffect(() => setSearch(filters.q), [filters.q]);
@@ -65,10 +115,7 @@ export function AdminPage() {
 
   return (
     <div className="page admin">
-      <header className="page-head">
-        <h1>Question bank</h1>
-        <p>Only verified and corrected questions appear in exams.</p>
-      </header>
+      <Header />
 
       {summary.data ? (
         <SummaryTable summary={summary.data} onPick={(examCode, status) => update({ examCode, status, domainId: '' })} />
@@ -200,19 +247,7 @@ export function AdminPage() {
             ) : (
               <EmptyState title="No question matches">Change or clear the filters.</EmptyState>
             )}
-            {pages > 1 && (
-              <nav className="pagination" aria-label="Pages">
-                <button type="button" className="button" disabled={page <= 1} onClick={() => update({ page: String(page - 1) }, false)}>
-                  Previous page
-                </button>
-                <span>
-                  Page {page} of {pages}
-                </span>
-                <button type="button" className="button" disabled={page >= pages} onClick={() => update({ page: String(page + 1) }, false)}>
-                  Next page
-                </button>
-              </nav>
-            )}
+            <Pagination page={page} pages={pages} onPage={(next) => update({ page: String(next) }, false)} />
           </>
         )}
       </section>

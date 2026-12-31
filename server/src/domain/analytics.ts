@@ -14,6 +14,8 @@ export interface ItemResult {
   objectiveName: string;
   outcome: Outcome;
   flagged: boolean;
+  /** From a study session, whose answers were shown. */
+  study?: boolean;
 }
 
 /** Most recent result of each question; `items` must be in submission order. */
@@ -37,11 +39,11 @@ type Submitted = AttemptSummary & { submittedAt: string; scorePercent: number };
 const average = (values: number[]): number =>
   percent(values.reduce((sum, value) => sum + Math.round(value * 10), 0), values.length * 1000);
 
-/** Objectives answered often enough to judge and below the benchmark, worst first. */
+/** Objectives answered often enough to judge and below the benchmark, worst first. Exams only. */
 export function weakAreas(items: readonly ItemResult[]): WeakArea[] {
   const areas = new Map<string, WeakArea>();
   for (const item of items) {
-    if (item.outcome === 'unanswered' || item.objectiveId === '') continue;
+    if (item.study || item.outcome === 'unanswered' || item.objectiveId === '') continue;
     const key = `${item.examCode}/${item.objectiveId}`;
     const area = areas.get(key) ?? {
       id: item.objectiveId,
@@ -78,22 +80,24 @@ export function buildDashboard(input: {
     .filter((a): a is Submitted => a.status === 'submitted' && a.submittedAt !== null && a.scorePercent !== null)
     .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt));
   const newestFirst = [...submitted].reverse();
+  // Study sessions showed their answers, so no score of theirs counts anywhere.
+  const exams = submitted.filter((a) => !a.study);
+  const averageOf = (scores: number[]) => (scores.length > 0 ? average(scores) : null);
 
   const byCertification: CertificationProgress[] = [...new Set(newestFirst.map((a) => a.examCode))].map((examCode) => {
-    const attempts = submitted.filter((a) => a.examCode === examCode);
+    const attempts = exams.filter((a) => a.examCode === examCode);
     const items = input.items.filter((i) => i.examCode === examCode);
     const eligible = input.eligible.get(examCode) ?? new Set<string>();
     const pools = practicePools(items);
     const available = (ids: Set<string>) => [...ids].filter((id) => eligible.has(id)).length;
     const scores = attempts.map((a) => a.scorePercent);
-    const last = attempts[attempts.length - 1]!;
     return {
       examCode,
-      title: last.certificationTitle,
+      title: newestFirst.find((a) => a.examCode === examCode)!.certificationTitle,
       attempts: attempts.length,
-      averageScore: average(scores),
-      bestScore: Math.max(...scores),
-      lastScore: last.scorePercent,
+      averageScore: averageOf(scores),
+      bestScore: scores.length > 0 ? Math.max(...scores) : null,
+      lastScore: scores.at(-1) ?? null,
       questionsSeen: new Set(items.map((i) => i.questionId)).size,
       eligibleQuestions: eligible.size,
       incorrectCount: available(pools.incorrect),
@@ -104,11 +108,11 @@ export function buildDashboard(input: {
 
   return {
     totals: {
-      examsCompleted: submitted.length,
+      examsCompleted: exams.length,
       questionsAnswered: input.questionsAnswered,
-      averageScore: submitted.length > 0 ? average(submitted.map((a) => a.scorePercent)) : null,
+      averageScore: averageOf(exams.map((a) => a.scorePercent)),
       // Timed attempts only: an untimed one can stay open for days.
-      timeSpentSeconds: submitted
+      timeSpentSeconds: exams
         .filter((a) => a.deadlineAt !== null)
         .reduce((sum, a) => sum + timeSpentSeconds(a.startedAt, a.submittedAt), 0),
     },

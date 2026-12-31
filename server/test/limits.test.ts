@@ -105,7 +105,10 @@ describe('the limits in force', () => {
         { limit: 30, seconds: DAY },
       ],
       forgotPerEmail: { limit: 3, seconds: HOUR },
-      forgotPerAddress: { limit: 10, seconds: HOUR },
+      forgotPerAddress: [
+        { limit: 10, seconds: HOUR },
+        { limit: 20, seconds: DAY },
+      ],
       resendPerUser: [
         { limit: 3, seconds: HOUR },
         { limit: 5, seconds: DAY },
@@ -115,6 +118,10 @@ describe('the limits in force', () => {
         { limit: 15, seconds: DAY },
       ],
       noticePerUser: { limit: 3, seconds: DAY },
+      twoFactorPerUser: [
+        { limit: 5, seconds: 900 },
+        { limit: 20, seconds: DAY },
+      ],
       mail: {
         shared: [
           { limit: 10, seconds: HOUR },
@@ -128,12 +135,16 @@ describe('the limits in force', () => {
           { limit: 5, seconds: HOUR },
           { limit: 20, seconds: DAY },
         ],
+        reminder: [{ limit: 30, seconds: DAY }],
       },
       exams: null,
     });
-    // 20 an hour and 100 a day, all told.
-    const caps = Object.values(DEFAULT_LIMITS.mail);
+    // 20 an hour and 100 a day for what somebody is waiting for; the reminders' one run stays apart, and
+    // the two together within 50 an hour.
+    const { reminder, ...waited } = DEFAULT_LIMITS.mail;
+    const caps = Object.values(waited);
     expect([0, 1].map((i) => caps.reduce((sum, pool) => sum + pool[i]!.limit, 0))).toEqual([20, 100]);
+    expect(reminder[0]!.limit + 20).toBeLessThanOrEqual(50);
     expect(EXAM_CAPS).toEqual({ perDay: { limit: 30, seconds: DAY }, inProgress: 20 });
   });
 });
@@ -486,7 +497,7 @@ describe('the table of counters', () => {
   it('gives nothing back to a later window', async () => {
     const { clock, limits } = await counters();
     const one = [rule({ limit: 1, seconds: 60 }, 'x')];
-    const early = (await limits.take(one)) as { held: { key: string; expiresAt: number }[] };
+    const early = (await limits.take(one)) as { held: { key: string; expiresAt: number; hits: number }[] };
     clock.advance(60);
     expect(await limits.take(one)).toHaveProperty('held');
     await limits.giveBack(early.held);
@@ -529,6 +540,7 @@ describe('the table of counters', () => {
   // Hosted only: the local driver keeps its version elsewhere, and nobody rolls a local server back this way.
   it.runIf(hosted)('can be taken out again by the documented statements, losing nothing else', async () => {
     const statements = [
+      'BEGIN; DROP INDEX user_sessions_id; DROP INDEX user_sessions_expiry; DROP INDEX oauth_flows_expiry; DROP INDEX pending_links_expiry; DROP INDEX email_tokens_expiry; DROP TABLE unsubscribe_tokens; DROP TABLE study_plans; DROP TABLE admin_log; DROP TABLE recovery_codes; ALTER TABLE attempt_items DROP COLUMN checked_at; ALTER TABLE users DROP COLUMN two_factor_secret; ALTER TABLE users DROP COLUMN two_factor_enabled_at; ALTER TABLE users DROP COLUMN two_factor_step; ALTER TABLE users DROP COLUMN reminded_on; ALTER TABLE user_sessions DROP COLUMN id; ALTER TABLE user_sessions DROP COLUMN last_seen_at; ALTER TABLE user_sessions DROP COLUMN device; ALTER TABLE user_sessions DROP COLUMN two_factor_at; UPDATE schema_version SET version = 6; COMMIT;',
       'BEGIN; DROP TABLE email_tokens; ALTER TABLE users DROP COLUMN email_verified_at; UPDATE schema_version SET version = 5; COMMIT;',
       'BEGIN; DROP TABLE rate_limits; UPDATE schema_version SET version = 4; COMMIT;',
     ];

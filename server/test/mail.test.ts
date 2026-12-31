@@ -151,7 +151,7 @@ describe('the upgrade from version 5 to 6', () => {
   it('keeps the data and counts the addresses Google is linked to as verified', async () => {
     const db = await openTestDatabase(await versionFive());
     try {
-      expect(await db.get(version)).toEqual({ version: 6 });
+      expect(await db.get(version)).toEqual({ version: MIGRATIONS.length });
       expect(await db.all('SELECT id, password_hash, is_admin, email_verified_at FROM users ORDER BY id')).toEqual([
         { id: 'u1', password_hash: 'hash', is_admin: 1, email_verified_at: null },
         { id: 'u2', password_hash: null, is_admin: 0, email_verified_at: '2026-12-02T00:00:00.000Z' },

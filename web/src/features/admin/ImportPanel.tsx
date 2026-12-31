@@ -13,6 +13,7 @@ export function ImportPanel({ onImported }: { onImported: () => void }) {
 
   const run = async (dryRun: boolean) => {
     if (busy) return;
+    const passed = report;
     setError('');
     setReport(null);
     let bundle: unknown;
@@ -29,6 +30,8 @@ export function ImportPanel({ onImported }: { onImported: () => void }) {
       if (!dryRun && result.ok) onImported();
     } catch (failure) {
       setError(errorMessage(failure));
+      // An import that did not go through can be repeated without checking the same text again.
+      if (!dryRun) setReport(passed);
     }
     setBusy(false);
   };

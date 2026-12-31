@@ -14,7 +14,10 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'libsql',
-          include: ['test/{account-mail,accounts,api,bank,concurrency,exam-rules,google,hosted-bank,limits,mail,public,public-mode,security,seeding}.test.ts'],
+          include: [
+            'test/{account,account-mail,accounts,api,bank,concurrency,exam-rules,google,hosted-bank,limits,mail}.test.ts',
+            'test/{plans,public,public-mode,schema7,security,seeding,study,two-factor}.test.ts',
+          ],
           env: { TEST_DRIVER: 'libsql' },
         },
       },

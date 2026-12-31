@@ -17,6 +17,8 @@ import { ExamPage } from './features/exam/ExamPage.tsx';
 import { HistoryPage } from './features/history/HistoryPage.tsx';
 import { LandingPage } from './features/landing/LandingPage.tsx';
 import { NotFoundPage } from './features/NotFoundPage.tsx';
+import { PlanPage } from './features/plans/PlanPage.tsx';
+import { UnsubscribePage } from './features/plans/UnsubscribePage.tsx';
 import { ResultPage } from './features/result/ResultPage.tsx';
 import { ReviewPage } from './features/result/ReviewPage.tsx';
 import { SampleIndexPage } from './features/sample/SampleIndexPage.tsx';
@@ -55,11 +57,13 @@ function Screens() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/unsubscribe" element={<UnsubscribePage />} />
         <Route element={<RequireAuth />}>
           <Route path="/account" element={<AccountPage />} />
           <Route path="/exam/:id/result" element={<ResultPage />} />
           <Route path="/exam/:id/review" element={<ReviewPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/plans/:code" element={<PlanPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route element={<RequireAdmin />}>
             <Route path="/admin" element={<AdminPage />} />

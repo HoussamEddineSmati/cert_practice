@@ -36,6 +36,29 @@ export interface Config {
   sentryDsn: string | null;
   /** The launch switch: lets search engines in, where the server is public at all; see domain/seo.ts. */
   searchIndexing: boolean;
+  /** Encrypts two-step secrets; without it two-step sign-in is off. */
+  twoFactorKey: Buffer | null;
+  /** What the reminder job has to send; without it the job's route does not exist. */
+  cronSecret: string | null;
+  /** Settings that are set but cannot be used, for the log. Never holds their values. */
+  secretProblems: string[];
+}
+
+/** 32 bytes written in base64, as `openssl rand -base64 32` prints them. */
+const KEY_TEXT = /^[A-Za-z0-9+/_-]{43}=?$/;
+const MIN_CRON_SECRET = 16;
+
+function secrets(env: NodeJS.ProcessEnv): Pick<Config, 'twoFactorKey' | 'cronSecret' | 'secretProblems'> {
+  const secretProblems: string[] = [];
+  const key = env.TWO_FACTOR_KEY?.trim() ?? '';
+  const twoFactorKey = KEY_TEXT.test(key) ? Buffer.from(key, 'base64') : null;
+  if (key && !twoFactorKey) secretProblems.push('Two-step sign-in is off: TWO_FACTOR_KEY has to be 32 bytes in base64');
+  const cron = env.CRON_SECRET?.trim() ?? '';
+  const cronSecret = cron.length >= MIN_CRON_SECRET ? cron : null;
+  if (cron && !cronSecret) {
+    secretProblems.push(`Reminders are not sent: CRON_SECRET has to be at least ${MIN_CRON_SECRET} characters`);
+  }
+  return { twoFactorKey, cronSecret, secretProblems };
 }
 
 /** The project root is found by marker so it works from both src/ and dist/. */
@@ -102,6 +125,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .map((email) => email.trim().toLowerCase())
       .filter((email) => email !== ''),
     ...mailSettings(env),
+    ...secrets(env),
     sentryDsn: env.SENTRY_DSN?.trim() || null,
     searchIndexing: env.SEARCH_INDEXING?.trim().toLowerCase() === 'on',
   };

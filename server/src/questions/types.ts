@@ -39,6 +39,8 @@ export interface QuestionTypeModule {
   checkAnswer(answer: Answer, question: QuestionShape): string[];
   /** False when the answer holds no selection at all; such answers are stored as null. */
   isAnswered(answer: Answer): boolean;
+  /** Whether everything asked for is there, so that a study session may check it. */
+  isComplete(answer: Answer, question: QuestionShape): boolean;
   /** All or nothing. */
   grade(key: Answer, answer: Answer): boolean;
   /** What the learner sees; must not reveal the key through ordering or ids. */

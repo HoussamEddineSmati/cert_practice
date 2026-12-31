@@ -15,13 +15,18 @@ import { hasMetaRegion, indexingAllowed } from './domain/seo.js';
 import { systemClock, type Clock } from './domain/timer.js';
 import { AppError, RetryLater } from './errors.js';
 import type { Monitor } from './monitoring.js';
-import { AccountRepository, type UserRecord } from './repo/accounts.js';
+import { AccountRepository, type SessionRecord, type UserRecord } from './repo/accounts.js';
+import { AdminLogRepository } from './repo/admin-log.js';
 import { AttemptRepository } from './repo/attempts.js';
 import { BankRepository, describeImports } from './repo/bank.js';
 import { LimitRepository } from './repo/limits.js';
+import { PlanRepository } from './repo/plans.js';
+import { TwoFactorRepository } from './repo/two-factor.js';
+import { accountRoutes } from './routes/account.js';
 import { apiRoutes } from './routes/api.js';
-import { authRoutes } from './routes/auth.js';
+import { authRoutes, authStates } from './routes/auth.js';
 import { pages } from './routes/pages.js';
+import { CRON_ROUTE, ONE_CLICK_ROUTE, planRoutes } from './routes/plans.js';
 import { readCookie, SESSION_COOKIE } from './routes/cookies.js';
 import { AdminService } from './services/admin.js';
 import { AuthService } from './services/auth.js';
@@ -31,14 +36,19 @@ import { CredentialService } from './services/credentials.js';
 import { GoogleClient } from './services/google.js';
 import { healthCheck, type HealthTiming } from './services/health.js';
 import { Mailer, smtpTransport, type MailTransport } from './services/mail.js';
+import { PlanService } from './services/plans.js';
 import { ProgressService } from './services/progress.js';
+import { ReminderService } from './services/reminders.js';
 import { SessionService } from './services/sessions.js';
+import { TwoFactorService } from './services/two-factor.js';
 import { securityHeaders } from './security.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
     /** The signed-in user, on API requests. */
     user: UserRecord | null;
+    /** The session that user came with. */
+    authSession: SessionRecord | null;
   }
   interface FastifyContextConfig {
     /** API routes need a signed-in user unless they say otherwise. */
@@ -48,7 +58,18 @@ declare module 'fastify' {
 
 type OptionalConfig = Pick<
   Config,
-  'port' | 'publicUrl' | 'googleClientId' | 'googleClientSecret' | 'adminEmails' | 'sentryDsn' | 'searchIndexing' | 'mail' | 'mailProblem'
+  | 'port'
+  | 'publicUrl'
+  | 'googleClientId'
+  | 'googleClientSecret'
+  | 'adminEmails'
+  | 'sentryDsn'
+  | 'searchIndexing'
+  | 'mail'
+  | 'mailProblem'
+  | 'twoFactorKey'
+  | 'cronSecret'
+  | 'secretProblems'
 >;
 
 export interface AppOptions {
@@ -115,8 +136,11 @@ const apiError = (code: string, message: string, details?: unknown): ApiError =>
 
 const isApi = (url: string): boolean => /^\/api(\/|\?|$)/i.test(url);
 
-/** Google puts a one-time code in the callback address, which the request log would otherwise keep. */
-const redact = (url: string): string => url.replace(/([?&](?:code|state)=)[^&#]*/gi, '$1[redacted]');
+/**
+ * Google puts a one-time code in the callback address, and a mail client the unsubscribe token in its
+ * own; the request log would otherwise keep them.
+ */
+const redact = (url: string): string => url.replace(/([?&](?:code|state|token)=)[^&#]*/gi, '$1[redacted]');
 
 function loggerOptions(logger: AppOptions['logger']) {
   if (!logger) return false;
@@ -229,7 +253,9 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   services.examCaps = limits.exams;
   const sessions = new SessionService(services);
   const catalog = new CatalogService(services, content);
-  const admin = new AdminService(services, content, () => catalog.clear());
+  const adminLog = new AdminLogRepository(db, services.clock);
+  const admin = new AdminService(services, content, () => catalog.clear(), adminLog);
+  for (const problem of options.config.secretProblems ?? []) app.log.warn(problem);
 
   const { googleClientId: clientId, googleClientSecret: clientSecret } = options.config;
   const publicUrl = options.config.publicUrl ?? (hosted ? null : `http://127.0.0.1:${options.config.port ?? DEFAULT_PORT}`);
@@ -255,6 +281,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     db,
     accounts,
     attempts: services.attempts,
+    adminLog,
     clock: services.clock,
     counters,
     limits,
@@ -264,6 +291,26 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     takesOverUnverified: hosted && mailer !== null,
   });
   const credentials = new CredentialService({ db, accounts, counters, limits, clock: services.clock, mailer });
+  const twoFactor = new TwoFactorService({
+    db,
+    store: new TwoFactorRepository(db),
+    adminLog,
+    counters,
+    limits,
+    clock: services.clock,
+    key: options.config.twoFactorKey ?? null,
+    warn: (message) => app.log.warn(message),
+  });
+  const planStore = new PlanRepository(db);
+  const reminders = new ReminderService({
+    services,
+    plans: planStore,
+    mailer,
+    // A shared password would stand in a mail client's way, and RFC 8058 asks for https.
+    oneClick: password === undefined && publicUrl?.startsWith('https:') === true,
+  });
+  const cronSecret = options.config.cronSecret ?? null;
+  if (hosted && mailer && cronSecret === null) app.log.info('Study reminders are not sent: CRON_SECRET is not set');
   const google =
     clientId && clientSecret && publicUrl
       ? new GoogleClient({ clientId, clientSecret, publicUrl, accounts, clock: services.clock, fetch: options.fetch ?? fetch })
@@ -278,6 +325,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   // under /api that is not public needs a signed-in user.
   const onSite = (host: string | undefined): boolean => URL.parse(`https://${host ?? ''}`)?.href === `${site}/`;
   app.decorateRequest('user', null);
+  app.decorateRequest('authSession', null);
   app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
     // The matched route counts as well as the address, which can spell /api in escapes.
     const route = request.routeOptions.url ?? '';
@@ -285,6 +333,9 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     reply.headers(security);
     // Crawlers may fetch some of the API to draw a page, but none of it is a page to list.
     if (api) reply.header('cache-control', 'no-store').header('x-robots-tag', 'noindex');
+    // The job checks its own secret, which stands in for the password and, being asked for on the
+    // deployment's own address, for the host as well. No other route does without either.
+    if (route === CRON_ROUTE) return;
     if (password !== undefined) {
       // Crawlers have no password, and have to be able to read that they are not wanted.
       if (route !== '/robots.txt' && !hasPassword(request.headers.authorization, password)) {
@@ -311,17 +362,23 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
       : origin === undefined ? true
       : password === undefined ? LOCAL_HOSTS.has(hostnameOf(origin) ?? '')
       : hostOf(origin) === request.headers.host;
-    if (!SAFE_METHODS.has(request.method) && !sameSite) {
+    if (!SAFE_METHODS.has(request.method) && !sameSite && route !== ONE_CLICK_ROUTE) {
       return reply.code(403).send(apiError('FORBIDDEN', 'Cross-origin requests are not allowed'));
     }
     // The health check looks nobody up: it has to answer when the database does not. Nor does the free
     // sample, which is the same for everyone.
     if (!api || route === '/api/health' || route === '/api/sample/:examCode') return;
-    request.user = await auth.userFor(readCookie(request, SESSION_COOKIE));
-    if (request.routeOptions.config?.public) return;
+    const signedIn = await auth.signedIn(readCookie(request, SESSION_COOKIE));
+    request.user = signedIn?.user ?? null;
+    request.authSession = signedIn?.session ?? null;
+    // Everything under /admin is guarded here, whatever a route says about itself.
+    const administration = /^\/api\/admin(\/|$)/.test(route);
+    if (request.routeOptions.config?.public && !administration) return;
     if (!request.user) return reply.code(401).send(apiError('UNAUTHENTICATED', 'Sign in to continue'));
-    if (/^\/api\/admin(\/|$)/.test(route) && !request.user.isAdmin) {
-      return reply.code(403).send(apiError('FORBIDDEN', 'Only an administrator can do this'));
+    if (!administration) return;
+    if (!request.user.isAdmin) return reply.code(403).send(apiError('FORBIDDEN', 'Only an administrator can do this'));
+    if (!twoFactor.allows(request.user, request.authSession)) {
+      return reply.code(403).send(apiError('TWO_FACTOR_REQUIRED', 'Enter a code from your authenticator app to continue'));
     }
   });
 
@@ -352,7 +409,13 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   // Only behind Vercel is there a header to believe; a local server is reached directly.
   const addressOf = (request: FastifyRequest) => (hosted ? networkOf(request.headers[CLIENT_ADDRESS_HEADER]) : null);
   const secureCookies = hosted || publicUrl?.startsWith('https:') === true;
-  await app.register(authRoutes(auth, credentials, google, secureCookies, addressOf), { prefix: '/api/auth' });
+  // The job sends nothing without mail, and has no route without its secret.
+  const remindersEnabled = credentials.emailEnabled && cronSecret !== null;
+  const state = authStates(google !== null, credentials.emailEnabled, remindersEnabled, twoFactor);
+  await app.register(authRoutes(auth, credentials, google, secureCookies, addressOf, state), { prefix: '/api/auth' });
+  await app.register(accountRoutes(auth, twoFactor, state), { prefix: '/api' });
+  const plans = new PlanService(services, sessions, planStore);
+  await app.register(planRoutes(plans, reminders, cronSecret), { prefix: '/api' });
 
   if (html !== undefined && !hasMetaRegion(html)) {
     app.log.warn('index.html has no <!--meta--> region; every page is sent with its default tags');

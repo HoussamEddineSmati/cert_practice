@@ -91,21 +91,34 @@ export interface AttemptConfig {
   questionCount: number;                  // 1..150
   timeLimitMinutes: number | null;        // null = untimed, else 1..240
   shuffleQuestions: boolean; shuffleOptions: boolean;
+  study: boolean;                         // explanation after each question; always untimed. Absent in a request = false
 }
 export interface ItemState { questionId: string; answer: Answer | null; flagged: boolean }
 export interface AttemptSession {
   id: string; status: 'in-progress'; config: AttemptConfig; certificationTitle: string;
   startedAt: string; deadlineAt: string | null; serverNow: string;   // use serverNow to correct clock skew
   total: number; questions: SessionQuestion[]; groups: QuestionGroup[]; items: ItemState[];
+  checked: Record<string, QuestionFeedback>;   // study only: by question id, the checked ones alone; {} for exams
 }
 export interface AttemptSummary {
   id: string; examCode: string; certificationTitle: string; mode: AttemptMode;
   status: 'in-progress' | 'submitted'; startedAt: string; submittedAt: string | null; deadlineAt: string | null;
   total: number; answered: number; flagged: number;
-  scorePercent: number | null; passedBenchmark: boolean | null;
+  scorePercent: number | null; passedBenchmark: boolean | null;   // passedBenchmark is always null for study
+  study: boolean;
 }
 export interface AreaScore { id: string; name: string; correct: number; total: number; percent: number }
 export type Outcome = 'correct' | 'incorrect' | 'unanswered';
+/**
+ * POST /attempts/:id/items/:questionId/check. The answer has to be complete, else 422 INCOMPLETE_ANSWER:
+ * choice: at least `selectCount ?? 1` options; matching: every prompt; ordering: `selectCount` items.
+ */
+export interface CheckRequest { answer: Answer }
+export interface QuestionFeedback {
+  outcome: Outcome; key: Answer; explanation: string;
+  answer: Answer;                         // the stored, locked answer; what a repeated check sent is ignored
+  optionNotes: Record<string, string>; references: Reference[]; corrections: Correction[];
+}
 export interface ReviewItem {
   question: Omit<BankQuestion, 'validation'> & { validationStatus: ValidationStatus; corrections: Correction[] };
   answer: Answer | null; flagged: boolean; outcome: Outcome;
@@ -113,7 +126,7 @@ export interface ReviewItem {
 export interface AttemptResult {
   summary: AttemptSummary; config: AttemptConfig;
   correct: number; incorrect: number; unanswered: number; total: number;
-  scorePercent: number; benchmarkPercent: 70; passedBenchmark: boolean;
+  scorePercent: number; benchmarkPercent: 70; passedBenchmark: boolean | null;   // null for study
   timeSpentSeconds: number; autoSubmitted: boolean;
   byDomain: AreaScore[]; byObjective: AreaScore[];
   groups: QuestionGroup[]; items: ReviewItem[];
@@ -121,7 +134,8 @@ export interface AttemptResult {
 
 // ---- dashboard
 export interface CertificationProgress {
-  examCode: string; title: string; attempts: number; averageScore: number; bestScore: number; lastScore: number;
+  // attempts counts exams only. A certification that has only been studied has 0 and null scores.
+  examCode: string; title: string; attempts: number; averageScore: number | null; bestScore: number | null; lastScore: number | null;
   questionsSeen: number; eligibleQuestions: number; incorrectCount: number; flaggedCount: number;
   scores: { attemptId: string; submittedAt: string; scorePercent: number }[];   // oldest first
 }
@@ -134,8 +148,14 @@ export interface Dashboard {
 }
 
 // ---- accounts
-export interface AuthUser { id: string; email: string; name: string; isAdmin: boolean; hasPassword: boolean; hasGoogle: boolean; emailVerified: boolean }
-export interface AuthState { user: AuthUser | null; googleEnabled: boolean; emailEnabled: boolean }   // emailEnabled: account emails are on
+export interface AuthUser { id: string; email: string; name: string; isAdmin: boolean; hasPassword: boolean; hasGoogle: boolean; emailVerified: boolean; twoFactor: TwoFactorState }
+/** All false for anyone but an administrator. `available`: this server can do it. `confirmed`: by this session, in the last 12 hours. */
+export interface TwoFactorState { available: boolean; enabled: boolean; confirmed: boolean }
+export interface AuthState {
+  user: AuthUser | null; googleEnabled: boolean;
+  emailEnabled: boolean;                  // account emails are on
+  remindersEnabled: boolean;              // study reminders are sent: emails on, and the daily job has its CRON_SECRET
+}
 export interface SignupRequest { name: string; email: string; password: string }
 export interface LoginRequest { email: string; password: string }
 export interface ForgotRequest { email: string }
@@ -146,7 +166,45 @@ export type AuthErrorCode = 'google_failed' | 'google_cancelled' | 'google_unver
   | 'google_too_many'    // too many new accounts from this network
   | 'google_cookies';    // the callback came without the sign-in cookie: blocked, or older than 10 minutes
 
+// ---- account page
+export interface UpdateAccountRequest { name: string }                 // PATCH /account -> AuthState
+export interface SessionInfo { id: string; device: string; createdAt: string; lastSeenAt: string; current: boolean }
+export interface EndSessionsResult { ended: number }                   // POST /account/sessions/end-others
+
+// ---- two-step sign-in (administrators). INVALID_CODE is a 401 that does not mean the session is lost.
+export interface TwoFactorSetupRequest { password?: string }           // required when the account has a password
+export interface TwoFactorSetup { secret: string; otpauthUrl: string } // secret: base32, for typing by hand
+export interface TwoFactorCodeRequest { code: string }                 // six digits, or (not for enable) a recovery code
+export interface RecoveryCodes { recoveryCodes: string[] }             // shown once
+
+// ---- study plans and reminders
+export interface StudyPlan {
+  examCode: string;
+  targetDate: string;                     // YYYY-MM-DD
+  days: number[];                         // 0 = Sunday .. 6; at least one
+  questionsPerDay: number;                // 5..100
+  reminders: boolean;
+  timeZone: string;                       // IANA name; every date in a plan is a date there
+  createdAt: string;
+}
+export type StudyPlanRequest = Pick<StudyPlan, 'targetDate' | 'days' | 'questionsPerDay' | 'reminders' | 'timeZone'>;   // PUT /plans/:examCode
+export interface StudyPlanDay { date: string; planned: boolean; done: number }
+export interface StudyPlanView extends StudyPlan {
+  title: string;
+  today: { due: boolean; done: number; goal: number };   // due: a planned day with the goal not yet reached
+  daysLeft: number;                       // to targetDate; 0 on the day, negative once it has passed
+  week: StudyPlanDay[];                   // the current week, Sunday first, so week[i] is weekday i
+  questionsSeen: number; eligibleQuestions: number;
+  onTrack: boolean;                       // at this pace every eligible question is seen by targetDate
+}
+export interface UnsubscribeRequest { token: string }                  // POST /reminders/unsubscribe (public) -> 204
+export interface ReminderRun { sent: number; skipped: number; failed: number }   // GET /cron/reminders
+
 // ---- admin
+export type AdminAction =
+  | 'question-review' | 'import' | 'admin-granted'
+  | 'two-factor-enabled' | 'two-factor-disabled' | 'two-factor-recovery-used' | 'two-factor-codes-replaced';
+export interface AdminLogEntry { id: number; at: string; actor: string; action: AdminAction; target: string | null; summary: string }
 export interface AdminQuestionRow {
   id: string; examCode: string; type: QuestionType; stem: string; topic: string; domainId: string; objectiveId: string;
   difficulty: Difficulty; origin: Origin; status: ValidationStatus; corrections: number; source: BankQuestion['source'];

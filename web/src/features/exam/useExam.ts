@@ -67,6 +67,11 @@ export function useExam(session: AttemptSession, queue: SaveQueue, unsaved: Reco
       goto: (index: number) => dispatch({ type: 'goto', index }),
       step: (by: 1 | -1) => dispatch({ type: 'step', by }),
       setTab: (groupId: string, section: number) => dispatch({ type: 'tab', groupId, section }),
+      /** Takes over the server's answer and returns the item as it then stands. */
+      restore: (questionId: string, answer: Answer | null) => {
+        dispatch({ type: 'restore', questionId, answer });
+        return stateRef.current.items[questionId];
+      },
     }),
     [dispatch],
   );

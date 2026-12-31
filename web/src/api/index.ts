@@ -1,6 +1,8 @@
 import type {
+  AdminLogEntry,
   AdminQuestionRow,
   AdminSummary,
+  Answer,
   AttemptConfig,
   AttemptResult,
   AttemptSession,
@@ -16,10 +18,14 @@ import type {
   ItemState,
   LoginRequest,
   Page,
+  QuestionFeedback,
   QuestionGroup,
   ResetRequest,
   SampleQuiz,
+  SessionInfo,
   SignupRequest,
+  StudyPlan,
+  StudyPlanView,
   ValidationStatus,
   VerifyRequest,
 } from '../../../shared/contract.ts';
@@ -46,6 +52,20 @@ export const api = {
   verifyEmail: (body: VerifyRequest) => request<void>('/auth/verify', { method: 'POST', body }),
   resendVerification: () => request<unknown>('/auth/verify/resend', { method: 'POST', body: {} }),
   changePassword: (body: ChangePasswordRequest) => request<AuthState>('/auth/password', { method: 'POST', body }),
+
+  updateAccount: (body: { name: string }) => request<AuthState>('/account', { method: 'PATCH', body }),
+  accountSessions: (signal?: AbortSignal) => request<SessionInfo[]>('/account/sessions', { signal }),
+  endSession: (sessionId: string) => request<void>(`/account/sessions/${id(sessionId)}`, { method: 'DELETE' }),
+  endOtherSessions: () => request<{ ended: number }>('/account/sessions/end-others', { method: 'POST', body: {} }),
+
+  twoFactorSetup: (body: { password?: string }) =>
+    request<{ secret: string; otpauthUrl: string }>('/account/two-factor/setup', { method: 'POST', body }),
+  twoFactorEnable: (code: string) =>
+    request<{ recoveryCodes: string[] }>('/account/two-factor/enable', { method: 'POST', body: { code } }),
+  twoFactorConfirm: (code: string) => request<AuthState>('/account/two-factor/confirm', { method: 'POST', body: { code } }),
+  twoFactorDisable: (code: string) => request<AuthState>('/account/two-factor/disable', { method: 'POST', body: { code } }),
+  newRecoveryCodes: (code: string) =>
+    request<{ recoveryCodes: string[] }>('/account/two-factor/recovery-codes', { method: 'POST', body: { code } }),
 
   certifications: (signal?: AbortSignal) => request<CertificationSummary[]>('/certifications', { signal }),
   certification: (examCode: string, signal?: AbortSignal) =>
@@ -75,6 +95,18 @@ export const api = {
   retake: (attemptId: string, sameQuestions: boolean) =>
     request<AttemptSession>(`/attempts/${id(attemptId)}/retake`, { method: 'POST', body: { sameQuestions } }),
   discard: (attemptId: string) => request<void>(`/attempts/${id(attemptId)}`, { method: 'DELETE' }),
+  checkAnswer: (attemptId: string, questionId: string, answer: Answer) =>
+    request<QuestionFeedback>(`/attempts/${id(attemptId)}/items/${id(questionId)}/check`, {
+      method: 'POST',
+      body: { answer },
+    }),
+
+  plans: (signal?: AbortSignal) => request<StudyPlanView[]>('/plans', { signal }),
+  savePlan: (examCode: string, body: Pick<StudyPlan, 'targetDate' | 'days' | 'questionsPerDay' | 'reminders' | 'timeZone'>) =>
+    request<StudyPlanView>(`/plans/${id(examCode)}`, { method: 'PUT', body }),
+  deletePlan: (examCode: string) => request<void>(`/plans/${id(examCode)}`, { method: 'DELETE' }),
+  unsubscribeReminders: (token: string) =>
+    request<void>('/reminders/unsubscribe', { method: 'POST', body: { token } }),
 
   dashboard: (signal?: AbortSignal) => request<Dashboard>('/dashboard', { signal }),
   resetProgress: (examCode: string | null) =>
@@ -88,6 +120,8 @@ export const api = {
     request<Page<AdminQuestionRow>>(`/admin/questions${query(filters)}`, { signal }),
   adminQuestion: (questionId: string, signal?: AbortSignal) =>
     request<{ question: BankQuestion; group: QuestionGroup | null }>(`/admin/questions/${id(questionId)}`, { signal }),
+  adminLog: (page: number, pageSize: number, signal?: AbortSignal) =>
+    request<Page<AdminLogEntry>>(`/admin/log${query({ page, pageSize })}`, { signal }),
   reviewQuestion: (questionId: string, status: ValidationStatus, note: string) =>
     request<BankQuestion>(`/admin/questions/${id(questionId)}/review`, { method: 'POST', body: { status, note } }),
 

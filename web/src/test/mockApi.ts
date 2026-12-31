@@ -18,9 +18,16 @@ export const signedInUser: AuthUser = {
   hasPassword: true,
   hasGoogle: false,
   emailVerified: true,
+  twoFactor: { available: false, enabled: false, confirmed: false },
 };
 /** Every test is signed in unless it says otherwise. */
-const SIGNED_IN: Handler = () => ({ body: { user: signedInUser, googleEnabled: false, emailEnabled: false } });
+const SIGNED_IN: Handler = () => ({ body: { user: signedInUser, googleEnabled: false, emailEnabled: false, remindersEnabled: false } });
+
+const DEFAULTS: Record<string, Handler> = {
+  'GET /auth/session': SIGNED_IN,
+  'GET /plans': () => ({ body: [] }),
+  'GET /account/sessions': () => ({ body: [] }),
+};
 
 /** A small stand-in for the server, used only by tests. Keys are "METHOD /path" without /api. */
 export function mockApi(routes: Record<string, Handler>) {
@@ -32,10 +39,10 @@ export function mockApi(routes: Record<string, Handler>) {
       body: typeof init.body === 'string' ? JSON.parse(init.body) : undefined,
     };
     const key = `${call.method} ${call.path.split('?')[0]}`;
-    const fallback = key === 'GET /auth/session' && !routes[key];
-    // `calls` is what the screens asked for; the default sign-in is not part of that.
+    const fallback = !routes[key] && Object.hasOwn(DEFAULTS, key);
+    // `calls` is what the screens asked for; the default sign-in and the like are not part of that.
     if (!fallback) calls.push(call);
-    const handler = fallback ? SIGNED_IN : routes[key];
+    const handler = fallback ? DEFAULTS[key] : routes[key];
     const reply = handler
       ? Promise.resolve(handler(call))
       : // Not NOT_FOUND: that code means the attempt is gone, which a test has to say on purpose.

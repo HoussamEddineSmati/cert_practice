@@ -44,6 +44,8 @@ export const ordering: QuestionTypeModule = {
 
   isAnswered: (answer) => answer.type === 'ordering' && answer.order.length > 0,
 
+  isComplete: (answer, question) => answer.type === 'ordering' && answer.order.length >= (question.selectCount ?? 1),
+
   grade(key, answer) {
     if (key.type !== 'ordering' || answer.type !== 'ordering') return false;
     return key.order.length === answer.order.length && key.order.every((id, i) => answer.order[i] === id);

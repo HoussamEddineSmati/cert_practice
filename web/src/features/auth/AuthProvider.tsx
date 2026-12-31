@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { AuthState, AuthUser } from '../../../../shared/contract.ts';
-import { isApiError, nextSession, onUnauthenticated, sessionGeneration } from '../../api/client.ts';
+import { isApiError, nextSession, onTwoFactorRequired, onUnauthenticated, sessionGeneration } from '../../api/client.ts';
 import { api } from '../../api/index.ts';
 import { ErrorState, Skeleton } from '../../components/States.tsx';
 import {
@@ -20,6 +20,8 @@ interface Session {
   googleEnabled: boolean;
   /** The server can send account emails. */
   emailEnabled: boolean;
+  /** Study reminders are sent. */
+  remindersEnabled: boolean;
   /** The session ended under the person: nobody chose to sign out. */
   expired: boolean;
   /** The page signed out from: going back to it is not asked for after the next sign-in. */
@@ -73,10 +75,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const rechecking = useRef(false);
   const confirmedAt = useRef(-Infinity);
 
-  const apply = useCallback(({ user, googleEnabled, emailEnabled }: AuthState) => {
+  const apply = useCallback(({ user, googleEnabled, emailEnabled, remindersEnabled }: AuthState) => {
     // Before anything of this account is shown.
     if (user) adoptUser(user.id);
-    setState({ status: 'ready', user, googleEnabled, emailEnabled, expired: false, leftFrom: null });
+    setState({ status: 'ready', user, googleEnabled, emailEnabled, remindersEnabled, expired: false, leftFrom: null });
   }, []);
 
   const load = useCallback(() => {
@@ -148,6 +150,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           });
       }),
     [apply, switchTo],
+  );
+
+  // The twelve hours a code counts for can run out while the question bank is open.
+  useEffect(
+    () =>
+      onTwoFactorRequired(() =>
+        setState((current) =>
+          current.status === 'ready' && current.user
+            ? { ...current, user: { ...current.user, twoFactor: { ...current.user.twoFactor, enabled: true, confirmed: false } } }
+            : current,
+        ),
+      ),
+    [],
   );
 
   // Signing in or out in another tab: what is shown here may be someone else's by now.

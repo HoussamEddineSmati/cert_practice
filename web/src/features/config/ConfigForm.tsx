@@ -69,6 +69,28 @@ export function ConfigForm({ detail }: { detail: CertificationDetail }) {
       <UnfinishedSessions examCode={detail.examCode} />
 
       <fieldset>
+        <legend>Exam or study</legend>
+        {[false, true].map((study) => (
+          <label key={String(study)} className="choice">
+            <input
+              type="radio"
+              name="practice"
+              checked={draft.study === study}
+              onChange={() => setDraft((current) => ({ ...current, study }))}
+            />
+            <span>
+              <strong>{study ? 'Study' : 'Exam'}</strong>
+              <span className="fine">
+                {study
+                  ? 'Explanation after each question. No time limit, and no score in your averages.'
+                  : 'Score and explanations after you submit. Can be timed.'}
+              </span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset>
         <legend>Kind of session</legend>
         {modes.map((mode) => (
           <label key={mode} className="choice">
@@ -145,33 +167,35 @@ export function ConfigForm({ detail }: { detail: CertificationDetail }) {
             {check.errors.count ?? ''}
           </span>
         </label>
-        <div className="field">
-          <label htmlFor="minutes">Time limit in minutes</label>
-          <input
-            id="minutes"
-            type="number"
-            inputMode="numeric"
-            name="minutes"
-            min={1}
-            max={MAX_MINUTES}
-            value={draft.timed ? draft.minutes : ''}
-            disabled={!draft.timed}
-            aria-invalid={Boolean(check.errors.minutes)}
-            aria-describedby="minutes-help"
-            onChange={(event) => setDraft((current) => ({ ...current, minutes: event.target.value }))}
-          />
-          <label className="choice untimed">
+        {!draft.study && (
+          <div className="field">
+            <label htmlFor="minutes">Time limit in minutes</label>
             <input
-              type="checkbox"
-              checked={!draft.timed}
-              onChange={(event) => setDraft((current) => ({ ...current, timed: !event.target.checked }))}
+              id="minutes"
+              type="number"
+              inputMode="numeric"
+              name="minutes"
+              min={1}
+              max={MAX_MINUTES}
+              value={draft.timed ? draft.minutes : ''}
+              disabled={!draft.timed}
+              aria-invalid={Boolean(check.errors.minutes)}
+              aria-describedby="minutes-help"
+              onChange={(event) => setDraft((current) => ({ ...current, minutes: event.target.value }))}
             />
-            <span>Untimed</span>
-          </label>
-          <span id="minutes-help" className={`helper${check.errors.minutes ? ' is-error' : ''}`}>
-            {check.errors.minutes ?? ''}
-          </span>
-        </div>
+            <label className="choice untimed">
+              <input
+                type="checkbox"
+                checked={!draft.timed}
+                onChange={(event) => setDraft((current) => ({ ...current, timed: !event.target.checked }))}
+              />
+              <span>Untimed</span>
+            </label>
+            <span id="minutes-help" className={`helper${check.errors.minutes ? ' is-error' : ''}`}>
+              {check.errors.minutes ?? ''}
+            </span>
+          </div>
+        )}
       </div>
 
       <fieldset className="shuffles">
@@ -199,12 +223,12 @@ export function ConfigForm({ detail }: { detail: CertificationDetail }) {
       </p>
       {check.errors.filters && <Notice tone="error">{check.errors.filters}</Notice>}
       {check.notice && <Notice>{check.notice}</Notice>}
-      {draft.timed && (
+      {draft.timed && !draft.study && (
         <p className="fine">The clock starts now and keeps running if you close the page, as it would in a real exam.</p>
       )}
       <StartFailure failure={failure} />
       <button type="submit" className="button button-primary button-large" disabled={busy || !check.config}>
-        {busy ? 'Starting' : 'Start exam'}
+        {busy ? 'Starting' : draft.study ? 'Start studying' : 'Start exam'}
       </button>
     </form>
   );

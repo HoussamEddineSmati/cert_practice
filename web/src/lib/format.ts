@@ -14,12 +14,13 @@ export function formatDate(iso: string): string {
   }).format(date);
 }
 
-export function formatDateTime(iso: string): string {
+export function formatDateTime(iso: string, withYear = false): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat(LOCALE, {
     day: 'numeric',
     month: 'short',
+    year: withYear ? 'numeric' : undefined,
     hour: '2-digit',
     minute: '2-digit',
   }).format(date);

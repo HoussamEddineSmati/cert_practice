@@ -10,7 +10,22 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { FIRST_DOMAIN } from './answering.e2e.mjs';
-import { becomes, config, correctAnswer, emptyExams, goTo, heading, sleep, tabTo, typeAnswer, wrongAnswer } from './helpers.mjs';
+import { PASSWORD } from './harness.mjs';
+import {
+  becomes,
+  config,
+  correctAnswer,
+  emptyExams,
+  goTo,
+  heading,
+  inDays,
+  signIn,
+  sleep,
+  tabTo,
+  totp,
+  typeAnswer,
+  wrongAnswer,
+} from './helpers.mjs';
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
@@ -302,6 +317,141 @@ export default function a11y(scenario, env) {
       await run(page, 'review');
       await page.getByRole('group', { name: 'Show questions' }).getByRole('button', { name: /^Flagged/ }).click();
       await run(page, 'review, flagged only');
+      assertClean();
+    }, { timeout: 300_000 });
+
+    scenario(`a11y ${theme}: study mode, study plans and unsubscribing`, async ({ allow }) => {
+      allow(/status of 400/);
+      const { run, assertClean } = auditor(theme);
+      const person = await env.account(`Axe Study ${theme}`);
+      await signIn(env.base, person.email, PASSWORD);
+      const attempt = (
+        await person.api('POST', '/attempts', config('AI-200', { objectiveIds: FIRST_DOMAIN, questionCount: 150, study: true }))
+      ).data;
+      const at = (type) => attempt.questions.findIndex((q) => q.type === type);
+      for (const [index, type] of ['single', 'multiple', 'matching', 'ordering'].entries()) {
+        const question = attempt.questions[at(type)];
+        const right = await correctAnswer(env.api, question);
+        await person.api('POST', `/attempts/${attempt.id}/items/${question.id}/check`, {
+          answer: index % 2 ? right : wrongAnswer(question, right),
+        });
+      }
+      const { page } = await profile(theme, { account: person });
+
+      await visit(page, '/certifications/AI-200?study=1&count=15', 'Your practice session');
+      await run(page, 'session setup, study');
+      await page.goto(`/exam/${attempt.id}`);
+      await page.getByRole('button', { name: 'Question list' }).waitFor();
+      for (const type of ['single', 'multiple', 'matching', 'ordering']) {
+        await goTo(page, at(type) + 1);
+        await page.locator('.verdict').waitFor();
+        await run(page, `study, ${type} checked`);
+      }
+      await goTo(page, at('true-false') + 1);
+      await page.getByRole('button', { name: 'Check answer' }).click();
+      await page.getByRole('alert').waitFor();
+      await run(page, 'study, nothing chosen');
+      await page.getByRole('button', { name: 'Finish studying' }).click();
+      await page.getByRole('dialog').waitFor();
+      await run(page, 'study, finish dialog');
+      await page.getByRole('button', { name: 'Finish and see results' }).click();
+      await titled(page, 'Your score');
+      await run(page, 'study result');
+      await visit(page, '/history', 'History');
+      await page.locator('table').waitFor();
+      await run(page, 'history with a study session');
+
+      await visit(page, '/plans/AI-200', 'Study plan for AI-200');
+      await page.getByRole('button', { name: 'Save plan' }).click();
+      await page.getByText('Choose the date of your exam.').waitFor();
+      await run(page, 'plan, errors');
+      await page.getByLabel('Exam date').fill(inDays(30));
+      await page.getByRole('button', { name: 'Save plan' }).click();
+      await page.getByText('Plan saved.').waitFor();
+      await run(page, 'plan, saved');
+      await page.getByRole('button', { name: 'Delete plan' }).click();
+      await page.getByRole('dialog').waitFor();
+      await run(page, 'plan, delete dialog');
+      await page.keyboard.press('Escape');
+      await visit(page, '/dashboard', 'Study plan');
+      await page.locator('.week').waitFor();
+      await run(page, 'dashboard with a plan');
+      await page.route('**/api/plans', async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, json: (await response.json()).map((plan) => ({ ...plan, daysLeft: -1 })) });
+      });
+      await visit(page, '/dashboard', 'Study plan');
+      await page.getByRole('link', { name: /^Choose a new date/ }).waitFor();
+      await run(page, 'dashboard, exam date passed');
+
+      await visit(page, '/account', 'Account');
+      await page.locator('.session-list li').nth(1).waitFor();
+      await run(page, 'account with two sessions');
+      await page.getByRole('button', { name: 'Sign out all other devices' }).click();
+      await page.getByRole('dialog').waitFor();
+      await run(page, 'end sessions dialog');
+
+      const out = await profile(theme, { account: null });
+      await visit(out.page, '/unsubscribe#token=made-up', 'Reminder emails');
+      await run(out.page, 'unsubscribe');
+      await out.page.getByRole('button', { name: 'Stop reminder emails' }).click();
+      await titled(out.page, 'This link does not work');
+      await run(out.page, 'unsubscribe, refused');
+      assertClean();
+    }, { timeout: 300_000 });
+
+    scenario(`a11y ${theme}: two-step sign-in and the admin log`, async ({ allow }) => {
+      allow(/status of 403/);
+      const { run: audit, assertClean } = auditor(theme);
+      // From the top: a field scrolled half under the header would be reported as too small a target.
+      const run = async (page, state) => {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await audit(page, state);
+      };
+      const { data: me } = await env.api('GET', '/auth/session');
+      const { page } = await profile(theme);
+
+      await visit(page, '/admin', 'Question bank');
+      await page.getByRole('link', { name: 'Set it up on your account page' }).waitFor();
+      await run(page, 'question bank with the recommendation');
+      await visit(page, '/account', 'Two-step sign-in');
+      await run(page, 'two-step, off');
+      await page.getByLabel('Your password', { exact: true }).fill(PASSWORD);
+      await page.getByRole('button', { name: 'Set up two-step sign-in' }).click();
+      await page.getByRole('img', { name: /^QR code/ }).waitFor();
+      await run(page, 'two-step, setting up');
+      const key = await page.getByTestId('two-step-key').innerText();
+      await page.getByLabel('Code', { exact: true }).fill(totp(key));
+      await page.getByRole('button', { name: 'Turn on' }).click();
+      await titled(page, 'Your recovery codes');
+      await run(page, 'two-step, recovery codes');
+      const codes = await page.getByRole('list', { name: 'Recovery codes' }).getByRole('listitem').allInnerTexts();
+      await page.getByRole('button', { name: 'I have saved them' }).click();
+      await page.getByText('Two-step sign-in is on.').waitFor();
+      await run(page, 'two-step, on');
+
+      const other = await profile(theme, { account: await signIn(env.base, me.user.email, PASSWORD) });
+      await visit(other.page, '/admin', 'Confirm it is you');
+      await other.page.getByRole('button', { name: 'Confirm' }).click();
+      await other.page.getByText('Enter the code.').waitFor();
+      await run(other.page, 'two-step, confirm');
+      await visit(page, '/admin?tab=log', 'Admin log');
+      await page.locator('table.log').waitFor();
+      await run(page, 'admin log');
+      await page.route('**/api/admin/log**', (route) =>
+        route.fulfill({ status: 403, json: { error: { code: 'TWO_FACTOR_REQUIRED', message: 'Enter a code first' } } }),
+      );
+      await page.reload();
+      await page.getByRole('dialog', { name: 'Confirm it is you' }).waitFor();
+      await run(page, 'two-step, confirmation run out');
+      await page.unroute('**/api/admin/log**');
+
+      await visit(page, '/account', 'Two-step sign-in');
+      await page.getByRole('button', { name: 'Turn off' }).click();
+      await run(page, 'two-step, turning off');
+      await page.getByLabel('Code', { exact: true }).fill(codes[0]);
+      await page.getByRole('button', { name: 'Turn off two-step sign-in' }).click();
+      await page.getByText('Two-step sign-in is off.').waitFor();
       assertClean();
     }, { timeout: 300_000 });
 

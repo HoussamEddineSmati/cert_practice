@@ -84,6 +84,7 @@ export function session(overrides: Partial<AttemptSession> = {}): AttemptSession
       timeLimitMinutes: null,
       shuffleQuestions: false,
       shuffleOptions: false,
+      study: false,
     },
     certificationTitle: 'Azure AI Engineer',
     startedAt: now,
@@ -93,6 +94,7 @@ export function session(overrides: Partial<AttemptSession> = {}): AttemptSession
     questions,
     groups: [],
     items: questions.map((q) => ({ questionId: q.id, answer: null, flagged: false })),
+    checked: {},
     ...overrides,
   };
 }
@@ -112,6 +114,7 @@ export const result: AttemptResult = {
     flagged: 0,
     scorePercent: 0,
     passedBenchmark: false,
+    study: false,
   },
   config: session().config,
   correct: 0,

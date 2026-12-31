@@ -17,7 +17,7 @@ let waiting: { pathname: string; token: string } | null = null;
 /** Run before the first render: the app first waits for its session, and the address must not. */
 export function captureLinkToken() {
   const { pathname, search, hash } = window.location;
-  const token = /^\/(reset-password|verify-email)\/?$/i.test(pathname) ? tokenIn(hash) : null;
+  const token = /^\/(reset-password|verify-email|unsubscribe)\/?$/i.test(pathname) ? tokenIn(hash) : null;
   if (!token) return;
   waiting = { pathname, token };
   window.history.replaceState(window.history.state, '', pathname + search);

@@ -7,6 +7,7 @@ import { after, before, test } from 'node:test';
 import { stripVTControlCharacters } from 'node:util';
 import { ENGINE, start } from './harness.mjs';
 import a11y from './a11y.e2e.mjs';
+import account from './account.e2e.mjs';
 import admin from './admin.e2e.mjs';
 import answering from './answering.e2e.mjs';
 import auth from './auth.e2e.mjs';
@@ -18,6 +19,7 @@ import publicPages from './public.e2e.mjs';
 import reliability from './reliability.e2e.mjs';
 import results from './results.e2e.mjs';
 import setup from './setup.e2e.mjs';
+import study from './study.e2e.mjs';
 
 const env = {};
 
@@ -71,4 +73,4 @@ function scenario(name, run, { timeout = 120_000 } = {}) {
   });
 }
 
-for (const suite of [setup, answering, results, reliability, admin, layout, landing, publicPages, auth, csp, phone, a11y]) suite(scenario, env);
+for (const suite of [setup, answering, results, reliability, admin, layout, landing, publicPages, auth, study, account, csp, phone, a11y]) suite(scenario, env);

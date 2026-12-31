@@ -37,6 +37,27 @@ export const verifyMail = (link: string): MailContent =>
     ['The link works once, for 24 hours. If you did not create the account, ignore this message and do not confirm.'],
   );
 
+export interface DueExam {
+  examCode: string;
+  done: number;
+  goal: number;
+}
+
+/** Exam codes come from the catalog; nothing here was typed by a user. */
+export function reminderMail(due: DueExam[], study: string, unsubscribe: string): MailContent {
+  const { text, html } = compose(
+    'Your ChampionCert study plan for today',
+    ['Today is a day of your study plan.', ...due.map((d) => `${d.examCode}: ${d.done} of ${d.goal} questions so far.`), 'Study now:'],
+    study,
+    ['To stop these reminders, open this link and press the button:'],
+  );
+  return {
+    subject: 'Your ChampionCert study plan for today',
+    text: `${text}\n${unsubscribe}\n`,
+    html: `${html}<p><a href="${escapeHtml(unsubscribe)}">Stop these reminders</a></p>\n`,
+  };
+}
+
 /** `unlinkedGoogle`: the change also removed Google sign-in from the account. */
 export const passwordChangedMail = (link: string, unlinkedGoogle = false): MailContent =>
   compose(

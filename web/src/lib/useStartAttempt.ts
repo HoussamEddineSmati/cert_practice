@@ -37,6 +37,7 @@ const settings = (c: AttemptConfig) =>
     c.timeLimitMinutes,
     c.shuffleQuestions,
     c.shuffleOptions,
+    Boolean(c.study),
   ]);
 
 const requestKey = ({ config, retake }: StartRequest) =>

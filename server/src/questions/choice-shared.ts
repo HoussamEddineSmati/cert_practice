@@ -50,6 +50,8 @@ export function choiceType(rules: ChoiceRules): QuestionTypeModule {
 
     isAnswered: (answer) => answer.type === 'choice' && answer.optionIds.length > 0,
 
+    isComplete: (answer, question) => answer.type === 'choice' && answer.optionIds.length >= (question.selectCount ?? 1),
+
     grade(key: Answer, answer: Answer) {
       if (key.type !== 'choice' || answer.type !== 'choice') return false;
       const selected = new Set(answer.optionIds);

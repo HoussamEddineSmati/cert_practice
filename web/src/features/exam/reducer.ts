@@ -16,6 +16,8 @@ export interface ExamState {
 export type ExamAction =
   | { type: 'answer'; questionId: string; answer: Answer | null }
   | { type: 'flag'; questionId: string }
+  /** The server's answer to a question it has locked: nothing to send back. */
+  | { type: 'restore'; questionId: string; answer: Answer | null }
   | { type: 'goto'; index: number }
   | { type: 'step'; by: 1 | -1 }
   | { type: 'tab'; groupId: string; section: number };
@@ -64,6 +66,11 @@ export function examReducer(state: ExamState, action: ExamAction): ExamState {
           : { ...current, answer: normalizeAnswer(action.answer) };
       return { ...state, items: { ...state.items, [action.questionId]: next } };
     }
+    case 'restore': {
+      const current = state.items[action.questionId];
+      if (!current) return state;
+      return { ...state, items: { ...state.items, [action.questionId]: { ...current, answer: action.answer } } };
+    }
     case 'goto':
       return { ...state, index: clamp(action.index, state.order.length) };
     case 'step':
@@ -82,7 +89,7 @@ export interface Progress {
   incomplete: number[];
 }
 
-function isPartial(question: SessionQuestion | undefined, answer: Answer | null): boolean {
+export function isPartial(question: SessionQuestion | undefined, answer: Answer | null): boolean {
   if (!question || !answer) return false;
   if (answer.type === 'matching') return Object.keys(answer.pairs).length < (question.prompts?.length ?? 0);
   if (answer.type === 'ordering') return answer.order.length < (question.selectCount ?? question.options.length);

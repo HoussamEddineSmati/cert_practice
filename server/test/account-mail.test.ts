@@ -144,6 +144,7 @@ const caps = (shared: number, reset = 5, notice = 5): Limits['mail'] => ({
   shared: [{ limit: shared, seconds: HOUR }],
   reset: [{ limit: reset, seconds: HOUR }],
   notice: [{ limit: notice, seconds: HOUR }],
+  reminder: [{ limit: 30, seconds: HOUR }],
 });
 const code = (response: { statusCode: number; json(): any }) => [response.statusCode, response.json().error.code];
 
@@ -785,6 +786,7 @@ describe('Google sign-in on an address that has a password account', () => {
       hasPassword: false,
       hasGoogle: true,
       emailVerified: true,
+      twoFactor: { available: false, enabled: false, confirmed: false },
     });
     expect((await s.session(squatter)).user).toBeNull();
     expect((await s.login()).statusCode).toBe(401);

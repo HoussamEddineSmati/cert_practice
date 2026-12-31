@@ -19,6 +19,7 @@ interface Props {
   saveStatus: SaveStatus;
   /** 1-based numbers of the questions whose change the server refused. */
   rejected: number[];
+  study?: boolean;
   onRetry: () => void;
   onGoto: (index: number) => void;
 }
@@ -27,11 +28,12 @@ interface Props {
  * The alert sentence stays the same while retries run; counts sit outside it, so a screen
  * reader hears each problem once.
  */
-export function ExamBanners({ timeUp, submitError, saveStatus, rejected, onRetry, onGoto }: Props) {
+export function ExamBanners({ timeUp, submitError, saveStatus, rejected, study, onRetry, onGoto }: Props) {
   const { pending } = saveStatus;
+  const label = study ? 'Session notices' : 'Exam notices';
   if (timeUp) {
     return (
-      <section className="exam-banner" aria-label="Exam notices">
+      <section className="exam-banner" aria-label={label}>
         <Notice tone="warning">
           <p role="alert">Time is up. {submitError ? `${submitError} Trying again.` : 'Submitting your answers.'}</p>
           {pending > 0 && (
@@ -46,7 +48,7 @@ export function ExamBanners({ timeUp, submitError, saveStatus, rejected, onRetry
   }
   if (!saveStatus.failed) return null;
   return (
-    <section className="exam-banner" aria-label="Exam notices">
+    <section className="exam-banner" aria-label={label}>
       <Notice tone="error">
         <p role="alert">{saveFailureText(rejected)}</p>
         <p>

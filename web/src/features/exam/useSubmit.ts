@@ -23,7 +23,7 @@ interface Run {
  * At time-up it gives saves a short chance (the server allows a few seconds of grace), then
  * submits regardless and keeps trying until accepted.
  */
-export function useSubmit(attemptId: string, queue: SaveQueue, timeUp: boolean) {
+export function useSubmit(attemptId: string, queue: SaveQueue, timeUp: boolean, study?: boolean) {
   const navigate = useNavigate();
   const [phase, setPhase] = useState<SubmitPhase>('idle');
   const [error, setError] = useState('');
@@ -87,7 +87,8 @@ export function useSubmit(attemptId: string, queue: SaveQueue, timeUp: boolean) 
         const { pending, rejected } = queue.status;
         // Refused changes are explained on their own, by question number.
         if (pending > rejected.length) {
-          setError('Some answers are not saved yet, so the exam was not submitted. Check the connection and try again.');
+          const kept = study ? 'the session was not finished' : 'the exam was not submitted';
+          setError(`Some answers are not saved yet, so ${kept}. Check the connection and try again.`);
         } else setError('');
         return;
       }
@@ -103,7 +104,7 @@ export function useSubmit(attemptId: string, queue: SaveQueue, timeUp: boolean) 
         setPhase('idle');
       }
     },
-    [attemptId, queue, finish, vanished],
+    [attemptId, queue, study, finish, vanished],
   );
 
   /** Stop a submission that has not been sent. False once it has: the dialog must stay. */

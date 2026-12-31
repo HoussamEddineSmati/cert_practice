@@ -357,6 +357,24 @@ export class SaveQueue {
 
 export const mirrorKey = (attemptId: string) => `azp:unsaved:${attemptId}`;
 export const positionKey = (attemptId: string) => `azp:pos:${attemptId}`;
+const studyKey = (attemptId: string) => `azp:study:${attemptId}`;
+
+/** For the screens that have not loaded the attempt, such as another tab, to call it what it is. */
+export function rememberStudy(attemptId: string) {
+  try {
+    localStorage.setItem(studyKey(attemptId), '1');
+  } catch {
+    /* they then say "exam" */
+  }
+}
+
+export function isStudy(attemptId: string): boolean {
+  try {
+    return localStorage.getItem(studyKey(attemptId)) !== null;
+  } catch {
+    return false;
+  }
+}
 
 const queues = new Map<string, SaveQueue>();
 
@@ -400,6 +418,7 @@ export function forgetAttempt(attemptId: string) {
   try {
     localStorage.removeItem(mirrorKey(attemptId));
     localStorage.removeItem(positionKey(attemptId));
+    localStorage.removeItem(studyKey(attemptId));
   } catch {
     /* nothing to remove */
   }
@@ -410,7 +429,7 @@ export function storedAttemptIds(): string[] {
   const ids = new Set(queues.keys());
   try {
     for (let i = 0; i < localStorage.length; i++) {
-      const match = /^azp:(?:unsaved|pos):(.+)$/.exec(localStorage.key(i) ?? '');
+      const match = /^azp:(?:unsaved|pos|study):(.+)$/.exec(localStorage.key(i) ?? '');
       if (match) ids.add(match[1]!);
     }
   } catch {

@@ -57,7 +57,9 @@ export class CredentialService {
     const mailer = this.requireMail();
     const { accounts, limits } = this.options;
     const rules = [rule(limits.forgotPerEmail, 'forgot', email)];
-    if (address !== null) rules.push(rule(limits.forgotPerAddress, 'forgot-address', address));
+    if (address !== null) {
+      rules.push(...limits.forgotPerAddress.map((a) => rule(a, 'forgot-address', String(a.seconds), address)));
+    }
     await this.take(rules, tooManyRequests);
     mailer.later(async () => {
       const user = await accounts.findByEmail(email);
@@ -144,6 +146,8 @@ export class CredentialService {
       const found = await accounts.takeEmailToken(tokenHash, 'reset', now);
       if (!found) return null;
       await accounts.setPassword(found.userId, passwordHash);
+      // Whoever registered an address before showing it was theirs does not choose what is mailed to it.
+      await accounts.stopUnverifiedReminders(found.userId);
       await accounts.markVerified(found.userId, now);
       await accounts.deleteSessions(found.userId);
       await accounts.deleteEmailTokens(found.userId, 'reset');
@@ -155,7 +159,11 @@ export class CredentialService {
   }
 
   /** The token of the one session that is left, a new one for the browser that asked. */
-  async changePassword(user: UserRecord, { currentPassword, newPassword }: ChangePasswordRequest): Promise<string> {
+  async changePassword(
+    user: UserRecord,
+    { currentPassword, newPassword }: ChangePasswordRequest,
+    device: string,
+  ): Promise<string> {
     const { db, accounts, counters, limits, clock } = this.options;
     const { passwordHash: current } = user;
     if (current === null) throw noPassword();
@@ -177,7 +185,7 @@ export class CredentialService {
       if (!(await accounts.setPassword(user.id, passwordHash, current))) return false;
       await accounts.deleteSessions(user.id);
       await accounts.deleteEmailTokens(user.id, 'reset');
-      await accounts.insertSession(hashToken(token), user.id, now.toISOString(), secondsFrom(now, SESSION_SECONDS));
+      await accounts.insertSession(hashToken(token), user.id, now.toISOString(), secondsFrom(now, SESSION_SECONDS), { device });
       return true;
     });
     // Someone else changed it between the check and here.

@@ -12,7 +12,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { devices } from 'playwright-core';
 import { PASSWORD } from './harness.mjs';
-import { correctAnswer, expectSaved, heading, overflow, questionCard, sleep } from './helpers.mjs';
+import { correctAnswer, expectSaved, heading, inDays, overflow, questionCard, signIn, sleep, totp } from './helpers.mjs';
 
 const PHONES = { chrome: 'Pixel 7', webkit: 'iPhone SE' };
 const SHOTS = process.env.PHONE_SHOTS;
@@ -240,6 +240,106 @@ export default function phone(scenario, env) {
     await check('case study, second tab');
     await button('Hide case study').tap();
     await check('case study hidden');
+
+    await page.goto('/certifications/AI-200?mode=custom&study=1&count=5');
+    await title('Your practice session');
+    await check('study setup');
+    await button('Start studying').tap();
+    await page.waitForURL(/\/exam\//);
+    await page.getByRole('button', { name: 'Question list' }).waitFor();
+    const studied = await page.evaluate((attempt) => fetch(`/api/attempts/${attempt}`).then((r) => r.json()), /\/exam\/([^/?#]+)/.exec(page.url())[1]);
+    const [first] = studied.questions;
+    await button('Check answer').tap();
+    await page.getByRole('alert').waitFor();
+    await check('study, nothing chosen');
+    const right = await correctAnswer(env.api, first);
+    if (right.type === 'choice') {
+      for (const id of right.optionIds) await card.locator('label.option', { has: page.locator(`input[value="${id}"]`) }).tap();
+    } else if (right.type === 'matching') {
+      for (const [prompt, option] of Object.entries(right.pairs)) await card.locator(`[id="${first.id}-${prompt}"]`).selectOption(option);
+    } else {
+      for (const [at, item] of right.order.entries()) {
+        await card.locator(`[data-focus="add-${item}"]`).tap();
+        await card.locator('.order-answer li').nth(at).waitFor();
+      }
+    }
+    await button('Check answer').tap();
+    await page.locator('.verdict').waitFor();
+    await check('study, checked');
+    await button('Finish studying').tap();
+    await page.getByRole('dialog').waitFor();
+    await check('finish studying dialog');
+    await button('Finish and see results').tap();
+    await title('Your score');
+    await check('study result');
+
+    await page.goto('/plans/AI-200');
+    await title('Study plan for AI-200');
+    await page.getByRole('button', { name: 'Save plan' }).waitFor();
+    await check('plan');
+    await page.getByLabel('Exam date').fill(inDays(30));
+    await button('Save plan').tap();
+    await page.getByText('Plan saved.').waitFor();
+    await check('plan saved');
+    await page.goto('/dashboard');
+    await page.locator('.week').waitFor();
+    await check('dashboard with a plan');
+    await page.goto('/unsubscribe#token=made-up');
+    await title('Reminder emails');
+    await check('unsubscribe');
+
+    // The owner's pages: two-step setup, its codes at the narrowest width, and the log.
+    const { data: me } = await env.api('GET', '/auth/session');
+    const owner = await env.open({ ...devices[model] });
+    const audit = async (target, where) => {
+      await target.evaluate(() => document.fonts.ready);
+      await sleep(150);
+      wrong.push(...[...(await overflow(target)), ...(await problems(target))].map((line) => `${where}: ${line}`));
+    };
+    for (const [where, address, ready] of [
+      ['two-step setup', '/account', 'Two-step sign-in'],
+      ['admin log', '/admin?tab=log', 'Admin log'],
+    ]) {
+      await owner.page.goto(address);
+      await owner.page.getByRole('heading', { name: ready }).first().waitFor();
+      if (where === 'two-step setup') {
+        await owner.page.getByLabel('Your password', { exact: true }).fill(PASSWORD);
+        await owner.page.getByRole('button', { name: 'Set up two-step sign-in' }).tap();
+        await owner.page.getByRole('img', { name: /^QR code/ }).waitFor();
+      } else await owner.page.locator('table.log').or(owner.page.getByRole('heading', { name: 'Nothing logged' })).waitFor();
+      await audit(owner.page, where);
+      if (where === 'two-step setup') await twoStep(owner.page);
+    }
+
+    async function twoStep(account) {
+      const narrow = { width: 320, height: devices[model].viewport.height };
+      await account.setViewportSize(narrow);
+      await account.getByLabel('Code', { exact: true }).fill(totp(await account.getByTestId('two-step-key').innerText()));
+      await account.getByRole('button', { name: 'Turn on' }).tap();
+      await account.getByRole('heading', { name: 'Your recovery codes' }).waitFor();
+      await audit(account, 'recovery codes');
+      const list = account.getByRole('list', { name: 'Recovery codes' });
+      const codes = await list.getByRole('listitem').allInnerTexts();
+      const lines = await list.locator('code').evaluateAll((all) => all.map((node) => node.getClientRects().length));
+      assert.deepEqual(lines, codes.map(() => 1), 'no recovery code is broken over two lines');
+      await account.getByRole('button', { name: 'I have saved them' }).tap();
+
+      const fresh = await env.open({ account: await signIn(env.base, me.user.email, PASSWORD), ...devices[model] });
+      await fresh.page.setViewportSize(narrow);
+      await fresh.page.goto('/admin');
+      const code = fresh.page.getByLabel('Code', { exact: true });
+      await code.fill(codes[0].replaceAll('-', ' '));
+      await audit(fresh.page, 'two-step confirm');
+      assert.ok(await code.evaluate((node) => node.scrollWidth <= node.clientWidth), 'a typed recovery code is seen whole');
+      await fresh.page.getByRole('button', { name: 'Confirm' }).tap();
+      await fresh.page.getByRole('heading', { level: 1, name: 'Question bank' }).waitFor();
+
+      // Left off again for the scenarios that follow.
+      await account.getByRole('button', { name: 'Turn off' }).tap();
+      await account.getByLabel('Code', { exact: true }).fill(codes[1]);
+      await account.getByRole('button', { name: 'Turn off two-step sign-in' }).tap();
+      await account.getByText('Two-step sign-in is off.').waitFor();
+    }
 
     assert.deepEqual(wrong, []);
   }, { timeout: 300_000 });

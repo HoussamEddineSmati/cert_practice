@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { AttemptResult } from '../../../../shared/contract.ts';
 import { Icon } from '../../components/Icon.tsx';
 import { StartFailure } from '../../components/StartFailure.tsx';
+import { StudyTag } from '../../components/StudyTag.tsx';
 import { ErrorState, Notice, Skeleton } from '../../components/States.tsx';
 import { formatDateTime, formatDuration, formatPercent, MODE_LABELS, plural } from '../../lib/format.ts';
 import { useStartAttempt } from '../../lib/useStartAttempt.ts';
@@ -12,7 +13,7 @@ import { useResult } from './useResult.ts';
 
 export function ResultPage() {
   const { data, error, loading, reload } = useResult();
-  useTitle('Exam result');
+  useTitle(data?.summary.study ? 'Study result' : 'Exam result');
 
   return (
     <div className="page result">
@@ -46,6 +47,7 @@ function Result({ result }: { result: AttemptResult }) {
         timeLimitMinutes: null,
         shuffleQuestions: true,
         shuffleOptions: result.config.shuffleOptions,
+        study: summary.study,
       },
     });
 
@@ -54,7 +56,7 @@ function Result({ result }: { result: AttemptResult }) {
       <header className="page-head">
         <h1>{summary.certificationTitle}</h1>
         <p>
-          <span className="code">{summary.examCode}</span> {MODE_LABELS[summary.mode]}
+          <span className="code">{summary.examCode}</span> {summary.study && <StudyTag />} {MODE_LABELS[summary.mode]}
           {summary.submittedAt ? `, submitted ${formatDateTime(summary.submittedAt)}` : ''}
         </p>
       </header>
@@ -77,15 +79,24 @@ function Result({ result }: { result: AttemptResult }) {
         <div className="score">
           <h2 id="score-title">Your score</h2>
           <p className="score-value">{formatPercent(result.scorePercent)}</p>
-          <p className={`verdict ${result.passedBenchmark ? 'is-pass' : 'is-fail'}`}>
-            <Icon name={result.passedBenchmark ? 'check' : 'cross'} />
-            {result.passedBenchmark ? 'Passed' : 'Not passed'}: {result.passedBenchmark ? 'met' : 'below'} the{' '}
-            {result.benchmarkPercent}% practice benchmark
-          </p>
-          <p className="fine">
-            This is the share of questions you answered correctly. It is not Microsoft’s score: real exams pass at 700 on
-            a scaled range up to 1000, and this benchmark does not predict a real result.
-          </p>
+          {summary.study ? (
+            <p className="fine">
+              A study session: the answers were shown as you went, so it does not count toward your averages, best score,
+              score history or weak areas.
+            </p>
+          ) : result.passedBenchmark === null ? null : (
+            <>
+              <p className={`verdict ${result.passedBenchmark ? 'is-pass' : 'is-fail'}`}>
+                <Icon name={result.passedBenchmark ? 'check' : 'cross'} />
+                {result.passedBenchmark ? 'Passed' : 'Not passed'}: {result.passedBenchmark ? 'met' : 'below'} the{' '}
+                {result.benchmarkPercent}% practice benchmark
+              </p>
+              <p className="fine">
+                This is the share of questions you answered correctly. It is not Microsoft’s score: real exams pass at 700
+                on a scaled range up to 1000, and this benchmark does not predict a real result.
+              </p>
+            </>
+          )}
         </div>
         <dl className="score-stats">
           <div>

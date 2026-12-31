@@ -1,5 +1,6 @@
 const PATHS = {
   check: 'M4 10.5l4 4 8-9',
+  lock: 'M6.5 9V6.500a3.500 3.500 0 017 0V9M4.500 9h11v8h-11z',
   cross: 'M5 5l10 10M15 5L5 15',
   dash: 'M5 10h10',
   flag: 'M5 17V3.5h9.5L12.5 7l2 3.5H5',

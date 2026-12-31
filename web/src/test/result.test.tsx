@@ -23,6 +23,12 @@ describe('result', () => {
     expect(line).toHaveClass(passed ? 'is-pass' : 'is-fail');
   });
 
+  it('gives no verdict where there is none', async () => {
+    show(resultFor({}, { passedBenchmark: null, scorePercent: 80 }));
+    await screen.findByRole('heading', { name: 'Your score' });
+    expect(document.querySelector('.score')!.textContent).not.toMatch(/pass|benchmark/i);
+  });
+
   it('says in full that this is not Microsoft’s score', async () => {
     show(resultFor());
     await screen.findByRole('heading', { name: 'Your score' });

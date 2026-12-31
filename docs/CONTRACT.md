@@ -24,7 +24,7 @@ web/                         React + Vite + TypeScript, own package.json, port 5
 - A hosted bank is *stale* when its fingerprint differs and `bank_state` `built-from` (the digest of the content rows and the fingerprint recorded by the last update) does not account for it, so an admin import alone does not count. A stale start logs a warning naming the command, reports `StaleQuestionBank` to the monitor and starts normally. Code must therefore work with a bank written by the previous version, and the two places where it matters are explicit: a free sample shows a stored question only if the question is approved in the deployed content and everything the sample would publish of it (stem, options, key, explanation, option notes, references, topic, domain) and its group text equal that content's; and admin import treats every question and group of the deployed content as content's, stored or not. Counts, practice pools and exams come from the stored bank; the catalog from the deployed content. Attempts are unaffected.
 - An update compares the stored rows a page at a time and writes only the differences (`server/src/repo/bank-update.ts`): new and changed rows are uploaded to a temporary table `bank_stage_v1` in requests of about 500 kB, and one batch moves them in, removes what is gone and records the fingerprint, so readers never see part of a bank. The update starts over if a row of the bank was written since the comparison began (triggers `bank_watch_v1_*` count writes in `bank_state` under `bank-writes`, including those of an earlier version still live; the count is read with every page and checked again by the last batch), if an admin import arrived, or if the staged rows are gone; after five such attempts it fails and applies nothing. An interrupted upload resumes. Neither the triggers nor the staging table are part of the schema version; the table is dropped by the batch that applies it. Admin review decisions live in their own table, survive re-seeding and win over the seeded status.
 - Every attempt snapshots its questions (including key, explanation, option order), so later edits never change history.
-- Keys, explanations and references are NEVER sent while an attempt is in progress.
+- Keys, explanations and references are NEVER sent while an attempt is in progress, except for the questions a study session has checked (see Study mode).
 - The server owns time. `deadlineAt` is fixed at start and keeps running when the browser is closed, as in a real exam. An overdue attempt is finalized on next access by its owner with the saved answers; a request never finalizes other users' attempts.
 
 ## Rules
@@ -118,7 +118,8 @@ export interface Validation {
   status: ValidationStatus; note: string; checkedAt: string | null;
   corrections: Correction[];
   evidence: { url: string; quote: string }[];
-  history: { at: string; status: ValidationStatus; note: string }[];  // admin decisions
+  // admin decisions; superseded: an approval of an earlier version of the question, no longer applied
+  history: { at: string; status: ValidationStatus; note: string; superseded?: true }[];
 }
 
 // ---- free sample: public by design, so it carries its answers
@@ -134,21 +135,34 @@ export interface AttemptConfig {
   questionCount: number;                  // 1..150
   timeLimitMinutes: number | null;        // null = untimed, else 1..240
   shuffleQuestions: boolean; shuffleOptions: boolean;
+  study: boolean;                         // explanation after each question; always untimed. Absent in a request = false
 }
 export interface ItemState { questionId: string; answer: Answer | null; flagged: boolean }
 export interface AttemptSession {
   id: string; status: 'in-progress'; config: AttemptConfig; certificationTitle: string;
   startedAt: string; deadlineAt: string | null; serverNow: string;   // use serverNow to correct clock skew
   total: number; questions: SessionQuestion[]; groups: QuestionGroup[]; items: ItemState[];
+  checked: Record<string, QuestionFeedback>;   // study only: by question id, the checked ones alone; {} for exams
 }
 export interface AttemptSummary {
   id: string; examCode: string; certificationTitle: string; mode: AttemptMode;
   status: 'in-progress' | 'submitted'; startedAt: string; submittedAt: string | null; deadlineAt: string | null;
   total: number; answered: number; flagged: number;
-  scorePercent: number | null; passedBenchmark: boolean | null;
+  scorePercent: number | null; passedBenchmark: boolean | null;   // passedBenchmark is always null for study
+  study: boolean;
 }
 export interface AreaScore { id: string; name: string; correct: number; total: number; percent: number }
 export type Outcome = 'correct' | 'incorrect' | 'unanswered';
+/**
+ * POST /attempts/:id/items/:questionId/check. The answer has to be complete, else 422 INCOMPLETE_ANSWER:
+ * choice: at least `selectCount ?? 1` options; matching: every prompt; ordering: `selectCount` items.
+ */
+export interface CheckRequest { answer: Answer }
+export interface QuestionFeedback {
+  outcome: Outcome; key: Answer; explanation: string;
+  answer: Answer;                         // the stored, locked answer; what a repeated check sent is ignored
+  optionNotes: Record<string, string>; references: Reference[]; corrections: Correction[];
+}
 export interface ReviewItem {
   question: Omit<BankQuestion, 'validation'> & { validationStatus: ValidationStatus; corrections: Correction[] };
   answer: Answer | null; flagged: boolean; outcome: Outcome;
@@ -156,7 +170,7 @@ export interface ReviewItem {
 export interface AttemptResult {
   summary: AttemptSummary; config: AttemptConfig;
   correct: number; incorrect: number; unanswered: number; total: number;
-  scorePercent: number; benchmarkPercent: 70; passedBenchmark: boolean;
+  scorePercent: number; benchmarkPercent: 70; passedBenchmark: boolean | null;   // null for study
   timeSpentSeconds: number; autoSubmitted: boolean;
   byDomain: AreaScore[]; byObjective: AreaScore[];
   groups: QuestionGroup[]; items: ReviewItem[];
@@ -164,7 +178,8 @@ export interface AttemptResult {
 
 // ---- dashboard
 export interface CertificationProgress {
-  examCode: string; title: string; attempts: number; averageScore: number; bestScore: number; lastScore: number;
+  // attempts counts exams only. A certification that has only been studied has 0 and null scores.
+  examCode: string; title: string; attempts: number; averageScore: number | null; bestScore: number | null; lastScore: number | null;
   questionsSeen: number; eligibleQuestions: number; incorrectCount: number; flaggedCount: number;
   scores: { attemptId: string; submittedAt: string; scorePercent: number }[];   // oldest first
 }
@@ -176,14 +191,15 @@ export interface Dashboard {
   weakAreas: WeakArea[];          // objectives with >= 3 answered and < 70%, worst first, max 8
 }
 
-// ---- admin
-export interface AdminQuestionRow {
-  id: string; examCode: string; type: QuestionType; stem: string; topic: string; domainId: string; objectiveId: string;
-  difficulty: Difficulty; origin: Origin; status: ValidationStatus; corrections: number; source: BankQuestion['source'];
-}
 // ---- accounts
-export interface AuthUser { id: string; email: string; name: string; isAdmin: boolean; hasPassword: boolean; hasGoogle: boolean; emailVerified: boolean }
-export interface AuthState { user: AuthUser | null; googleEnabled: boolean; emailEnabled: boolean }   // emailEnabled: account emails are on
+export interface AuthUser { id: string; email: string; name: string; isAdmin: boolean; hasPassword: boolean; hasGoogle: boolean; emailVerified: boolean; twoFactor: TwoFactorState }
+/** All false for anyone but an administrator. `available`: this server can do it. `confirmed`: by this session, in the last 12 hours. */
+export interface TwoFactorState { available: boolean; enabled: boolean; confirmed: boolean }
+export interface AuthState {
+  user: AuthUser | null; googleEnabled: boolean;
+  emailEnabled: boolean;                  // account emails are on
+  remindersEnabled: boolean;              // study reminders are sent: emails on, and the daily job has its CRON_SECRET
+}
 export interface SignupRequest { name: string; email: string; password: string }
 export interface LoginRequest { email: string; password: string }
 export interface ForgotRequest { email: string }
@@ -194,6 +210,49 @@ export type AuthErrorCode = 'google_failed' | 'google_cancelled' | 'google_unver
   | 'google_too_many'    // too many new accounts from this network
   | 'google_cookies';    // the callback came without the sign-in cookie: blocked, or older than 10 minutes
 
+// ---- account page
+export interface UpdateAccountRequest { name: string }                 // PATCH /account -> AuthState
+export interface SessionInfo { id: string; device: string; createdAt: string; lastSeenAt: string; current: boolean }
+export interface EndSessionsResult { ended: number }                   // POST /account/sessions/end-others
+
+// ---- two-step sign-in (administrators). INVALID_CODE is a 401 that does not mean the session is lost.
+export interface TwoFactorSetupRequest { password?: string }           // required when the account has a password
+export interface TwoFactorSetup { secret: string; otpauthUrl: string } // secret: base32, for typing by hand
+export interface TwoFactorCodeRequest { code: string }                 // six digits, or (not for enable) a recovery code
+export interface RecoveryCodes { recoveryCodes: string[] }             // shown once
+
+// ---- study plans and reminders
+export interface StudyPlan {
+  examCode: string;
+  targetDate: string;                     // YYYY-MM-DD
+  days: number[];                         // 0 = Sunday .. 6; at least one
+  questionsPerDay: number;                // 5..100
+  reminders: boolean;
+  timeZone: string;                       // IANA name; every date in a plan is a date there
+  createdAt: string;
+}
+export type StudyPlanRequest = Pick<StudyPlan, 'targetDate' | 'days' | 'questionsPerDay' | 'reminders' | 'timeZone'>;   // PUT /plans/:examCode
+export interface StudyPlanDay { date: string; planned: boolean; done: number }
+export interface StudyPlanView extends StudyPlan {
+  title: string;
+  today: { due: boolean; done: number; goal: number };   // due: a planned day with the goal not yet reached
+  daysLeft: number;                       // to targetDate; 0 on the day, negative once it has passed
+  week: StudyPlanDay[];                   // the current week, Sunday first, so week[i] is weekday i
+  questionsSeen: number; eligibleQuestions: number;
+  onTrack: boolean;                       // at this pace every eligible question is seen by targetDate
+}
+export interface UnsubscribeRequest { token: string }                  // POST /reminders/unsubscribe (public) -> 204
+export interface ReminderRun { sent: number; skipped: number; failed: number }   // GET /cron/reminders
+
+// ---- admin
+export type AdminAction =
+  | 'question-review' | 'import' | 'admin-granted'
+  | 'two-factor-enabled' | 'two-factor-disabled' | 'two-factor-recovery-used' | 'two-factor-codes-replaced';
+export interface AdminLogEntry { id: number; at: string; actor: string; action: AdminAction; target: string | null; summary: string }
+export interface AdminQuestionRow {
+  id: string; examCode: string; type: QuestionType; stem: string; topic: string; domainId: string; objectiveId: string;
+  difficulty: Difficulty; origin: Origin; status: ValidationStatus; corrections: number; source: BankQuestion['source'];
+}
 export interface Page<T> { items: T[]; page: number; pageSize: number; total: number }
 export interface AdminSummary { examCode: string; total: number; byStatus: Record<ValidationStatus, number>; byOrigin: Record<Origin, number>; byType: Partial<Record<QuestionType, number>> }
 export interface ImportReport { ok: boolean; added: number; updated: number; unchanged: number; errors: { path: string; message: string }[] }
@@ -217,6 +276,7 @@ export interface Health { ok: boolean }
 | GET /attempts?examCode=&status= | | `AttemptSummary[]`, newest first |
 | GET /attempts/:id | | `AttemptSession`; 409 `ATTEMPT_FINISHED` when submitted or overdue |
 | PUT /attempts/:id/items/:questionId | `{ answer: Answer or null, flagged: boolean }` | `ItemState`; 409 `ATTEMPT_FINISHED` |
+| POST /attempts/:id/items/:questionId/check | `CheckRequest` | 200 `QuestionFeedback`; 409 `NOT_STUDY`, `ATTEMPT_FINISHED`; 422 `INCOMPLETE_ANSWER` (see Study mode) |
 | POST /attempts/:id/submit | `{}` | `AttemptResult`, idempotent |
 | GET /attempts/:id/result | | `AttemptResult`; 409 `ATTEMPT_IN_PROGRESS` |
 | POST /attempts/:id/retake | `{ sameQuestions: boolean }` | 201 `AttemptSession`; 429 `EXAM_LIMIT` |
@@ -228,6 +288,23 @@ export interface Health { ok: boolean }
 | GET /admin/questions/:id | | `{ question: BankQuestion; group: QuestionGroup or null }` |
 | POST /admin/questions/:id/review | `{ status, note }` note required | `BankQuestion` |
 | POST /admin/import?dryRun=true | `ContentBundle` | `ImportReport`; 422 with the report if invalid |
+| GET /admin/log?page=&pageSize= | | `Page<AdminLogEntry>`, newest first |
+| PATCH /account | `UpdateAccountRequest` | 200 `AuthState` |
+| GET /account/sessions | | `SessionInfo[]`, the current one first, then the newest |
+| DELETE /account/sessions/:id | | 204; 404 unknown or another user's; 409 `CURRENT_SESSION` |
+| POST /account/sessions/end-others | `{}` | 200 `EndSessionsResult` |
+| POST /account/two-factor/setup | `TwoFactorSetupRequest` | 200 `TwoFactorSetup` |
+| POST /account/two-factor/enable | `TwoFactorCodeRequest` | 200 `RecoveryCodes` |
+| POST /account/two-factor/confirm | `TwoFactorCodeRequest` | 200 `AuthState` |
+| POST /account/two-factor/disable | `TwoFactorCodeRequest` | 200 `AuthState` |
+| POST /account/two-factor/recovery-codes | `TwoFactorCodeRequest` | 200 `RecoveryCodes` |
+| GET /plans | | `StudyPlanView[]` |
+| PUT /plans/:examCode | `StudyPlanRequest` | 200 `StudyPlanView`; 400 `VALIDATION`; 404; 422 `NO_QUESTIONS` |
+| DELETE /plans/:examCode | | 204, also when there is none |
+| POST /reminders/unsubscribe (public) | `UnsubscribeRequest` | 204; 400 `LINK_INVALID` |
+| POST /reminders/one-click?token= (public) | any form | 204; 400 `LINK_INVALID`. No `Origin` needed |
+| GET /reminders/one-click?token= (public) | | 302 to `/unsubscribe#token=...`, changes nothing |
+| GET /cron/reminders (bearer `CRON_SECRET`) | | 200 `ReminderRun`; 401 `UNAUTHORIZED`; 404 without `CRON_SECRET` |
 
 Errors: `ApiError` with 400 `VALIDATION`, 404 `NOT_FOUND`, 409, 422, 500 `INTERNAL` (no stack traces). Reject mutating requests whose Origin is present and not localhost/127.0.0.1 (hosted: see Public mode). PUT accepts a 3 second grace after `deadlineAt`. Overdue attempts get `submittedAt = deadlineAt`, `autoSubmitted = true`.
 
@@ -242,7 +319,7 @@ Errors: `ApiError` with 400 `VALIDATION`, 404 `NOT_FOUND`, 409, 422, 500 `INTERN
 | GET /auth/google/start?next=/path | | 302 to Google; 404 when Google is not configured |
 | GET /auth/google/callback | | 302 to `next` (default `/dashboard`) signed in, or to `/login?error=<AuthErrorCode>&next=...`; 404 when not configured |
 
-- Public: `/health`, `/auth/*`, `GET /certifications`, `GET /certifications/:examCode` and `GET /sample/:examCode`. Exam codes in the last two may be in any case. Every other route under `/api`, unknown ones included, needs a session: 401 `UNAUTHENTICATED`. `/admin/*` also needs `isAdmin`: 403 `FORBIDDEN`. `UNAUTHORIZED` remains the code of the hosted Basic password. A route is protected unless it declares `config: { public: true }`.
+- Public: `/health`, `/auth/*`, `GET /certifications`, `GET /certifications/:examCode`, `GET /sample/:examCode`, `/reminders/unsubscribe`, `/reminders/one-click` and `/cron/reminders` (which checks its own secret). Exam codes in `/certifications/:examCode` and `/sample/:examCode` may be in any case. Every other route under `/api`, unknown ones included, needs a session: 401 `UNAUTHENTICATED`. `/admin/*` also needs `isAdmin`: 403 `FORBIDDEN`. `UNAUTHORIZED` remains the code of the hosted Basic password. A route is protected unless it declares `config: { public: true }`.
 - Another user's attempt behaves exactly like a missing one: 404 on every attempt route. Lists, dashboard, practice pools and reset cover the signed-in user only. The question bank and admin reviews are shared.
 - `name` is trimmed, 1 to 80 characters. `email` is trimmed, lower-cased, valid, at most 254. `password` is 10 to 200 characters and is not trimmed. Login does not apply the minimum: a short password is just a wrong one.
 - Session: 32 random bytes, only the SHA-256 stored, fixed 30 day expiry, a new token at every sign-in. Cookie `azp_session`: HttpOnly, SameSite=Lax, Path=/, Secure when hosted or `PUBLIC_URL` is https.
@@ -256,7 +333,7 @@ Errors: `ApiError` with 400 `VALIDATION`, 404 `NOT_FOUND`, 409, 422, 500 `INTERN
 - `next` must be a path on this site; `//`, backslashes, control characters, absolute URLs and dot segments that resolve to a path starting with `//` fall back to `/dashboard`.
 - Local server (no `APP_PASSWORD`): the first account becomes administrator and owns the attempts that had no owner. Hosted: never. `ADMIN_EMAILS` grants administrator only through a Google sign-in that Google is authoritative for, so a listed address has to be Gmail or Google Workspace; otherwise nothing is granted and a warning (without the address) is logged. Linking with a password grants nothing: the next such sign-in does. Administrators keep the role.
 - Configuration: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `PUBLIC_URL`, `ADMIN_EMAILS`. Google is on when id and secret are set and, when hosted, `PUBLIC_URL` too. The redirect URI is `PUBLIC_URL` + `/api/auth/google/callback`; a start request on another host is redirected to `PUBLIC_URL` first.
-- Database version 3 adds `users`, `user_sessions`, `oauth_flows`, `pending_links` and `attempts.user_id`. Version 4 adds `bank_state`. Version 5 adds `rate_limits`. Version 6 adds `users.email_verified_at` (null = not verified; backfilled for accounts with `google_sub`) and `email_tokens`. A server refuses to start on a newer version than it knows; the README has the statements that take a hosted database back.
+- Database version 3 adds `users`, `user_sessions`, `oauth_flows`, `pending_links` and `attempts.user_id`. Version 4 adds `bank_state`. Version 5 adds `rate_limits`. Version 6 adds `users.email_verified_at` (null = not verified; backfilled for accounts with `google_sub`) and `email_tokens`. Version 7 adds `user_sessions.id`, `last_seen_at`, `device`, `two_factor_at`; `users.two_factor_secret`, `two_factor_enabled_at`, `two_factor_step`, `reminded_on`; `attempt_items.checked_at`; the tables `recovery_codes`, `admin_log`, `study_plans` and `unsubscribe_tokens`; and indexes on `expires_at` of the short-lived tables. It is additive: an instance of the version 6 code that is already running keeps working on it, a new start of that code refuses. A server refuses to start on a newer version than it knows; the README has the statements that take a hosted database back.
 - On Vercel accounts, sessions, emailed links and the counts behind the limits are kept in Turso and shared by all instances.
 
 ### Passwords and account emails
@@ -291,7 +368,10 @@ A refusal carries `details: RetryDetails`, the same number of seconds in a `Retr
 | 503 `BUSY` | sign-up, login, reset, password | The password-hash queue is full (`Retry-After: 2`); counts against no limit | Always |
 | 429 `TOO_MANY_ATTEMPTS` | POST /auth/password | 10 wrong current passwords per 15 minutes per user | Always |
 | 429 `TOO_MANY_REQUESTS` | POST /auth/forgot | 3 per hour per email, known or not | Always |
-| 429 `TOO_MANY_REQUESTS` | POST /auth/forgot | 10 per hour per client address | Hosted |
+| 429 `TOO_MANY_REQUESTS` | POST /auth/forgot | 10 per hour and 20 per 24 hours per client address | Hosted |
+| 429 `TOO_MANY_ATTEMPTS` | POST /account/two-factor/* with a code | 5 wrong codes per 15 minutes and 20 per 24 hours per user; right ones count for nothing. Reaching the daily one logs a warning without the address | Always |
+| 429 `TOO_MANY_ATTEMPTS` | POST /account/two-factor/setup | the count of wrong current passwords (10 per 15 minutes per user) | Always |
+| none | study reminders | 30 per calendar day (UTC), a pool of their own | Always |
 | 429 `TOO_MANY_REQUESTS` | POST /auth/verify/resend | 3 per hour and 5 per 24 hours per user | Always |
 | 429 `TOO_MANY_REQUESTS` from POST /auth/verify/resend; sign-up succeeds and sends nothing | verification mail, sign-up and resend together | 5 per hour and 15 per 24 hours per client address | Hosted |
 | none | password-changed notices | 3 per 24 hours per user; past that the notice is not sent | Always |
@@ -303,6 +383,39 @@ A refusal carries `details: RetryDetails`, the same number of seconds in a `Retr
 - A new account through Google sign-in counts as a sign-up; past the limit the callback redirects to `/login?error=google_too_many`.
 - The client address comes from `x-vercel-forwarded-for`, which Vercel sets, and only when hosted. IPv6 addresses are grouped by /64. Without a usable address the per-address limits are skipped.
 - Counts are rows in `rate_limits`, keyed by a SHA-256 of what is counted, shared by all instances, purged once expired and at most 50,000. If something cannot be counted the request fails with 500. If a count cannot be given back afterwards (a right password, a Google sign-in that made no account), the request succeeds and the count stays until its window ends.
+
+## Account page
+
+- A session has a random public id (not the token or its hash), `lastSeenAt`, written at most once in 10 minutes, and a device label of at most 60 characters ("Edge on Windows") derived from `User-Agent` at sign-in. Neither the header nor an address is stored. Sessions from before version 7 stay signed in, with "Unknown device".
+- `name` follows the sign-up rule.
+
+## Study mode
+
+- `AttemptConfig.study` is false when absent, stored attempts included. A study session is untimed: `timeLimitMinutes` other than null answers 400. Exam limits apply, and a retake keeps the mode.
+- Check saves the answer and locks the item in one step, while the attempt is in progress. An exam answers 409 `NOT_STUDY`. It needs a complete answer (`CheckRequest`), else 422 `INCOMPLETE_ANSWER`. A second check returns the stored feedback, with the stored `answer` whatever it sends, and never changes the answer. After it `PUT` may change `flagged` only; another answer is 409 `ANSWER_LOCKED`.
+- `AttemptSession.checked` holds the feedback of checked items, and no other response of an open attempt holds a key, explanation or reference.
+- A submitted study session has a result and a review; `summary.study` is true, and `passedBenchmark` is null in the summary and in the result. It is left out of averages, best and last score, the trend, `examsCompleted`, time and weak areas, and counts for questions seen, `questionsAnswered`, and the incorrect and flagged pools.
+- `CertificationProgress.attempts` counts exams; a certification only studied has 0 and null scores.
+
+## Study plans and reminders
+
+- One plan per user and exam. `targetDate` from today to a year ahead and `days`, `questionsPerDay`, `timeZone` as in `StudyPlan`; every date is a date in `timeZone`. The zone is stored and returned under the name `Intl` resolves it to (`resolvedOptions().timeZone`), which may differ in case or be another alias of the one sent: Node 24 answers `Asia/Calcutta` for `Asia/Kolkata`. `createdAt` survives a change. 422 `NO_QUESTIONS` for an exam without eligible questions.
+- Done on a date: questions of submitted attempts, at submission, plus checked study questions, at the check. A discarded session counts for nothing.
+- `onTrack`: the eligible questions not yet seen fit into the planned days left up to `targetDate`, today's rest included.
+- `AuthState.remindersEnabled` says whether this server sends reminders: account emails on and a usable `CRON_SECRET`. While it is false, `PUT /plans/:examCode` still accepts `reminders: true` and stores it; messages start once the server can send them.
+- Reminder: `reminders` on, mail on, address verified, today a planned day with the goal not reached. At most one message per user and UTC day, covering all plans, claimed before it is sent; a failed send is not repeated that day. The run starts no message after 40 seconds or past the day's 30; users reminded longest ago come first.
+- The unsubscribe link is `PUBLIC_URL` + `/unsubscribe#token=...`, valid 90 days, only its SHA-256 stored; it turns reminders off on all the user's plans. `List-Unsubscribe` and `List-Unsubscribe-Post` (RFC 8058) are added when `PUBLIC_URL` is https and there is no `APP_PASSWORD`. Their token is in the query, which the log redacts.
+- A password reset of an unverified account turns its reminders off: whoever made the plan may not own the address.
+- `GET /cron/reminders` needs `Authorization: Bearer <CRON_SECRET>` (compared in constant time, 16 characters or more). It is the one address the shared password and the public-mode host check do not apply to. No HEAD. `vercel.json` schedules it at 06:00 UTC.
+
+## Two-step sign-in and the admin log
+
+- TOTP (RFC 6238, SHA-1, 6 digits, 30 seconds, one step either side); a step is accepted once. Secrets are stored with AES-256-GCM under `TWO_FACTOR_KEY` (32 bytes, base64), bound to the user id. 10 recovery codes of 80 bits (16 base32 characters, shown as `XXXX-XXXX-XXXX-XXXX`), single use, stored as SHA-256. Spaces in a typed code of either kind are ignored, and in a recovery code dashes and case too.
+- Only administrators enrol, and only with the key set; without it every two-factor route answers 404, others get 403 `FORBIDDEN`. `AuthUser.twoFactor` is all false for non-administrators.
+- `setup` needs the password, or for an account without one a session younger than 15 minutes (403 `REAUTH_REQUIRED`). It stores a pending secret. `enable` turns it on, confirms this session and ends the user's others. `confirm` and `enable` last 12 hours for that session.
+- An enrolled administrator without a confirmation gets 403 `TWO_FACTOR_REQUIRED` on every `/admin/*` route. Without the key that stays so (fail closed; the README has the statements to turn it off).
+- Codes: 401 `INVALID_CODE` (the session is not lost), 409 `TWO_FACTOR_ENABLED`, `TWO_FACTOR_NOT_ENABLED`, `TWO_FACTOR_NOT_SET_UP`, 503 `TWO_FACTOR_UNAVAILABLE` (the secret cannot be decrypted; recovery codes still work).
+- `admin_log` is append-only and written in the transaction of the action it records: question review, import (not dry runs), two-factor enabled, disabled, recovery code used, codes replaced, and administrator granted through `ADMIN_EMAILS`. It never holds a secret or code.
 
 ## Security headers and monitoring
 

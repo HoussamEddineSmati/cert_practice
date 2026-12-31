@@ -7,6 +7,8 @@ import type { SubmitPhase } from './useSubmit.ts';
 
 interface Props {
   open: boolean;
+  /** Words for a study session, which is finished rather than handed in. */
+  study?: boolean;
   total: number;
   progress: Progress;
   phase: SubmitPhase;
@@ -56,6 +58,7 @@ function Links({ title, note, numbers, locked, onGoto }: {
 
 export function SubmitDialog({
   open,
+  study,
   total,
   progress,
   phase,
@@ -77,7 +80,7 @@ export function SubmitDialog({
       solid
       locked={locked}
       announcements={announcements}
-      title="Submit exam?"
+      title={study ? 'Finish studying?' : 'Submit exam?'}
       onClose={onClose}
       actions={
         <>
@@ -85,14 +88,18 @@ export function SubmitDialog({
             Keep working
           </button>
           <button type="button" className="button button-primary" onClick={onSubmit} disabled={busy}>
-            {phase === 'saving' ? 'Saving answers' : phase === 'submitting' ? 'Submitting' : retry ? 'Try again' : 'Submit exam'}
+            {phase === 'saving'
+              ? 'Saving answers'
+              : phase === 'submitting'
+                ? study ? 'Finishing' : 'Submitting'
+                : retry ? 'Try again' : study ? 'Finish and see results' : 'Submit exam'}
           </button>
         </>
       }
     >
       <p>
-        You answered {progress.answered} of {plural(total, 'question')}. After you submit you cannot change anything.
-        Unanswered questions score zero.
+        You answered {progress.answered} of {plural(total, 'question')}. After you {study ? 'finish' : 'submit'} you cannot
+        change anything. Unanswered questions score zero.
       </p>
       <Links title={`Unanswered (${progress.unanswered.length})`} numbers={progress.unanswered} locked={locked} onGoto={onGoto} />
       {progress.incomplete.length > 0 && (
@@ -112,11 +119,11 @@ export function SubmitDialog({
             {rejected.length > 0 && (
               <>
                 <p>
-                  The server did not accept the change to {questionNames(rejected)}. You can submit with what it saved
-                  before.
+                  The server did not accept the change to {questionNames(rejected)}. You can {study ? 'finish' : 'submit'}{' '}
+                  with what it saved before.
                 </p>
                 <button type="button" className="button button-small" onClick={onSubmitWithout} disabled={busy}>
-                  Submit without {rejected.length === 1 ? 'that change' : 'those changes'}
+                  {study ? 'Finish' : 'Submit'} without {rejected.length === 1 ? 'that change' : 'those changes'}
                 </button>
               </>
             )}

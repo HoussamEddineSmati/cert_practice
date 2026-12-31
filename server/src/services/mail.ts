@@ -41,6 +41,15 @@ const messageFor = (from: string, to: string, content: MailContent): SendMailOpt
   ...content,
 });
 
+/** RFC 8058: a mail client may POST to `url` to unsubscribe, without opening anything. */
+export const oneClickHeaders = (url: string): Pick<SendMailOptions, 'headers'> => ({
+  headers: {
+    // Prepared, so that the address is not folded or encoded.
+    'List-Unsubscribe': { prepared: true, value: `<${url}>` },
+    'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+  },
+});
+
 /** A send error can quote the recipient, the login and the server's answer, so only its codes are kept. */
 export function mailError(error: unknown): Error {
   const { code, command, responseCode } = (error ?? {}) as Record<string, unknown>;
@@ -50,13 +59,15 @@ export function mailError(error: unknown): Error {
   return Object.assign(new Error(`Mail could not be sent (${facts.join(' ') || 'no code'})`), { name: 'MailError' });
 }
 
-export type MailKind = 'verify' | 'reset' | 'notice';
+export type MailKind = 'verify' | 'reset' | 'notice' | 'reminder';
 
 /** Where each kind looks for room, in this order. */
 const POOLS: Record<MailKind, MailPool[]> = {
   verify: ['shared'],
   reset: ['reset', 'shared'],
   notice: ['notice', 'shared'],
+  // Their own alone: reminders never take the room of a message somebody is waiting for.
+  reminder: ['reminder'],
 };
 
 export interface MailerOptions {
@@ -77,19 +88,32 @@ export class Mailer {
   constructor(private readonly options: MailerOptions) {}
 
   /** A page of the app. The token goes in the fragment, which browsers send to no server. */
-  link(path: 'forgot-password' | 'reset-password' | 'verify-email', token?: string): string {
-    return `${this.options.publicUrl}/${path}${token === undefined ? '' : `#token=${token}`}`;
+  link(path: 'forgot-password' | 'reset-password' | 'verify-email' | 'dashboard' | 'unsubscribe', token?: string): string {
+    return this.address(`/${path}${token === undefined ? '' : `#token=${token}`}`);
+  }
+
+  /** `path` on the site, from the settings, never from a request. */
+  address(path: string): string {
+    return `${this.options.publicUrl}${path}`;
+  }
+
+  /** For a failure that is not to stop the work around it. `error` must hold no address or token. */
+  report(error: unknown): Promise<void> {
+    return this.options.failed(error);
   }
 
   /**
    * Counts one message against the caps over all mail. Null when there was room for it; otherwise nothing
    * is counted, it is reported, and the answer is the seconds until there may be room again.
    */
-  async claim(kind: MailKind): Promise<number | null> {
+  async claim(kind: MailKind, day = ''): Promise<number | null> {
     const { counters, caps, failed } = this.options;
     const waits: number[] = [];
     for (const pool of POOLS[kind]) {
-      const taken = await counters.take(caps[pool].map((cap) => rule(cap, 'mail', pool, String(cap.seconds))));
+      // With `day`, the count is that day's: a window that opens with the first message would still be
+      // open when the next day's run comes a little earlier.
+      const parts = ['mail', pool, ...(day ? [day] : [])];
+      const taken = await counters.take(caps[pool].map((cap) => rule(cap, ...parts, String(cap.seconds))));
       if ('held' in taken) return null;
       waits.push(taken.retryAfterSeconds);
     }
@@ -98,9 +122,9 @@ export class Mailer {
     return Math.min(...waits);
   }
 
-  async send(to: string, content: MailContent): Promise<void> {
+  async send(to: string, content: MailContent, extra: Pick<SendMailOptions, 'headers'> = {}): Promise<void> {
     try {
-      await this.options.transport.sendMail(messageFor(this.options.from, to, content));
+      await this.options.transport.sendMail({ ...messageFor(this.options.from, to, content), ...extra });
     } catch (error) {
       throw mailError(error);
     }

@@ -128,7 +128,22 @@ function Detail({ detail }: { detail: CertificationDetail }) {
           </ul>
         </section>
 
-        <div className="practice">{user ? <ConfigForm detail={detail} /> : <Invitation detail={detail} />}</div>
+        <div className="practice">
+          {user ? (
+            <>
+              <ConfigForm detail={detail} />
+              {detail.eligibleQuestions > 0 && (
+                <p className="plan-link">
+                  <Link to={`/plans/${encodeURIComponent(detail.examCode)}`} className="link-alone">
+                    Plan your study: exam date and daily goal
+                  </Link>
+                </p>
+              )}
+            </>
+          ) : (
+            <Invitation detail={detail} />
+          )}
+        </div>
 
         <section className="skills" aria-labelledby="skills-title">
           <h2 id="skills-title">Skills measured</h2>

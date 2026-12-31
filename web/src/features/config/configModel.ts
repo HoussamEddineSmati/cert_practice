@@ -11,6 +11,8 @@ export const MAX_QUESTIONS = 150;
 export const MAX_MINUTES = 240;
 
 export interface ConfigDraft {
+  /** Explanation after each question, with no time limit. */
+  study: boolean;
   mode: AttemptMode;
   /** Empty means every objective. */
   objectiveIds: string[];
@@ -41,8 +43,11 @@ export function initialDraft(detail: CertificationDetail, params: URLSearchParam
   if (requested === 'custom' || objectiveIds.length) mode = 'custom';
   if (requested === 'incorrect' && detail.incorrectCount > 0) mode = 'incorrect';
   if (requested === 'flagged' && detail.flaggedCount > 0) mode = 'flagged';
-  return withModeDefaults(
+  // A link may ask for study, and for a number of questions.
+  const count = params.get('count') ?? '';
+  const draft = withModeDefaults(
     {
+      study: params.get('study') === '1',
       mode,
       objectiveIds,
       difficulties: [],
@@ -55,6 +60,8 @@ export function initialDraft(detail: CertificationDetail, params: URLSearchParam
     mode,
     detail,
   );
+  const asked = wholeNumber(count);
+  return asked !== null && asked >= 1 && asked <= MAX_QUESTIONS ? { ...draft, count: String(asked) } : draft;
 }
 
 /** Each kind of session has its own sensible length and clock. */
@@ -104,8 +111,9 @@ export function checkConfig(draft: ConfigDraft, detail: CertificationDetail): Co
   if (count === null || count < 1 || count > MAX_QUESTIONS) {
     errors.count = `Enter a whole number from 1 to ${MAX_QUESTIONS}.`;
   }
-  const minutes = draft.timed ? wholeNumber(draft.minutes) : null;
-  if (draft.timed && (minutes === null || minutes < 1 || minutes > MAX_MINUTES)) {
+  const timed = draft.timed && !draft.study;
+  const minutes = timed ? wholeNumber(draft.minutes) : null;
+  if (timed && (minutes === null || minutes < 1 || minutes > MAX_MINUTES)) {
     errors.minutes = `Enter a whole number of minutes from 1 to ${MAX_MINUTES}, or turn the time limit off.`;
   }
   if (available === 0) {
@@ -136,6 +144,7 @@ export function checkConfig(draft: ConfigDraft, detail: CertificationDetail): Co
           timeLimitMinutes: minutes,
           shuffleQuestions: draft.shuffleQuestions,
           shuffleOptions: draft.shuffleOptions,
+          study: draft.study,
         }
       : null,
   };

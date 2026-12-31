@@ -10,6 +10,7 @@ import { formatClock } from '../../lib/format.ts';
 import { QuestionView } from '../questions/registry.tsx';
 import { AttemptGone } from './AttemptGone.tsx';
 import { CaseStudyPanel, ScenarioContext } from './CaseStudy.tsx';
+import { CheckAnswer, StudyFeedback } from './StudyFeedback.tsx';
 import { useCountdown } from './countdown.ts';
 import { ExamBanners, saveFailureText } from './ExamBanners.tsx';
 import { QuestionMap } from './QuestionMap.tsx';
@@ -20,6 +21,7 @@ import { useBarHeight } from './useBarHeight.ts';
 import { useExam } from './useExam.ts';
 import { useExit } from './useExit.ts';
 import { useSaveNews } from './useSaveNews.ts';
+import { CHECKED_EARLIER, useStudy } from './useStudy.ts';
 import { useSubmit } from './useSubmit.ts';
 
 interface Props {
@@ -36,10 +38,12 @@ type Panel = 'map' | 'submit' | 'exit' | null;
 const STACKED = '(max-width: 64rem)';
 
 export function ExamRunner({ session, queue, unsaved, offset }: Props) {
-  const { state, saveStatus, answer, toggleFlag, goto, setTab } = useExam(session, queue, unsaved);
+  const { state, saveStatus, answer, toggleFlag, goto, setTab, restore } = useExam(session, queue, unsaved);
+  const { study } = session.config;
+  const studying = useStudy(session, queue, saveStatus, restore);
   const { remaining, announcement } = useCountdown(session.deadlineAt, offset);
   const timeUp = remaining !== null && remaining <= 0;
-  const submission = useSubmit(session.id, queue, timeUp);
+  const submission = useSubmit(session.id, queue, timeUp, study);
   const leave = useExit(queue);
   const [panel, setPanel] = useState<Panel>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -87,10 +91,14 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
     setPanel((current) => (current === 'submit' && submission.phase === 'submitting' ? current : null));
   }, [timeUp]);
 
-  if (saveStatus.gone || submission.gone) return <AttemptGone />;
+  if (saveStatus.gone || submission.gone || studying.gone) return <AttemptGone study={study} />;
   if (!question) return null;
   const item = state.items[question.id] ?? { answer: null, flagged: false };
   const low = remaining !== null && remaining <= 5 * 60_000;
+  const feedback = studying.checked[question.id];
+  const checking = studying.busy.includes(question.id);
+  const checkedCount = Object.keys(studying.checked).length;
+  const finishLabel = study ? 'Finish studying' : 'Finish exam';
 
   /** False when a submission has already been sent and the dialog must stay. */
   const closeSubmit = () => {
@@ -129,7 +137,7 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
         <div className={`exam-timer${low ? ' is-low' : ''}`}>
           <Icon name={low ? 'alert' : 'clock'} />
           {remaining === null ? (
-            <span>Untimed</span>
+            <span>{study ? 'Study mode' : 'Untimed'}</span>
           ) : (
             <span role="timer" aria-label={`Time remaining ${formatClock(remaining)}`}>
               <span className="exam-time">{formatClock(remaining)}</span>
@@ -150,6 +158,7 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
         <p>
           <span>
             {progress.answered} of {total} answered
+            {study && `, ${checkedCount} checked`}
           </span>
           <span className={`save-state${saveStatus.failed ? ' is-failed' : ''}`}>
             <Icon name={saveStatus.failed ? 'alert' : saveStatus.pending ? 'clock' : 'check'} size={14} />
@@ -165,13 +174,22 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
       <p className="sr-only" role="status">
         {saveStatus.failed ? '' : saveNews}
       </p>
+      {study && (
+        <p className="sr-only" aria-live="polite">
+          {studying.earlier.includes(question.id) ? CHECKED_EARLIER : ''}
+        </p>
+      )}
 
       <ExamBanners
         timeUp={timeUp}
         submitError={submission.error}
         saveStatus={saveStatus}
         rejected={rejected}
-        onRetry={() => queue.retryNow()}
+        study={study}
+        onRetry={() => {
+          queue.retryNow();
+          studying.catchUp();
+        }}
         onGoto={jump}
       />
 
@@ -190,6 +208,12 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
             <h1 ref={heading} tabIndex={-1}>
               Question {state.index + 1} <span className="question-total">of {total}</span>
             </h1>
+            {feedback && (
+              <span className="tag">
+                <Icon name="lock" size={14} />
+                Answer locked
+              </span>
+            )}
             {item.flagged && (
               <span className="tag tag-flag">
                 <Icon name="flag" size={14} />
@@ -200,21 +224,44 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
           <p className="stem">
             <RichText text={question.stem} />
           </p>
-          <QuestionView
-            question={question}
-            answer={item.answer}
-            onChange={(value) => answer(question.id, value)}
-            disabled={timeUp}
-          />
-          {item.answer && !timeUp && (
-            <button type="button" className="text-button" onClick={clearAnswer}>
-              Clear answer
-            </button>
+          {feedback ? (
+            <StudyFeedback
+              key={question.id}
+              question={question}
+              answer={item.answer}
+              feedback={feedback}
+              earlier={studying.earlier.includes(question.id)}
+              takeFocus={() => studying.takeNews(question.id)}
+            />
+          ) : (
+            <>
+              <QuestionView
+                question={question}
+                answer={item.answer}
+                onChange={(value) => {
+                  studying.dismiss(question.id);
+                  answer(question.id, value);
+                }}
+                disabled={timeUp || checking}
+              />
+              {study && (
+                <CheckAnswer
+                  busy={checking}
+                  problem={studying.problems[question.id]}
+                  onCheck={() => void studying.check(question, item.answer)}
+                />
+              )}
+              {item.answer && !timeUp && !checking && (
+                <button type="button" className="text-button" onClick={clearAnswer}>
+                  Clear answer
+                </button>
+              )}
+            </>
           )}
         </article>
       </main>
 
-      <nav className="exam-commands" aria-label="Exam commands" ref={commands}>
+      <nav className="exam-commands" aria-label={study ? 'Session commands' : 'Exam commands'} ref={commands}>
         <button type="button" className="command" onClick={() => jump(state.index - 1)} disabled={state.index === 0}>
           <Icon name="previous" />
           <span>Previous</span>
@@ -241,10 +288,10 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
           className={`command command-finish${last ? ' is-primary' : ''}`}
           onClick={() => setPanel('submit')}
           aria-haspopup="dialog"
-          aria-label="Finish exam"
+          aria-label={finishLabel}
         >
           <Icon name="check" />
-          <span className="command-long">Finish exam</span>
+          <span className="command-long">{finishLabel}</span>
           <span className="command-short">Finish</span>
         </button>
         <button type="button" className={`command${last ? '' : ' is-primary'}`} onClick={() => jump(state.index + 1)} disabled={last}>
@@ -262,14 +309,15 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
         onClose={() => setPanel(null)}
         actions={
           <button type="button" className="button button-primary" onClick={() => setPanel('submit')}>
-            Finish exam
+            {finishLabel}
           </button>
         }
       >
-        <QuestionMap state={state} onSelect={jump} />
+        <QuestionMap state={state} checked={study ? studying.checked : undefined} onSelect={jump} />
       </Dialog>
 
       <SubmitDialog
+        study={study}
         open={panel === 'submit'}
         total={total}
         progress={progress}
@@ -286,7 +334,7 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
       <Dialog
         open={panel === 'exit'}
         solid
-        title="Leave this exam?"
+        title={study ? 'Leave this study session?' : 'Leave this exam?'}
         announcements={spoken}
         onClose={closeExit}
         actions={
@@ -306,7 +354,7 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
           </>
         }
       >
-        <p>You can resume this exam from the dashboard.</p>
+        <p>You can resume this {study ? 'session' : 'exam'} from the dashboard.</p>
         {session.deadlineAt && (
           <p>
             <strong>The clock keeps running while you are away.</strong> When it reaches zero the exam is submitted with
@@ -315,7 +363,8 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
         )}
         {leave.phase === 'unsaved' && (
           <Notice tone="error">
-            Some changes have not reached the server. They are kept on this device and sent when you open the exam again
+            Some changes have not reached the server. They are kept on this device and sent when you open the{' '}
+            {study ? 'session' : 'exam'} again
             {session.deadlineAt ? ', if there is still time.' : '.'}
           </Notice>
         )}

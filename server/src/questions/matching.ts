@@ -43,6 +43,9 @@ export const matching: QuestionTypeModule = {
 
   isAnswered: (answer) => answer.type === 'matching' && Object.keys(answer.pairs).length > 0,
 
+  isComplete: (answer, question) =>
+    answer.type === 'matching' && (question.prompts ?? []).every((prompt) => Object.hasOwn(answer.pairs, prompt.id)),
+
   grade(key, answer) {
     if (key.type !== 'matching' || answer.type !== 'matching') return false;
     const expected = Object.entries(key.pairs);

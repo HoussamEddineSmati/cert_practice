@@ -54,6 +54,7 @@ The certifications, their pages and the [free samples](#free-sample) are open to
 - **Back up first.** Starting a newer version can upgrade `data/app.db`, and an earlier version cannot open it afterwards. To be able to go back, stop the server and copy `data/app.db` together with `app.db-wal` and `app.db-shm`, if present.
 - **Administrators** can use the admin screens. Besides the first local account, an address listed in `ADMIN_EMAILS` becomes an administrator when it signs in with Google. It **has to be a Gmail or Google Workspace address**: for any other, Google only checked it when the Google account was made, so a listed one grants nothing and a warning is logged. A password sign-up does not prove who owns an address, so it grants nothing either, and neither does linking Google to a password account (the next Google sign-in does). Removing an address from the list does not take the role away.
 - **A Google address that already has a password account** is not linked automatically, since anyone could have registered it. The login page asks for the password; signing in with it within 10 minutes, in the same browser, links the two.
+- **The account page** changes the name and the password, and lists where the account is signed in: the browser and system (worked out from the `User-Agent` at sign-in; neither that header nor an IP address is stored), when it started and when it was last used (noted at most every 10 minutes). Each other session can be ended, or all of them at once; the current one ends by signing out. Sessions from before this list existed show as "Unknown device".
 - **Passwords.** A signed-in user changes theirs on the account page, which ends every other session. A **forgotten** one can be reset by email, and new addresses are asked to confirm themselves, only while [account emails](#account-emails-zoho-mail) are set up. Without them a forgotten password cannot be recovered. **A reset removes Google sign-in** from an account whose address is not `@gmail.com`, because the Google account may belong to someone who held the address before. A Google Workspace user links it again by signing in with Google and then entering the password.
 - **An unconfirmed address** does not block anything; the app shows a reminder. On a hosted server with account emails on, a Google sign-in on such an address takes the account over if Google hosts the address (`@gmail.com`, or a Google Workspace domain): its password and sessions are removed, because Google has shown who owns the address and whoever registered it has not. For any other address Google only checked it once, so the password is asked for, as above. A local server never takes an account over.
 - Ten failed logins for one address within 15 minutes block it until the 15 minutes are over. See [Limits](#limits).
@@ -97,7 +98,18 @@ In a POSIX shell the middle line is enough, as `LIBSQL_TEST_URL=http://127.0.0.1
 
 ### End-to-end tests
 
-`npm run test:e2e` builds, starts the built server on a free port with `web/dist`, the real `content/` and a temporary database, runs the scenarios in `web/e2e/`, then stops the server and deletes the temporary directory, also when a test fails. It never touches `data/app.db`: before the first scenario it checks that the server is using the empty temporary database. It takes about 5 to 6 minutes per browser engine, one of which is a real one-minute exam running out. The suite includes axe-core accessibility checks and a journey on an emulated phone (in the Chrome and WebKit runs).
+`npm run test:e2e` builds, starts the built server on a free port with `web/dist`, the real `content/` and a temporary database, runs the scenarios in `web/e2e/`, then stops the server and deletes the temporary directory, also when a test fails. It never touches `data/app.db`: before the first scenario it checks that the server is using the empty temporary database. The harness sets its own random `TWO_FACTOR_KEY` and leaves mail and `CRON_SECRET` off. It takes about 5 to 6 minutes per browser engine, one of which is a real one-minute exam running out.
+
+| Suite (`web/e2e/<name>.e2e.mjs`) | What it covers |
+|---|---|
+| `auth`, `account` | Sign-up, sign-in and guards; the account page, study plans, unsubscribing, two-step sign-in |
+| `setup`, `answering`, `results`, `study` | Configuring a session, every question type, scores and review, study mode |
+| `reliability` | Offline, a second tab, refusals and the clock |
+| `admin` | Resetting progress, reviewing and importing questions |
+| `public`, `landing` | What visitors see without an account |
+| `layout`, `phone` | Widths, contrast and reduced preferences; a journey on an emulated phone (Chrome and WebKit runs) |
+| `a11y` | axe-core checks in both themes, and an exam by keyboard alone |
+| `csp` | No page breaks the Content-Security-Policy |
 
 `E2E_BROWSER=chrome|firefox|webkit` picks the engine. The default, `chrome`, uses `playwright-core` with an installed Google Chrome or Microsoft Edge and downloads no browser; `E2E_CHANNEL` picks one of the two (for example `msedge`). Firefox and WebKit need `npm run e2e:install` in `web/` first, which downloads them. `npm run e2e:all`, also in `web/`, runs all three engines in turn; it does not build, so run `npm run build` first, and leave `E2E_BROWSER` unset, which would override it. `E2E_HEADED=1` shows the window.
 
@@ -138,6 +150,8 @@ The server also reads a `.env` file in the project root, if there is one (see `.
 | `MAIL_HOST` | `smtp.zoho.com` | SMTP server |
 | `MAIL_PORT` | `465` | `465` is TLS from the start; any other port, `587` usually, has to upgrade with STARTTLS |
 | `MAIL_FROM` | `MAIL_USER` | The address messages come from. The sender name is always ChampionCert |
+| `TWO_FACTOR_KEY` | | 32 random bytes in base64. Turns on [two-step sign-in](#two-step-sign-in-for-administrators) for administrators and encrypts their authenticator secrets. Keep it secret, and keep a copy |
+| `CRON_SECRET` | | 16 characters or more. Turns on the daily [reminder job](#study-plans-and-reminders); Vercel sends it as a bearer token. Keep it secret |
 | `TURSO_DATABASE_URL` | | Vercel and `check:database` only; required there. The database's `libsql://` address. The local server ignores it |
 | `TURSO_AUTH_TOKEN` | | Vercel and `check:database` only; required there. A token with read and write access. Keep it secret. The local server ignores it |
 
@@ -213,15 +227,67 @@ Loading, validation, sessions, scoring, analytics and the database need no chang
 - A full practice exam shares its questions over the domains by the midpoint of the official weights, borrowing from other domains when one is short. Fundamentals default to 40 questions, others to 50, with the official duration as the time limit. Without filters it also holds exactly one case study, when the exam has one that fits.
 - A scenario or case study is used whole and stays together, in order. Only the incorrect and flagged pools and filtered custom sessions may use part of one. Questions that are not approved are never part of it. An exam has fewer questions than asked for only when no combination these rules allow reaches the number.
 - Matching and ordering items get new random ids in every attempt.
+- [Study sessions](#study-mode) count towards questions seen and the incorrect and flagged pools, and towards nothing else.
 - The time total on the dashboard counts timed exams only.
 - "Incorrect" means the latest submitted result of a question was wrong or blank; "flagged" means it was flagged in the latest submitted attempt that contained it.
 - The server owns the clock. The deadline keeps running while the browser is closed. An attempt is overdue 3 seconds after it, so saves are accepted that late; after that the attempt is submitted with the saved answers, dated at the deadline, the next time it or any list is read.
 - Each attempt stores its own copy of its questions, so later content changes do not alter history.
-- Answers and explanations are not part of any attempt response until the attempt is submitted. The admin screens show them at any time.
+- Answers and explanations are not part of any attempt response until the attempt is submitted, apart from the questions checked in [study mode](#study-mode). The admin screens show them at any time.
+
+## Study mode
+
+A session can be started in study mode, in any of the four modes. It has no time limit. After answering a question the learner checks it, which saves the answer, **locks it** and shows whether it was right, with the key, explanation, option notes and references. An incomplete answer cannot be checked. A checked question can still be flagged. The other questions stay as closed as in an exam. The exam [limits](#limits) apply, and retaking a study session gives another one.
+
+A finished study session has a result and a review marked "Study", without pass or fail. It does not count towards averages, best or last score, the trend chart, the practice benchmark or weak areas. Its questions count as seen, and the wrong and flagged ones go into the incorrect and flagged pools. A discarded session counts for nothing.
+
+## Study plans and reminders
+
+A signed-in user can keep one plan per exam: a target date up to a year ahead, the weekdays, a number of questions a day (5 to 100) and their time zone. A day's count is the questions answered in submitted attempts plus those checked in study sessions, on the date in that time zone.
+
+**Reminders** are off until ticked in the plan. On a server that cannot send them (account emails off, or no `CRON_SECRET`) the choice is still stored. A message goes out only while [account emails](#account-emails-zoho-mail) are on, the address is confirmed, and today (in the plan's time zone) is a planned day with its goal not reached; at most one a day per user, for all plans together. Each has an unsubscribe link, which turns reminders off for all the user's plans after a click on the page it opens, without signing in. A public `https` server also writes the `List-Unsubscribe` headers, so that mail programs offer it themselves. The links work for 90 days.
+
+**The job.** `vercel.json` has Vercel request `GET /api/cron/reminders` once a day at 06:00 UTC, with `Authorization: Bearer <CRON_SECRET>`. It runs behind the shared password too: the secret replaces it for this one address. Without `CRON_SECRET` the address answers `404` and nothing is sent. What Vercel's documentation says (checked 2026-12-31):
+
+- A [Hobby project](https://vercel.com/docs/cron-jobs/usage-and-pricing) may run a cron job **once a day**, and at any time **within that hour** (06:00 to 06:59 UTC here).
+- Vercel calls the production deployment, sends [`CRON_SECRET`](https://vercel.com/docs/cron-jobs/manage-cron-jobs#securing-cron-jobs) as the bearer token, and follows no redirect. A changed secret applies from the next deployment.
+- Delivery is best effort: a day can be missed, and a run can happen twice. A second run sends nothing again.
+
+So the hour is the same for everyone: a plan in the Americas is asked about the date there, which at 06:00 UTC has only just begun or is still the day before. A run stops starting messages after 40 seconds or at [30 messages a day](#limits), and answers `{ sent, skipped, failed }`; those reminded longest ago come first the next day. A message that fails is not tried again that day.
+
+After deploying, open the job's logs in Vercel (**Observability → Schedules → Cron Jobs → View Logs**) after its first run and check for a `200`. To run it by hand:
+
+```
+curl -H "Authorization: Bearer <CRON_SECRET>" https://<your-host>/api/cron/reminders
+```
+
+On a server you run yourself, have the system's scheduler make that request once a day.
+
+## Two-step sign-in for administrators
+
+With `TWO_FACTOR_KEY` set, an administrator can turn on a six-digit code from an authenticator app (TOTP) on the account page. Signing in stays as it was; **the admin screens** then ask for a code from each session, and ask again after 12 hours. Turning it on ends the account's other sessions and shows ten recovery codes once: store them somewhere other than the phone. A recovery code works once, wherever a code is asked for except when turning it on. Five wrong codes block further tries for 15 minutes, and twenty within 24 hours for the rest of that day (the server logs a warning).
+
+The key is 32 random bytes:
+
+```
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+```
+
+Keep a copy. Without `TWO_FACTOR_KEY` the feature is off for accounts that never turned it on, but **those that did are shut out of `/admin`**. With a different key, their app's codes are refused (`TWO_FACTOR_UNAVAILABLE`); a recovery code still works, so they can turn it off and set it up again.
+
+**Locked out** (phone and recovery codes lost, or the key lost): whoever can write to the database turns it off for that account, for example in `turso db shell <name>`, with the account's address in lower case:
+
+```sql
+DELETE FROM recovery_codes WHERE user_id = (SELECT id FROM users WHERE email = 'you@example.com');
+UPDATE users SET two_factor_secret = NULL, two_factor_enabled_at = NULL, two_factor_step = NULL WHERE email = 'you@example.com';
+```
+
+## Admin log
+
+The admin screens list who did what and when: question reviews (status and note), imports (counts; dry runs are not listed), two-step sign-in turned on or off, a recovery code used or the codes replaced, and the administrator role granted through `ADMIN_EMAILS`. An entry is written in the same transaction as what it records, holds no password, code or secret, and cannot be changed or removed through the app.
 
 ## Access
 
-The local server binds to `127.0.0.1` only, answers only requests addressed to localhost, and rejects changes sent from other web origins. On top of that, the API needs a signed-in user, apart from the health check, the sign-in routes, the certification list and pages, and the free samples. It is meant for one machine: do not expose it to a network. To open the app to others, [host it](#hosting-on-vercel-with-a-turso-database).
+The local server binds to `127.0.0.1` only, answers only requests addressed to localhost, and rejects changes sent from other web origins. On top of that, the API needs a signed-in user, apart from the health check, the sign-in routes, the certification list and pages, the free samples, unsubscribing from reminders, and the reminder job, which has its own secret. It is meant for one machine: do not expose it to a network. To open the app to others, [host it](#hosting-on-vercel-with-a-turso-database).
 
 Passwords are stored as salted scrypt hashes and session tokens as SHA-256 hashes. The session cookie is `HttpOnly` and `SameSite=Lax`.
 
@@ -239,11 +305,13 @@ Failed sign-ins and the limits on email are in force everywhere; the other limit
 | Password hashes at once, per instance | 2 running and 8 waiting, then `503` |
 | Wrong current password when changing it (everywhere) | 10 per 15 minutes |
 | Password reset links asked for one email address, with or without an account (everywhere) | 3 per hour |
-| Password reset links asked from one network | 10 per hour |
+| Password reset links asked from one network | 10 per hour, 20 per 24 hours |
+| Wrong codes of two-step sign-in, per user (everywhere) | 5 per 15 minutes and 20 per 24 hours; reaching the daily one is logged |
 | Verification email sent again, per user (everywhere) | 3 per hour, 5 per 24 hours |
 | Verification email from one network, at sign-up or sent again | 5 per hour, 15 per 24 hours; past that an account is still made, without the message |
 | Password-changed notices to one account (everywhere) | 3 per 24 hours |
 | All account emails together (everywhere) | 20 per hour and 100 per 24 hours, shared out as below |
+| Study reminders (everywhere), counted apart from the account emails | 30 per calendar day (UTC) |
 | Of those, verification email | 10 per hour and 50 per 24 hours |
 | Of those, kept for reset links | 5 per hour and 30 per 24 hours; they also use what verification leaves |
 | Of those, kept for password-changed notices | 5 per hour and 20 per 24 hours; they also use what verification leaves |
@@ -343,6 +411,8 @@ In the Vercel project, under **Settings → Environment Variables**, add these f
 | `APP_PASSWORD` | A shared password, 12 characters or more (leave it out only for [public mode](#public-mode)) |
 | `TURSO_DATABASE_URL` | The `libsql://` address |
 | `TURSO_AUTH_TOKEN` | The token |
+| `TWO_FACTOR_KEY` | Optional: turns on [two-step sign-in](#two-step-sign-in-for-administrators) |
+| `CRON_SECRET` | Optional: turns on [study reminders](#study-plans-and-reminders), which also need [account emails](#account-emails-zoho-mail) |
 
 Under **Settings → Functions**, set the function region to match the database. Then deploy (or redeploy: variables apply to new deployments only). Without the two Turso variables, or with neither a shared password nor public mode, the function answers everything with `503`; it never falls back to a temporary database.
 
@@ -379,7 +449,7 @@ Before opening it: earlier deployments keep the variables they were built with, 
 
 **Zoho Mail's usage policy excludes automated and transactional mail, so the mailbox's owner has to decide whether to use it.** The [policy](https://www.zoho.com/mail/help/usage-policy.html) (last updated October 13, 2026) lists "Automated Emails" and "Transactional Emails" among what Zoho Mail cannot be used for, and Zoho can block a mailbox. Confirmation and password emails are both. Any SMTP provider works through the `MAIL_*` settings (see [Another provider](#another-provider)); the defaults are Zoho Mail's.
 
-With `MAIL_USER` and `MAIL_PASSWORD` set, the server sends a link to confirm each new address, links to reset a forgotten password, and a notice when a password is reset, or changed on an account with a confirmed address. Without them it runs as before.
+With `MAIL_USER` and `MAIL_PASSWORD` set, the server sends a link to confirm each new address, links to reset a forgotten password, a notice when a password is reset, or changed on an account with a confirmed address, and the [study reminders](#study-plans-and-reminders) people ask for (with `CRON_SECRET` set). Without them it runs as before.
 
 What else Zoho's documentation says, and leaves open:
 
@@ -387,7 +457,7 @@ What else Zoho's documentation says, and leaves open:
 |---|---|
 | Host and port for `name@zohomail.com` and free organisations | `smtp.zoho.com`, `465` (SSL) or `587` (TLS), per [SMTP configuration](https://www.zoho.com/mail/help/zoho-smtp.html). Paid domain addresses use `smtppro.zoho.com`. The exact host depends on the account's type and data centre and is shown inside the account |
 | Does SMTP work on a **free** mailbox? | **Not clear.** The SMTP page gives the settings for free users, but the [pricing page](https://www.zoho.com/mail/zohomail-pricing.html) and the [subscription page](https://www.zoho.com/mail/help/adminconsole/subscription.html) describe the free plan as web access, with IMAP, POP and ActiveSync not included, and [IMAP access](https://www.zoho.com/mail/help/imap-access.html) is closed to new free accounts. None of them mentions SMTP. `npm run check:mail` answers it for your mailbox |
-| Sending limits | [Rates and limits](https://www.zoho.com/mail/help/adminconsole/rates-and-limits.html): 50 to 500 external messages an hour, depending on the sender's reputation, on a rolling hour; no fixed daily figure. Past it, sending stops for up to an hour. This app sends at most 20 an hour and 100 a day (see [Limits](#limits)) |
+| Sending limits | [Rates and limits](https://www.zoho.com/mail/help/adminconsole/rates-and-limits.html): 50 to 500 external messages an hour, depending on the sender's reputation, on a rolling hour; no fixed daily figure. Past it, sending stops for up to an hour. This app sends at most 20 account emails an hour and 100 a day, and 30 reminders a day in one run (see [Limits](#limits)) |
 
 ### Setting it up
 
@@ -458,6 +528,24 @@ The update is uploaded to a temporary table, `bank_stage_v1`, and then moved int
 
 A new version may upgrade the database's schema at its first start, after which an older deployment refuses to start on it.
 
+**Version 7** (study mode, study plans, the session list, two-step sign-in and the admin log) only adds tables, columns and indexes. While a new and a version 6 deployment overlap:
+
+- **A version 6 instance that is already running keeps working** on the upgraded database, and sessions stay signed in. It knows nothing of the new features: it asks an administrator for no code, lets a checked study answer be changed and counts study sessions in the scores.
+- **A version 6 instance that starts afterwards refuses cleanly**, with `Database version 7 is newer than this server understands` and `503`, and changes nothing.
+
+**Rolling back to version 6**: roll back in Vercel (**Instant Rollback**, which also [removes the cron job](https://vercel.com/docs/cron-jobs/manage-cron-jobs#rollbacks-and-promotions-with-cron-jobs)), then run this on the database:
+
+```sql
+BEGIN; DROP INDEX user_sessions_id; DROP INDEX user_sessions_expiry; DROP INDEX oauth_flows_expiry; DROP INDEX pending_links_expiry; DROP INDEX email_tokens_expiry; DROP TABLE unsubscribe_tokens; DROP TABLE study_plans; DROP TABLE admin_log; DROP TABLE recovery_codes; ALTER TABLE attempt_items DROP COLUMN checked_at; ALTER TABLE users DROP COLUMN two_factor_secret; ALTER TABLE users DROP COLUMN two_factor_enabled_at; ALTER TABLE users DROP COLUMN two_factor_step; ALTER TABLE users DROP COLUMN reminded_on; ALTER TABLE user_sessions DROP COLUMN id; ALTER TABLE user_sessions DROP COLUMN last_seen_at; ALTER TABLE user_sessions DROP COLUMN device; ALTER TABLE user_sessions DROP COLUMN two_factor_at; UPDATE schema_version SET version = 6; COMMIT;
+```
+
+This deletes the study plans, the admin log, the recovery codes and every two-step enrolment; unsubscribe links already sent stop working. Accounts, sessions and attempts stay. Study sessions stay too, and version 6 counts them as exams; to remove them instead, run:
+
+```sql
+DELETE FROM attempt_items WHERE attempt_id IN (SELECT id FROM attempts WHERE json_extract(config, '$.study'));
+DELETE FROM attempts WHERE json_extract(config, '$.study');
+```
+
 **A deployment from before [account emails](#account-emails-zoho-mail)** (schema version 5 or older) **does not run against a version 6 database**: it refuses to start with `Database version 6 is newer than this server understands` and answers `503`. So an Instant Rollback to one also needs the database taken back. Version 6 adds the column `users.email_verified_at` and the table of emailed links. Do these two together:
 
 1. Roll back in Vercel (**Instant Rollback** on the earlier deployment).
@@ -468,6 +556,8 @@ A new version may upgrade the database's schema at its first start, after which 
    ```
 
 This loses which addresses were confirmed, and the links not yet used. After the next upgrade only Google accounts count as confirmed again, so password users see the reminder once more, and until they confirm, a Google sign-in on an address Google hosts takes the account over (see [Accounts](#accounts)).
+
+To go back that far from version 7, run the version 7 statement above first.
 
 **Rolling back further, to schema version 4** (the version before the [limits](#limits)): run the statement above, then this one, which only drops the table of counters, so limits in force are lifted:
 

@@ -233,6 +233,7 @@ export const config = (extra: Partial<AttemptConfig> = {}): AttemptConfig => ({
   timeLimitMinutes: null,
   shuffleQuestions: true,
   shuffleOptions: true,
+  study: false,
   ...extra,
 });
 
@@ -257,7 +258,7 @@ export async function signUp(app: FastifyInstance, email = OWNER, headers: Recor
 /** Calls the API as whoever holds `cookie`; nobody when it is empty. */
 export const client =
   (app: FastifyInstance, cookie = '') =>
-  async <T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, body?: unknown): Promise<{ status: number; body: T }> => {
+  async <T = any>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, body?: unknown): Promise<{ status: number; body: T }> => {
     const response = await app.inject({
       method,
       url: `/api${url}`,
@@ -274,7 +275,7 @@ export interface Harness {
   clock: FakeClock;
   contentDir: string;
   dbPath: string;
-  request<T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, body?: unknown): Promise<{ status: number; body: T }>;
+  request<T = any>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, body?: unknown): Promise<{ status: number; body: T }>;
   start(extra?: Partial<AttemptConfig>): Promise<AttemptSession>;
   answer(attemptId: string, questionId: string, answer: Answer | null, flagged?: boolean): Promise<{ status: number; body: any }>;
   restart(): Promise<Harness>;

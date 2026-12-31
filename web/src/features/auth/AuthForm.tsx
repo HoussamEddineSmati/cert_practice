@@ -15,6 +15,13 @@ export function emailError(email: string): string | undefined {
   return undefined;
 }
 
+const NAME_MAX = 80;
+
+export function nameError(name: string): string | undefined {
+  if (!name) return 'Enter your name.';
+  return name.length > NAME_MAX ? `Use ${NAME_MAX} characters or fewer.` : undefined;
+}
+
 export const PASSWORD_MIN = 10;
 const PASSWORD_MAX = 200;
 

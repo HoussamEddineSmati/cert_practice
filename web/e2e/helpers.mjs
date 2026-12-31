@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -37,6 +38,41 @@ export const attemptIdOf = (page) => /\/exam\/([^/?#]+)/.exec(page.url())?.[1];
 
 /** The exam has arrived in the page, so the test may change it behind its back. */
 export const loaded = (page) => page.getByRole('button', { name: 'Question list' }).waitFor();
+
+/** A second sign-in of an account: its own cookie, and `api` speaking with it. */
+export async function signIn(base, email, password) {
+  const send = async (cookie, method, route, body) => {
+    const response = await fetch(`${base}/api${route}`, {
+      method,
+      headers: {
+        ...(cookie && { Cookie: `${cookie.name}=${cookie.value}` }),
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const data = response.status === 204 ? undefined : await response.json();
+    return { status: response.status, data, setCookie: response.headers.getSetCookie() };
+  };
+  const { status, data, setCookie } = await send(null, 'POST', '/auth/login', { email, password });
+  assert.equal(status, 200, `signing in ${email}: ${JSON.stringify(data)}`);
+  const [, name, value] = /^([^=]+)=([^;]+)/.exec(setCookie[0]);
+  const cookie = { name, value };
+  return { cookie, api: (method, route, body) => send(cookie, method, route, body) };
+}
+
+/** What an authenticator app shows for a base32 key (RFC 6238), `ahead` 30-second steps from now. */
+export function totp(key, ahead = 0) {
+  const bits = [...key.replace(/\s/g, '')].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
+  const secret = Buffer.from(bits.match(/.{8}/g).map((byte) => parseInt(byte, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + ahead));
+  const mac = createHmac('sha1', secret).update(counter).digest();
+  const number = mac.readUInt32BE(mac.at(-1) & 15) & 0x7fffffff;
+  return String(number % 1_000_000).padStart(6, '0');
+}
+
+/** A date `days` from now, as a date input takes it. */
+export const inDays = (days) => new Date(Date.now() + days * 86_400_000).toLocaleDateString('en-CA');
 
 export function config(examCode, overrides = {}) {
   return {

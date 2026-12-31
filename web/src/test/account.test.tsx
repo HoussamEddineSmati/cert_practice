@@ -19,7 +19,7 @@ const TOKEN = 'tok_en-123';
 type Routes = Parameters<typeof mockApi>[0];
 
 function server(user: AuthUser | null, routes: Routes = {}, { emailEnabled = true } = {}) {
-  const state = { user, googleEnabled: false, emailEnabled };
+  const state = { user, googleEnabled: false, emailEnabled, remindersEnabled: false };
   const calls = mockApi({
     'GET /auth/session': () => ({ body: { ...state } }),
     'GET /dashboard': () => ({ body: emptyDashboard }),
@@ -276,7 +276,7 @@ describe('reset password', () => {
   it('claims nothing about this browser when the session cannot be checked', async () => {
     let down = false;
     server(ada, {
-      'GET /auth/session': () => (down ? offline() : { body: { user: ada, googleEnabled: false, emailEnabled: true } }),
+      'GET /auth/session': () => (down ? offline() : { body: { user: ada, googleEnabled: false, emailEnabled: true, remindersEnabled: false } }),
       'POST /auth/reset': () => {
         down = true;
         return { status: 204 };
@@ -302,7 +302,7 @@ describe('reset password', () => {
     expect(window.location.hash).toBe('');
     window.history.replaceState(null, '', '/');
     renderApp('/reset-password');
-    await act(async () => reply.resolve({ body: { user: null, googleEnabled: false, emailEnabled: true } }));
+    await act(async () => reply.resolve({ body: { user: null, googleEnabled: false, emailEnabled: true, remindersEnabled: false } }));
     await send();
     await waitFor(() => expect(posts(calls, '/auth/reset')[0]?.body).toMatchObject({ token: TOKEN }));
   });
@@ -465,7 +465,7 @@ describe('account page', () => {
     await user.click(nav().getByRole('link', { name: 'Account' }));
     await heading('Account');
     const details = within(screen.getByRole('region', { name: 'Your details' }));
-    expect(details.getByText(ada.name)).toBeInTheDocument();
+    expect(details.getByRole('textbox', { name: 'Name' })).toHaveValue(ada.name);
     expect(details.getByText(ada.email)).toBeInTheDocument();
     expect(details.getByText('Verified')).toBeInTheDocument();
     expect(document.title).toBe('Account | ChampionCert');
@@ -526,7 +526,7 @@ describe('account page', () => {
     const { calls, user } = await open(ada, { 'POST /auth/password': () => reply.promise });
     await change(user);
     expect(button('Changing password')).toBeDisabled();
-    await act(async () => reply.resolve({ body: { user: ada, googleEnabled: false, emailEnabled: true } }));
+    await act(async () => reply.resolve({ body: { user: ada, googleEnabled: false, emailEnabled: true, remindersEnabled: false } }));
     expect(await status(/Your password was changed/)).toHaveFocus();
     expect(posts(calls, '/auth/password')[0]?.body).toEqual({
       currentPassword: 'the old passphrase',

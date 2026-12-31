@@ -7,6 +7,7 @@ import {
   Field,
   FormError,
   GoogleSignIn,
+  nameError,
   PASSWORD_MIN,
   passwordError,
   PasswordField,
@@ -14,13 +15,6 @@ import {
 } from './AuthForm.tsx';
 import { useAuth } from './AuthProvider.tsx';
 import { authPath } from './paths.ts';
-
-const NAME_MAX = 80;
-
-function nameError(name: string): string | undefined {
-  if (!name) return 'Enter your name.';
-  return name.length > NAME_MAX ? `Use ${NAME_MAX} characters or fewer.` : undefined;
-}
 
 export function SignupPage() {
   useTitle('Create account');

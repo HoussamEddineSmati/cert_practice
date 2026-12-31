@@ -144,8 +144,26 @@ describe('releasing content that lacks an exam', () => {
   it('refuses before a schema upgrade', async () => {
     const { dbPath } = await released();
     const client = await connect(dbPath);
+    // As the version before this one left it.
     await client.executeMultiple(
-      `DROP TABLE email_tokens; ALTER TABLE users DROP COLUMN email_verified_at;
+      `DROP INDEX user_sessions_id;
+       DROP INDEX user_sessions_expiry;
+       DROP INDEX oauth_flows_expiry;
+       DROP INDEX pending_links_expiry;
+       DROP INDEX email_tokens_expiry;
+       DROP TABLE unsubscribe_tokens;
+       DROP TABLE study_plans;
+       DROP TABLE admin_log;
+       DROP TABLE recovery_codes;
+       ALTER TABLE attempt_items DROP COLUMN checked_at;
+       ALTER TABLE users DROP COLUMN two_factor_secret;
+       ALTER TABLE users DROP COLUMN two_factor_enabled_at;
+       ALTER TABLE users DROP COLUMN two_factor_step;
+       ALTER TABLE users DROP COLUMN reminded_on;
+       ALTER TABLE user_sessions DROP COLUMN id;
+       ALTER TABLE user_sessions DROP COLUMN last_seen_at;
+       ALTER TABLE user_sessions DROP COLUMN device;
+       ALTER TABLE user_sessions DROP COLUMN two_factor_at;
        UPDATE schema_version SET version = ${MIGRATIONS.length - 1};`,
     );
     client.close();

@@ -8,13 +8,16 @@ import { capitalize, formatDate, formatDateTime, TYPE_LABELS } from '../../lib/f
 import { useAsync } from '../../lib/useAsync.ts';
 import { QuestionView } from '../questions/registry.tsx';
 import { STATUSES, statusLabel } from './AdminPage.tsx';
+import { useReloadAfterStepUp } from './useReloadAfterStepUp.ts';
 
 export function QuestionDetail({ questionId, onBack, onReviewed }: {
   questionId: string;
   onBack: () => void;
   onReviewed: () => void;
 }) {
-  const { data, error, loading, reload } = useAsync((signal) => api.adminQuestion(questionId, signal), questionId);
+  const question = useAsync((signal) => api.adminQuestion(questionId, signal), questionId);
+  useReloadAfterStepUp(question);
+  const { data, error, loading, reload } = question;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
 

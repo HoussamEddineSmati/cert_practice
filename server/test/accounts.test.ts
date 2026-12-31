@@ -69,7 +69,7 @@ const whoami = async (app: FastifyInstance, cookie = '') => (await client(app, c
 describe('sign-up, sign-in and sign-out', () => {
   it('signs a new account in, and out again', async () => {
     const { app } = await bare();
-    expect(await whoami(app)).toEqual({ user: null, googleEnabled: false, emailEnabled: false });
+    expect(await whoami(app)).toEqual({ user: null, googleEnabled: false, emailEnabled: false, remindersEnabled: false });
 
     const created = await post(app, '/auth/signup', { name: '  Ada  ', email: '  Ada@Example.COM ', password: PASSWORD });
     expect(created.statusCode).toBe(201);
@@ -81,8 +81,9 @@ describe('sign-up, sign-in and sign-out', () => {
       hasPassword: true,
       hasGoogle: false,
       emailVerified: false,
+      twoFactor: { available: false, enabled: false, confirmed: false },
     };
-    expect(created.json()).toEqual({ user, googleEnabled: false, emailEnabled: false });
+    expect(created.json()).toEqual({ user, googleEnabled: false, emailEnabled: false, remindersEnabled: false });
     const cookie = cookieFrom(created);
     expect((await whoami(app, cookie)).user).toEqual(user);
 

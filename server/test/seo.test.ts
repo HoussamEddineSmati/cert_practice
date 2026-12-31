@@ -208,8 +208,15 @@ describe('search engines are let in', () => {
 
   it('but never to a private page, sign-in, sign-up or an address the app does not know', async () => {
     const { app } = await launched();
-    const titles: Record<string, string> = { '/login': 'Sign in | ChampionCert', '/signup': 'Create account | ChampionCert' };
-    for (const url of ['/login', '/signup', '/dashboard', '/history', '/admin', '/exam/x', '/exam/x/result', '/nope']) {
+    const titles: Record<string, string> = {
+      '/login': 'Sign in | ChampionCert',
+      '/signup': 'Create account | ChampionCert',
+      '/unsubscribe': 'Unsubscribe | ChampionCert',
+      [`/plans/${EXAM}`]: `Study plan for ${EXAM} | ChampionCert`,
+      '/plans/ai-200/?x=1': `Study plan for ${EXAM} | ChampionCert`,
+    };
+    const others = ['/dashboard', '/history', '/admin', '/exam/x', '/exam/x/result', '/nope', '/plans/%3Cscript%3E', '/plans'];
+    for (const url of [...Object.keys(titles), ...others]) {
       const response = await get(app, url);
       expect(response.statusCode, url).toBe(200);
       expect(response.headers['x-robots-tag'], url).toBe('noindex');

@@ -125,7 +125,7 @@ const login = (app: FastifyInstance, email: string, cookie = '', password = PASS
 describe('signing in with Google', () => {
   it('runs the code flow with PKCE, state and nonce', async () => {
     const g = await setup();
-    expect((await g.get('/auth/session')).json()).toEqual({ user: null, googleEnabled: true, emailEnabled: false });
+    expect((await g.get('/auth/session')).json()).toEqual({ user: null, googleEnabled: true, emailEnabled: false, remindersEnabled: false });
     const flow = await g.begin('/exam/abc?x=1');
     expect(flow.location.origin + flow.location.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth');
     expect(Object.fromEntries(flow.location.searchParams)).toMatchObject({
@@ -165,6 +165,7 @@ describe('signing in with Google', () => {
       hasPassword: false,
       hasGoogle: true,
       emailVerified: true,
+      twoFactor: { available: false, enabled: false, confirmed: false },
     });
     // Nothing secret reaches the log.
     const log = g.log.join('');
@@ -460,7 +461,7 @@ describe('without Google settings', () => {
       const headers = extra.password
         ? { host: 'trial.example', authorization: `Basic ${Buffer.from(`me:${extra.password}`).toString('base64')}` }
         : LOCAL;
-      expect((await g.get('/auth/session', '', headers)).json()).toEqual({ user: null, googleEnabled: false, emailEnabled: false });
+      expect((await g.get('/auth/session', '', headers)).json()).toEqual({ user: null, googleEnabled: false, emailEnabled: false, remindersEnabled: false });
       for (const route of ['start', 'callback?code=c&state=s']) {
         const response = await g.get(`/auth/google/${route}`, '', headers);
         expect(response.statusCode, route).toBe(404);

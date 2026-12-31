@@ -8,6 +8,7 @@
  * profiles share its session.
  */
 import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -83,6 +84,9 @@ export async function start() {
       // No run ever sends mail.
       MAIL_USER: '',
       MAIL_PASSWORD: '',
+      CRON_SECRET: '',
+      // A key of this run's own, so that two-step sign-in can be set up.
+      TWO_FACTOR_KEY: randomBytes(32).toString('base64'),
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });

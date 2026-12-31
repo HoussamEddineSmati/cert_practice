@@ -1,4 +1,5 @@
 /** Users, their sessions, the links sent to them by email, and the short-lived state of Google sign-ins. */
+import { randomBytes } from 'node:crypto';
 import { sql, type Database, type Row, type Statement } from '../db/database.js';
 
 export interface UserRecord {
@@ -11,6 +12,24 @@ export interface UserRecord {
   createdAt: string;
   /** Null until someone has shown that the address is theirs. */
   emailVerifiedAt: string | null;
+  /** Null without two-step sign-in. The secret is read only where a code is checked. */
+  twoFactorEnabledAt: string | null;
+}
+
+/** The session a request came with. */
+export interface SessionRecord {
+  tokenHash: string;
+  lastSeenAt: string | null;
+  /** When this session last confirmed a two-step code. */
+  twoFactorAt: string | null;
+}
+
+export interface ListedSession {
+  id: string;
+  tokenHash: string;
+  device: string;
+  createdAt: string;
+  lastSeenAt: string;
 }
 
 export type TokenPurpose = 'reset' | 'verify';
@@ -50,6 +69,7 @@ const toUser = (row: Row | undefined): UserRecord | null =>
         isAdmin: row.is_admin === 1,
         createdAt: String(row.created_at),
         emailVerifiedAt: row.email_verified_at === null ? null : String(row.email_verified_at),
+        twoFactorEnabledAt: row.two_factor_enabled_at === null ? null : String(row.two_factor_enabled_at),
       }
     : null;
 
@@ -58,6 +78,9 @@ const purgeExpired = (now: string): Statement[] =>
   ['user_sessions', 'oauth_flows', 'pending_links', 'email_tokens'].map((table) =>
     sql(`DELETE FROM ${table} WHERE expires_at <= ?`, now),
   );
+
+/** A session made by the version before this one has no id or device yet. */
+const DEVICE = `COALESCE(device, 'Unknown device')`;
 
 /** A link that is live and went to the address the account still has. */
 const LIVE_TOKEN = `token_hash = ? AND purpose = ? AND expires_at > ?
@@ -95,13 +118,16 @@ export class AccountRepository {
     );
   }
 
-  /** False when the account already has a Google id. Google has verified the address, so it counts from `now`. */
-  async linkGoogle(userId: string, sub: string, now: string): Promise<boolean> {
+  /** False when the account already has a Google id, or another password by now. Google has verified the address, so it counts from `now`. */
+  async linkGoogle(userId: string, sub: string, now: string, passwordHash: string): Promise<boolean> {
+    // Only while the password that was checked is still the password: a reset in between wins.
     const changes = await this.db.run(
-      'UPDATE users SET google_sub = ?, email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ? AND google_sub IS NULL',
+      `UPDATE users SET google_sub = ?, email_verified_at = COALESCE(email_verified_at, ?)
+       WHERE id = ? AND google_sub IS NULL AND password_hash = ?`,
       sub,
       now,
       userId,
+      passwordHash,
     );
     return changes > 0;
   }
@@ -113,12 +139,14 @@ export class AccountRepository {
 
   /**
    * Hands an account whose address was never verified to the person Google says owns it: the password,
-   * the name, every session and every link of whoever registered it go, and so does their admin role.
+   * the name, every session and every link of whoever registered it go, and so does their admin role,
+   * their two-step sign-in and their study plans, whose reminders would now reach the owner.
    */
   async takeOver(userId: string, owner: { sub: string; name: string; email: string; isAdmin: boolean }, now: string): Promise<void> {
     await this.db.batch([
       sql(
-        `UPDATE users SET google_sub = ?, name = ?, password_hash = NULL, is_admin = ?, email_verified_at = ?
+        `UPDATE users SET google_sub = ?, name = ?, password_hash = NULL, is_admin = ?, email_verified_at = ?,
+           two_factor_secret = NULL, two_factor_enabled_at = NULL, two_factor_step = NULL
          WHERE id = ? AND google_sub IS NULL AND email_verified_at IS NULL`,
         owner.sub,
         owner.name,
@@ -129,7 +157,20 @@ export class AccountRepository {
       sql('DELETE FROM user_sessions WHERE user_id = ?', userId),
       sql('DELETE FROM email_tokens WHERE user_id = ?', userId),
       sql('DELETE FROM pending_links WHERE email = ?', owner.email),
+      sql('DELETE FROM recovery_codes WHERE user_id = ?', userId),
+      sql('DELETE FROM study_plans WHERE user_id = ?', userId),
+      sql('DELETE FROM unsubscribe_tokens WHERE user_id = ?', userId),
     ]);
+  }
+
+  /** Turns reminders off where the address has not been shown to be the user's yet. */
+  async stopUnverifiedReminders(userId: string): Promise<void> {
+    await this.db.run(
+      `UPDATE study_plans SET reminders = 0
+       WHERE user_id = ? AND EXISTS (SELECT 1 FROM users WHERE id = ? AND email_verified_at IS NULL)`,
+      userId,
+      userId,
+    );
   }
 
   async markVerified(userId: string, now: string): Promise<void> {
@@ -147,8 +188,13 @@ export class AccountRepository {
     return changes > 0;
   }
 
-  async makeAdmin(userId: string): Promise<void> {
-    await this.db.run('UPDATE users SET is_admin = 1 WHERE id = ?', userId);
+  /** False when the user was an administrator already. */
+  async makeAdmin(userId: string): Promise<boolean> {
+    return (await this.db.run('UPDATE users SET is_admin = 1 WHERE id = ? AND is_admin = 0', userId)) > 0;
+  }
+
+  async setName(userId: string, name: string): Promise<void> {
+    await this.db.run('UPDATE users SET name = ? WHERE id = ?', name, userId);
   }
 
   // ---- sessions
@@ -163,7 +209,7 @@ export class AccountRepository {
     userId: string,
     createdAt: string,
     expiresAt: string,
-    { replaces, passwordHash, googleSub }: { replaces?: string | undefined } & SessionProof = {},
+    { replaces, passwordHash, googleSub, device }: { replaces?: string | undefined; device?: string | undefined } & SessionProof = {},
   ): Promise<boolean> {
     const required = Object.entries({ password_hash: passwordHash, google_sub: googleSub }).filter(
       (entry): entry is [string, string] => entry[1] !== undefined,
@@ -172,11 +218,14 @@ export class AccountRepository {
       ...purgeExpired(createdAt),
       ...(replaces === undefined ? [] : [sql('DELETE FROM user_sessions WHERE token_hash = ?', replaces)]),
       sql(
-        `INSERT INTO user_sessions (token_hash, user_id, created_at, expires_at)
-         SELECT ?, id, ?, ? FROM users WHERE id = ?${required.map(([column]) => ` AND ${column} = ?`).join('')}`,
+        `INSERT INTO user_sessions (token_hash, user_id, created_at, expires_at, id, last_seen_at, device)
+         SELECT ?, id, ?, ?, ?, ?, ? FROM users WHERE id = ?${required.map(([column]) => ` AND ${column} = ?`).join('')}`,
         tokenHash,
         createdAt,
         expiresAt,
+        randomBytes(16).toString('hex'),
+        createdAt,
+        device ?? 'Unknown device',
         userId,
         ...required.map(([, value]) => value),
       ),
@@ -184,15 +233,76 @@ export class AccountRepository {
     return results.at(-1)!.changes > 0;
   }
 
-  async sessionUser(tokenHash: string, now: string): Promise<UserRecord | null> {
-    return toUser(
-      await this.db.get(
-        `SELECT u.* FROM user_sessions s JOIN users u ON u.id = s.user_id
-         WHERE s.token_hash = ? AND s.expires_at > ?`,
-        tokenHash,
+  async sessionUser(tokenHash: string, now: string): Promise<{ user: UserRecord; session: SessionRecord } | null> {
+    const row = await this.db.get(
+      `SELECT u.*, s.last_seen_at AS session_seen_at, s.two_factor_at AS session_two_factor_at
+       FROM user_sessions s JOIN users u ON u.id = s.user_id
+       WHERE s.token_hash = ? AND s.expires_at > ?`,
+      tokenHash,
+      now,
+    );
+    if (!row) return null;
+    const text = (value: unknown) => (value === null ? null : String(value));
+    return {
+      user: toUser(row)!,
+      session: { tokenHash, lastSeenAt: text(row.session_seen_at), twoFactorAt: text(row.session_two_factor_at) },
+    };
+  }
+
+  /** Records a visit, unless one since `after` is recorded already. */
+  async touchSession(tokenHash: string, now: string, after: string): Promise<void> {
+    await this.db.run(
+      'UPDATE user_sessions SET last_seen_at = ? WHERE token_hash = ? AND (last_seen_at IS NULL OR last_seen_at < ?)',
+      now,
+      tokenHash,
+      after,
+    );
+  }
+
+  /** The user's live sessions, newest first. */
+  async listSessions(userId: string, now: string): Promise<ListedSession[]> {
+    const [, listed] = await this.db.batch([
+      sql('UPDATE user_sessions SET id = lower(hex(randomblob(16))) WHERE user_id = ? AND id IS NULL', userId),
+      sql(
+        `SELECT id, token_hash, ${DEVICE} AS device, created_at, COALESCE(last_seen_at, created_at) AS seen
+         FROM user_sessions WHERE user_id = ? AND expires_at > ? ORDER BY created_at DESC, rowid DESC`,
+        userId,
         now,
       ),
+    ]);
+    return listed!.rows.map((r) => ({
+      id: String(r.id),
+      tokenHash: String(r.token_hash),
+      device: String(r.device),
+      createdAt: String(r.created_at),
+      lastSeenAt: String(r.seen),
+    }));
+  }
+
+  /** False when the user has no such session, the current one aside. */
+  async deleteOwnSession(userId: string, id: string, currentTokenHash: string): Promise<boolean> {
+    const changes = await this.db.run(
+      'DELETE FROM user_sessions WHERE id = ? AND user_id = ? AND token_hash <> ?',
+      id,
+      userId,
+      currentTokenHash,
     );
+    return changes > 0;
+  }
+
+  /** The number of sessions ended. */
+  async deleteOtherSessions(userId: string, currentTokenHash: string): Promise<number> {
+    return this.db.run('DELETE FROM user_sessions WHERE user_id = ? AND token_hash <> ?', userId, currentTokenHash);
+  }
+
+  async isCurrentSession(userId: string, id: string, tokenHash: string): Promise<boolean> {
+    const row = await this.db.get(
+      'SELECT 1 AS found FROM user_sessions WHERE token_hash = ? AND user_id = ? AND id = ?',
+      tokenHash,
+      userId,
+      id,
+    );
+    return row !== undefined;
   }
 
   async deleteSession(tokenHash: string): Promise<void> {

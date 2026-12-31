@@ -18,7 +18,7 @@ export const isApiError = (e: unknown, code?: string): e is ApiRequestError =>
   e instanceof ApiRequestError && (code === undefined || e.code === code);
 
 export interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
   keepalive?: boolean;
@@ -42,6 +42,16 @@ export function onUnauthenticated(listener: () => void): () => void {
   unauthenticated.add(listener);
   return () => {
     unauthenticated.delete(listener);
+  };
+}
+
+const stepUp = new Set<() => void>();
+
+/** Called when an administrator's page needs a code from their authenticator first. */
+export function onTwoFactorRequired(listener: () => void): () => void {
+  stepUp.add(listener);
+  return () => {
+    stepUp.delete(listener);
   };
 }
 
@@ -107,6 +117,9 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     // UNAUTHORIZED is the hosted site's own password, not our session.
     if (response.status === 401 && error?.code === 'UNAUTHENTICATED' && sentIn === generation) {
       for (const listener of [...unauthenticated]) listener();
+    }
+    if (response.status === 403 && error?.code === 'TWO_FACTOR_REQUIRED' && sentIn === generation) {
+      for (const listener of [...stepUp]) listener();
     }
     throw new ApiRequestError(
       response.status,

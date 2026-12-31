@@ -9,17 +9,21 @@ import type {
   Certification,
   ItemState,
   Option,
+  QuestionFeedback,
   QuestionGroup,
   ReviewItem,
   SessionQuestion,
 } from '../../../shared/contract.js';
 import {
+  answerLocked,
   attemptFinished,
   attemptInProgress,
   dailyExamLimit,
+  incompleteAnswer,
   invalid,
   noQuestions,
   notFound,
+  notStudy,
   openExamLimit,
 } from '../errors.js';
 import { practicePools, timeSpentSeconds } from '../domain/analytics.js';
@@ -48,6 +52,9 @@ export class SessionService {
   // ---- creation
 
   async create(userId: string, config: AttemptConfig): Promise<AttemptSession> {
+    if (config.study && config.timeLimitMinutes !== null) {
+      throw invalid('Study mode is not timed', [{ path: 'timeLimitMinutes', message: 'must be null in study mode' }]);
+    }
     const certification = this.certification(config.examCode);
     this.checkFilters(certification, config);
     await this.finalizeOverdue(userId);
@@ -141,7 +148,14 @@ export class SessionService {
       groups: [...groups.values()],
     };
     await this.store(userId, record, items);
-    const unanswered = items.map((item) => ({ ...item, questionId: item.question.id, answer: null, flagged: false, outcome: null }));
+    const unanswered = items.map((item) => ({
+      ...item,
+      questionId: item.question.id,
+      answer: null,
+      flagged: false,
+      outcome: null,
+      checkedAt: null,
+    }));
     return this.toSession(record, unanswered);
   }
 
@@ -184,13 +198,59 @@ export class SessionService {
   }
 
   async saveItem(userId: string, id: string, questionId: string, answer: unknown, flagged: boolean): Promise<ItemState> {
+    let { item } = await this.openItem(userId, id, questionId);
+    const stored = this.checkAnswer(item, answer);
+    const { attempts } = this.services;
+    if (item.checkedAt === null) {
+      if (await attempts.saveItem(userId, id, questionId, stored, flagged)) return { questionId, answer: stored, flagged };
+      // Checked or closed since it was read.
+      item = await this.checkedMeanwhile(userId, id, questionId);
+    }
+    // A checked answer stays; the flag can still change.
+    const same = stored !== null && item.answer !== null && typeModule(item.question.type).grade(item.answer, stored);
+    if (!same) throw answerLocked();
+    if (!(await attempts.saveFlag(userId, id, questionId, flagged))) await this.closed(userId, id);
+    return { questionId, answer: item.answer, flagged };
+  }
+
+  /**
+   * Study mode: saves the answer, fixes it and tells what was right. A second call tells the same again,
+   * whatever it brings.
+   */
+  async check(userId: string, id: string, questionId: string, answer: unknown): Promise<QuestionFeedback> {
+    const { attempt, item } = await this.openItem(userId, id, questionId, true);
+    if (!attempt.config.study) throw notStudy();
+    if (item.checkedAt !== null) return feedback(item);
+
+    const checked = this.checkAnswer(item, answer);
+    if (checked === null || !typeModule(item.question.type).isComplete(checked, item.question)) throw incompleteAnswer();
+    const now = this.services.clock().toISOString();
+    if (await this.services.attempts.checkItem(userId, id, questionId, checked, now)) {
+      return feedback({ ...item, answer: checked, checkedAt: now });
+    }
+    // Another request checked it first, with an answer of its own, or closed the attempt.
+    return feedback(await this.checkedMeanwhile(userId, id, questionId));
+  }
+
+  /** The item of an attempt that still takes answers. With `studyFirst` an exam is told so before anything else. */
+  private async openItem(
+    userId: string,
+    id: string,
+    questionId: string,
+    studyFirst = false,
+  ): Promise<{ attempt: AttemptRecord; item: ItemRecord }> {
     const { attempt, item } = await this.current(userId, id, () => this.services.attempts.loadItem(userId, id, questionId));
+    if (studyFirst && !attempt.config.study) throw notStudy();
     if (attempt.status !== 'in-progress') throw attemptFinished();
     if (!item) throw notFound('Question in this attempt');
+    return { attempt, item };
+  }
 
-    const stored = this.checkAnswer(item, answer);
-    if (!(await this.services.attempts.saveItem(userId, id, questionId, stored, flagged))) await this.closed(userId, id);
-    return { questionId, answer: stored, flagged };
+  /** For a write that found no open, unchecked item: what is there now, if it is checked. */
+  private async checkedMeanwhile(userId: string, id: string, questionId: string): Promise<ItemRecord> {
+    const { item } = await this.openItem(userId, id, questionId);
+    if (item.checkedAt === null) await this.closed(userId, id);
+    return item;
   }
 
   /** Validates an answer against the question's own type and ids; an empty selection becomes null. */
@@ -286,7 +346,10 @@ export class SessionService {
 
   // ---- views
 
-  /** Built field by field: nothing that reveals an answer may be added here. */
+  /**
+   * Built field by field: nothing that reveals an answer may be added here, save for the questions a
+   * study session has checked.
+   */
   private toSession(attempt: AttemptRecord, items: ItemRecord[]): AttemptSession {
     const options = (list: Option[]) => list.map(({ id, text }) => ({ id, text }));
     return {
@@ -313,6 +376,9 @@ export class SessionService {
       })),
       groups: attempt.groups,
       items: items.map((i) => ({ questionId: i.questionId, answer: i.answer, flagged: i.flagged })),
+      checked: Object.fromEntries(
+        attempt.config.study ? items.filter((i) => i.checkedAt !== null).map((i) => [i.questionId, feedback(i)]) : [],
+      ),
     };
   }
 
@@ -339,7 +405,7 @@ export class SessionService {
       total: score.total,
       scorePercent: score.scorePercent,
       benchmarkPercent: BENCHMARK_PERCENT,
-      passedBenchmark: score.passedBenchmark,
+      passedBenchmark: attempt.config.study ? null : score.passedBenchmark,
       timeSpentSeconds: timeSpentSeconds(attempt.startedAt, attempt.submittedAt!),
       autoSubmitted: attempt.autoSubmitted,
       byDomain: scoreAreas(
@@ -354,4 +420,18 @@ export class SessionService {
       items: review,
     };
   }
+}
+
+/** What checking a question tells. Only ever for a checked item of a study session. */
+function feedback({ question, answer }: ItemRecord): QuestionFeedback {
+  return {
+    outcome: gradeItem(question.type, question.key, answer),
+    // A checked item always has an answer, and it can no longer change.
+    answer: answer!,
+    key: question.key,
+    explanation: question.explanation,
+    optionNotes: question.optionNotes,
+    references: question.references,
+    corrections: question.validation.corrections,
+  };
 }

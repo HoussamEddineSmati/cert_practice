@@ -768,3 +768,21 @@ html:has(.exam) {
     outline: 3px solid Highlight;
   }
 }
+
+/* study: the check, and what it found */
+.study-check,
+.study-feedback {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+.study-check .button {
+  justify-self: start;
+}
+.button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.study-feedback .verdict {
+  scroll-margin-top: calc(var(--nav-height) + var(--space-md));
+}
