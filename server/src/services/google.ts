@@ -20,6 +20,8 @@ const claimsSchema = z.object({
   sub: z.string().min(1).max(255),
   email: emailSchema,
   email_verified: z.union([z.boolean(), z.string()]).optional(),
+  /** The Google Workspace or Cloud domain of the account; absent for any other account. */
+  hd: z.string().optional(),
   name: z.string().optional(),
 });
 
@@ -72,10 +74,9 @@ export class GoogleClient {
     query: { state?: string | undefined; code?: string | undefined; error?: string | undefined },
   ): Promise<GoogleResult> {
     const { accounts, clock } = this.options;
-    const flow =
-      browserToken && query.state
-        ? await accounts.takeFlow(hashToken(browserToken), query.state, clock().toISOString())
-        : null;
+    // The browser kept no cookie, or has dropped it after its 10 minutes.
+    if (!browserToken) return { next: DEFAULT_NEXT, error: 'google_cookies', reason: 'no sign-in cookie' };
+    const flow = query.state ? await accounts.takeFlow(hashToken(browserToken), query.state, clock().toISOString()) : null;
     if (!flow) return { next: DEFAULT_NEXT, error: 'google_failed', reason: 'unknown, used or expired sign-in' };
 
     const fail = (error: AuthErrorCode, reason: string): GoogleResult => ({ next: flow.next, error, reason });
@@ -96,7 +97,10 @@ export class GoogleClient {
       return fail('google_unverified', 'the email address is not verified');
     }
     const name = claims.name?.trim().slice(0, 80).trim() || claims.email.split('@')[0]!.slice(0, 80);
-    return { next: flow.next, profile: { sub: claims.sub, email: claims.email, name } };
+    // Google's rule for when `email_verified` settles who owns the address:
+    // https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
+    const authoritative = claims.email.endsWith('@gmail.com') || Boolean(claims.hd);
+    return { next: flow.next, profile: { sub: claims.sub, email: claims.email, name, authoritative } };
   }
 
   /**

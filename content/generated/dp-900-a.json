@@ -1,0 +1,461 @@
+{
+  "examCode": "DP-900",
+  "groups": [],
+  "questions": [
+    {
+      "id": "dp-900-g001",
+      "type": "true-false",
+      "stem": "A system built for analytical data processing typically stores large volumes of historical data or business metrics.",
+      "options": [
+        {
+          "id": "a",
+          "text": "True"
+        },
+        {
+          "id": "b",
+          "text": "False"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "dp-900-d1",
+      "objectiveId": "dp-900-d1-o3",
+      "difficulty": "easy",
+      "topic": "Analytical workloads",
+      "examCode": "DP-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "a"
+        ]
+      },
+      "explanation": "Analytical processing typically uses read-only or read-mostly systems that store large volumes of historical data. Creating, retrieving, updating and deleting individual records in high volume is transactional processing.",
+      "optionNotes": {
+        "a": "Analytical systems are mostly read from, and hold large volumes of historical data or business metrics.",
+        "b": "Keeping history and metrics to analyze is what these systems are for. High volumes of small creates, updates and deletes belong to transactional (OLTP) systems."
+      },
+      "references": [
+        {
+          "title": "Explore analytical data processing",
+          "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/6-analytical-processing"
+        },
+        {
+          "title": "Explore transactional data processing",
+          "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/5-transactional-data-processing"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The two training units contrast analytical and transactional processing.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/6-analytical-processing",
+            "quote": "systems that store vast volumes of historical data or business metrics."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/5-transactional-data-processing",
+            "quote": "OLTP solutions rely on a database system in which data storage is optimized for both read and write operations"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dp-900-g002",
+      "type": "multiple",
+      "stem": "Which two tasks are typically the responsibility of a data engineer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Restoring a production database from backup copies after a failure"
+        },
+        {
+          "id": "b",
+          "text": "Building pipelines that move and transform data between systems"
+        },
+        {
+          "id": "c",
+          "text": "Creating charts that help business leaders make informed decisions"
+        },
+        {
+          "id": "d",
+          "text": "Applying data cleaning routines to data collected from sources"
+        }
+      ],
+      "selectCount": 2,
+      "groupId": null,
+      "domainId": "dp-900-d1",
+      "objectiveId": "dp-900-d1-o4",
+      "difficulty": "easy",
+      "topic": "Data engineer responsibilities",
+      "examCode": "DP-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b",
+          "d"
+        ]
+      },
+      "explanation": "Data engineers manage the infrastructure and processes for data integration, including cleaning data and building pipelines. Database administrators look after databases and their backups, and data analysts turn data into visualizations.",
+      "optionNotes": {
+        "a": "Backup and recovery belong to the database administrator.",
+        "b": "Data engineers implement the pipelines that transfer and transform data.",
+        "c": "Visualizations and charts are the work of a data analyst.",
+        "d": "Cleaning data is part of the data integration work that data engineers manage."
+      },
+      "references": [
+        {
+          "title": "Explore job roles in the world of data",
+          "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The job roles unit lists the responsibilities of each role.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+            "quote": "applying data cleaning routines, identifying data governance rules, and implementing pipelines to transfer and transform data between systems."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/explore-roles-responsibilities-world-of-data/2-explore-job-roles",
+            "quote": "manage databases, assigning permissions to users, storing backup copies of data, and restoring data in the event of a failure."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dp-900-g003",
+      "type": "single",
+      "stem": "A table named Products in Azure SQL Database is not referenced by any other table. What is the result of running DELETE FROM Products; against it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The table definition and all of its data are dropped"
+        },
+        {
+          "id": "b",
+          "text": "Only the most recently inserted row is removed"
+        },
+        {
+          "id": "c",
+          "text": "All rows are removed, but the table remains"
+        },
+        {
+          "id": "d",
+          "text": "Nothing happens, because a WHERE clause is required"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "dp-900-d2",
+      "objectiveId": "dp-900-d2-o1",
+      "difficulty": "easy",
+      "topic": "DELETE statement",
+      "examCode": "DP-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "c"
+        ]
+      },
+      "explanation": "A DELETE statement without a WHERE clause removes every row from the table. The table itself, with its columns, stays until it is removed with DROP TABLE.",
+      "optionNotes": {
+        "a": "Removing the definition as well requires DROP TABLE.",
+        "b": "DELETE is not limited to one row; without a filter it applies to every row.",
+        "c": "Every row matches because there is no WHERE clause, and the empty table stays.",
+        "d": "The WHERE clause is optional."
+      },
+      "references": [
+        {
+          "title": "DELETE (Transact-SQL)",
+          "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/delete-transact-sql"
+        },
+        {
+          "title": "DROP TABLE (Transact-SQL)",
+          "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/drop-table-transact-sql"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Checked against the DELETE and DROP TABLE references.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/delete-transact-sql",
+            "quote": "If a WHERE clause is not supplied, DELETE removes all the rows from the table."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/sql/t-sql/statements/drop-table-transact-sql",
+            "quote": "the table definition exists until it's dropped using DROP TABLE."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dp-900-g004",
+      "type": "single",
+      "stem": "Which member of the Azure SQL family is classified as infrastructure as a service (IaaS)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A single database in Azure SQL Database"
+        },
+        {
+          "id": "b",
+          "text": "SQL Server on Azure Virtual Machines"
+        },
+        {
+          "id": "c",
+          "text": "An instance of Azure SQL Managed Instance"
+        },
+        {
+          "id": "d",
+          "text": "An elastic pool in Azure SQL Database"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "dp-900-d2",
+      "objectiveId": "dp-900-d2-o2",
+      "difficulty": "easy",
+      "topic": "Azure SQL service models",
+      "examCode": "DP-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b"
+        ]
+      },
+      "explanation": "SQL Server on Azure Virtual Machines is infrastructure as a service: you manage the operating system and SQL Server yourself. Azure SQL Database and Azure SQL Managed Instance are platform as a service.",
+      "optionNotes": {
+        "a": "Azure SQL Database is a platform as a service offering.",
+        "b": "You run SQL Server inside a virtual machine and control the operating system.",
+        "c": "SQL Managed Instance is a platform as a service offering.",
+        "d": "An elastic pool is a way to share resources within the platform as a service offering."
+      },
+      "references": [
+        {
+          "title": "What is Azure SQL?",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The Azure SQL overview states the category of each offering.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview",
+            "quote": "falls into the industry category Infrastructure-as-a-Service (IaaS) and allows you to run SQL Server inside"
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview",
+            "quote": "is a relational database-as-a-service (DBaaS) hosted in Azure that falls into the industry category of Platform-as-a-Service (PaaS)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dp-900-g005",
+      "type": "yes-no",
+      "stem": "You upload a blob named reports/2026/summary.csv to a storage account that does not have a hierarchical namespace enabled. Does Blob Storage create real directories named reports and 2026?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "dp-900-d3",
+      "objectiveId": "dp-900-d3-o1",
+      "difficulty": "medium",
+      "topic": "Flat namespace in Blob Storage",
+      "examCode": "DP-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b"
+        ]
+      },
+      "explanation": "Without a hierarchical namespace the object store only approximates folders through slashes in blob names. Real directories, which can be renamed or deleted as one unit, need Azure Data Lake Storage with a hierarchical namespace.",
+      "optionNotes": {
+        "a": "Real directories exist only when the account has a hierarchical namespace.",
+        "b": "The slashes are part of the blob name and only imitate a folder structure."
+      },
+      "references": [
+        {
+          "title": "Azure Data Lake Storage hierarchical namespace",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-namespace"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The hierarchical namespace article describes how a flat namespace imitates directories.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-namespace",
+            "quote": "Object stores approximate a directory hierarchy by adopting a convention of embedding slashes (/) in the object name to denote path segments."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/data-lake-storage-namespace",
+            "quote": "Without real directories, applications must process potentially millions of individual blobs to achieve directory-level tasks."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dp-900-g006",
+      "type": "multiple",
+      "stem": "Which two statements describe a data lakehouse?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It keeps its data as files in a data lake"
+        },
+        {
+          "id": "b",
+          "text": "It keeps data only as rows inside a relational database engine"
+        },
+        {
+          "id": "c",
+          "text": "It lets you query the data through relational tables"
+        },
+        {
+          "id": "d",
+          "text": "It is designed mainly to record individual customer orders"
+        }
+      ],
+      "selectCount": 2,
+      "groupId": null,
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o1",
+      "difficulty": "medium",
+      "topic": "Data lakehouse",
+      "examCode": "DP-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "a",
+          "c"
+        ]
+      },
+      "explanation": "A data lakehouse combines the flexible, scalable file storage of a data lake with the relational querying of a data warehouse, by defining tables over the files.",
+      "optionNotes": {
+        "a": "A lakehouse builds on the flexible, scalable storage of a data lake.",
+        "b": "The underlying data is stored as files, not only inside a database engine.",
+        "c": "Table abstractions over the files give the querying experience of a data warehouse.",
+        "d": "Recording orders as they happen is the job of a transactional system."
+      },
+      "references": [
+        {
+          "title": "Explore analytical data processing",
+          "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/6-analytical-processing"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The analytical processing unit describes the lakehouse.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/6-analytical-processing",
+            "quote": "combines the flexible and scalable storage of a data lake with the relational querying semantics of a data warehouse."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/explore-core-data-concepts/6-analytical-processing",
+            "quote": "with tabular abstractions over files in the data lake"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dp-900-g007",
+      "type": "single",
+      "stem": "A Power BI report must show how total monthly revenue rose and fell over the last three years. Which visual is the most appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Donut chart"
+        },
+        {
+          "id": "b",
+          "text": "Line chart"
+        },
+        {
+          "id": "c",
+          "text": "Treemap"
+        },
+        {
+          "id": "d",
+          "text": "Card"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "dp-900-d4",
+      "objectiveId": "dp-900-d4-o3",
+      "difficulty": "easy",
+      "topic": "Choosing a visual",
+      "examCode": "DP-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b"
+        ]
+      },
+      "explanation": "Line charts emphasize how values change over time, which makes them the usual choice for trends across many months.",
+      "optionNotes": {
+        "a": "A donut chart shows parts of a whole and works best with few categories.",
+        "b": "It shows the shape of a value over time, so rises, falls and seasonal patterns are easy to see.",
+        "c": "A treemap shows proportions within hierarchical data, not change over time.",
+        "d": "A card highlights a key figure rather than a month by month series."
+      },
+      "references": [
+        {
+          "title": "Visualization types in Power BI",
+          "url": "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualizations-overview"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The visualization overview describes what each visual is for.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualizations-overview",
+            "quote": "Line charts emphasize the overall shape of values over time, making them ideal for showing trends and patterns."
+          }
+        ]
+      }
+    }
+  ]
+}

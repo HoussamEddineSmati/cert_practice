@@ -164,7 +164,9 @@ function Content({ data, reload }: { data: Dashboard; reload: () => void }) {
           <>
             <AttemptTable attempts={recent} caption="Recent attempts" />
             <p>
-              <Link to="/history">See all attempts</Link>
+              <Link to="/history" className="link-alone">
+                See all attempts
+              </Link>
             </p>
           </>
         ) : (

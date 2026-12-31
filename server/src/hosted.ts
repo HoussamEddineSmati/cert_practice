@@ -1,12 +1,14 @@
 /**
- * The server as Vercel runs it (api/index.js): behind the shared password, with its data in Turso.
- * A missing setting stops it at once; there is no fallback to a database that would not last.
+ * The server as Vercel runs it (api/index.js): behind the shared password, or open to anyone in public
+ * mode, with its data in Turso. A missing setting stops it at once; there is no fallback to a database
+ * that would not last.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
 import { openHostedDatabase, tursoSettings } from './db/hosted.js';
+import { isLoopback } from './domain/address.js';
 import { createMonitor, waitUntil } from './monitoring.js';
 import { securityHeaders } from './security.js';
 
@@ -30,13 +32,26 @@ function unavailable(request: IncomingMessage, response: ServerResponse, sentryD
 const couldNotStart = (error: unknown): void =>
   console.error(`The server could not start: ${error instanceof Error ? error.message : 'unknown error'}`);
 
+/** An address other people's browsers can reach safely. */
+const isPublicSite = (publicUrl: string | null): boolean => {
+  const url = publicUrl === null ? null : new URL(publicUrl);
+  return url !== null && url.protocol === 'https:' && !isLoopback(url.hostname);
+};
+
 export function hostedHandler(env: NodeJS.ProcessEnv = process.env) {
   const password = env.APP_PASSWORD ?? '';
-  // Fail closed: without a password the whole app, admin screens included, would be public.
-  if (password.length < 12) throw new Error('APP_PASSWORD must be set to at least 12 characters');
+  // Fail closed: opening the site takes two steps, no password and PUBLIC_MODE=on. A password, when set,
+  // is in force whatever PUBLIC_MODE says.
+  const publicMode = password === '' && env.PUBLIC_MODE?.trim().toLowerCase() === 'on';
+  if (!publicMode && password.length < 12) {
+    throw new Error('APP_PASSWORD must be set to at least 12 characters (or, to open the site, unset it and set PUBLIC_MODE=on)');
+  }
   const turso = tursoSettings(env);
-  // loadConfig also reads the Google, PUBLIC_URL, ADMIN_EMAILS and SENTRY_DSN settings.
+  // loadConfig also reads the Google, mail, PUBLIC_URL, ADMIN_EMAILS and SENTRY_DSN settings.
   const config = loadConfig(env);
+  if (publicMode && !isPublicSite(config.publicUrl)) {
+    throw new Error('PUBLIC_MODE=on needs PUBLIC_URL: the https address of the site, not one of this computer');
+  }
   const monitor = createMonitor(config.sentryDsn, env);
 
   const start = async (): Promise<FastifyInstance> => {
@@ -44,7 +59,7 @@ export function hostedHandler(env: NodeJS.ProcessEnv = process.env) {
       config,
       logger: true,
       hosted: true,
-      password,
+      ...(publicMode ? { publicMode } : { password }),
       monitor,
       database: () => openHostedDatabase(turso),
       // Instances start at any time, earlier deployments included: none of them rewrites a stored bank.

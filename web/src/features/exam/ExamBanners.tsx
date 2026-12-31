@@ -31,7 +31,7 @@ export function ExamBanners({ timeUp, submitError, saveStatus, rejected, onRetry
   const { pending } = saveStatus;
   if (timeUp) {
     return (
-      <div className="exam-banner">
+      <section className="exam-banner" aria-label="Exam notices">
         <Notice tone="warning">
           <p role="alert">Time is up. {submitError ? `${submitError} Trying again.` : 'Submitting your answers.'}</p>
           {pending > 0 && (
@@ -41,12 +41,12 @@ export function ExamBanners({ timeUp, submitError, saveStatus, rejected, onRetry
             </p>
           )}
         </Notice>
-      </div>
+      </section>
     );
   }
   if (!saveStatus.failed) return null;
   return (
-    <div className="exam-banner">
+    <section className="exam-banner" aria-label="Exam notices">
       <Notice tone="error">
         <p role="alert">{saveFailureText(rejected)}</p>
         <p>
@@ -64,6 +64,6 @@ export function ExamBanners({ timeUp, submitError, saveStatus, rejected, onRetry
           </button>
         </div>
       </Notice>
-    </div>
+    </section>
   );
 }

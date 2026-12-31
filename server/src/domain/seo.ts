@@ -3,6 +3,7 @@
  * Everything written here comes from the catalog, the bank and PUBLIC_URL, never from the request.
  */
 import type { Certification } from '../../../shared/contract.js';
+import { isLoopback } from './address.js';
 
 const SITE = 'ChampionCert';
 const INDEPENDENT = 'Independent, not affiliated with Microsoft.';
@@ -16,7 +17,6 @@ const PRIVATE_PATHS = ['/api/', '/admin', '/dashboard', '/history', '/exam/'];
  * The longest matching rule wins, so these beat "/api/"; "$" ends the address there.
  */
 const RENDER_PATHS = ['/api/auth/session$', '/api/certifications$', '/api/certifications/', '/api/sample/'];
-const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 export interface PageMeta {
   title: string;
@@ -30,7 +30,7 @@ export interface PageMeta {
  * address to name. A local server never is, whatever its settings say.
  */
 export function indexingAllowed(switchedOn: boolean, hosted: boolean, hasPassword: boolean, publicUrl: string | null): boolean {
-  return switchedOn && hosted && !hasPassword && publicUrl !== null && !LOOPBACK.has(new URL(publicUrl).hostname);
+  return switchedOn && hosted && !hasPassword && publicUrl !== null && !isLoopback(new URL(publicUrl).hostname);
 }
 
 export const homeMeta: PageMeta = {
@@ -86,6 +86,10 @@ export const notFoundMeta = privateMeta(`Page not found | ${SITE}`);
 export function otherMeta(pathname: string): PageMeta {
   if (/^\/login\/?$/i.test(pathname)) return privateMeta(`Sign in | ${SITE}`);
   if (/^\/signup\/?$/i.test(pathname)) return privateMeta(`Create account | ${SITE}`);
+  if (/^\/forgot-password\/?$/i.test(pathname)) return privateMeta(`Forgot password | ${SITE}`);
+  if (/^\/reset-password\/?$/i.test(pathname)) return privateMeta(`Reset password | ${SITE}`);
+  if (/^\/verify-email\/?$/i.test(pathname)) return privateMeta(`Verify email | ${SITE}`);
+  if (/^\/account\/?$/i.test(pathname)) return privateMeta(`Account | ${SITE}`);
   return privateMeta(SITE);
 }
 

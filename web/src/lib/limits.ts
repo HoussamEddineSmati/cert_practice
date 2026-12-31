@@ -1,4 +1,4 @@
-/** What to say when the server refuses for now: the four refusals that come with a wait. */
+/** What to say when the server refuses for now. */
 import type { ExamLimitDetails } from '../../../shared/contract.ts';
 import { isApiError } from '../api/client.ts';
 
@@ -31,18 +31,25 @@ const asSentence = (text: string) => (!text || /[.!?]$/.test(text) ? text : `${t
 export const blockedByUnfinished = (failure: unknown): boolean =>
   isApiError(failure, 'EXAM_LIMIT') && (failure.details as Partial<ExamLimitDetails> | null | undefined)?.reason === 'unfinished';
 
-/** The whole message for a refusal with a wait; null for any other failure. */
-export function limitMessage(failure: unknown): string | null {
+/** What a count of refusals was about, where it is not signing in or signing up. */
+export type LimitWords = Partial<Record<'TOO_MANY_ATTEMPTS' | 'TOO_MANY_REQUESTS', string>>;
+
+export const MAIL_LIMIT: LimitWords = { TOO_MANY_REQUESTS: 'Too many emails asked for.' };
+
+/** The whole message for a refusal that passes with time; null for any other failure. */
+export function limitMessage(failure: unknown, words: LimitWords = {}): string | null {
   if (!isApiError(failure)) return null;
   const seconds = retryAfter(failure.details);
   const wait = (fallback: string) => (seconds === null ? fallback : waitText(seconds));
   switch (failure.code) {
     case 'TOO_MANY_ATTEMPTS':
-      return `Too many sign-in attempts. ${wait('Try again in a few minutes.')}`;
+      return `${words.TOO_MANY_ATTEMPTS ?? 'Too many sign-in attempts.'} ${wait('Try again in a few minutes.')}`;
     case 'TOO_MANY_REQUESTS':
-      return `Too many sign-ups from your network. ${wait('Try again later.')}`;
+      return `${words.TOO_MANY_REQUESTS ?? 'Too many sign-ups from your network.'} ${wait('Try again later.')}`;
     case 'BUSY':
       return `The server is busy just now. ${wait('Try again in a moment.')}`;
+    case 'MAIL_UNAVAILABLE':
+      return `We can't send email right now. ${wait('Please try again later.')}`;
     case 'EXAM_LIMIT': {
       // With no message of its own, the client fills in the status, which says nothing to a learner.
       const said = /^Request failed with status/.test(failure.message) ? '' : failure.message.trim();

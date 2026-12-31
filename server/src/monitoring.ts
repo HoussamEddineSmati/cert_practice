@@ -7,7 +7,8 @@
 import type { ErrorEvent } from '@sentry/core';
 
 export interface ErrorContext {
-  kind: 'request' | 'startup';
+  /** `mail`: an account email that could not be sent. */
+  kind: 'request' | 'startup' | 'mail';
   method?: string;
   /** The pattern, such as /api/attempts/:id; never the address that was asked for. */
   route?: string | undefined;

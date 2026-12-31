@@ -1,8 +1,19 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { emailSchema } from './domain/account.js';
 
 export const DEFAULT_PORT = 4310;
+
+/** Where account emails are sent from; see services/mail.ts. */
+export interface MailSettings {
+  host: string;
+  /** 465 is TLS from the start; any other port has to upgrade with STARTTLS. */
+  port: number;
+  user: string;
+  password: string;
+  from: string;
+}
 
 export interface Config {
   rootDir: string;
@@ -17,6 +28,10 @@ export interface Config {
   googleClientSecret: string | null;
   /** Lower-cased. */
   adminEmails: string[];
+  /** Null when account emails are not set up. */
+  mail: MailSettings | null;
+  /** Why they are off although something of them is set, for the log. */
+  mailProblem: string | null;
   /** Turns on error reports; see monitoring.ts. */
   sentryDsn: string | null;
   /** The launch switch: lets search engines in, where the server is public at all; see domain/seo.ts. */
@@ -50,6 +65,22 @@ function originOf(value: string | undefined): string | null {
   return url.origin;
 }
 
+function mailSettings(env: NodeJS.ProcessEnv): Pick<Config, 'mail' | 'mailProblem'> {
+  const value = (name: string) => env[name]?.trim() ?? '';
+  const off = (mailProblem: string | null) => ({ mail: null, mailProblem });
+  const [user, password] = [value('MAIL_USER'), value('MAIL_PASSWORD')];
+  if (!user && !password) {
+    const others = ['MAIL_HOST', 'MAIL_PORT', 'MAIL_FROM'].some((name) => value(name) !== '');
+    return off(others ? 'MAIL_USER and MAIL_PASSWORD are not set' : null);
+  }
+  if (!user || !password) return off('MAIL_USER and MAIL_PASSWORD have to be set together');
+  const port = Number(value('MAIL_PORT') || 465);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) return off('MAIL_PORT is not a port number');
+  const from = value('MAIL_FROM') || user;
+  if (!emailSchema.safeParse(from).success) return off('MAIL_FROM has to be an email address; it defaults to MAIL_USER');
+  return { mail: { host: value('MAIL_HOST') || 'smtp.zoho.com', port, user, password, from }, mailProblem: null };
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const rootDir = findRoot();
   // Relative paths are resolved against the project root, whatever the working directory is.
@@ -70,6 +101,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .split(',')
       .map((email) => email.trim().toLowerCase())
       .filter((email) => email !== ''),
+    ...mailSettings(env),
     sentryDsn: env.SENTRY_DSN?.trim() || null,
     searchIndexing: env.SEARCH_INDEXING?.trim().toLowerCase() === 'on',
   };

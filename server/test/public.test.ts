@@ -332,6 +332,8 @@ describe('the sample of the real content', () => {
     expect([...content.samples].map(([exam, entries]) => [exam, entries.length])).toEqual([
       ['AI-200', 7],
       ['AI-901', 7],
+      ['AZ-900', 7],
+      ['DP-900', 7],
     ]);
     const origin = new Map(content.questions.map((q) => [q.question.id, q.question.origin]));
     for (const { id } of [...content.samples.values()].flat()) expect(origin.get(id), id).toBe('generated');

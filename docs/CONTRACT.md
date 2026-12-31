@@ -19,7 +19,7 @@ web/                         React + Vite + TypeScript, own package.json, port 5
 - Node 24. Locally `node:sqlite` (`data/app.db`) avoids a native dependency. On Vercel (`api/index.js`) the data is in Turso, reached over HTTP with `@libsql/client/http`, so no native binary is loaded there either; `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are required and only the hosted entry point (and `npm run check:database`) reads them.
 - Both sit behind one async interface (`server/src/db/`). A transaction is bound to its call chain, so other requests never join it. Writes that must agree are one batch or one write transaction: attempt creation, grading (which reads the answers inside the transaction), admin import, seeding, migrations. A save only lands while the attempt is in progress. Unique indexes decide duplicate accounts. Attempt items are deleted explicitly, not by cascade.
 - The hosted schema version is kept in the table `schema_version`; locally in `PRAGMA user_version`. Both apply the same append-only migrations, and several instances may start at once. Accounts with email and password or Google; attempts, dashboard and progress belong to a user (see Accounts below).
-- Root `package.json` (backend owns) only orchestrates: `install:all`, `dev`, `build`, `test`, `start`, `import:docx`, `check:content`, `check:database`. In production `start` serves `web/dist` from the Fastify server on 4310, with SPA fallback.
+- Root `package.json` (backend owns) only orchestrates: `install:all`, `dev`, `build`, `test`, `start`, `import:docx`, `check:content`, `check:database`, `check:mail`, `test:e2e`, `test:load`. In production `start` serves `web/dist` from the Fastify server on 4310, with SPA fallback.
 - Content JSON is the source of truth for questions. At boot the server merges imported + overlay + generated, validates with zod, and compares a fingerprint of the rows the database should hold (content and admin imports) with the stored one; that takes one request. **Who writes the bank depends on the entry point** (`bankUpdates` in `buildApp`). The local server brings it up to date itself when the fingerprints differ. The hosted entry point sets `by-command`: a bank that holds anything is never written at startup, and is served as it is; only an empty one is filled. `npm run check:database` is what updates a hosted bank, and always compares every row. Before it upgrades or writes anything, it refuses (exit 1) content with any error-level issue, and, without `--allow-removals`, content that would leave an exam with none of the content questions the stored bank has of it (`server/src/services/release.ts`).
 - A hosted bank is *stale* when its fingerprint differs and `bank_state` `built-from` (the digest of the content rows and the fingerprint recorded by the last update) does not account for it, so an admin import alone does not count. A stale start logs a warning naming the command, reports `StaleQuestionBank` to the monitor and starts normally. Code must therefore work with a bank written by the previous version, and the two places where it matters are explicit: a free sample shows a stored question only if the question is approved in the deployed content and everything the sample would publish of it (stem, options, key, explanation, option notes, references, topic, domain) and its group text equal that content's; and admin import treats every question and group of the deployed content as content's, stored or not. Counts, practice pools and exams come from the stored bank; the catalog from the deployed content. Attempts are unaffected.
 - An update compares the stored rows a page at a time and writes only the differences (`server/src/repo/bank-update.ts`): new and changed rows are uploaded to a temporary table `bank_stage_v1` in requests of about 500 kB, and one batch moves them in, removes what is gone and records the fingerprint, so readers never see part of a bank. The update starts over if a row of the bank was written since the comparison began (triggers `bank_watch_v1_*` count writes in `bank_state` under `bank-writes`, including those of an earlier version still live; the count is read with every page and checked again by the last batch), if an admin import arrived, or if the staged rows are gone; after five such attempts it fails and applies nothing. An interrupted upload resumes. Neither the triggers nor the staging table are part of the schema version; the table is dropped by the batch that applies it. Admin review decisions live in their own table, survive re-seeding and win over the seeded status.
@@ -182,12 +182,17 @@ export interface AdminQuestionRow {
   difficulty: Difficulty; origin: Origin; status: ValidationStatus; corrections: number; source: BankQuestion['source'];
 }
 // ---- accounts
-export interface AuthUser { id: string; email: string; name: string; isAdmin: boolean; hasPassword: boolean; hasGoogle: boolean }
-export interface AuthState { user: AuthUser | null; googleEnabled: boolean }
+export interface AuthUser { id: string; email: string; name: string; isAdmin: boolean; hasPassword: boolean; hasGoogle: boolean; emailVerified: boolean }
+export interface AuthState { user: AuthUser | null; googleEnabled: boolean; emailEnabled: boolean }   // emailEnabled: account emails are on
 export interface SignupRequest { name: string; email: string; password: string }
 export interface LoginRequest { email: string; password: string }
+export interface ForgotRequest { email: string }
+export interface ResetRequest { token: string; password: string }   // token: from the fragment of the emailed link
+export interface VerifyRequest { token: string }
+export interface ChangePasswordRequest { currentPassword: string; newPassword: string }
 export type AuthErrorCode = 'google_failed' | 'google_cancelled' | 'google_unverified' | 'google_link_required'
-  | 'google_too_many';   // too many new accounts from this network
+  | 'google_too_many'    // too many new accounts from this network
+  | 'google_cookies';    // the callback came without the sign-in cookie: blocked, or older than 10 minutes
 
 export interface Page<T> { items: T[]; page: number; pageSize: number; total: number }
 export interface AdminSummary { examCode: string; total: number; byStatus: Record<ValidationStatus, number>; byOrigin: Record<Origin, number>; byType: Partial<Record<QuestionType, number>> }
@@ -224,7 +229,7 @@ export interface Health { ok: boolean }
 | POST /admin/questions/:id/review | `{ status, note }` note required | `BankQuestion` |
 | POST /admin/import?dryRun=true | `ContentBundle` | `ImportReport`; 422 with the report if invalid |
 
-Errors: `ApiError` with 400 `VALIDATION`, 404 `NOT_FOUND`, 409, 422, 500 `INTERNAL` (no stack traces). Reject mutating requests whose Origin is present and not localhost/127.0.0.1. PUT accepts a 3 second grace after `deadlineAt`. Overdue attempts get `submittedAt = deadlineAt`, `autoSubmitted = true`.
+Errors: `ApiError` with 400 `VALIDATION`, 404 `NOT_FOUND`, 409, 422, 500 `INTERNAL` (no stack traces). Reject mutating requests whose Origin is present and not localhost/127.0.0.1 (hosted: see Public mode). PUT accepts a 3 second grace after `deadlineAt`. Overdue attempts get `submittedAt = deadlineAt`, `autoSubmitted = true`.
 
 ## Accounts
 
@@ -243,12 +248,34 @@ Errors: `ApiError` with 400 `VALIDATION`, 404 `NOT_FOUND`, 409, 422, 500 `INTERN
 - Session: 32 random bytes, only the SHA-256 stored, fixed 30 day expiry, a new token at every sign-in. Cookie `azp_session`: HttpOnly, SameSite=Lax, Path=/, Secure when hosted or `PUBLIC_URL` is https.
 - Passwords: scrypt, N=2^17 r=8 p=1, random salt, parameters stored with the hash. At most 2 hashes run at once in a process and 8 wait; beyond that the request gets 503 `BUSY`.
 - Google: authorization code flow with PKCE (S256), state and nonce, scope `openid email profile`. The flow is bound to the browser by a cookie, works once and expires after 10 minutes. `iss`, `aud`, `exp`, `nonce` and `email_verified` are checked. Users are identified by `sub`.
-- A Google address that equals an account not linked to Google is not linked automatically: `google_link_required`, and the next successful password login to that account, in the same browser within 10 minutes, links it. An address whose account is linked to a different Google id gives `google_failed`.
+- Google is *authoritative* for an address when it ends in `@gmail.com` or the ID token has the hosted-domain claim `hd` (Google Workspace or Cloud). For any other address `email_verified` only says that it was verified when the Google account was made, and it may have changed hands since ([Google: verify the ID token](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token), page dated 2025-12-22).
+- A Google address that equals an account not linked to Google is not linked automatically: `google_link_required`, and the next successful password login to that account, in the same browser within 10 minutes, links it.
+- A returning Google user (known by `sub`) whose Google address equals the account's address gets it marked verified, if it was not. An address whose account is linked to a different Google id gives `google_failed`.
+- Except, on a hosted server with account emails on, when that account's address was never verified **and Google is authoritative for it**: Google has then proved who owns it, the holder has not. The account is linked and verified, takes Google's name, loses its password, every session, emailed link and pending link, keeps no admin role (only `ADMIN_EMAILS` grants it), and is signed in. A local server never does this. Every other address gets `google_link_required`.
+- A callback without the flow cookie answers `error=google_cookies`.
 - `next` must be a path on this site; `//`, backslashes, control characters, absolute URLs and dot segments that resolve to a path starting with `//` fall back to `/dashboard`.
-- Local server (no `APP_PASSWORD`): the first account becomes administrator and owns the attempts that had no owner. Hosted: never. `ADMIN_EMAILS` grants administrator only through a Google sign-in.
+- Local server (no `APP_PASSWORD`): the first account becomes administrator and owns the attempts that had no owner. Hosted: never. `ADMIN_EMAILS` grants administrator only through a Google sign-in that Google is authoritative for, so a listed address has to be Gmail or Google Workspace; otherwise nothing is granted and a warning (without the address) is logged. Linking with a password grants nothing: the next such sign-in does. Administrators keep the role.
 - Configuration: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `PUBLIC_URL`, `ADMIN_EMAILS`. Google is on when id and secret are set and, when hosted, `PUBLIC_URL` too. The redirect URI is `PUBLIC_URL` + `/api/auth/google/callback`; a start request on another host is redirected to `PUBLIC_URL` first.
-- Database version 3 adds `users`, `user_sessions`, `oauth_flows`, `pending_links` and `attempts.user_id`. Version 4 adds `bank_state`. Version 5 adds `rate_limits` and nothing else, so a hosted database can be rolled back to version 4 without loss (see the README).
-- There is no password reset or email verification. On Vercel accounts, sessions and the counts behind the limits are kept in Turso and shared by all instances.
+- Database version 3 adds `users`, `user_sessions`, `oauth_flows`, `pending_links` and `attempts.user_id`. Version 4 adds `bank_state`. Version 5 adds `rate_limits`. Version 6 adds `users.email_verified_at` (null = not verified; backfilled for accounts with `google_sub`) and `email_tokens`. A server refuses to start on a newer version than it knows; the README has the statements that take a hosted database back.
+- On Vercel accounts, sessions, emailed links and the counts behind the limits are kept in Turso and shared by all instances.
+
+### Passwords and account emails
+
+Mail is on when `MAIL_USER`, `MAIL_PASSWORD` and a public URL are known (`PUBLIC_URL`; a local server falls back to its loopback address). `MAIL_HOST` defaults to `smtp.zoho.com`, `MAIL_PORT` to 465 (implicit TLS; any other port requires STARTTLS), `MAIL_FROM` to `MAIL_USER`. A half-set or invalid configuration logs a warning and leaves mail off. Certificates are always verified.
+
+| Route (prefix `/api/auth`) | Body | Response |
+|---|---|---|
+| POST /forgot (public) | `ForgotRequest` | 202 `{}`, the same for known and unknown addresses; nothing is looked up before the answer. 429 `TOO_MANY_REQUESTS` |
+| POST /reset (public) | `ResetRequest` | 204; 400 `LINK_INVALID` (unknown, used or expired); 400 `VALIDATION`; 503 `BUSY` (the link stays good). Sets the password, verifies the email, ends all sessions and other reset links, and removes the Google link unless the address ends in `@gmail.com`. Does not sign in |
+| POST /verify (public) | `VerifyRequest` | 204; 400 `LINK_INVALID` |
+| POST /verify/resend | `{}` | 202 `{}`; 409 `ALREADY_VERIFIED`; 429 `TOO_MANY_REQUESTS`; 503 `MAIL_UNAVAILABLE` when there is no room left under the mail caps (`RetryDetails` and `Retry-After`; does not count against the limits of the user or network) |
+| POST /password | `ChangePasswordRequest` | 200 `AuthState` and a new session cookie, every other session and reset link gone; 401 `INVALID_CREDENTIALS` (wrong current password, not a lost session); 409 `NO_PASSWORD`; 429 `TOO_MANY_ATTEMPTS`; 503 `BUSY`. Works with mail off |
+
+- `forgot`, `reset`, `verify` and `verify/resend` answer 404 `NOT_FOUND` when mail is off.
+- Links: `PUBLIC_URL` + `/reset-password#token=...` or `/verify-email#token=...`. The token is in the fragment, so it reaches no log, referrer or report. 32 random bytes, only the SHA-256 stored, single use, bound to the user and the address it was sent to. Reset 1 hour, verify 24 hours. The base never comes from the request.
+- Sign-up with mail on sends a verification mail; a failed send does not fail the sign-up. Accounts made or linked through Google are verified. Verification blocks nothing. Google-only accounts get a password through `/forgot`. A reset sends a notice, and so does a change on a verified address (an unverified one may be a stranger's, and gets none); the notice of a reset also says so when it removed Google sign-in. A Google sign-in still under way when a reset removes the link makes no session and gives `google_failed`. After such a removal a Google sign-in gets `google_link_required` (a Google Workspace user links again that way), because the Google account may belong to a former holder of the address.
+- Messages are sent after the answer (kept alive with `waitUntil`). They carry no user-typed text, the name included. Failures are logged and reported (kind `mail`) by error code only.
+- Web pages `/forgot-password`, `/reset-password`, `/verify-email` (public) and `/account` (signed in); all `noindex`.
 
 ## Limits
 
@@ -261,8 +288,16 @@ A refusal carries `details: RetryDetails`, the same number of seconds in a `Retr
 | 429 `TOO_MANY_REQUESTS` | POST /auth/signup | 10 per hour and 30 per 24 hours per client address, counted before hashing | Hosted |
 | 429 `EXAM_LIMIT` | POST /attempts, retake | 30 started in 24 hours per user; discarding and resetting give nothing back | Hosted |
 | 429 `EXAM_LIMIT` | POST /attempts, retake | 20 in progress per user (`Retry-After: 60`; only submitting or discarding makes room) | Hosted |
-| 503 `BUSY` | sign-up, login | The password-hash queue is full (`Retry-After: 2`); counts against no limit | Always |
+| 503 `BUSY` | sign-up, login, reset, password | The password-hash queue is full (`Retry-After: 2`); counts against no limit | Always |
+| 429 `TOO_MANY_ATTEMPTS` | POST /auth/password | 10 wrong current passwords per 15 minutes per user | Always |
+| 429 `TOO_MANY_REQUESTS` | POST /auth/forgot | 3 per hour per email, known or not | Always |
+| 429 `TOO_MANY_REQUESTS` | POST /auth/forgot | 10 per hour per client address | Hosted |
+| 429 `TOO_MANY_REQUESTS` | POST /auth/verify/resend | 3 per hour and 5 per 24 hours per user | Always |
+| 429 `TOO_MANY_REQUESTS` from POST /auth/verify/resend; sign-up succeeds and sends nothing | verification mail, sign-up and resend together | 5 per hour and 15 per 24 hours per client address | Hosted |
+| none | password-changed notices | 3 per 24 hours per user; past that the notice is not sent | Always |
+| 503 `MAIL_UNAVAILABLE` from POST /auth/verify/resend; no other request shows it | all account emails | 20 per hour and 100 per 24 hours together, as separate pools (below); a message that finds no room is not sent, and it is logged and reported. POST /auth/forgot still answers 202, and sign-up succeeds | Always |
 
+- Mail pools, per hour and per 24 hours: `shared` 10 and 50, `reset` 5 and 30, `notice` 5 and 20. Verification mail uses `shared` alone, so it cannot take what is kept for the others. Reset mail uses `reset` then `shared`; password-changed notices use `notice` then `shared`, so asking for reset links cannot suppress them.
 - A window opens with the first thing counted in it and lasts its full length; the count starts again after it. So up to twice a limit can fall close together across the end of one window.
 - A right password is not a failure. There is no lockout of an email from everywhere: a stranger elsewhere cannot lock out its owner.
 - A new account through Google sign-in counts as a sign-up; past the limit the callback redirects to `/login?error=google_too_many`.
@@ -274,6 +309,17 @@ A refusal carries `details: RetryDetails`, the same number of seconds in a `Retr
 - Every response of the server carries `Content-Security-Policy` (`default-src 'self'`; `script-src 'self'` plus the hashes of the inline scripts in the built `index.html`, computed at startup; `style-src 'self'`; `img-src 'self' data:`; `font-src 'self'`; `connect-src 'self'` plus the origin of `SENTRY_DSN` when set; `object-src 'none'`; `base-uri 'none'`; `frame-ancestors 'none'`; `form-action 'self'`), `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`. When hosted also `Strict-Transport-Security: max-age=15552000`.
 - The health check asks the database at most once every 5 seconds per instance and gives up after 3.
 - With `SENTRY_DSN` set, a hosted server reports unexpected 5xx errors, failed starts and a stale question bank (`StaleQuestionBank`, kind `startup`), never 4xx or refusals. A report holds the error type, the scrubbed message, the stack, and the request's method and route pattern. Scrubbing reads the first 2000 characters of a message, drops the word that cut falls in, and keeps at most 500 characters of the result.
+
+## Hosting: shared password or public mode
+
+Applies to the hosted entry point only; the local server ignores `PUBLIC_MODE`.
+
+- `APP_PASSWORD` set: the shared password is in force, whatever `PUBLIC_MODE` says (12 characters or more).
+- `APP_PASSWORD` unset or empty and `PUBLIC_MODE=on` (trimmed, any case): public. Needs a `PUBLIC_URL` that is `https` and not loopback, otherwise 503.
+- Neither: refuses to start (503).
+- Public: only the host of `PUBLIC_URL` is served. On another host a GET or HEAD outside `/api` answers 308 to the same path on `PUBLIC_URL` (`Cache-Control: no-store`); everything else is 403 `FORBIDDEN`. `/api/health` answers on any host.
+- A mutating request needs an `Origin` equal to the origin of `PUBLIC_URL`; a missing one is refused too.
+- Nobody is administrator for being first, cookies are `Secure`, and the hosted limits and client address apply. Indexing still needs `SEARCH_INDEXING=on`.
 
 ## Public pages, search engines and the free sample
 

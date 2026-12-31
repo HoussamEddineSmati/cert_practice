@@ -100,6 +100,64 @@ export default function auth(scenario, env) {
     assert.equal(canonical((await savedItem(first.api, session.id, two.q.id)).answer), 'null');
   });
 
+  scenario('the account page changes the password; the old one is then refused', async ({ allow }) => {
+    allow(/status of 401/);
+    const person = await env.account('Password Changer');
+    const next = 'another e2e passphrase';
+    const { page, context } = await env.open({ account: person });
+    await page.goto('/dashboard');
+    await navigation(page).getByRole('link', { name: 'Account' }).click();
+    await title(page, 'Account').waitFor();
+    const other = await context.newPage();
+    await other.goto('/history');
+    await title(other, 'History').waitFor();
+
+    await field(page, 'Current password').fill('not the password');
+    await field(page, 'New password').fill(next);
+    await page.getByRole('button', { name: 'Change password' }).click();
+    await page.getByText('That is not your current password.').waitFor();
+    assert.equal(new URL(page.url()).pathname, '/account');
+
+    await field(page, 'Current password').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Change password' }).click();
+    await page.getByText('Your password was changed.', { exact: false }).waitFor();
+    assert.equal(await field(page, 'Current password').inputValue(), '');
+
+    // This tab and the other one of the same browser stay signed in; the old session does not.
+    await page.reload();
+    await title(page, 'Account').waitFor();
+    await other.reload();
+    await title(other, 'History').waitFor();
+    assert.equal((await person.api('GET', '/attempts')).status, 401);
+
+    await navigation(page).getByRole('button', { name: 'Sign out' }).click();
+    await title(page, 'Sign in').waitFor();
+    await signIn(page, person.email);
+    await page.getByRole('alert').getByText('do not match', { exact: false }).waitFor();
+    await signIn(page, person.email, next);
+    await title(page, 'Dashboard').waitFor();
+  });
+
+  scenario('with emails off: nothing is offered by mail, and a link leads to a page that says so', async () => {
+    const { page } = await env.open({ account: null });
+    await page.goto('/login');
+    await title(page, 'Sign in').waitFor();
+    assert.equal(await page.getByRole('link', { name: 'Forgot your password?' }).count(), 0);
+
+    for (const path of ['/reset-password', '/reset-password#token=made-up', '/verify-email#token=made-up']) {
+      await page.goto('/certifications');
+      await page.goto(path);
+      await title(page, 'This link does not work').waitFor();
+      await page.waitForURL((url) => url.hash === '');
+      assert.equal(await page.getByRole('link', { name: 'Send a new link' }).count(), 0, path);
+    }
+
+    const signedIn = await env.open({ account: await env.account('Not Verified') });
+    await signedIn.page.goto('/dashboard');
+    await title(signedIn.page, 'Dashboard').waitFor();
+    assert.equal(await signedIn.page.getByRole('button', { name: 'Send the email again' }).count(), 0);
+  });
+
   scenario('signing out in one tab signs out the other', async ({ allow }) => {
     allow(/status of 401/);
     const person = await env.account('Two Tabs');

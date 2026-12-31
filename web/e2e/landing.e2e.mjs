@@ -143,9 +143,9 @@ export default function landing(scenario, env) {
     }
   });
 
-  scenario('landing: hovered header controls stay legible, and reduced transparency is opaque', async () => {
+  scenario('landing: hovered header controls stay legible, and reduced transparency is opaque', async ({ skip }) => {
     for (const colorScheme of ['light', 'dark']) {
-      const { page, context } = await env.open({ account: null, colorScheme, reducedMotion: 'reduce' });
+      const { page } = await env.open({ account: null, colorScheme, reducedMotion: 'reduce' });
       await page.goto('/');
       await page.locator('.hero-chips a').first().waitFor();
       for (const control of [
@@ -158,21 +158,21 @@ export default function landing(scenario, env) {
         assert.ok(ratio >= 4.5, `${colorScheme} hovered ${await control.textContent()} ${ratio.toFixed(2)}`);
       }
 
-      const cdp = await context.newCDPSession(page);
-      await cdp.send('Emulation.setEmulatedMedia', {
-        features: [
-          { name: 'prefers-color-scheme', value: colorScheme },
-          { name: 'prefers-reduced-transparency', value: 'reduce' },
-          { name: 'prefers-reduced-motion', value: 'reduce' },
-        ],
-      });
-      for (const selector of ['.mock', '.float-score', '.features li', '.nav']) {
-        const look = () =>
-          page.locator(selector).first().evaluate((node) => {
-            const style = getComputedStyle(node);
-            return `${style.backdropFilter} ${style.backgroundColor.startsWith('rgb(')}`;
-          });
-        await becomes(look, 'none true', `${colorScheme} ${selector} is opaque`);
+      const reducible = await env.openReducible({ account: null, colorScheme });
+      if (!reducible) {
+        skip('reduced transparency: the engine has no prefers-reduced-transparency media query');
+      } else {
+        await reducible.page.goto('/');
+        await reducible.page.locator('.hero-chips a').first().waitFor();
+        await reducible.reduce();
+        for (const selector of ['.mock', '.float-score', '.features li', '.nav']) {
+          const look = () =>
+            reducible.page.locator(selector).first().evaluate((node) => {
+              const style = getComputedStyle(node);
+              return `${style.backdropFilter} ${style.backgroundColor.startsWith('rgb(')}`;
+            });
+          await becomes(look, 'none true', `${colorScheme} ${selector} is opaque`);
+        }
       }
       await env.closeAll();
     }

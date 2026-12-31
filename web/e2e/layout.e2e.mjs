@@ -39,6 +39,7 @@ export default function layout(scenario, env) {
       [`/certifications/${empty}`, '.config-form'],
       ['/dashboard', '.resume-list'],
       ['/history', 'table'],
+      ['/account', '.account-details'],
       ['/admin', 'table.stack tbody tr'],
       ['/admin?question=ai-200-g006', '.admin-detail'],
       [`/exam/${done}/result`, '.score-card'],
@@ -57,7 +58,7 @@ export default function layout(scenario, env) {
         }
       }
       const signedOut = await env.open({ account: null, viewport: { width, height: 800 } });
-      for (const path of ['/login', '/signup']) {
+      for (const path of ['/login', '/signup', '/forgot-password', '/reset-password', '/verify-email']) {
         await signedOut.page.goto(path);
         await signedOut.page.locator('.auth-card').waitFor();
         await expectNoOverflow(signedOut.page, `${path} at ${width}`);
@@ -93,6 +94,19 @@ export default function layout(scenario, env) {
     }
   }, { timeout: 300_000 });
 
+  scenario('the account and emailed-link pages fit 320 px', async () => {
+    const signedIn = await env.open({ viewport: { width: 320, height: 700 } });
+    await signedIn.page.goto('/account');
+    await signedIn.page.locator('.account-details').waitFor();
+    await expectNoOverflow(signedIn.page, '/account at 320');
+    const signedOut = await env.open({ account: null, viewport: { width: 320, height: 700 } });
+    for (const path of ['/login', '/forgot-password', '/reset-password', '/verify-email']) {
+      await signedOut.page.goto(path);
+      await signedOut.page.locator('.auth-card').waitFor();
+      await expectNoOverflow(signedOut.page, `${path} at 320`);
+    }
+  });
+
   scenario('the current nav link reaches 4.5:1 in both themes, resting and hovered', async () => {
     for (const colorScheme of ['light', 'dark']) {
       // No transitions: a colour half way through one is not what is being measured.
@@ -108,8 +122,30 @@ export default function layout(scenario, env) {
     }
   });
 
-  scenario('reduced motion and reduced transparency are honoured', async () => {
-    const { page, context } = await env.open({ reducedMotion: 'reduce' });
+  scenario('the menu and theme buttons stay legible when hovered, in both themes', async ({ note }) => {
+    for (const colorScheme of ['light', 'dark']) {
+      const { page } = await env.open({ colorScheme, reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
+      const measure = async (where, control) => {
+        await control.hover();
+        const ratio = await contrast(control);
+        note(`${colorScheme} hovered ${where}: ${ratio.toFixed(2)}:1`);
+        // An icon needs 3:1 (WCAG 1.4.11); these are held to what text needs.
+        assert.ok(ratio >= 4.5, `${colorScheme} hovered ${where} ${ratio.toFixed(2)}`);
+      };
+      await page.goto('/dashboard');
+      await page.locator('h1').waitFor();
+      const theme = page.getByRole('button', { name: /^Switch to/ });
+      await measure('menu button', page.getByRole('button', { name: 'Menu' }));
+      await measure('theme button', theme);
+      await page.goto(`/exam/${open.id}`);
+      await page.getByRole('button', { name: 'Question list' }).waitFor();
+      await measure('theme button in an exam', theme);
+    }
+  });
+
+  scenario('reduced motion and reduced transparency are honoured', async ({ skip }) => {
+    const reducible = await env.openReducible();
+    const { page } = reducible ?? (await env.open({ reducedMotion: 'reduce' }));
     let release;
     const held = new Promise((resolve) => (release = resolve));
     await page.route('**/api/dashboard', async (route) => {
@@ -117,7 +153,8 @@ export default function layout(scenario, env) {
       await route.continue();
     });
     await page.goto('/dashboard');
-    const block = page.locator('.skeleton-block').first();
+    // The page's own, not the one shown while the session is asked for, which is gone a moment later.
+    const block = page.locator('.main .skeleton-block').first();
     await block.waitFor();
     assert.equal(await block.evaluate((node) => getComputedStyle(node).animationName), 'none');
     release();
@@ -125,15 +162,10 @@ export default function layout(scenario, env) {
     const duration = await page.locator('.button').first().evaluate((node) => parseFloat(getComputedStyle(node).transitionDuration));
     assert.ok(duration < 0.001, `transitions are instant (${duration}s)`);
 
+    if (!reducible) return skip('reduced transparency: the engine has no prefers-reduced-transparency media query');
     const filter = () => page.locator('.nav').evaluate((node) => getComputedStyle(node).backdropFilter);
-    assert.notEqual(await filter(), 'none');
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('Emulation.setEmulatedMedia', {
-      features: [
-        { name: 'prefers-reduced-transparency', value: 'reduce' },
-        { name: 'prefers-reduced-motion', value: 'reduce' },
-      ],
-    });
+    if (reducible.live) assert.notEqual(await filter(), 'none');
+    await reducible.reduce();
     assert.ok(await page.evaluate(() => matchMedia('(prefers-reduced-transparency: reduce)').matches));
     // The glass script reacts to the change of preference on the next frame.
     await becomes(filter, 'none', 'no backdrop filter on the bar');

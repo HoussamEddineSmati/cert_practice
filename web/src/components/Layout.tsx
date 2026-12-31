@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthProvider.tsx';
 import { authPath } from '../features/auth/paths.ts';
+import { VerifyBanner } from '../features/auth/resend.tsx';
 import { useSignOut } from '../features/auth/useSignOut.tsx';
 import { useTheme } from '../lib/theme.ts';
 import { CapMark } from './CapMark.tsx';
@@ -29,8 +30,10 @@ export function ThemeToggle() {
 
 export function Layout() {
   const { pathname, search, hash, key } = useLocation();
-  const { user } = useAuth();
+  const { user, emailEnabled } = useAuth();
   const signOut = useSignOut();
+  // Not on the two pages where verifying is what is being done.
+  const unverified = emailEnabled && user && !user.emailVerified && pathname !== '/account' && pathname !== '/verify-email';
   const links = LINKS.filter((link) => {
     if (!link.only) return true;
     if (link.only === 'signed-out') return !user;
@@ -41,6 +44,8 @@ export function Layout() {
   const [open, setOpen] = useState(false);
   const main = useRef<HTMLElement>(null);
   const previous = useRef(pathname);
+  // Mounted by a move within the app: from an exam, which has no frame, or on signing in or out.
+  const arriving = useRef(useNavigationType() !== 'POP');
 
   useEffect(() => {
     setOpen(false);
@@ -49,10 +54,11 @@ export function Layout() {
       // A link to part of a page: the router does not scroll there by itself.
       section.focus({ preventScroll: true });
       section.scrollIntoView?.();
-    } else if (previous.current !== pathname) {
+    } else if (previous.current !== pathname || (arriving.current && !main.current?.contains(document.activeElement))) {
       window.scrollTo?.(0, 0);
       main.current?.focus({ preventScroll: true });
     }
+    arriving.current = false;
     previous.current = pathname;
     // Glass mounted by this route gets its lensing (Chromium only; a no-op elsewhere).
     (window as { LiquidGlassRefraction?: { refresh: () => void } }).LiquidGlassRefraction?.refresh();
@@ -111,6 +117,7 @@ export function Layout() {
                     <span className="sr-only">Signed in as </span>
                     <bdi>{user.name}</bdi>
                   </span>
+                  <NavLink to="/account">Account</NavLink>
                   <button type="button" onClick={signOut.start} disabled={signOut.busy}>
                     {signOut.busy ? 'Signing out' : 'Sign out'}
                   </button>
@@ -131,6 +138,7 @@ export function Layout() {
         </div>
       </header>
       <main id="main" ref={main} tabIndex={-1} className="main">
+        {unverified && <VerifyBanner email={user.email} />}
         <Outlet />
       </main>
       <footer className="footer">

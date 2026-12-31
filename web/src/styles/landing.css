@@ -10,6 +10,9 @@
   margin-block-start: clamp(var(--space-sm), 2vw, 28px);
   max-width: var(--landing-container);
 }
+.shell:has(.landing) .verify-banner {
+  max-width: var(--landing-container);
+}
 /* The footer's gutter is inside its box, the content's outside: the same edge either way. */
 .shell:has(.landing) .footer-inner {
   max-width: calc(var(--landing-container) + 2 * var(--gutter));

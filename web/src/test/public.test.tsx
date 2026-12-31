@@ -171,12 +171,44 @@ describe('signing in and out on a certification page', () => {
   });
 
   it('says so when the session ends under the person', async () => {
-    server(true, {}, { 'GET /attempts': fail(401, 'UNAUTHENTICATED') });
+    let ended = false;
+    server(true, {}, {
+      'GET /auth/session': () => ({ body: { user: ended ? null : signedInUser, googleEnabled: false, emailEnabled: false } }),
+      'GET /attempts': () => {
+        ended = true;
+        return fail(401, 'UNAUTHENTICATED')();
+      },
+    });
     renderApp(PATH);
     expect(await screen.findByText(/Your session ended\. Sign in again to set up practice/)).toBeInTheDocument();
     expect(router.path).toBe(PATH);
     await loaded();
     expect(main().queryByRole('button', { name: 'Start exam' })).not.toBeInTheDocument();
+  });
+});
+
+describe('the library search in the address', () => {
+  const search = () => screen.getByRole('searchbox', { name: 'Search' });
+  const codes = () => [...document.querySelectorAll('.cert .code')].map((code) => code.textContent);
+
+  it('is taken from ?q= on load, and followed through links, Back and Forward', async () => {
+    server(false);
+    renderApp('/certifications?q=az-900');
+    await screen.findByText('AZ-900', { selector: '.code' });
+    expect(search()).toHaveValue('az-900');
+    expect(codes()).toEqual(['AZ-900']);
+
+    await act(async () => void router.navigate('/certifications?q=ai-200'));
+    expect(search()).toHaveValue('ai-200');
+    expect(codes()).toEqual(['AI-200']);
+
+    await act(async () => void router.navigate(-1));
+    expect(search()).toHaveValue('az-900');
+    expect(codes()).toEqual(['AZ-900']);
+
+    await act(async () => void router.navigate(1));
+    expect(search()).toHaveValue('ai-200');
+    expect(codes()).toEqual(['AI-200']);
   });
 });
 

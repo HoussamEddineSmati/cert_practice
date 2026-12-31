@@ -355,10 +355,14 @@ export class BankRepository {
     }));
   }
 
-  /** The eligible question ids of every exam that has any. */
-  async eligibleIds(): Promise<Map<string, Set<string>>> {
+  /** The eligible question ids of each of the exams that has any. */
+  async eligibleIds(examCodes: string[]): Promise<Map<string, Set<string>>> {
     const byExam = new Map<string, Set<string>>();
-    for (const row of await this.db.all(`SELECT exam_code, id FROM question_view WHERE ${ELIGIBLE}`)) {
+    // Named exams only: a hosted database counts every row it looks at.
+    for (const row of await this.db.all(
+      `SELECT exam_code, id FROM question_view WHERE exam_code ${IN_LIST} AND ${ELIGIBLE}`,
+      JSON.stringify(examCodes),
+    )) {
       const examCode = String(row.exam_code);
       byExam.set(examCode, (byExam.get(examCode) ?? new Set()).add(String(row.id)));
     }

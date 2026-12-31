@@ -17,9 +17,10 @@ export const signedInUser: AuthUser = {
   isAdmin: true,
   hasPassword: true,
   hasGoogle: false,
+  emailVerified: true,
 };
 /** Every test is signed in unless it says otherwise. */
-const SIGNED_IN: Handler = () => ({ body: { user: signedInUser, googleEnabled: false } });
+const SIGNED_IN: Handler = () => ({ body: { user: signedInUser, googleEnabled: false, emailEnabled: false } });
 
 /** A small stand-in for the server, used only by tests. Keys are "METHOD /path" without /api. */
 export function mockApi(routes: Record<string, Handler>) {

@@ -38,6 +38,7 @@ npm run check:content
 | `npm start` | Serve API and `web/dist` on http://127.0.0.1:4310 (build first) |
 | `npm test` | Server and web tests |
 | `npm run check:database` | Prepare and check the Turso database, and put the content of this checkout into its question bank (see [Releasing new content](#releasing-new-content)) |
+| `npm run check:mail -- <address>` | Sign in to the mail server with the `MAIL_*` settings and send one test message (see [Account emails](#account-emails-zoho-mail)) |
 | `npm run test:e2e` | Build, then drive the built app in a browser (see below) |
 | `npm run import:docx` | Re-create `content/questions/*.imported.json` from the `.docx` files. An exam with neither of its two documents is skipped and named. A mismatch, a pair with only one document (the missing file is named) or no documents at all fails without writing |
 | `npm run check:content` | Full content report; exits non-zero on errors |
@@ -51,9 +52,10 @@ The certifications, their pages and the [free samples](#free-sample) are open to
 
 - **Existing data.** On a local server the first account ever created, by password or by Google, becomes the administrator and takes over every attempt made before there were accounts. Create your own account first.
 - **Back up first.** Starting a newer version can upgrade `data/app.db`, and an earlier version cannot open it afterwards. To be able to go back, stop the server and copy `data/app.db` together with `app.db-wal` and `app.db-shm`, if present.
-- **Administrators** can use the admin screens. Besides the first local account, an address listed in `ADMIN_EMAILS` becomes an administrator when it signs in with Google. A password sign-up does not prove who owns an address, so it grants nothing. Removing an address from the list does not take the role away.
+- **Administrators** can use the admin screens. Besides the first local account, an address listed in `ADMIN_EMAILS` becomes an administrator when it signs in with Google. It **has to be a Gmail or Google Workspace address**: for any other, Google only checked it when the Google account was made, so a listed one grants nothing and a warning is logged. A password sign-up does not prove who owns an address, so it grants nothing either, and neither does linking Google to a password account (the next Google sign-in does). Removing an address from the list does not take the role away.
 - **A Google address that already has a password account** is not linked automatically, since anyone could have registered it. The login page asks for the password; signing in with it within 10 minutes, in the same browser, links the two.
-- There is **no password reset and no email verification**. A forgotten password cannot be recovered in the app.
+- **Passwords.** A signed-in user changes theirs on the account page, which ends every other session. A **forgotten** one can be reset by email, and new addresses are asked to confirm themselves, only while [account emails](#account-emails-zoho-mail) are set up. Without them a forgotten password cannot be recovered. **A reset removes Google sign-in** from an account whose address is not `@gmail.com`, because the Google account may belong to someone who held the address before. A Google Workspace user links it again by signing in with Google and then entering the password.
+- **An unconfirmed address** does not block anything; the app shows a reminder. On a hosted server with account emails on, a Google sign-in on such an address takes the account over if Google hosts the address (`@gmail.com`, or a Google Workspace domain): its password and sessions are removed, because Google has shown who owns the address and whoever registered it has not. For any other address Google only checked it once, so the password is asked for, as above. A local server never takes an account over.
 - Ten failed logins for one address within 15 minutes block it until the 15 minutes are over. See [Limits](#limits).
 
 ### Sign in with Google
@@ -95,9 +97,15 @@ In a POSIX shell the middle line is enough, as `LIBSQL_TEST_URL=http://127.0.0.1
 
 ### End-to-end tests
 
-`npm run test:e2e` builds, starts the built server on a free port with `web/dist`, the real `content/` and a temporary database, runs the scenarios in `web/e2e/`, then stops the server and deletes the temporary directory, also when a test fails. It never touches `data/app.db`: before the first scenario it checks that the server is using the empty temporary database. It takes about two minutes, one of which is a real one-minute exam running out.
+`npm run test:e2e` builds, starts the built server on a free port with `web/dist`, the real `content/` and a temporary database, runs the scenarios in `web/e2e/`, then stops the server and deletes the temporary directory, also when a test fails. It never touches `data/app.db`: before the first scenario it checks that the server is using the empty temporary database. It takes about 5 to 6 minutes per browser engine, one of which is a real one-minute exam running out. The suite includes axe-core accessibility checks and a journey on an emulated phone (in the Chrome and WebKit runs).
 
-It uses `playwright-core` with an installed Google Chrome or Microsoft Edge; no browser is downloaded. `E2E_CHANNEL` picks one (for example `msedge`), and `E2E_HEADED=1` shows the window.
+`E2E_BROWSER=chrome|firefox|webkit` picks the engine. The default, `chrome`, uses `playwright-core` with an installed Google Chrome or Microsoft Edge and downloads no browser; `E2E_CHANNEL` picks one of the two (for example `msedge`). Firefox and WebKit need `npm run e2e:install` in `web/` first, which downloads them. `npm run e2e:all`, also in `web/`, runs all three engines in turn; it does not build, so run `npm run build` first, and leave `E2E_BROWSER` unset, which would override it. `E2E_HEADED=1` shows the window.
+
+### Load test
+
+`npm run test:load` builds, starts the built server in its hosted, public configuration on a temporary database, and has 10, 50, 100 and 200 simulated users sign up and then all take a 50-question exam at once. It checks every saved answer and score, reports response times per route, and estimates the rows one exam reads and writes on Turso. It exits with an error if anything is wrong, needs no network or account, and takes about seven minutes.
+
+`npm run test:load -- --users 400 --latency 20 --think 500` changes the numbers of users, the round trip to the database in milliseconds (default 5) and the pause between answers in milliseconds (default 1000); `--signups` sets the sign-ups a second (default 4) and `--exam` the exam. The database is an embedded libSQL file; with `LIBSQL_TEST_URL` set as [above](#hosted-driver-tests-against-a-real-libsql-server) it is that server, **which is emptied**. It measures this computer, not Vercel and Turso.
 
 ### Continuous integration
 
@@ -123,7 +131,13 @@ The server also reads a `.env` file in the project root, if there is one (see `.
 | `ADMIN_EMAILS` | | Comma-separated addresses that become administrators when they sign in with Google |
 | `SEARCH_INDEXING` | off | `on` lets search engines in; no effect locally or with `APP_PASSWORD` (see [Search engines and launch](#search-engines-and-launch)) |
 | `SENTRY_DSN` | | Turns on error reports to Sentry (see [Monitoring](#monitoring)). Read at run time and, for the browser half, at build time |
-| `APP_PASSWORD` | | Vercel only, required: the shared password in front of the hosted app, 12 characters or more |
+| `APP_PASSWORD` | | Vercel only: the shared password in front of the hosted app, 12 characters or more. Required unless the site is in [public mode](#public-mode) |
+| `PUBLIC_MODE` | off | Vercel only: `on`, together with no `APP_PASSWORD`, opens the site to anyone (see [Public mode](#public-mode)) |
+| `MAIL_USER` | | SMTP login. [Account emails](#account-emails-zoho-mail) are on when this and `MAIL_PASSWORD` are set |
+| `MAIL_PASSWORD` | | SMTP password, preferably an app-specific one. Keep it secret |
+| `MAIL_HOST` | `smtp.zoho.com` | SMTP server |
+| `MAIL_PORT` | `465` | `465` is TLS from the start; any other port, `587` usually, has to upgrade with STARTTLS |
+| `MAIL_FROM` | `MAIL_USER` | The address messages come from. The sender name is always ChampionCert |
 | `TURSO_DATABASE_URL` | | Vercel and `check:database` only; required there. The database's `libsql://` address. The local server ignores it |
 | `TURSO_AUTH_TOKEN` | | Vercel and `check:database` only; required there. A token with read and write access. Keep it secret. The local server ignores it |
 
@@ -207,13 +221,13 @@ Loading, validation, sessions, scoring, analytics and the database need no chang
 
 ## Access
 
-The server binds to `127.0.0.1` only, answers only requests addressed to localhost, and rejects changes sent from other web origins. On top of that, the API needs a signed-in user, apart from the health check, the sign-in routes, the certification list and pages, and the free samples. It is still meant for one machine: do not expose it to a network.
+The local server binds to `127.0.0.1` only, answers only requests addressed to localhost, and rejects changes sent from other web origins. On top of that, the API needs a signed-in user, apart from the health check, the sign-in routes, the certification list and pages, and the free samples. It is meant for one machine: do not expose it to a network. To open the app to others, [host it](#hosting-on-vercel-with-a-turso-database).
 
 Passwords are stored as salted scrypt hashes and session tokens as SHA-256 hashes. The session cookie is `HttpOnly` and `SameSite=Lax`.
 
 ## Limits
 
-Failed sign-ins are limited everywhere; the other limits apply only to the hosted app, so local use is unaffected. The counts are kept in the database and shared by all instances. A refusal says how long to wait in `details.retryAfterSeconds` and in a `Retry-After` header; the web app puts it into words. For an exam limit, `details.reason` says which one: `daily` or `unfinished`.
+Failed sign-ins and the limits on email are in force everywhere; the other limits apply only to the hosted app. The counts are kept in the database and shared by all instances. A refusal says how long to wait in `details.retryAfterSeconds` and in a `Retry-After` header; the web app puts it into words. For an exam limit, `details.reason` says which one: `daily` or `unfinished`.
 
 | What | Limit |
 |---|---|
@@ -223,6 +237,18 @@ Failed sign-ins are limited everywhere; the other limits apply only to the hoste
 | Exams one user starts, retakes included | 30 per 24 hours; discarding gives none back |
 | Exams one user has in progress | 20 |
 | Password hashes at once, per instance | 2 running and 8 waiting, then `503` |
+| Wrong current password when changing it (everywhere) | 10 per 15 minutes |
+| Password reset links asked for one email address, with or without an account (everywhere) | 3 per hour |
+| Password reset links asked from one network | 10 per hour |
+| Verification email sent again, per user (everywhere) | 3 per hour, 5 per 24 hours |
+| Verification email from one network, at sign-up or sent again | 5 per hour, 15 per 24 hours; past that an account is still made, without the message |
+| Password-changed notices to one account (everywhere) | 3 per 24 hours |
+| All account emails together (everywhere) | 20 per hour and 100 per 24 hours, shared out as below |
+| Of those, verification email | 10 per hour and 50 per 24 hours |
+| Of those, kept for reset links | 5 per hour and 30 per 24 hours; they also use what verification leaves |
+| Of those, kept for password-changed notices | 5 per hour and 20 per 24 hours; they also use what verification leaves |
+
+A message that finds no room is not sent, and it is logged and reported. Asking for the confirmation mail again then answers `503 MAIL_UNAVAILABLE`, and nothing counts against the user or the network.
 
 A "network" is an IPv4 address or an IPv6 /64, as reported by Vercel. Schools and offices share one, which is why the sign-up limits are not tighter. Each window starts with the first thing counted in it. The numbers are in `server/src/domain/limits.ts`; to lift a block by hand, run `DELETE FROM rate_limits;` on the database.
 
@@ -230,7 +256,7 @@ A "network" is an IPv4 address or an IPv6 /64, as reported by Vercel. Schools an
 
 ### Uptime
 
-`GET /api/health` answers `200 {"ok":true}` when the database answers and `503 {"ok":false}` when it does not, after about 3 seconds at most, also while the server is still starting. Point an uptime monitor (UptimeRobot, Better Stack and the like) at `https://<your-host>/api/health` and alert on anything but 200. While `APP_PASSWORD` is on, the monitor has to send it as **HTTP Basic auth** (any user name, the shared password); without it the answer is `401`. That hands the shared password to the monitoring service, so change the monitor too whenever you change the password. The answer is cached for 5 seconds, so frequent checks cost next to nothing.
+`GET /api/health` answers `200 {"ok":true}` when the database answers and `503 {"ok":false}` when it does not, after about 3 seconds at most, also while the server is still starting. Point an uptime monitor (UptimeRobot, Better Stack and the like) at `https://<your-host>/api/health` and alert on anything but 200. While `APP_PASSWORD` is on, the monitor has to send it as **HTTP Basic auth** (any user name, the shared password); without it the answer is `401`. That hands the shared password to the monitoring service, so change the monitor too whenever you change the password. In [public mode](#public-mode) it needs no password, and the health check answers on any of the server's addresses. The answer is cached for 5 seconds, so frequent checks cost next to nothing.
 
 ### Errors (Sentry, optional)
 
@@ -239,7 +265,7 @@ A "network" is an IPv4 address or an IPv6 /64, as reported by Vercel. Schools an
 3. Redeploy.
 4. In Sentry, under the project's **Security & Privacy** settings, turn on **Prevent Storing of IP Addresses**: reports from browsers reach Sentry straight from the visitor.
 
-The server reports unexpected errors (5xx), failed starts and a [question bank older than the deployed content](#releasing-new-content), at most 10 a minute per instance, and nothing about who was asking: no headers, cookies, bodies, query strings or addresses. There is no tracing or profiling. Without `SENTRY_DSN` nothing is loaded or sent, and the local server never reports. The DSN is visible in the built pages, which is how Sentry is meant to work.
+The server reports unexpected errors (5xx), failed starts, account emails that could not be sent (only the error codes) and a [question bank older than the deployed content](#releasing-new-content), at most 10 a minute per instance, and nothing about who was asking: no headers, cookies, bodies, query strings or addresses. There is no tracing or profiling. Without `SENTRY_DSN` nothing is loaded or sent, and the local server never reports. The DSN is visible in the built pages, which is how Sentry is meant to work.
 
 ## Search engines and launch
 
@@ -254,15 +280,13 @@ Search engines are let in only when all of these hold:
 
 Otherwise `/robots.txt` disallows everything, every response carries `X-Robots-Tag: noindex` and `/sitemap.xml` is `404`. When they are let in, `robots.txt` allows the public pages, disallows `/api/`, `/admin`, `/dashboard`, `/history` and `/exam/`, and names the sitemap, which lists `/`, `/certifications`, each certification, `/sample` and each sample (`/sample` only while there is one). A crawler that runs scripts has to fetch what the public pages fetch, so `/api/auth/session`, `/api/certifications` (and each certification) and `/api/sample/...` are allowed out of `/api/`. API responses, private pages, sign-in, sign-up and unknown addresses stay `noindex` either way. `/robots.txt` and `/vercel-output.txt` (the placeholder in `public/`, which Vercel serves itself) are the only addresses readable without the shared password.
 
-**The hosted app cannot be indexed yet:** it still requires `APP_PASSWORD` (see below), and there is no public mode. The switch is ready for when there is one.
+The hosted app can be indexed only in [public mode](#public-mode).
 
 ### Launch order
 
-1. Before opening the site to the public:
-   - Add the public mode, which does not exist yet.
-   - Decide whether the imported questions may be published: signed-up users are served them.
-2. In the Vercel project set `PUBLIC_URL` to the final `https` address, for **Production** only, and leave `SEARCH_INDEXING` unset.
-3. Deploy. Check the public pages, the samples and the link previews.
+1. Before opening the site, decide whether the imported questions may be published: anyone who signs up is served them.
+2. [Open the site](#public-mode), leaving `SEARCH_INDEXING` unset.
+3. Check the public pages, the samples and the link previews.
 4. Set `SEARCH_INDEXING=on`, for **Production** only, and redeploy.
 5. Check that `/robots.txt` names the sitemap, that `/sitemap.xml` answers and that `/` has no `X-Robots-Tag`. Then add the site and the sitemap in Google Search Console and Bing Webmaster Tools.
 
@@ -316,15 +340,79 @@ In the Vercel project, under **Settings → Environment Variables**, add these f
 
 | Name | Value |
 |---|---|
-| `APP_PASSWORD` | A shared password, 12 characters or more |
+| `APP_PASSWORD` | A shared password, 12 characters or more (leave it out only for [public mode](#public-mode)) |
 | `TURSO_DATABASE_URL` | The `libsql://` address |
 | `TURSO_AUTH_TOKEN` | The token |
 
-Under **Settings → Functions**, set the function region to match the database. Then deploy (or redeploy: variables apply to new deployments only). Without any of the three, the function answers everything with `503`; it never falls back to a temporary database.
+Under **Settings → Functions**, set the function region to match the database. Then deploy (or redeploy: variables apply to new deployments only). Without the two Turso variables, or with neither a shared password nor public mode, the function answers everything with `503`; it never falls back to a temporary database.
 
 Do not give preview deployments the same database: a preview fills it if it is empty, one with a newer schema upgrades it, and admin actions there change what production serves. Create a second database for previews if you need them.
 
-The shared password comes before the accounts (only `/robots.txt` and `/vercel-output.txt` can be read without it): visitors enter it (any user name works), then sign up or sign in. No account becomes administrator by being first. To have an administrator, set up Google sign-in (with `PUBLIC_URL` set to the deployment's `https` address) and list your address in `ADMIN_EMAILS`.
+While the shared password is on, it comes before the accounts (only `/robots.txt` and `/vercel-output.txt` can be read without it): visitors enter it (any user name works), then sign up or sign in. No account becomes administrator by being first. To have an administrator, set up Google sign-in (with `PUBLIC_URL` set to the deployment's `https` address) and list your address in `ADMIN_EMAILS`.
+
+### Public mode
+
+Behind the shared password only people who know it get in. Public mode removes it: anyone can read the public pages and sign up. It takes two separate steps, so that losing the password variable alone never opens the site.
+
+**To open the site**, in the Vercel project under **Settings → Environment Variables**:
+
+1. Set `PUBLIC_URL` to the address people will use, `https` and without a path, for **Production** only.
+2. Set `PUBLIC_MODE` to `on`, for **Production** only.
+3. Remove `APP_PASSWORD` from **Production**. While it is set, it stays in force whatever `PUBLIC_MODE` says.
+4. Redeploy: variables apply to new deployments only. Then open `PUBLIC_URL` in a private window.
+
+**To close it again**, add `APP_PASSWORD` (12 characters or more) for **Production** and redeploy; removing `PUBLIC_MODE` as well keeps a later change from opening it by accident. Accounts and data stay. An earlier deployment that had the password can also be restored with Instant Rollback, if it is on the same [database version](#database-versions).
+
+What a public server does:
+
+- It serves the host of `PUBLIC_URL` only. A page asked for on another host name (the `*.vercel.app` address, an alias) is redirected to the same path on `PUBLIC_URL`; the API answers `403` there. Only `/api/health` answers on any host.
+- A change (sign-in, saving an answer and so on) is accepted only with an `Origin` equal to that of `PUBLIC_URL`, which browsers send by themselves. A script has to send it.
+- Cookies are `Secure`, the [limits](#limits) of a hosted server apply, and no account becomes administrator by being first.
+- Search engines are still kept out until `SEARCH_INDEXING=on` (see [Search engines and launch](#search-engines-and-launch)).
+- With `PUBLIC_MODE=on` and no `PUBLIC_URL`, or one that is not `https` or points at this computer, the server refuses to start (`503`).
+
+The local server ignores `PUBLIC_MODE`.
+
+Before opening it: earlier deployments keep the variables they were built with, so their own addresses still ask for the password; set up [account emails](#account-emails-zoho-mail) if people are to recover passwords; and anyone can then learn whether an address has an account by trying to sign up with it.
+
+## Account emails (Zoho Mail)
+
+**Zoho Mail's usage policy excludes automated and transactional mail, so the mailbox's owner has to decide whether to use it.** The [policy](https://www.zoho.com/mail/help/usage-policy.html) (last updated October 13, 2026) lists "Automated Emails" and "Transactional Emails" among what Zoho Mail cannot be used for, and Zoho can block a mailbox. Confirmation and password emails are both. Any SMTP provider works through the `MAIL_*` settings (see [Another provider](#another-provider)); the defaults are Zoho Mail's.
+
+With `MAIL_USER` and `MAIL_PASSWORD` set, the server sends a link to confirm each new address, links to reset a forgotten password, and a notice when a password is reset, or changed on an account with a confirmed address. Without them it runs as before.
+
+What else Zoho's documentation says, and leaves open:
+
+| Question | Answer |
+|---|---|
+| Host and port for `name@zohomail.com` and free organisations | `smtp.zoho.com`, `465` (SSL) or `587` (TLS), per [SMTP configuration](https://www.zoho.com/mail/help/zoho-smtp.html). Paid domain addresses use `smtppro.zoho.com`. The exact host depends on the account's type and data centre and is shown inside the account |
+| Does SMTP work on a **free** mailbox? | **Not clear.** The SMTP page gives the settings for free users, but the [pricing page](https://www.zoho.com/mail/zohomail-pricing.html) and the [subscription page](https://www.zoho.com/mail/help/adminconsole/subscription.html) describe the free plan as web access, with IMAP, POP and ActiveSync not included, and [IMAP access](https://www.zoho.com/mail/help/imap-access.html) is closed to new free accounts. None of them mentions SMTP. `npm run check:mail` answers it for your mailbox |
+| Sending limits | [Rates and limits](https://www.zoho.com/mail/help/adminconsole/rates-and-limits.html): 50 to 500 external messages an hour, depending on the sender's reputation, on a rolling hour; no fixed daily figure. Past it, sending stops for up to an hour. This app sends at most 20 an hour and 100 a day (see [Limits](#limits)) |
+
+### Setting it up
+
+1. Sign in to Zoho Mail on the web, open **Settings → Mail Accounts**, click your address and find the SMTP server details. Note the host. Zoho describes no switch that turns SMTP on; if the page shows one, turn it on.
+2. Turn on two-factor authentication for the Zoho account, if it is not on (from **My Account**).
+3. In [Zoho Accounts](https://accounts.zoho.com) open **Security → App Passwords**, choose **Generate New Password**, name it (ChampionCert) and copy it **without spaces**. Use it as `MAIL_PASSWORD`, not the account's own password. An account in another data centre signs in at that data centre's address (`accounts.zoho.eu`, for example).
+4. Set the variables, in `.env` locally or under **Settings → Environment Variables** on Vercel (Production):
+
+   | Name | Value |
+   |---|---|
+   | `MAIL_USER` | The full Zoho address |
+   | `MAIL_PASSWORD` | The app-specific password |
+   | `MAIL_HOST` | Only if it is not `smtp.zoho.com`: the host from step 1 |
+   | `MAIL_PORT` | Only to use `587` instead of `465` |
+   | `MAIL_FROM` | Only to send from an alias of the mailbox. Zoho refuses other addresses (`553 Relaying disallowed`) |
+   | `PUBLIC_URL` | Required when hosted: the links in the messages lead there |
+
+5. Check it from your machine, with the same values in `.env`: `npm run check:mail -- <an address of yours>`. It signs in, sends one message and never prints the password. Look in the spam folder too.
+6. Redeploy, sign up with a new address and follow the link.
+
+If only part of this is set, the server starts, logs `Account emails are off: ...` and hides the feature.
+
+### Another provider
+
+Set `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASSWORD` and `MAIL_FROM` to what the provider gives. For [Zoho CPaaS](https://www.zoho.com/cpaas/help/smtp-home.html) that is `smtp.zeptomail.com`, port `465` or `587`, the user name `emailapikey` and its password, with `MAIL_FROM` an address on a domain you own and have [verified there](https://www.zoho.com/cpaas/help/domains.html). A `@zohomail.com` address cannot be used with it, since that domain is not yours. Check the provider's own limits against the caps in `server/src/domain/limits.ts`.
 
 ### Releasing new content
 
@@ -370,18 +458,26 @@ The update is uploaded to a temporary table, `bank_stage_v1`, and then moved int
 
 A new version may upgrade the database's schema at its first start, after which an older deployment refuses to start on it.
 
-**Rolling back from schema version 5 to 4** (the version that added the [limits](#limits)) loses nothing: version 5 only adds the table of counters. Do these two together:
+**A deployment from before [account emails](#account-emails-zoho-mail)** (schema version 5 or older) **does not run against a version 6 database**: it refuses to start with `Database version 6 is newer than this server understands` and answers `503`. So an Instant Rollback to one also needs the database taken back. Version 6 adds the column `users.email_verified_at` and the table of emailed links. Do these two together:
 
 1. Roll back in Vercel (**Instant Rollback** on the earlier deployment).
 2. Right afterwards, run this on the database, for example in `turso db shell <name>`:
 
    ```sql
-   BEGIN; DROP TABLE rate_limits; UPDATE schema_version SET version = 4; COMMIT;
+   BEGIN; DROP TABLE email_tokens; ALTER TABLE users DROP COLUMN email_verified_at; UPDATE schema_version SET version = 5; COMMIT;
    ```
 
-Any cold start of the new version upgrades the database again, so it must be getting no more requests, including on its own deployment address. Check with `SELECT version FROM schema_version;`, which should say `4`; if it says `5`, run the statement again. The counts are lost, so limits in force are lifted. Deploying the new version again upgrades the database again.
+This loses which addresses were confirmed, and the links not yet used. After the next upgrade only Google accounts count as confirmed again, so password users see the reminder once more, and until they confirm, a Google sign-in on an address Google hosts takes the account over (see [Accounts](#accounts)).
 
-This statement is for that step only. Do not restore a backup to roll back: everything written after the moment you restore to would be lost.
+**Rolling back further, to schema version 4** (the version before the [limits](#limits)): run the statement above, then this one, which only drops the table of counters, so limits in force are lifted:
+
+```sql
+BEGIN; DROP TABLE rate_limits; UPDATE schema_version SET version = 4; COMMIT;
+```
+
+Any cold start of a newer version upgrades the database again, so it must be getting no more requests, including on its own deployment address. Check with `SELECT version FROM schema_version;`; if it shows a higher number than you set, run the statement again. Deploying the newer version again upgrades the database again.
+
+These statements are for that step only. Do not restore a backup to roll back: everything written after the moment you restore to would be lost.
 
 ### Backups
 

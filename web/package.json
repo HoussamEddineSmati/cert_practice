@@ -8,7 +8,10 @@
     "build": "tsc -p tsconfig.json && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "e2e": "node e2e/run.mjs",
+    "e2e:all": "node e2e/run.mjs chrome && node e2e/run.mjs firefox && node e2e/run.mjs webkit",
+    "e2e:install": "playwright-core install firefox webkit"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
@@ -30,6 +33,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "axe-core": "^4.14.1",
     "jsdom": "^29.1.1",
     "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",

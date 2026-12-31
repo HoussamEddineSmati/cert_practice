@@ -252,7 +252,7 @@ function Score({ quiz, answers, heading, onAgain }: {
                     Question {i + 1}: {question.topic}
                   </summary>
                   <div className="sample-detail">
-                    {group && <ScenarioContext group={group} />}
+                    {group && <ScenarioContext group={group} repeated />}
                     <p className="stem">
                       <RichText text={question.stem} />
                     </p>

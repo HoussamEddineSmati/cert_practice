@@ -64,7 +64,7 @@ export function OrderingQuestion({ question, answer, onChange, disabled, review 
       <div className="ordering ordering-review">
         {!review.keyOnly && (
           <section>
-            <h4>Your sequence</h4>
+            <h3>Your sequence</h3>
             {order.length ? (
               <ol>
                 {order.map((id, index) => (
@@ -82,7 +82,7 @@ export function OrderingQuestion({ question, answer, onChange, disabled, review 
           </section>
         )}
         <section>
-          <h4>Correct sequence</h4>
+          <h3>Correct sequence</h3>
           <ol>
             {key.map((id, index) => (
               <li key={id} className="order-item">
@@ -97,7 +97,7 @@ export function OrderingQuestion({ question, answer, onChange, disabled, review 
         </section>
         {question.options.some((o) => !key.includes(o.id) && review.optionNotes[o.id]) && (
           <section className="order-unused">
-            <h4>Items that do not belong</h4>
+            <h3>Items that do not belong</h3>
             {question.options
               .filter((o) => !key.includes(o.id) && review.optionNotes[o.id])
               .map((o) => (
@@ -114,6 +114,8 @@ export function OrderingQuestion({ question, answer, onChange, disabled, review 
   return (
     <fieldset className="ordering" disabled={disabled} ref={root}>
       <legend className="sr-only">Build the sequence</legend>
+      {/* Between the question's h1 and the two lists' h3. */}
+      <h2 className="sr-only">Sequence</h2>
       <p className="instruction">
         {size < question.options.length
           ? `Place ${size} of the ${question.options.length} items in your answer, in the correct order.`

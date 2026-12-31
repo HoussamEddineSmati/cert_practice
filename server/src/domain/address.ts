@@ -6,6 +6,10 @@ import { isIP } from 'node:net';
 
 export const CLIENT_ADDRESS_HEADER = 'x-vercel-forwarded-for';
 
+/** Whether a host name, as `URL` spells it, can only mean the machine that uses it. */
+export const isLoopback = (hostname: string): boolean =>
+  /^(?:(?:.*\.)?localhost\.?|127(?:\.\d+){3}|0\.0\.0\.0|\[::1?\])$/.test(hostname);
+
 /** The eight 16-bit groups of a valid IPv6 address. */
 function groupsOf(address: string): number[] {
   const parse = (part: string): number[] =>

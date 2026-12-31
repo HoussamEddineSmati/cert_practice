@@ -144,7 +144,10 @@ describe('releasing content that lacks an exam', () => {
   it('refuses before a schema upgrade', async () => {
     const { dbPath } = await released();
     const client = await connect(dbPath);
-    await client.executeMultiple(`DROP TABLE rate_limits; UPDATE schema_version SET version = ${MIGRATIONS.length - 1};`);
+    await client.executeMultiple(
+      `DROP TABLE email_tokens; ALTER TABLE users DROP COLUMN email_verified_at;
+       UPDATE schema_version SET version = ${MIGRATIONS.length - 1};`,
+    );
     client.close();
     const before = await dump(dbPath);
     await expect(release(lacking(), dbPath).run()).rejects.toThrow('AZ-900');

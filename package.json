@@ -12,9 +12,11 @@
     "build": "npm run build --prefix server && npm run build --prefix web",
     "test": "npm test --prefix server && npm test --prefix web",
     "test:e2e": "npm run build && node web/e2e/run.mjs",
+    "test:load": "npm run test:load --prefix server --",
     "start": "npm start --prefix server",
     "import:docx": "npm run import:docx --prefix server",
     "check:database": "npm run check:database --prefix server",
+    "check:mail": "npm run check:mail --prefix server --",
     "check:content": "npm run check:content --prefix server --"
   }
 }

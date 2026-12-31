@@ -15,6 +15,16 @@ export default function setup(scenario, env) {
     await search.fill('no such exam');
     await page.getByRole('heading', { name: 'No certification matches' }).waitFor();
     await page.getByRole('button', { name: 'Clear filters' }).click();
+    assert.equal(await search.inputValue(), '', 'cleared at once');
+
+    // Editing in the middle keeps the caret where it is.
+    await search.click();
+    await page.keyboard.type('ai00');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.type('-2');
+    await becomes(() => search.inputValue(), 'ai-200', 'typed into the middle');
+    await search.fill('');
 
     await page.getByRole('button', { name: 'Fundamentals' }).click();
     const catalog = (await env.api('GET', '/certifications')).data;

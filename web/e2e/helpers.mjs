@@ -115,12 +115,19 @@ export async function goTo(page, number) {
   await heading(page, number).waitFor();
 }
 
-/** Reach an element with the Tab key alone. */
+/**
+ * Reach an element with the Tab key alone, backwards if it is behind the focus: headless Firefox does
+ * not wrap round from the end of the page.
+ */
 export async function tabTo(page, locator) {
   const target = await locator.elementHandle();
   for (let presses = 0; presses < 200; presses++) {
-    if (await target.evaluate((node) => node === document.activeElement)) return;
-    await page.keyboard.press('Tab');
+    const where = await target.evaluate((node) => {
+      if (node === document.activeElement) return 'there';
+      return node.compareDocumentPosition(document.activeElement) & Node.DOCUMENT_POSITION_FOLLOWING ? 'behind' : 'ahead';
+    });
+    if (where === 'there') return;
+    await page.keyboard.press(where === 'behind' ? 'Shift+Tab' : 'Tab');
   }
   throw new Error(`Tab never reached ${locator}`);
 }

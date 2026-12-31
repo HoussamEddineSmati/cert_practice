@@ -12,8 +12,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/server/src/index.js",
     "test": "vitest run",
+    "test:load": "npm run build && tsx test/load/run.ts",
     "import:docx": "tsx src/cli/import-docx.ts",
     "check:database": "tsx src/cli/check-database.ts",
+    "check:mail": "tsx src/cli/check-mail.ts",
     "check:content": "tsx src/cli/check-content.ts"
   },
   "dependencies": {
@@ -21,11 +23,13 @@
     "@libsql/client": "^0.18.0",
     "@sentry/core": "^11.30.0",
     "fastify": "^5.12.10",
+    "nodemailer": "^11.4.1",
     "zod": "^4.6.7"
   },
   "overrides": {
     "@fastify/static": {
-      "content-disposition": "2.0.1"
+      "content-disposition": "2.0.1",
+      "glob": "15.0.5"
     }
   },
   "devDependencies": {

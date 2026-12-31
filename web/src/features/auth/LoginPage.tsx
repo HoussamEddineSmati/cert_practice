@@ -1,6 +1,7 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import type { AuthErrorCode } from '../../../../shared/contract.ts';
 import { api } from '../../api/index.ts';
+import { isApiError } from '../../api/client.ts';
 import { Notice } from '../../components/States.tsx';
 import { useTitle } from '../../lib/useTitle.ts';
 import { emailError, Field, FormError, GoogleSignIn, PasswordField, useAuthForm } from './AuthForm.tsx';
@@ -15,12 +16,15 @@ const GOOGLE_ERRORS: Record<AuthErrorCode, string> = {
   google_link_required: 'An account with this email already exists. Sign in with your password once to connect Google.',
   google_too_many:
     'Too many sign-ups from your network. Try again later. If you already have an account, you can still sign in.',
+  google_cookies:
+    'Google sign-in could not be completed. Your browser may be blocking cookies, or it took more than 10 minutes. Allow cookies for this site, then try again.',
 };
 
 export function LoginPage() {
   useTitle('Sign in');
-  const { expired } = useAuth();
+  const { expired, emailEnabled, signIn } = useAuth();
   const [params] = useSearchParams();
+  const passwordReset = (useLocation().state as { passwordReset?: boolean } | null)?.passwordReset === true;
   const code = params.get('error');
   const googleError = code && Object.hasOwn(GOOGLE_ERRORS, code) ? GOOGLE_ERRORS[code as AuthErrorCode] : '';
 
@@ -30,7 +34,9 @@ export function LoginPage() {
       email: emailError(email.trim()),
       password: password ? undefined : 'Enter your password.',
     }),
-    send: ({ email, password }) => api.login({ email: email.trim(), password }),
+    send: ({ email, password }) => signIn(() => api.login({ email: email.trim(), password })),
+    explain: (failure) =>
+      isApiError(failure, 'INVALID_CREDENTIALS') ? { message: 'That email and password do not match.' } : null,
   });
 
   return (
@@ -39,6 +45,11 @@ export function LoginPage() {
         <h1>Sign in</h1>
       </header>
       <div className="auth-card card">
+        {!tried && passwordReset && (
+          <div role="status">
+            <Notice tone="success">Your password was changed. Sign in with your new password.</Notice>
+          </div>
+        )}
         {expired && (
           <div role="status">
             <Notice tone="warning">
@@ -71,6 +82,11 @@ export function LoginPage() {
             error={errors.password}
             onChange={(event) => set('password', event.target.value)}
           />
+          {emailEnabled && (
+            <p className="auth-forgot">
+              <Link to="/forgot-password">Forgot your password?</Link>
+            </p>
+          )}
           <button type="submit" className="button button-primary button-large" disabled={busy}>
             {busy ? 'Signing in' : 'Sign in'}
           </button>

@@ -3,9 +3,11 @@ import type { QuestionGroup } from '../../../../shared/contract.ts';
 import { Icon } from '../../components/Icon.tsx';
 import { RichText, SectionBody } from '../../components/RichText.tsx';
 
-export function ScenarioContext({ group }: { group: QuestionGroup }) {
+/** `repeated` where several questions of one page share it: landmarks with one name cannot be told apart. */
+export function ScenarioContext({ group, repeated }: { group: QuestionGroup; repeated?: boolean }) {
+  const Box = repeated ? 'div' : 'section';
   return (
-    <section className="scenario" aria-label={`Scenario: ${group.title}`}>
+    <Box className="scenario" aria-label={repeated ? undefined : `Scenario: ${group.title}`}>
       <h2>{group.title}</h2>
       {group.sections.map((section, index) => (
         <div key={index}>
@@ -13,7 +15,7 @@ export function ScenarioContext({ group }: { group: QuestionGroup }) {
           <SectionBody body={section.body} />
         </div>
       ))}
-    </section>
+    </Box>
   );
 }
 

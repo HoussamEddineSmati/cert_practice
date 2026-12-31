@@ -27,6 +27,8 @@ interface Person {
   email: string;
   name?: string;
   email_verified?: unknown;
+  /** The Workspace domain, which makes Google speak for the address. */
+  hd?: string;
 }
 const ada: Person = { sub: '1001', email: 'Ada@Example.com', name: 'Ada Lovelace', email_verified: true };
 
@@ -123,7 +125,7 @@ const login = (app: FastifyInstance, email: string, cookie = '', password = PASS
 describe('signing in with Google', () => {
   it('runs the code flow with PKCE, state and nonce', async () => {
     const g = await setup();
-    expect((await g.get('/auth/session')).json()).toEqual({ user: null, googleEnabled: true });
+    expect((await g.get('/auth/session')).json()).toEqual({ user: null, googleEnabled: true, emailEnabled: false });
     const flow = await g.begin('/exam/abc?x=1');
     expect(flow.location.origin + flow.location.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth');
     expect(Object.fromEntries(flow.location.searchParams)).toMatchObject({
@@ -162,6 +164,7 @@ describe('signing in with Google', () => {
       isAdmin: true, // the first local account
       hasPassword: false,
       hasGoogle: true,
+      emailVerified: true,
     });
     // Nothing secret reaches the log.
     const log = g.log.join('');
@@ -177,6 +180,18 @@ describe('signing in with Google', () => {
     const again = await g.user(cookieFrom(await g.signIn({ ...ada, email: 'new@example.com', name: 'Other' })));
     expect(again).toEqual(first);
     expect(await g.rows('SELECT * FROM users')).toHaveLength(1);
+  });
+
+  it('confirms the address of a returning user who has that very address at Google', async () => {
+    const g = await setup();
+    await g.signIn(ada);
+    const verified = async () => (await g.rows('SELECT email_verified_at FROM users'))[0]!.email_verified_at;
+    await g.rows('UPDATE users SET email_verified_at = NULL');
+    await g.signIn({ ...ada, email: 'new@example.com' });
+    expect(await verified()).toBeNull();
+    const back = await g.signIn(ada);
+    expect((await g.user(cookieFrom(back)))!.emailVerified).toBe(true);
+    expect(await verified()).toBe(g.clock.now().toISOString());
   });
 
   it('cannot sign a Google-only account in with a password, and does not say why', async () => {
@@ -203,14 +218,16 @@ describe('signing in with Google', () => {
     const g = await setup();
     const flow = await g.begin('/admin');
     g.google(flow, ada);
-    const rejected = async (response: Awaited<ReturnType<typeof g.callback>>) => {
+    const rejected = async (response: Awaited<ReturnType<typeof g.callback>>, error = 'google_failed') => {
       expect(response.statusCode).toBe(302);
-      expect(response.headers.location).toBe(failure('google_failed'));
+      expect(response.headers.location).toBe(failure(error));
       expect(String(response.headers['set-cookie'])).not.toContain('azp_session');
     };
     await rejected(await g.callback(flow, 'code=c&state=wrong'));
     await rejected(await g.callback(flow, 'code=c'));
-    await rejected(await g.callback(flow, `code=c&state=${flow.state}`, ''));
+    // No cookie at all: the browser blocks them, or has dropped it after its 10 minutes.
+    await rejected(await g.callback(flow, `code=c&state=${flow.state}`, ''), 'google_cookies');
+    await rejected(await g.callback(flow, `error=access_denied&state=${flow.state}`, ''), 'google_cookies');
     await rejected(await g.callback(flow, `code=c&state=${flow.state}`, (await g.begin()).cookie));
     expect(g.exchanges).toHaveLength(0);
 
@@ -356,24 +373,53 @@ describe('an address that already has a password account', () => {
 });
 
 describe('administrators by address', () => {
-  const adminEmails = ['ada@example.com'];
+  const adminEmails = ['ada@example.com', 'ada_example@gmail.com'];
+  /** Ada as a Google Workspace user. */
+  const hosted: Person = { ...ada, hd: 'example.com' };
+  const refusals = (log: string[]) => log.filter((line) => line.includes('ADMIN_EMAILS'));
+  const listed = async () => {
+    const g = await setup({ config: { adminEmails } as AppOptions['config'] });
+    await signUp(g.app, 'owner@example.com');
+    const admin = async (person: Person) => (await g.user(cookieFrom(await g.signIn(person))))!.isAdmin;
+    return { ...g, admin };
+  };
 
   it('grants admin when Google vouches for a listed address, hosted or not', async () => {
-    const g = await setup({ config: { adminEmails } as AppOptions['config'] });
-    await signUp(g.app, 'owner@example.com');
-    expect((await g.user(cookieFrom(await g.signIn(ada))))!.isAdmin).toBe(true);
-    expect((await g.user(cookieFrom(await g.signIn({ sub: '2', email: 'bob@example.com', email_verified: true }))))!.isAdmin).toBe(
-      false,
-    );
+    const g = await listed();
+    expect(await g.admin(hosted)).toBe(true);
+    expect(await g.admin({ sub: '3', email: 'ada_example@gmail.com', email_verified: true })).toBe(true);
+    expect(await g.admin({ sub: '2', email: 'bob@example.com', email_verified: true, hd: 'example.com' })).toBe(false);
+    expect(refusals(g.log)).toEqual([]);
   });
 
-  it('grants it on linking too, but not before', async () => {
-    const g = await setup({ config: { adminEmails } as AppOptions['config'] });
-    await signUp(g.app, 'owner@example.com');
+  it('refuses a listed address Google is not authoritative for, and says so without the address', async () => {
+    const g = await listed();
+    expect(await g.admin(ada)).toBe(false);
+    // Returning changes nothing.
+    expect(await g.admin(ada)).toBe(false);
+    expect(refusals(g.log)).toHaveLength(2);
+    for (const line of refusals(g.log)) {
+      expect(JSON.parse(line).level).toBe(40);
+      expect(line).not.toContain('@example.com');
+      expect(line.toLowerCase()).not.toContain('ada@');
+    }
+  });
+
+  it('grants none for linking, only at a Google sign-in that is authoritative', async () => {
+    const g = await listed();
     const cookie = await signUp(g.app, 'ada@example.com');
-    const response = await g.signIn(ada);
+    const response = await g.signIn(hosted);
     expect((await g.user(cookie))!.isAdmin).toBe(false);
-    expect((await login(g.app, 'ada@example.com', cookieFrom(response, 'azp_link'))).json().user.isAdmin).toBe(true);
+    const linked = await login(g.app, 'ada@example.com', cookieFrom(response, 'azp_link'));
+    expect(linked.json().user).toMatchObject({ hasGoogle: true, isAdmin: false });
+    expect(await g.admin(hosted)).toBe(true);
+  });
+
+  it('leaves an administrator one', async () => {
+    const g = await listed();
+    expect(await g.admin(hosted)).toBe(true);
+    expect(await g.admin(ada)).toBe(true);
+    expect(refusals(g.log)).toEqual([]);
   });
 
   it('never makes the first hosted account an administrator', async () => {
@@ -398,7 +444,7 @@ describe('administrators by address', () => {
       return (session.json() as AuthState).user!;
     };
     expect((await run({ sub: '2', email: 'first@example.com', email_verified: true })).isAdmin).toBe(false);
-    expect((await run(ada)).isAdmin).toBe(true);
+    expect((await run({ ...ada, hd: 'example.com' })).isAdmin).toBe(true);
   });
 });
 
@@ -414,7 +460,7 @@ describe('without Google settings', () => {
       const headers = extra.password
         ? { host: 'trial.example', authorization: `Basic ${Buffer.from(`me:${extra.password}`).toString('base64')}` }
         : LOCAL;
-      expect((await g.get('/auth/session', '', headers)).json()).toEqual({ user: null, googleEnabled: false });
+      expect((await g.get('/auth/session', '', headers)).json()).toEqual({ user: null, googleEnabled: false, emailEnabled: false });
       for (const route of ['start', 'callback?code=c&state=s']) {
         const response = await g.get(`/auth/google/${route}`, '', headers);
         expect(response.statusCode, route).toBe(404);

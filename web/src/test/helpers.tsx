@@ -10,19 +10,29 @@ import type { Call } from './mockApi.ts';
 
 export const ATTEMPT = 'attempt-1';
 
-export const router: { navigate: NavigateFunction; path: string } = { navigate: () => {}, path: '' };
+export const router: { navigate: NavigateFunction; path: string; hash: string; state: unknown } = {
+  navigate: () => {},
+  path: '',
+  hash: '',
+  state: null,
+};
 function Spy() {
   router.navigate = useNavigate();
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash, state } = useLocation();
   router.path = pathname + search;
+  router.hash = hash;
+  router.state = state;
   return null;
 }
 
 /** The whole app, in StrictMode, at an address. */
 export function renderApp(path = `/exam/${ATTEMPT}`, state?: unknown) {
+  const [address = '', hash] = path.split('#');
+  const [pathname, search] = address.split('?');
+  const entry = { pathname, search: search ? `?${search}` : '', hash: hash ? `#${hash}` : '', state };
   return render(
     <StrictMode>
-      <MemoryRouter initialEntries={[{ pathname: path.split('?')[0], search: path.includes('?') ? `?${path.split('?')[1]}` : '', state }]}>
+      <MemoryRouter initialEntries={[entry]}>
         <Spy />
         <App />
       </MemoryRouter>

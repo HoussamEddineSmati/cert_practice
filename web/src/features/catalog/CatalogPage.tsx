@@ -1,4 +1,5 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import type { CertificationSummary, Level } from '../../../../shared/contract.ts';
 import { api } from '../../api/index.ts';
 import { Icon } from '../../components/Icon.tsx';
@@ -30,19 +31,27 @@ export function CatalogPage() {
   const { user } = useAuth();
   const { data, error, loading, reload } = useAsync(api.certifications, 'certifications');
   const [params, setParams] = useSearchParams();
-  const search = params.get('q') ?? '';
   const level = LEVELS.find((l) => l === params.get('level')) ?? '';
 
-  const update = (key: 'q' | 'level', value: string) =>
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        if (value) next.set(key, value);
-        else next.delete(key);
-        return next;
-      },
-      { replace: true },
-    );
+  // The box keeps its own text and the address follows. The router applies an address a moment late,
+  // so a box that read it back would throw the caret to the end while someone edits the middle.
+  const [search, setSearch] = useState(() => params.get('q') ?? '');
+  const { key } = useLocation();
+  const arrived = useNavigationType() !== 'REPLACE';
+  useEffect(() => {
+    // Back, forward or a link: not a change made here, so the address is the news.
+    if (arrived) setSearch(params.get('q') ?? '');
+  }, [key]);
+
+  const show = (q: string, nextLevel: string) => {
+    setSearch(q);
+    const next = new URLSearchParams(params);
+    for (const [name, value] of [['q', q], ['level', nextLevel]] as const) {
+      if (value) next.set(name, value);
+      else next.delete(name);
+    }
+    setParams(next, { replace: true });
+  };
 
   const shown = data ? filterCertifications(data, search, level) : [];
 
@@ -62,14 +71,14 @@ export function CatalogPage() {
             value={search}
             placeholder="AI-901"
             autoComplete="off"
-            onChange={(event) => update('q', event.target.value)}
+            onChange={(event) => show(event.target.value, level)}
           />
         </label>
         <div className="field">
           <span id="level-label">Level</span>
           <div className="segmented" role="group" aria-labelledby="level-label">
             {(['', ...LEVELS] as const).map((value) => (
-              <button key={value || 'all'} type="button" aria-pressed={level === value} onClick={() => update('level', value)}>
+              <button key={value || 'all'} type="button" aria-pressed={level === value} onClick={() => show(search, value)}>
                 {value || 'All'}
               </button>
             ))}
@@ -91,7 +100,7 @@ export function CatalogPage() {
               <EmptyState
                 title="No certification matches"
                 action={
-                  <button type="button" className="button" onClick={() => setParams({}, { replace: true })}>
+                  <button type="button" className="button" onClick={() => show('', '')}>
                     Clear filters
                   </button>
                 }

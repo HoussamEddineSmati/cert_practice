@@ -1,9 +1,9 @@
-/** What the sign-in and sign-up pages share. */
+/** What the account forms share. */
 import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { isApiError } from '../../api/client.ts';
 import { errorMessage, Notice } from '../../components/States.tsx';
-import { limitMessage } from '../../lib/limits.ts';
+import { limitMessage, type LimitWords } from '../../lib/limits.ts';
 import { CookiesBlockedError, useAuth } from './AuthProvider.tsx';
 import { safeNext } from './paths.ts';
 
@@ -13,6 +13,15 @@ export function emailError(email: string): string | undefined {
   if (!email) return 'Enter your email address.';
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Enter a valid email address.';
   return undefined;
+}
+
+export const PASSWORD_MIN = 10;
+const PASSWORD_MAX = 200;
+
+/** A password being chosen. Spaces are part of it: it is never trimmed. */
+export function passwordError(password: string): string | undefined {
+  if (password.length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters.`;
+  return password.length > PASSWORD_MAX ? `Use ${PASSWORD_MAX} characters or fewer.` : undefined;
 }
 
 /** The server's details name a field by its path. */
@@ -30,9 +39,12 @@ function fieldErrors<F extends string>(failure: unknown, fields: F[]): Errors<F>
 export function useAuthForm<F extends string>(options: {
   initial: Record<F, string>;
   validate: (values: Record<F, string>) => Record<F, string | undefined>;
+  /** What follows success is the page's to do. A form that stays on screen calls `reset`. */
   send: (values: Record<F, string>) => Promise<unknown>;
+  /** A refusal that only this form knows how to word. */
+  explain?: (failure: unknown) => { errors?: Errors<F>; message?: string } | null;
+  words?: LimitWords;
 }) {
-  const { signIn } = useAuth();
   const [values, setValues] = useState(options.initial);
   const [errors, setErrors] = useState<Errors<F>>({});
   const [formError, setFormError] = useState('');
@@ -59,6 +71,13 @@ export function useAuthForm<F extends string>(options: {
     setErrors((current) => ({ ...current, [field]: undefined }));
   };
 
+  /** Empties the form and lets it be sent again. */
+  const reset = () => {
+    setValues(options.initial);
+    inFlight.current = false;
+    setBusy(false);
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (inFlight.current) return;
@@ -73,21 +92,37 @@ export function useAuthForm<F extends string>(options: {
     setFormError('');
     try {
       // On success the whole page moves on, so the form stays pending until then.
-      await signIn(() => options.send(values));
+      await options.send(values);
       return;
     } catch (failure) {
+      const own = options.explain?.(failure);
       const named = fieldErrors(failure, fields);
-      if (isApiError(failure, 'EMAIL_TAKEN')) {
-        refuse({ email: 'An account with this email already exists. Sign in instead.' } as Errors<F>);
-      } else if (isApiError(failure, 'INVALID_CREDENTIALS')) refuse({}, 'That email and password do not match.');
+      if (own) refuse(own.errors ?? {}, own.message);
       else if (Object.keys(named).length) refuse(named);
-      else refuse({}, failure instanceof CookiesBlockedError ? failure.message : (limitMessage(failure) ?? errorMessage(failure)));
+      else {
+        const message =
+          failure instanceof CookiesBlockedError ? failure.message : (limitMessage(failure, options.words) ?? errorMessage(failure));
+        refuse({}, message);
+      }
     }
     inFlight.current = false;
     setBusy(false);
   };
 
-  return { values, set, errors, formError, busy, tried: tried > 0, form, submit };
+  return { values, set, errors, formError, busy, tried: tried > 0, form, submit, reset };
+}
+
+/** News that replaced what had the focus, or that answers a button: focus moves to it, and it is read out. */
+export function Done({ children }: { children: ReactNode }) {
+  const region = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    region.current?.focus();
+  }, []);
+  return (
+    <div ref={region} role="status" tabIndex={-1}>
+      <Notice tone="success">{children}</Notice>
+    </div>
+  );
 }
 
 export function FormError({ message }: { message: string }) {
@@ -133,13 +168,17 @@ export function Field({ id, label, error, hint, action, ...input }: FieldProps) 
   );
 }
 
-export function PasswordField(props: Omit<FieldProps, 'id' | 'label' | 'type' | 'action'>) {
+export function PasswordField({
+  id = 'password',
+  label = 'Password',
+  ...props
+}: Omit<FieldProps, 'id' | 'label' | 'type' | 'action'> & { id?: string; label?: string }) {
   const [shown, setShown] = useState(false);
   return (
     <Field
       {...props}
-      id="password"
-      label="Password"
+      id={id}
+      label={label}
       type={shown ? 'text' : 'password'}
       autoCapitalize="none"
       spellCheck={false}
@@ -147,8 +186,8 @@ export function PasswordField(props: Omit<FieldProps, 'id' | 'label' | 'type' | 
         <button
           type="button"
           className="button"
-          aria-controls="password"
-          aria-label={shown ? 'Hide password' : 'Show password'}
+          aria-controls={id}
+          aria-label={`${shown ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
           onClick={() => setShown((value) => !value)}
         >
           {shown ? 'Hide' : 'Show'}

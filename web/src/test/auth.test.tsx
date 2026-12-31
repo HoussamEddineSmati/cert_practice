@@ -471,11 +471,90 @@ describe('a session that ends during an exam', () => {
     expect(puts(made.calls)).toHaveLength(2);
   });
 
+  const asked = (calls: Call[]) => calls.filter((c) => c.path === '/auth/session').length;
+
   it('is ended by any other request too', async () => {
-    server(ada, { 'GET /dashboard': unauthenticated });
+    const made = server(ada, {
+      'GET /dashboard': () => {
+        made.state.user = null;
+        return unauthenticated();
+      },
+    });
     renderApp('/dashboard');
     await heading('Sign in');
     expect(router.path).toBe('/login?next=%2Fdashboard');
+  });
+
+  it('is not ended when the cookie is still good: what could not be saved is sent again', async () => {
+    let stale = true;
+    const made = server(ada, {
+      [`GET /attempts/${ATTEMPT}`]: () => ({ body: session() }),
+      // As after a password change in another tab: the request carried the old cookie.
+      ...saves(() => (stale ? ((stale = false), unauthenticated()) : { body: {} })),
+    });
+    const user = userEvent.setup();
+    renderApp();
+    await examReady();
+    const before = asked(made.calls);
+    await user.click(screen.getByRole('radio', { name: 'Bravo' }));
+    await waitFor(() => expect(puts(made.calls)).toHaveLength(2));
+    await waitFor(() => expect(mirror()).toBeNull());
+    expect(router.path).toBe(`/exam/${ATTEMPT}`);
+    expect(screen.getByRole('radio', { name: 'Bravo' })).toBeChecked();
+    expect(asked(made.calls)).toBe(before + 1);
+  });
+
+  it('is believed, without asking over and over, when refusals go on', async () => {
+    const made = server(ada, {
+      [`GET /attempts/${ATTEMPT}`]: () => ({ body: session() }),
+      ...saves(unauthenticated),
+    });
+    const user = userEvent.setup();
+    renderApp();
+    await examReady();
+    const before = asked(made.calls);
+    await user.click(screen.getByRole('radio', { name: 'Bravo' }));
+    await heading('Sign in');
+    await act(() => sleep(300));
+    expect(puts(made.calls)).toHaveLength(2);
+    expect(asked(made.calls)).toBe(before + 1);
+    expect(mirror()).toContain('"b"');
+  });
+
+  it('asks once for refusals that arrive together', async () => {
+    const reply = deferred();
+    let held = false;
+    const made = server(ada, {
+      'GET /auth/session': () => (held ? reply.promise : { body: { user: ada, googleEnabled: false } }),
+      'GET /refused': unauthenticated,
+    });
+    renderApp('/certifications');
+    await heading('Exams Library');
+    held = true;
+    const before = asked(made.calls);
+    const refused = () => expect(request('/refused')).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    await act(async () => void (await Promise.all([refused(), refused()])));
+    expect(asked(made.calls)).toBe(before + 1);
+    await act(async () => reply.resolve({ body: { user: null, googleEnabled: false } }));
+    expect(nav().getByRole('link', { name: 'Sign In' })).toBeInTheDocument();
+  });
+
+  it('follows the change of account when the cookie turns out to be another one', async () => {
+    const made = server(ada, {
+      'GET /dashboard': () => {
+        if (made.state.user?.id === bo.id) return { body: emptyDashboard };
+        made.state.user = bo;
+        return unauthenticated();
+      },
+    });
+    leave('b');
+    localStorage.setItem(USER_KEY, ada.id);
+    renderApp('/dashboard');
+    await waitFor(() => expect(nav().getByText(bo.name)).toBeInTheDocument());
+    await heading('Dashboard');
+    expect(router.path).toBe('/dashboard');
+    expect(mirror()).toBeNull();
+    expect(screen.queryByText(/Your session ended/)).not.toBeInTheDocument();
   });
 
   it('is not ended by a late reply to a request from before the last sign-in', async () => {

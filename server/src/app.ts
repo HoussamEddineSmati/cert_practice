@@ -27,8 +27,10 @@ import { AdminService } from './services/admin.js';
 import { AuthService } from './services/auth.js';
 import { CatalogService } from './services/catalog.js';
 import type { Services } from './services/context.js';
+import { CredentialService } from './services/credentials.js';
 import { GoogleClient } from './services/google.js';
 import { healthCheck, type HealthTiming } from './services/health.js';
+import { Mailer, smtpTransport, type MailTransport } from './services/mail.js';
 import { ProgressService } from './services/progress.js';
 import { SessionService } from './services/sessions.js';
 import { securityHeaders } from './security.js';
@@ -46,7 +48,7 @@ declare module 'fastify' {
 
 type OptionalConfig = Pick<
   Config,
-  'port' | 'publicUrl' | 'googleClientId' | 'googleClientSecret' | 'adminEmails' | 'sentryDsn' | 'searchIndexing'
+  'port' | 'publicUrl' | 'googleClientId' | 'googleClientSecret' | 'adminEmails' | 'sentryDsn' | 'searchIndexing' | 'mail' | 'mailProblem'
 >;
 
 export interface AppOptions {
@@ -59,6 +61,11 @@ export interface AppOptions {
   password?: string;
   /** Says that this is the hosted server, which a password also implies. Only such a server can be indexed. */
   hosted?: boolean;
+  /**
+   * Opens a hosted server without a password: anyone may use it, on the host of `config.publicUrl` only.
+   * A password, when given, stays in force. Without either, only localhost is served.
+   */
+  publicMode?: boolean;
   /** Opens a hosted database, which is then used instead of the SQLite file at `config.dbPath`. */
   database?: () => Promise<Database>;
   /**
@@ -69,6 +76,8 @@ export interface AppOptions {
   bankUpdates?: 'at-start' | 'by-command';
   /** Used to reach Google; tests replace it. */
   fetch?: typeof fetch;
+  /** Used in place of SMTP where account emails are set up; tests use it. */
+  mailTransport?: MailTransport;
   /** Replaces the default limits, or some of them; tests use it. */
   limits?: Partial<Limits>;
   /** Told about unexpected errors. */
@@ -144,7 +153,11 @@ const clientError = (security: Record<string, string>) => (error: NodeJS.ErrnoEx
 
 export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const { password } = options;
-  const hosted = options.hosted ?? password !== undefined;
+  const publicMode = password === undefined && options.publicMode === true;
+  const hosted = publicMode || (options.hosted ?? password !== undefined);
+  // The one origin a public server answers as; null for every other server.
+  const site = publicMode ? (options.config.publicUrl ?? null) : null;
+  if (publicMode && site === null) throw new Error('Public mode needs PUBLIC_URL');
   const index = path.join(options.config.webDist, 'index.html');
   const serveWeb = existsSync(index);
   const html = serveWeb ? readFileSync(index, 'utf8') : undefined;
@@ -175,7 +188,11 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
 
   const content = loadContent(options.config.contentDir);
   const db = options.database ? await options.database() : openDatabase(options.config.dbPath);
-  app.addHook('onClose', () => db.close());
+  let mailer: Mailer | null = null;
+  app.addHook('onClose', async () => {
+    await mailer?.settled();
+    await db.close();
+  });
 
   const bank = new BankRepository(db);
   const onlyIfEmpty = options.bankUpdates === 'by-command';
@@ -217,16 +234,36 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   const { googleClientId: clientId, googleClientSecret: clientSecret } = options.config;
   const publicUrl = options.config.publicUrl ?? (hosted ? null : `http://127.0.0.1:${options.config.port ?? DEFAULT_PORT}`);
   const accounts = new AccountRepository(db);
+  const counters = new LimitRepository(db, services.clock);
+  const { mail, mailProblem } = options.config;
+  if (mail && publicUrl) {
+    mailer = new Mailer({
+      from: mail.from,
+      publicUrl,
+      transport: options.mailTransport ?? smtpTransport(mail),
+      counters,
+      caps: limits.mail,
+      failed: async (error) => {
+        app.log.error(error);
+        await options.monitor?.report(error, { kind: 'mail' });
+      },
+    });
+  } else if (mail || mailProblem) {
+    app.log.warn(`Account emails are off: ${mailProblem ?? 'PUBLIC_URL has to be set'}`);
+  }
   const auth = new AuthService({
     db,
     accounts,
     attempts: services.attempts,
     clock: services.clock,
-    counters: new LimitRepository(db, services.clock),
+    counters,
     limits,
     adminEmails: new Set(options.config.adminEmails),
+    warn: (message) => app.log.warn(message),
     firstUserIsOwner: !hosted,
+    takesOverUnverified: hosted && mailer !== null,
   });
+  const credentials = new CredentialService({ db, accounts, counters, limits, clock: services.clock, mailer });
   const google =
     clientId && clientSecret && publicUrl
       ? new GoogleClient({ clientId, clientSecret, publicUrl, accounts, clock: services.clock, fetch: options.fetch ?? fetch })
@@ -237,7 +274,9 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
 
   // Locally, the loopback bind plus the host and origin checks stop other web pages (and DNS rebinding)
   // from reaching the server through the browser; when hosted, the shared password replaces the host
-  // check. On top of either, everything under /api that is not public needs a signed-in user.
+  // check, and a public server answers as its public address alone. On top of any of these, everything
+  // under /api that is not public needs a signed-in user.
+  const onSite = (host: string | undefined): boolean => URL.parse(`https://${host ?? ''}`)?.href === `${site}/`;
   app.decorateRequest('user', null);
   app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
     // The matched route counts as well as the address, which can spell /api in escapes.
@@ -252,13 +291,27 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
         reply.header('www-authenticate', 'Basic realm="ChampionCert", charset="UTF-8"');
         return reply.code(401).send(apiError('UNAUTHORIZED', 'A password is required'));
       }
+    } else if (site !== null) {
+      // The health check is for monitors, which may reach the server by another of its names.
+      if (route !== '/api/health' && !onSite(request.headers.host)) {
+        const page = !api && (request.method === 'GET' || request.method === 'HEAD');
+        // Only a path goes after the public address, so that nothing in it can name another host.
+        if (page && request.url.startsWith('/')) {
+          return reply.header('cache-control', 'no-store').redirect(new URL(`${site}${request.url}`).href, 308);
+        }
+        return reply.code(403).send(apiError('FORBIDDEN', 'This server does not answer at this address'));
+      }
     } else if (!LOCAL_HOSTS.has(hostnameOf(`http://${request.headers.host ?? ''}`) ?? '')) {
       return reply.code(403).send(apiError('FORBIDDEN', 'This server only answers to localhost'));
     }
     const { origin } = request.headers;
-    const sameSite = (value: string): boolean =>
-      password === undefined ? LOCAL_HOSTS.has(hostnameOf(value) ?? '') : hostOf(value) === request.headers.host;
-    if (!SAFE_METHODS.has(request.method) && origin !== undefined && !sameSite(origin)) {
+    // A public server insists on the header, which every browser sends with a change.
+    const sameSite =
+      site !== null ? origin === site
+      : origin === undefined ? true
+      : password === undefined ? LOCAL_HOSTS.has(hostnameOf(origin) ?? '')
+      : hostOf(origin) === request.headers.host;
+    if (!SAFE_METHODS.has(request.method) && !sameSite) {
       return reply.code(403).send(apiError('FORBIDDEN', 'Cross-origin requests are not allowed'));
     }
     // The health check looks nobody up: it has to answer when the database does not. Nor does the free
@@ -299,7 +352,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   // Only behind Vercel is there a header to believe; a local server is reached directly.
   const addressOf = (request: FastifyRequest) => (hosted ? networkOf(request.headers[CLIENT_ADDRESS_HEADER]) : null);
   const secureCookies = hosted || publicUrl?.startsWith('https:') === true;
-  await app.register(authRoutes(auth, google, secureCookies, addressOf), { prefix: '/api/auth' });
+  await app.register(authRoutes(auth, credentials, google, secureCookies, addressOf), { prefix: '/api/auth' });
 
   if (html !== undefined && !hasMetaRegion(html)) {
     app.log.warn('index.html has no <!--meta--> region; every page is sent with its default tags');

@@ -229,6 +229,21 @@ export const MIGRATIONS: readonly (string | Conversion)[] = [
   CREATE TABLE rate_limits (key TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires_at INTEGER NOT NULL);
   CREATE INDEX rate_limits_expiry ON rate_limits (expires_at);
   `,
+  // Account emails. Google has verified the address of every account it is linked to.
+  `
+  ALTER TABLE users ADD COLUMN email_verified_at TEXT;
+  UPDATE users SET email_verified_at = created_at WHERE google_sub IS NOT NULL;
+
+  -- The links sent by email: each works once, for the address it was sent to.
+  CREATE TABLE email_tokens (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    email TEXT NOT NULL,
+    purpose TEXT NOT NULL CHECK (purpose IN ('reset', 'verify')),
+    expires_at TEXT NOT NULL
+  );
+  CREATE INDEX email_tokens_user ON email_tokens (user_id);
+  `,
 ];
 
 /**
@@ -289,7 +304,12 @@ export function openDatabase(dbPath: string): Database {
   const db = new DatabaseSync(dbPath);
   db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   if (dbPath !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
-  migrate(db);
+  try {
+    migrate(db);
+  } catch (error) {
+    db.close();
+    throw error;
+  }
   return new Database(localDriver(db, dbPath));
 }
 

@@ -104,8 +104,36 @@ describe('the limits in force', () => {
         { limit: 10, seconds: HOUR },
         { limit: 30, seconds: DAY },
       ],
+      forgotPerEmail: { limit: 3, seconds: HOUR },
+      forgotPerAddress: { limit: 10, seconds: HOUR },
+      resendPerUser: [
+        { limit: 3, seconds: HOUR },
+        { limit: 5, seconds: DAY },
+      ],
+      verifyPerAddress: [
+        { limit: 5, seconds: HOUR },
+        { limit: 15, seconds: DAY },
+      ],
+      noticePerUser: { limit: 3, seconds: DAY },
+      mail: {
+        shared: [
+          { limit: 10, seconds: HOUR },
+          { limit: 50, seconds: DAY },
+        ],
+        reset: [
+          { limit: 5, seconds: HOUR },
+          { limit: 30, seconds: DAY },
+        ],
+        notice: [
+          { limit: 5, seconds: HOUR },
+          { limit: 20, seconds: DAY },
+        ],
+      },
       exams: null,
     });
+    // 20 an hour and 100 a day, all told.
+    const caps = Object.values(DEFAULT_LIMITS.mail);
+    expect([0, 1].map((i) => caps.reduce((sum, pool) => sum + pool[i]!.limit, 0))).toEqual([20, 100]);
     expect(EXAM_CAPS).toEqual({ perDay: { limit: 30, seconds: DAY }, inProgress: 20 });
   });
 });
@@ -499,9 +527,13 @@ describe('the table of counters', () => {
   });
 
   // Hosted only: the local driver keeps its version elsewhere, and nobody rolls a local server back this way.
-  it.runIf(hosted)('can be taken out again by the documented statement, losing nothing else', async () => {
-    const rollBack = 'BEGIN; DROP TABLE rate_limits; UPDATE schema_version SET version = 4; COMMIT;';
-    expect(readFileSync(new URL('../../README.md', import.meta.url), 'utf8')).toContain(rollBack);
+  it.runIf(hosted)('can be taken out again by the documented statements, losing nothing else', async () => {
+    const statements = [
+      'BEGIN; DROP TABLE email_tokens; ALTER TABLE users DROP COLUMN email_verified_at; UPDATE schema_version SET version = 5; COMMIT;',
+      'BEGIN; DROP TABLE rate_limits; UPDATE schema_version SET version = 4; COMMIT;',
+    ];
+    const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
+    for (const statement of statements) expect(readme).toContain(statement);
 
     const dbPath = await versionFour();
     const schema = `SELECT type, name, sql FROM sqlite_master ORDER BY name`;
@@ -510,7 +542,7 @@ describe('the table of counters', () => {
 
     await (await openTestDatabase(dbPath)).close();
     const client = await connect(dbPath);
-    await client.executeMultiple(rollBack);
+    for (const statement of statements) await client.executeMultiple(statement);
     client.close();
 
     expect(await raw(dbPath, version)).toEqual([{ version: 4 }]);

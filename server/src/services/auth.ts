@@ -6,7 +6,7 @@ import type { Limits } from '../domain/limits.js';
 import { hashPassword, verifyPassword } from '../domain/password.js';
 import type { Clock } from '../domain/timer.js';
 import { emailTaken, invalidCredentials, tooManyAttempts, tooManySignups, type RetryLater } from '../errors.js';
-import type { AccountRepository, UserRecord } from '../repo/accounts.js';
+import type { AccountRepository, SessionProof, UserRecord } from '../repo/accounts.js';
 import type { AttemptRepository } from '../repo/attempts.js';
 import { rule, type Held, type LimitRepository, type Rule } from '../repo/limits.js';
 
@@ -23,10 +23,12 @@ export interface GoogleProfile {
   sub: string;
   email: string;
   name: string;
+  /** Google hosts the address, so it speaks for who owns it now, not only when the Google account was made. */
+  authoritative: boolean;
 }
 
 export type GoogleSignIn =
-  | { kind: 'signed-in'; userId: string }
+  | { kind: 'signed-in'; userId: string; googleSub: string }
   | { kind: 'link-required'; linkToken: string }
   | { kind: 'conflict' };
 
@@ -38,6 +40,7 @@ export const toAuthUser = (user: UserRecord): AuthUser => ({
   isAdmin: user.isAdmin,
   hasPassword: user.passwordHash !== null,
   hasGoogle: user.googleSub !== null,
+  emailVerified: user.emailVerifiedAt !== null,
 });
 
 export interface AuthOptions {
@@ -47,10 +50,18 @@ export interface AuthOptions {
   clock: Clock;
   counters: LimitRepository;
   limits: Limits;
-  /** Granted admin when Google vouches for the address, never on a password signup. */
+  /** Granted admin at a Google sign-in that Google is authoritative for, and in no other way. */
   adminEmails: ReadonlySet<string>;
+  /** For the log; what it is told never holds an address. */
+  warn: (message: string) => void;
   /** Only for a local server: the first account is the owner of the machine. */
   firstUserIsOwner: boolean;
+  /**
+   * Whether Google sign-in takes an account whose address was never verified away from its password:
+   * only where verification mail goes out, and never on a local server, whose owner must keep access.
+   * Even then, only for an address Google is authoritative for.
+   */
+  takesOverUnverified: boolean;
 }
 
 export class AuthService {
@@ -63,13 +74,18 @@ export class AuthService {
     return this.options.accounts.sessionUser(hashToken(token), this.options.clock().toISOString());
   }
 
-  /** Always a new token; the one the browser held before stops working. */
-  async startSession(userId: string, previousToken: string | undefined): Promise<string> {
+  /**
+   * Always a new token; the one the browser held before stops working. `proof` is the password hash or
+   * Google id that was just checked: should it be changed or removed meanwhile, no session is made.
+   */
+  async startSession(userId: string, previousToken: string | undefined, proof: SessionProof): Promise<string> {
     const { accounts, clock } = this.options;
     const now = clock();
     const token = newToken();
     const replaces = previousToken ? hashToken(previousToken) : undefined;
-    await accounts.insertSession(hashToken(token), userId, now.toISOString(), secondsFrom(now, SESSION_SECONDS), replaces);
+    const expiresAt = secondsFrom(now, SESSION_SECONDS);
+    const made = await accounts.insertSession(hashToken(token), userId, now.toISOString(), expiresAt, { replaces, ...proof });
+    if (!made) throw invalidCredentials();
     return token;
   }
 
@@ -141,15 +157,18 @@ export class AuthService {
     // The password was right: an attempt left counted is a smaller harm than a failed sign-in.
     await this.giveBackQuietly(held);
     const linked = linkToken !== undefined && (await this.completeLink(user, linkToken));
-    return { user: linked ? (await this.options.accounts.findByEmail(email))! : user, linked };
+    // The hash stays the one that was checked, which is what the session depends on.
+    const current = linked ? { ...(await accounts.findByEmail(email))!, passwordHash: user.passwordHash } : user;
+    return { user: current, linked };
   }
 
+  /** Grants no admin role: the next Google sign-in does, where Google is authoritative for the address. */
   private async completeLink(user: UserRecord, linkToken: string): Promise<boolean> {
-    const { accounts, clock, adminEmails } = this.options;
+    const { accounts, clock } = this.options;
     const sub = await accounts.takePendingLink(hashToken(linkToken), user.email, clock().toISOString());
     if (sub === null) return false;
     try {
-      return await accounts.linkGoogle(user.id, sub, adminEmails.has(user.email));
+      return await accounts.linkGoogle(user.id, sub, clock().toISOString());
     } catch (error) {
       // Another account took this Google id in the meantime.
       if (isUniqueViolation(error, 'users.google_sub')) return false;
@@ -159,12 +178,22 @@ export class AuthService {
 
   // ---- Google
 
-  async signInWithGoogle({ sub, email, name }: GoogleProfile, address: string | null): Promise<GoogleSignIn> {
-    const { db, accounts, clock, adminEmails } = this.options;
-    const isAdmin = adminEmails.has(email);
+  async signInWithGoogle({ sub, email, name, authoritative }: GoogleProfile, address: string | null): Promise<GoogleSignIn> {
+    const { db, accounts, clock, adminEmails, warn } = this.options;
+    const listed = adminEmails.has(email);
+    // Elsewhere the address may have changed hands, and the list means whoever holds it now.
+    const isAdmin = listed && authoritative;
+    const tellRefused = (user: UserRecord): void => {
+      if (listed && !authoritative && !user.isAdmin) {
+        warn('An address in ADMIN_EMAILS was not made administrator: it is neither a Gmail nor a Google Workspace address');
+      }
+    };
+    /** For an account that has this Google id already. */
     const signedIn = async (user: UserRecord): Promise<GoogleSignIn> => {
       if (isAdmin && !user.isAdmin) await accounts.makeAdmin(user.id);
-      return { kind: 'signed-in', userId: user.id };
+      else tellRefused(user);
+      if (user.emailVerifiedAt === null && user.email === email) await accounts.markVerified(user.id, clock().toISOString());
+      return { kind: 'signed-in', userId: user.id, googleSub: sub };
     };
     const returning = await accounts.findByGoogleSub(sub);
     if (returning) return signedIn(returning);
@@ -180,9 +209,15 @@ export class AuthService {
       if (!holder) {
         const user = await this.create({ email, name, passwordHash: null, googleSub: sub, isAdmin });
         created = true;
-        return { kind: 'signed-in', userId: user.id };
+        tellRefused(user);
+        return { kind: 'signed-in', userId: user.id, googleSub: sub };
       }
       if (holder.googleSub !== null) return { kind: 'conflict' };
+      // Nobody has shown that the address is theirs, and Google has now shown whose it is.
+      if (this.options.takesOverUnverified && authoritative && holder.emailVerifiedAt === null) {
+        await accounts.takeOver(holder.id, { sub, name, email, isAdmin }, clock().toISOString());
+        return { kind: 'signed-in', userId: holder.id, googleSub: sub };
+      }
       // Anyone could have registered this address with a password, so its owner has to prove they know it.
       const linkToken = newToken();
       const now = clock();
@@ -207,7 +242,9 @@ export class AuthService {
 
   private async create(fields: Pick<UserRecord, 'email' | 'name' | 'passwordHash' | 'googleSub' | 'isAdmin'>): Promise<UserRecord> {
     const { db, accounts, attempts, clock, firstUserIsOwner } = this.options;
-    const user: UserRecord = { ...fields, id: randomUUID(), createdAt: clock().toISOString() };
+    const createdAt = clock().toISOString();
+    // An account made through Google has an address Google has verified.
+    const user: UserRecord = { ...fields, id: randomUUID(), createdAt, emailVerifiedAt: fields.googleSub ? createdAt : null };
     if (!firstUserIsOwner) {
       await accounts.insert(user);
       return user;

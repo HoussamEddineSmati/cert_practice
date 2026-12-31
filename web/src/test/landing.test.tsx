@@ -150,6 +150,7 @@ describe('signed in', () => {
       ['Dashboard', '/dashboard'],
       ['History', '/history'],
       ['Question bank', '/admin'],
+      ['Account', '/account'],
     ]);
     expect(header().getByText(signedInUser.name)).toBeInTheDocument();
     expect(header().getByRole('button', { name: 'Sign out' })).toBeEnabled();
@@ -158,7 +159,7 @@ describe('signed in', () => {
   it('keeps the question bank for administrators', async () => {
     server({ ...signedInUser, isAdmin: false });
     await open();
-    expect(links().map(([text]) => text)).toEqual(['Exams Library', 'Dashboard', 'History']);
+    expect(links().map(([text]) => text)).toEqual(['Exams Library', 'Dashboard', 'History', 'Account']);
   });
 
   it('starts practice at the exams instead of signing up', async () => {

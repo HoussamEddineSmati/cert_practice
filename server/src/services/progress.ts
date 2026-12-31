@@ -28,16 +28,16 @@ export class ProgressService {
 
   async dashboard(userId: string): Promise<Dashboard> {
     await this.sessions.finalizeOverdue(userId);
-    const [attempts, items, eligible] = await Promise.all([
-      this.services.attempts.summaries(userId),
+    const attempts = await this.services.attempts.summaries(userId);
+    const examCodes = [...new Set(attempts.map((a) => a.examCode))];
+    const [items, eligible] = await Promise.all([
       this.services.attempts.submittedItems(userId),
-      this.services.bank.eligibleIds(),
+      this.services.bank.eligibleIds(examCodes),
     ]);
-    const examCodes = new Set(attempts.map((a) => a.examCode));
     return buildDashboard({
       attempts,
       items,
-      eligible: new Map([...examCodes].map((code) => [code, eligible.get(code) ?? new Set<string>()])),
+      eligible: new Map(examCodes.map((code) => [code, eligible.get(code) ?? new Set<string>()])),
       questionsAnswered: attempts.filter((a) => a.status === 'submitted').reduce((sum, a) => sum + a.answered, 0),
     });
   }

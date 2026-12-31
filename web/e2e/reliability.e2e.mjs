@@ -26,10 +26,12 @@ async function choiceSession(env, overrides = {}) {
 const option = (page, index) => questionCard(page).locator('label.option').nth(index);
 const picked = (question, index) => ({ type: 'choice', optionIds: [question.options[index].id] });
 const BLOCKED = { name: 'This exam is open in another tab' };
+/** What Chromium and WebKit write to the console for a request that had no network. Firefox writes nothing. */
+const OFFLINE = /ERR_INTERNET_DISCONNECTED|WebKit encountered an internal error/;
 
 export default function reliability(scenario, env) {
   scenario('offline: the change is kept and said to be unsaved, then sent', async ({ allow }) => {
-    allow(/ERR_INTERNET_DISCONNECTED/);
+    allow(OFFLINE);
     const { page, context } = await env.open();
     const { session, singles } = await choiceSession(env);
     await page.goto(`/exam/${session.id}`);
@@ -46,7 +48,7 @@ export default function reliability(scenario, env) {
     await env.api('DELETE', `/attempts/${session.id}`);
   });
 
-  scenario('a second tab is kept out until it takes over; refresh and a crash leave no lock', async () => {
+  scenario('a second tab is kept out until it takes over; refresh and a crash leave no lock', async ({ skip }) => {
     const { page: first, context } = await env.open();
     const { session, singles } = await choiceSession(env);
     const [one] = singles;
@@ -78,10 +80,15 @@ export default function reliability(scenario, env) {
     assert.equal(await first.getByRole('heading', BLOCKED).count(), 0);
 
     // Nor does a crash.
-    const session2 = await context.newCDPSession(first);
-    const crashed = first.waitForEvent('crash');
-    session2.send('Page.crash').catch(() => {});
-    await crashed;
+    if (env.engine === 'chrome') {
+      const session2 = await context.newCDPSession(first);
+      const crashed = first.waitForEvent('crash');
+      session2.send('Page.crash').catch(() => {});
+      await crashed;
+    } else {
+      skip('a crashed tab leaves no lock: only Chromium can be made to crash a page; a closed tab is checked instead');
+      await first.close();
+    }
     const third = await context.newPage();
     await third.goto(`/exam/${session.id}`);
     await third.getByRole('button', { name: 'Question list' }).waitFor();
@@ -242,7 +249,8 @@ export default function reliability(scenario, env) {
   });
 
   scenario('one minute limit: submits by itself at zero, and says what arrived too late', async ({ allow }) => {
-    allow(/ERR_INTERNET_DISCONNECTED|status of 409/);
+    allow(OFFLINE);
+    allow(/status of 409/);
     const online = await env.open();
     const offline = await env.open();
 

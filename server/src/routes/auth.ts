@@ -1,11 +1,15 @@
-/** Sign-up, sign-in and sign-out. Every route here is public. */
+/**
+ * Accounts: sign-up, sign-in and sign-out, and passwords and email addresses. Every route that does not
+ * declare itself public needs a signed-in user.
+ */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { AuthState } from '../../../shared/contract.js';
 import { emailSchema, nameSchema, passwordSchema, safeNext } from '../domain/account.js';
-import { notFound, RetryLater } from '../errors.js';
-import type { UserRecord } from '../repo/accounts.js';
+import { AppError, notFound, RetryLater } from '../errors.js';
+import type { SessionProof, UserRecord } from '../repo/accounts.js';
 import { PENDING_SECONDS, SESSION_SECONDS, toAuthUser, type AuthService } from '../services/auth.js';
+import type { CredentialService } from '../services/credentials.js';
 import type { GoogleClient } from '../services/google.js';
 import { FLOW_COOKIE, LINK_COOKIE, readCookie, SESSION_COOKIE, setCookie } from './cookies.js';
 import { parse } from './validate.js';
@@ -15,6 +19,12 @@ const AUTH_PATH = '/api/auth';
 const signupSchema = z.object({ name: nameSchema, email: emailSchema, password: passwordSchema });
 /** No minimum length here: a password that is too short is simply a wrong one. */
 const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(200) });
+const forgotSchema = z.object({ email: emailSchema });
+/** A token that fits nothing is a bad link, not a bad request. */
+const linkToken = z.string().min(1).max(200);
+const resetSchema = z.object({ token: linkToken, password: passwordSchema });
+const verifySchema = z.object({ token: linkToken });
+const changeSchema = z.object({ currentPassword: z.string().min(1).max(200), newPassword: passwordSchema });
 
 /** A repeated parameter arrives as an array and counts as missing. */
 const single = z.string().max(4000).optional().catch(undefined);
@@ -22,6 +32,7 @@ const callbackSchema = z.object({ state: single, code: single, error: single });
 
 export function authRoutes(
   auth: AuthService,
+  credentials: CredentialService,
   google: GoogleClient | null,
   secure: boolean,
   /** The client's network where it can be trusted, for the limits; null otherwise. */
@@ -30,11 +41,14 @@ export function authRoutes(
   const state = (user: UserRecord | null): AuthState => ({
     user: user ? toAuthUser(user) : null,
     googleEnabled: google !== null,
+    emailEnabled: credentials.emailEnabled,
   });
 
-  const signIn = async (request: FastifyRequest, reply: FastifyReply, userId: string): Promise<void> => {
-    const token = await auth.startSession(userId, readCookie(request, SESSION_COOKIE));
+  const sessionCookie = (reply: FastifyReply, token: string): void =>
     setCookie(reply, SESSION_COOKIE, token, { maxAge: SESSION_SECONDS, path: '/', secure });
+
+  const signIn = async (request: FastifyRequest, reply: FastifyReply, userId: string, proof: SessionProof): Promise<void> => {
+    sessionCookie(reply, await auth.startSession(userId, readCookie(request, SESSION_COOKIE), proof));
   };
 
   const shortLived = (reply: FastifyReply, name: string, value: string): void =>
@@ -54,7 +68,8 @@ export function authRoutes(
 
     app.post('/signup', open, async (request, reply) => {
       const user = await auth.signup(parse(signupSchema, request.body), addressOf(request));
-      await signIn(request, reply, user.id);
+      await signIn(request, reply, user.id, { passwordHash: user.passwordHash! });
+      credentials.sendVerification(user, addressOf(request));
       reply.code(201);
       return state(user);
     });
@@ -62,7 +77,7 @@ export function authRoutes(
     app.post('/login', open, async (request, reply) => {
       const body = parse(loginSchema, request.body);
       const { user, linked } = await auth.login(body, readCookie(request, LINK_COOKIE), addressOf(request));
-      await signIn(request, reply, user.id);
+      await signIn(request, reply, user.id, { passwordHash: user.passwordHash! });
       if (linked) shortLived(reply, LINK_COOKIE, '');
       return state(user);
     });
@@ -72,6 +87,37 @@ export function authRoutes(
       setCookie(reply, SESSION_COOKIE, '', { maxAge: 0, path: '/', secure });
       shortLived(reply, LINK_COOKIE, '');
       return reply.code(204).send();
+    });
+
+    app.post('/forgot', open, async (request, reply) => {
+      credentials.requireMail();
+      const { email } = parse(forgotSchema, request.body);
+      await credentials.forgot(email, addressOf(request));
+      return reply.code(202).send({});
+    });
+
+    app.post('/reset', open, async (request, reply) => {
+      credentials.requireMail();
+      const { token, password } = parse(resetSchema, request.body);
+      await credentials.reset(token, password);
+      return reply.code(204).send();
+    });
+
+    app.post('/verify', open, async (request, reply) => {
+      credentials.requireMail();
+      await credentials.verify(parse(verifySchema, request.body).token);
+      return reply.code(204).send();
+    });
+
+    app.post('/verify/resend', async (request, reply) => {
+      await credentials.resend(request.user!, addressOf(request));
+      return reply.code(202).send({});
+    });
+
+    app.post('/password', async (request, reply) => {
+      const body = parse(changeSchema, request.body);
+      sessionCookie(reply, await credentials.changePassword(request.user!, body));
+      return state(request.user);
     });
 
     app.get<{ Querystring: { next?: unknown } }>('/google/start', browserOnly, async (request, reply) => {
@@ -112,7 +158,13 @@ export function authRoutes(
         shortLived(reply, LINK_COOKIE, outcome.linkToken);
         return back('google_link_required');
       }
-      await signIn(request, reply, outcome.userId);
+      try {
+        await signIn(request, reply, outcome.userId, { googleSub: outcome.googleSub });
+      } catch (error) {
+        if (!(error instanceof AppError && error.code === 'INVALID_CREDENTIALS')) throw error;
+        request.log.warn('Google sign-in failed: the Google link was removed while it was under way');
+        return back('google_failed');
+      }
       return reply.redirect(result.next);
     });
   };

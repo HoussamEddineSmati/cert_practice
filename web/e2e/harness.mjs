@@ -1,5 +1,6 @@
 /**
- * The built server on a free port with a temporary database, and an installed Chrome or Edge.
+ * The built server on a free port with a temporary database, and one of three browser engines: an
+ * installed Chrome or Edge (the default), or Playwright's own Firefox or WebKit build.
  * data/app.db is never opened: DB_PATH always points into a fresh temporary folder, and the run
  * stops before any scenario if the server is not using that empty database.
  *
@@ -12,7 +13,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright-core';
+import { chromium, firefox, webkit } from 'playwright-core';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const entry = path.join(root, 'server', 'dist', 'server', 'src', 'index.js');
@@ -27,6 +28,12 @@ const freePort = () =>
     });
   });
 
+/** `E2E_BROWSER=firefox`, or `node e2e/run.mjs firefox`, which needs no shell syntax. */
+export const ENGINE = process.env.E2E_BROWSER || process.argv[2] || 'chrome';
+const ENGINES = { chrome: chromium, firefox, webkit };
+if (!Object.hasOwn(ENGINES, ENGINE)) throw new Error(`E2E_BROWSER must be chrome, firefox or webkit, not "${ENGINE}"`);
+const headless = !process.env.E2E_HEADED;
+
 /** The password of every account made here. */
 export const PASSWORD = 'e2e passphrase';
 
@@ -34,11 +41,16 @@ export const PASSWORD = 'e2e passphrase';
 let channelUsed;
 
 async function launch() {
+  if (ENGINE !== 'chrome') {
+    return ENGINES[ENGINE].launch({ headless }).catch((error) => {
+      throw new Error(`${ENGINE} could not be started; "npm run e2e:install" in web/ downloads it.\n${error.message}`);
+    });
+  }
   const channels = process.env.E2E_CHANNEL ? [process.env.E2E_CHANNEL] : ['chrome', 'msedge'];
   const failures = [];
   for (const channel of channels) {
     try {
-      const browser = await chromium.launch({ channel, headless: !process.env.E2E_HEADED });
+      const browser = await chromium.launch({ channel, headless });
       channelUsed = channel;
       return browser;
     } catch (error) {
@@ -68,6 +80,9 @@ export async function start() {
       ADMIN_EMAILS: '',
       PUBLIC_URL: '',
       SENTRY_DSN: '',
+      // No run ever sends mail.
+      MAIL_USER: '',
+      MAIL_PASSWORD: '',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -81,6 +96,8 @@ export async function start() {
 
   const base = `http://127.0.0.1:${port}`;
   let browser;
+  /** Firefox reads this preference only when it starts, so it gets a browser of its own. */
+  let opaque;
   let owner;
 
   const call = async (cookie, method, route, body) => {
@@ -109,6 +126,7 @@ export async function start() {
   const profiles = [];
   const stop = async () => {
     await browser?.close().catch(() => {});
+    await opaque?.close().catch(() => {});
     kill();
     await exited;
     for (const made of [folder, ...profiles]) rmSync(made, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
@@ -141,15 +159,20 @@ export async function start() {
   const errors = [];
   const watch = (page) => {
     page.on('console', (message) => {
+      // Firefox reports a font it stopped fetching (NS_BINDING_ABORTED) because the test left the page.
+      if (/downloadable font: download failed.*status=2152398850/.test(message.text())) return;
       if (message.type() === 'error') errors.push(`${page.url()} ${message.text()} ${message.location().url}`);
     });
     page.on('pageerror', (error) => errors.push(`${page.url()} ${error.stack ?? error.message}`));
   };
 
   const contexts = [];
-  /** A separate browser profile: its own storage, locks and network switch. `account: null` is signed out. */
-  async function open({ account: as = owner, ...options } = {}) {
-    const context = await browser.newContext({ baseURL: base, viewport: { width: 1280, height: 800 }, ...options });
+  /**
+   * A separate browser profile: its own storage, locks and network switch. `account: null` is signed out.
+   * `from` is a browser other than the shared one, for what only a launch option can set.
+   */
+  async function open({ account: as = owner, from = browser, ...options } = {}) {
+    const context = await from.newContext({ baseURL: base, viewport: { width: 1280, height: 800 }, ...options });
     if (as) await context.addCookies([{ ...as.cookie, url: base, httpOnly: true, sameSite: 'Lax' }]);
     context.setDefaultTimeout(15_000);
     context.on('page', watch);
@@ -158,20 +181,39 @@ export async function start() {
     return { context, page };
   }
 
-  /** A profile whose user has blocked cookies and site data, which only a browser preference can do. */
+  /**
+   * A profile whose user has blocked cookies and site data, which only a browser preference can do.
+   * WebKit has no such preference here, so there the session cookie of a sign-up is thrown away
+   * instead: the app is left in the same position, a success with no session behind it.
+   */
   async function openBlocked() {
+    if (ENGINE === 'webkit') {
+      const { context, page } = await open({ account: null });
+      await context.route('**/api/auth/signup', async (route) => {
+        const response = await route.fetch();
+        await context.clearCookies();
+        const { 'set-cookie': _dropped, ...headers } = response.headers();
+        await route.fulfill({ response, headers });
+      });
+      return { context, page };
+    }
     const profile = mkdtempSync(path.join(tmpdir(), 'azp-e2e-blocked-'));
     profiles.push(profile);
-    mkdirSync(path.join(profile, 'Default'));
-    writeFileSync(
-      path.join(profile, 'Default', 'Preferences'),
-      JSON.stringify({ profile: { default_content_setting_values: { cookies: 2 } } }),
-    );
-    const context = await chromium.launchPersistentContext(profile, {
-      channel: channelUsed,
-      headless: !process.env.E2E_HEADED,
-      baseURL: base,
-    });
+    let context;
+    if (ENGINE === 'firefox') {
+      context = await firefox.launchPersistentContext(profile, {
+        firefoxUserPrefs: { 'network.cookie.cookieBehavior': 2 },
+        headless,
+        baseURL: base,
+      });
+    } else {
+      mkdirSync(path.join(profile, 'Default'));
+      writeFileSync(
+        path.join(profile, 'Default', 'Preferences'),
+        JSON.stringify({ profile: { default_content_setting_values: { cookies: 2 } } }),
+      );
+      context = await chromium.launchPersistentContext(profile, { channel: channelUsed, headless, baseURL: base });
+    }
     context.setDefaultTimeout(15_000);
     context.on('page', watch);
     contexts.push(context);
@@ -179,9 +221,38 @@ export async function start() {
     return { context, page };
   }
 
+  /**
+   * A profile that can be given `prefers-reduced-transparency`, with `reduce()` to turn it on and
+   * `live` saying whether the page was open without it first. Null where the engine cannot report the
+   * preference at all: released WebKit does not have it.
+   */
+  async function openReducible({ colorScheme = 'light', ...options } = {}) {
+    if (ENGINE === 'webkit') return null;
+    if (ENGINE === 'firefox') {
+      opaque ??= await firefox.launch({
+        headless,
+        firefoxUserPrefs: { 'layout.css.prefers-reduced-transparency.enabled': true, 'ui.prefersReducedTransparency': 1 },
+      });
+      const opened = await open({ ...options, colorScheme, reducedMotion: 'reduce', from: opaque });
+      return { ...opened, live: false, reduce: async () => {} };
+    }
+    const opened = await open({ ...options, colorScheme, reducedMotion: 'reduce' });
+    const reduce = async () => {
+      const cdp = await opened.context.newCDPSession(opened.page);
+      await cdp.send('Emulation.setEmulatedMedia', {
+        features: [
+          { name: 'prefers-color-scheme', value: colorScheme },
+          { name: 'prefers-reduced-transparency', value: 'reduce' },
+          { name: 'prefers-reduced-motion', value: 'reduce' },
+        ],
+      });
+    };
+    return { ...opened, live: true, reduce };
+  }
+
   async function closeAll() {
     await Promise.all(contexts.splice(0).map((context) => context.close().catch(() => {})));
   }
 
-  return { base, browser, api, account, open, openBlocked, closeAll, errors, stop };
+  return { engine: ENGINE, base, browser, api, account, open, openBlocked, openReducible, closeAll, errors, stop };
 }

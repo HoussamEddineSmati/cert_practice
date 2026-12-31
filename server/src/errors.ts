@@ -43,5 +43,16 @@ export const openExamLimit = (limit: number): RetryLater =>
   new RetryLater(429, 'EXAM_LIMIT', `You have ${limit} unfinished exams. Submit or discard one to start another`, 60, {
     reason: 'unfinished',
   });
+export const tooManyRequests = (seconds: number): RetryLater =>
+  new RetryLater(429, 'TOO_MANY_REQUESTS', 'Too many requests. Try again later', seconds);
+export const linkInvalid = (): AppError =>
+  new AppError(400, 'LINK_INVALID', 'This link is not valid or has expired. Ask for a new one');
+export const alreadyVerified = (): AppError => new AppError(409, 'ALREADY_VERIFIED', 'This email address is already confirmed');
+export const noPassword = (): AppError =>
+  new AppError(409, 'NO_PASSWORD', 'This account has no password yet. Ask for a link to set one');
+export const wrongPassword = (): AppError => new AppError(401, 'INVALID_CREDENTIALS', 'The current password is not correct');
 export const busy = (): RetryLater => new RetryLater(503, 'BUSY', 'The server is busy. Try again in a moment', 2);
+/** The cap over all mail is reached. Only for a signed-in user: to anyone else it could tell what exists. */
+export const mailUnavailable = (seconds: number): RetryLater =>
+  new RetryLater(503, 'MAIL_UNAVAILABLE', 'Email cannot be sent at the moment. Try again later', seconds);
 export const noQuestions = (): AppError => new AppError(422, 'NO_QUESTIONS', 'No questions match this configuration');

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigationType } from 'react-router-dom';
 import type { AttemptSession } from '../../../../shared/contract.ts';
 import { Dialog } from '../../components/Dialog.tsx';
 import { Icon } from '../../components/Icon.tsx';
@@ -48,6 +49,11 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
   const [focusRequest, setFocusRequest] = useState(0);
   const [cleared, setCleared] = useState(0);
   useBarHeight(commands);
+  // Started or resumed from a page of the app, as opposed to a load of this address.
+  const arrived = useNavigationType() !== 'POP';
+  useEffect(() => {
+    if (arrived) heading.current?.focus({ preventScroll: true });
+  }, []);
 
   const question = session.questions[state.index];
   const group = session.groups.find((g) => g.id === question?.groupId) ?? null;
@@ -58,7 +64,7 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
   const saveNews = useSaveNews(saveStatus, rejected.length ? saveFailureText(rejected) : '');
   const spoken = [announcement, saveNews];
 
-  // Move focus to the heading after navigating, never on first load.
+  // Move focus to the heading after navigating between questions.
   useEffect(() => {
     if (shownIndex.current === state.index && !focusRequest) return;
     shownIndex.current = state.index;
@@ -139,7 +145,7 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
         </div>
       </header>
 
-      <div className="exam-progress">
+      <section className="exam-progress" aria-label="Progress">
         <progress max={total} value={progress.answered} aria-label="Questions answered" />
         <p>
           <span>
@@ -150,7 +156,7 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
             {saveLabel}
           </span>
         </p>
-      </div>
+      </section>
 
       <p className="sr-only" aria-live="assertive">
         {announcement}

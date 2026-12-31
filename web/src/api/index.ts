@@ -9,15 +9,19 @@ import type {
   BankQuestion,
   CertificationDetail,
   CertificationSummary,
+  ChangePasswordRequest,
   Dashboard,
+  ForgotRequest,
   ImportReport,
   ItemState,
   LoginRequest,
   Page,
   QuestionGroup,
+  ResetRequest,
   SampleQuiz,
   SignupRequest,
   ValidationStatus,
+  VerifyRequest,
 } from '../../../shared/contract.ts';
 import { ApiRequestError, request } from './client.ts';
 
@@ -37,6 +41,11 @@ export const api = {
   signup: (body: SignupRequest) => request<AuthState>('/auth/signup', { method: 'POST', body }),
   login: (body: LoginRequest) => request<AuthState>('/auth/login', { method: 'POST', body }),
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
+  forgotPassword: (body: ForgotRequest) => request<unknown>('/auth/forgot', { method: 'POST', body }),
+  resetPassword: (body: ResetRequest) => request<void>('/auth/reset', { method: 'POST', body }),
+  verifyEmail: (body: VerifyRequest) => request<void>('/auth/verify', { method: 'POST', body }),
+  resendVerification: () => request<unknown>('/auth/verify/resend', { method: 'POST', body: {} }),
+  changePassword: (body: ChangePasswordRequest) => request<AuthState>('/auth/password', { method: 'POST', body }),
 
   certifications: (signal?: AbortSignal) => request<CertificationSummary[]>('/certifications', { signal }),
   certification: (examCode: string, signal?: AbortSignal) =>

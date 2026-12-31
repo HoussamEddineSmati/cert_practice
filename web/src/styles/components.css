@@ -240,6 +240,23 @@
   }
 }
 
+/* The smallest phones: everything in the bar is drawn in, so that it stays one row. */
+@media (max-width: 22.5rem) {
+  .topbar.nav {
+    width: calc(100% - 2 * var(--space-xs));
+  }
+  .nav-inner {
+    padding-inline: var(--space-xs) var(--space-2xs);
+  }
+  .wordmark {
+    gap: var(--space-2xs);
+    font-size: var(--text-lg);
+  }
+  .cap-mark {
+    width: 28px;
+  }
+}
+
 /* the one filled rose button, used by the header and the landing page */
 .button-rose,
 .nav-links a.button-rose {
@@ -382,6 +399,14 @@
     width: var(--control-touch);
     height: var(--control-touch);
   }
+}
+
+/* A link on its own, not among the words of a sentence, is still 24px to press (WCAG 2.5.8). */
+.breadcrumb a,
+.link-alone,
+.table td > a {
+  display: inline-block;
+  min-height: 24px;
 }
 
 /* fields */

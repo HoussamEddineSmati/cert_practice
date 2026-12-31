@@ -1,11 +1,15 @@
 import { Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout.tsx';
 import { PageViews } from './monitoring/analytics.tsx';
+import { AccountPage } from './features/account/AccountPage.tsx';
 import { AdminPage } from './features/admin/AdminPage.tsx';
 import { AuthProvider, useAuth } from './features/auth/AuthProvider.tsx';
+import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage.tsx';
 import { GuestOnly, RequireAdmin, RequireAuth } from './features/auth/guards.tsx';
 import { LoginPage } from './features/auth/LoginPage.tsx';
+import { ResetPasswordPage } from './features/auth/ResetPasswordPage.tsx';
 import { SignupPage } from './features/auth/SignupPage.tsx';
+import { VerifyEmailPage } from './features/auth/VerifyEmailPage.tsx';
 import { CatalogPage } from './features/catalog/CatalogPage.tsx';
 import { CertificationPage } from './features/config/CertificationPage.tsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
@@ -47,7 +51,12 @@ function Screens() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
         </Route>
+        {/* Open to anyone: an emailed link may be followed signed in or not. */}
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route element={<RequireAuth />}>
+          <Route path="/account" element={<AccountPage />} />
           <Route path="/exam/:id/result" element={<ResultPage />} />
           <Route path="/exam/:id/review" element={<ReviewPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />

@@ -82,6 +82,19 @@ html:has(.exam) {
   .exam-time-note {
     display: none;
   }
+  /* Equal outer columns would squeeze the buttons: they take what they need, the title the rest. */
+  .exam-head {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+}
+@media (max-width: 22.5rem) {
+  .exam-head {
+    gap: var(--space-xs);
+    padding-inline: var(--space-xs);
+  }
+  .exam-timer {
+    padding-inline: var(--space-2xs);
+  }
 }
 .exam-progress {
   display: grid;
@@ -567,8 +580,7 @@ html:has(.exam) {
 .ordering .instruction {
   margin: 0;
 }
-.ordering h3,
-.ordering-review h4 {
+.ordering h3 {
   margin-block-end: var(--space-xs);
   font-size: var(--text-sm);
 }

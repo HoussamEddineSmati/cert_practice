@@ -53,6 +53,7 @@ function Detail({ question, group, onReviewed }: { question: BankQuestion; group
   return (
     <div className="admin-detail">
       <article className="card review-card">
+        <h2 className="sr-only">The question</h2>
         <p className="fine">
           <span className={`tag status-${validation.status}`}>{statusLabel(validation.status)}</span> {question.examCode},{' '}
           {TYPE_LABELS[question.type]}, {question.difficulty}, {question.topic}.{' '}

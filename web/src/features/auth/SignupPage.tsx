@@ -1,11 +1,20 @@
 import { Link, useSearchParams } from 'react-router-dom';
+import { isApiError } from '../../api/client.ts';
 import { api } from '../../api/index.ts';
 import { useTitle } from '../../lib/useTitle.ts';
-import { emailError, Field, FormError, GoogleSignIn, PasswordField, useAuthForm } from './AuthForm.tsx';
+import {
+  emailError,
+  Field,
+  FormError,
+  GoogleSignIn,
+  PASSWORD_MIN,
+  passwordError,
+  PasswordField,
+  useAuthForm,
+} from './AuthForm.tsx';
+import { useAuth } from './AuthProvider.tsx';
 import { authPath } from './paths.ts';
 
-const PASSWORD_MIN = 10;
-const PASSWORD_MAX = 200;
 const NAME_MAX = 80;
 
 function nameError(name: string): string | undefined {
@@ -13,15 +22,10 @@ function nameError(name: string): string | undefined {
   return name.length > NAME_MAX ? `Use ${NAME_MAX} characters or fewer.` : undefined;
 }
 
-/** Spaces are part of a password: it is never trimmed. */
-function passwordError(password: string): string | undefined {
-  if (password.length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters.`;
-  return password.length > PASSWORD_MAX ? `Use ${PASSWORD_MAX} characters or fewer.` : undefined;
-}
-
 export function SignupPage() {
   useTitle('Create account');
   const [params] = useSearchParams();
+  const { signIn } = useAuth();
   const { values, set, errors, formError, busy, form, submit } = useAuthForm({
     initial: { name: '', email: '', password: '' },
     validate: ({ name, email, password }) => ({
@@ -29,7 +33,11 @@ export function SignupPage() {
       email: emailError(email.trim()),
       password: passwordError(password),
     }),
-    send: ({ name, email, password }) => api.signup({ name: name.trim(), email: email.trim(), password }),
+    send: ({ name, email, password }) => signIn(() => api.signup({ name: name.trim(), email: email.trim(), password })),
+    explain: (failure) =>
+      isApiError(failure, 'EMAIL_TAKEN')
+        ? { errors: { email: 'An account with this email already exists. Sign in instead.' } }
+        : null,
   });
 
   return (

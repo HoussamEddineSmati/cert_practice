@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { AuthState, AuthUser } from '../../../../shared/contract.ts';
-import { isApiError, nextSession, onUnauthenticated } from '../../api/client.ts';
+import { isApiError, nextSession, onUnauthenticated, sessionGeneration } from '../../api/client.ts';
 import { api } from '../../api/index.ts';
 import { ErrorState, Skeleton } from '../../components/States.tsx';
 import {
@@ -18,6 +18,8 @@ import {
 interface Session {
   user: AuthUser | null;
   googleEnabled: boolean;
+  /** The server can send account emails. */
+  emailEnabled: boolean;
   /** The session ended under the person: nobody chose to sign out. */
   expired: boolean;
   /** The page signed out from: going back to it is not asked for after the next sign-in. */
@@ -28,6 +30,8 @@ interface Auth extends Session {
   /** Sends a sign-in or sign-up, then checks that the browser kept the session. */
   signIn: (send: () => Promise<unknown>) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Takes in what the server now says about the session, after the account has changed. */
+  update: (session: AuthState) => void;
   /** Set while signing out, when a lost session is expected and is not news. */
   leaving: RefObject<boolean>;
 }
@@ -40,6 +44,9 @@ export class CookiesBlockedError extends Error {
     this.name = 'CookiesBlockedError';
   }
 }
+
+/** A refusal this soon after the server has said the session stands is believed. */
+const RECHECK_AGAIN_MS = 30_000;
 
 const AuthContext = createContext<Auth | null>(null);
 
@@ -63,11 +70,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   shownUser.current = state.status === 'ready' ? (state.user?.id ?? null) : null;
   /** This page has had no answer about its session yet. */
   const unanswered = useRef(true);
+  const rechecking = useRef(false);
+  const confirmedAt = useRef(-Infinity);
 
-  const apply = useCallback(({ user, googleEnabled }: AuthState) => {
+  const apply = useCallback(({ user, googleEnabled, emailEnabled }: AuthState) => {
     // Before anything of this account is shown.
     if (user) adoptUser(user.id);
-    setState({ status: 'ready', user, googleEnabled, expired: false, leftFrom: null });
+    setState({ status: 'ready', user, googleEnabled, emailEnabled, expired: false, leftFrom: null });
   }, []);
 
   const load = useCallback(() => {
@@ -95,12 +104,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => request.current?.abort();
   }, [load]);
 
+  /** `userId` has taken over this browser. */
+  const switchTo = useCallback(
+    (userId: string) => {
+      // At once: nothing queued here may be sent or stored under the other account.
+      if (currentUserId() !== null && currentUserId() !== userId) dropTabState();
+      load();
+    },
+    [load],
+  );
+
+  // A 401 may be for a cookie replaced a moment ago, as by changing the password in another tab, so
+  // the session is asked about once before it is taken to have ended.
   useEffect(
     () =>
       onUnauthenticated(() => {
-        if (!leaving.current) setState((current) => signedOut(current, { expired: true, leftFrom: null }));
+        const userId = shownUser.current;
+        if (leaving.current || rechecking.current || userId === null) return;
+        const end = () => setState((current) => signedOut(current, { expired: true, leftFrom: null }));
+        if (Date.now() - confirmedAt.current < RECHECK_AGAIN_MS) return end();
+
+        rechecking.current = true;
+        const asked = sessionGeneration();
+        /** Nobody has signed in or out since, here or by choice. */
+        const current = () => sessionGeneration() === asked && !leaving.current;
+        void api
+          .session()
+          .then(
+            (session) => {
+              if (!current()) return;
+              if (!session.user) return end();
+              if (session.user.id !== userId) return switchTo(session.user.id);
+              confirmedAt.current = Date.now();
+              // Also sends again what could not be saved.
+              apply(session);
+            },
+            () => {
+              if (current()) end();
+            },
+          )
+          .finally(() => {
+            rechecking.current = false;
+          });
       }),
-    [],
+    [apply, switchTo],
   );
 
   // Signing in or out in another tab: what is shown here may be someone else's by now.
@@ -112,15 +159,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setState((current) => signedOut(current, { expired: false, leftFrom: here.current }));
       } else if (key === AUTH_KEY || key === USER_KEY) {
         const stored = storedUserId();
-        if (stored === null || stored === shownUser.current) return;
-        // At once: nothing queued here may be sent or stored under the other account.
-        if (currentUserId() !== null && currentUserId() !== stored) dropTabState();
-        load();
+        if (stored !== null && stored !== shownUser.current) switchTo(stored);
       }
     };
     window.addEventListener('storage', changed);
     return () => window.removeEventListener('storage', changed);
-  }, [load]);
+  }, [switchTo]);
 
   const signIn = useCallback(
     async (send: () => Promise<unknown>) => {
@@ -147,8 +191,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Auth | null>(
-    () => (state.status === 'ready' ? { ...state, signIn, signOut, leaving } : null),
-    [state, signIn, signOut],
+    () => (state.status === 'ready' ? { ...state, signIn, signOut, update: apply, leaving } : null),
+    [state, signIn, signOut, apply],
   );
 
   if (!value) {

@@ -51,6 +51,8 @@ export default function csp(scenario, env) {
           ['/certifications/AI-200', titled('Practice AI-200')],
           ['/login', titled('Sign in')],
           ['/signup', titled('Create an account')],
+          ['/forgot-password', titled('Forgot your password?')],
+          ['/reset-password', titled('This link does not work')],
         ],
       },
       {
@@ -59,6 +61,7 @@ export default function csp(scenario, env) {
           ...everyone,
           ['/dashboard', titled('Dashboard')],
           ['/history', titled('History')],
+          ['/account', titled('Account')],
           ['/certifications/AI-200', titled('Your practice session')],
           [`/exam/${finished}/result`, titled('Your score')],
           [`/exam/${finished}/review`, (page) => page.getByRole('article').first()],

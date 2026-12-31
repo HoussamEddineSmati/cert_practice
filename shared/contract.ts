@@ -134,12 +134,17 @@ export interface Dashboard {
 }
 
 // ---- accounts
-export interface AuthUser { id: string; email: string; name: string; isAdmin: boolean; hasPassword: boolean; hasGoogle: boolean }
-export interface AuthState { user: AuthUser | null; googleEnabled: boolean }
+export interface AuthUser { id: string; email: string; name: string; isAdmin: boolean; hasPassword: boolean; hasGoogle: boolean; emailVerified: boolean }
+export interface AuthState { user: AuthUser | null; googleEnabled: boolean; emailEnabled: boolean }   // emailEnabled: account emails are on
 export interface SignupRequest { name: string; email: string; password: string }
 export interface LoginRequest { email: string; password: string }
+export interface ForgotRequest { email: string }
+export interface ResetRequest { token: string; password: string }   // token: from the fragment of the emailed link
+export interface VerifyRequest { token: string }
+export interface ChangePasswordRequest { currentPassword: string; newPassword: string }
 export type AuthErrorCode = 'google_failed' | 'google_cancelled' | 'google_unverified' | 'google_link_required'
-  | 'google_too_many';   // too many new accounts from this network
+  | 'google_too_many'    // too many new accounts from this network
+  | 'google_cookies';    // the callback came without the sign-in cookie: blocked, or older than 10 minutes
 
 // ---- admin
 export interface AdminQuestionRow {

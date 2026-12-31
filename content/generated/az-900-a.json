@@ -1,0 +1,430 @@
+{
+  "examCode": "AZ-900",
+  "groups": [],
+  "questions": [
+    {
+      "id": "az-900-g001",
+      "type": "true-false",
+      "stem": "A private cloud can be hosted in a dedicated datacenter offsite, even one run by a third party.",
+      "options": [
+        {
+          "id": "a",
+          "text": "True"
+        },
+        {
+          "id": "b",
+          "text": "False"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "easy",
+      "topic": "Private cloud hosting",
+      "examCode": "AZ-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "a"
+        ]
+      },
+      "explanation": "A private cloud is a cloud environment used by a single entity. It can be hosted in the organization’s own datacenter or in a dedicated datacenter elsewhere, possibly run by a third party.",
+      "optionNotes": {
+        "a": "It can run on-site or in a dedicated offsite datacenter, even one operated by a third party.",
+        "b": "A private cloud is defined by being used by a single organization, not by where the hardware sits."
+      },
+      "references": [
+        {
+          "title": "Define cloud models",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The training unit states that a private cloud may be hosted on-site or offsite.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models",
+            "quote": "A private cloud is a cloud environment used by a single entity."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-define-cloud-models",
+            "quote": "A private cloud may be hosted from your on-site datacenter, or in a dedicated datacenter offsite, potentially even by a third party."
+          }
+        ]
+      }
+    },
+    {
+      "id": "az-900-g002",
+      "type": "multiple",
+      "stem": "Which two are benefits of the consumption-based model in cloud computing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No upfront cost for datacenter hardware"
+        },
+        {
+          "id": "b",
+          "text": "The monthly bill stays the same however much you use"
+        },
+        {
+          "id": "c",
+          "text": "You can release resources when demand drops"
+        },
+        {
+          "id": "d",
+          "text": "You buy spare capacity in advance to cover peak demand"
+        }
+      ],
+      "selectCount": 2,
+      "groupId": null,
+      "domainId": "az-900-d1",
+      "objectiveId": "az-900-d1-o1",
+      "difficulty": "easy",
+      "topic": "Consumption-based model",
+      "examCode": "AZ-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "a",
+          "c"
+        ]
+      },
+      "explanation": "With a consumption-based model you pay for the IT resources you use. There is no upfront hardware purchase, and you can add or release resources as demand changes.",
+      "optionNotes": {
+        "a": "You rent capacity and pay as you use it instead of buying servers first.",
+        "b": "Charges follow usage, so the bill goes up and down with it.",
+        "c": "Releasing resources you no longer need stops you paying for idle capacity.",
+        "d": "That is the traditional datacenter approach, which the consumption-based model avoids."
+      },
+      "references": [
+        {
+          "title": "Describe the consumption-based model",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/6-describe-consumption-based-model"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "Both correct statements are listed as benefits in the training unit.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/6-describe-consumption-based-model",
+            "quote": "No upfront costs for hardware or datacenter infrastructure."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/6-describe-consumption-based-model",
+            "quote": "The ability to release resources when demand decreases."
+          }
+        ]
+      }
+    },
+    {
+      "id": "az-900-g003",
+      "type": "single",
+      "stem": "Which name can you give a new Azure storage account, assuming that no one else is using it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ContosoData2026"
+        },
+        {
+          "id": "b",
+          "text": "sales-data-2026"
+        },
+        {
+          "id": "c",
+          "text": "salesdata2026"
+        },
+        {
+          "id": "d",
+          "text": "sales_data_2026"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o3",
+      "difficulty": "medium",
+      "topic": "Storage account names",
+      "examCode": "AZ-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "c"
+        ]
+      },
+      "explanation": "A storage account name must be 3 to 24 characters long, contain only lowercase letters and numbers, and be unique across Azure.",
+      "optionNotes": {
+        "a": "Uppercase letters are not allowed.",
+        "b": "Hyphens are not allowed.",
+        "c": "It is 13 characters long and holds only lowercase letters and numbers.",
+        "d": "Underscores are not allowed."
+      },
+      "references": [
+        {
+          "title": "Storage account overview",
+          "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The naming rules are stated in the storage account overview.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview",
+            "quote": "Storage account names must be between 3 and 24 characters in length. They can contain only numbers and lowercase letters."
+          }
+        ]
+      }
+    },
+    {
+      "id": "az-900-g004",
+      "type": "yes-no",
+      "stem": "A company wants one Azure subscription to trust two Microsoft Entra tenants at the same time, so that it can authorize identities from both directories. Is this possible?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o1",
+      "difficulty": "medium",
+      "topic": "Subscriptions and tenants",
+      "examCode": "AZ-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b"
+        ]
+      },
+      "explanation": "Each Azure subscription trusts a single Microsoft Entra tenant to authenticate and authorize security principals. The reverse is not limited: many subscriptions can trust the same tenant.",
+      "optionNotes": {
+        "a": "A subscription has a trust relationship with exactly one directory at a time.",
+        "b": "A subscription can trust only one tenant, although one tenant can be trusted by many subscriptions."
+      },
+      "references": [
+        {
+          "title": "Associate or add an Azure subscription to your Microsoft Entra tenant",
+          "url": "https://learn.microsoft.com/en-us/entra/fundamentals/how-subscriptions-associated-directory"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The article states that a subscription can only trust a single directory.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/entra/fundamentals/how-subscriptions-associated-directory",
+            "quote": "All Azure subscriptions have a trust relationship with a Microsoft Entra tenant."
+          },
+          {
+            "url": "https://learn.microsoft.com/en-us/entra/fundamentals/how-subscriptions-associated-directory",
+            "quote": "Subscriptions can only trust a single directory while one Microsoft Entra tenant might be trusted by multiple subscriptions."
+          }
+        ]
+      }
+    },
+    {
+      "id": "az-900-g005",
+      "type": "single",
+      "stem": "At what point in a sign-in are Microsoft Entra Conditional Access policies enforced?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Before the user has entered any credentials at all"
+        },
+        {
+          "id": "b",
+          "text": "After first-factor authentication is completed"
+        },
+        {
+          "id": "c",
+          "text": "Only after the application has already opened"
+        },
+        {
+          "id": "d",
+          "text": "Once a day, in a scheduled review of past sign-ins"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "az-900-d2",
+      "objectiveId": "az-900-d2-o4",
+      "difficulty": "medium",
+      "topic": "Conditional Access enforcement",
+      "examCode": "AZ-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b"
+        ]
+      },
+      "explanation": "Conditional Access brings signals together and enforces a decision after first-factor authentication. It is not meant to be a first line of defense against attacks such as denial of service.",
+      "optionNotes": {
+        "a": "Policies are evaluated once first-factor authentication has succeeded, not before it.",
+        "b": "The user first proves who they are, and the policy then decides what else is required or whether to block.",
+        "c": "The decision controls whether access is granted, so it cannot wait until the user is already in.",
+        "d": "Conditional Access makes its decision during access, not in a later batch review."
+      },
+      "references": [
+        {
+          "title": "What is Conditional Access?",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The overview states when policies are enforced.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview",
+            "quote": "Conditional Access policies are enforced after first-factor authentication is completed."
+          }
+        ]
+      }
+    },
+    {
+      "id": "az-900-g006",
+      "type": "yes-no",
+      "stem": "A colleague adds three virtual machines to an estimate in the Azure pricing calculator. Are the virtual machines created in your Azure subscription?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes"
+        },
+        {
+          "id": "b",
+          "text": "No"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o1",
+      "difficulty": "easy",
+      "topic": "Pricing calculator",
+      "examCode": "AZ-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "b"
+        ]
+      },
+      "explanation": "The pricing calculator is for information only. It estimates what resources would cost; adding them to an estimate neither creates them nor charges you.",
+      "optionNotes": {
+        "a": "The calculator only produces figures; it does not deploy anything.",
+        "b": "Nothing is provisioned and nothing is charged when you add items to an estimate."
+      },
+      "references": [
+        {
+          "title": "Explore the pricing calculator",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/3-compare-pricing-total-cost-of-ownership-calculators"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The training unit states that nothing is provisioned.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azure/3-compare-pricing-total-cost-of-ownership-calculators",
+            "quote": "Nothing is provisioned when you add resources to the pricing calculator, and you won't be charged for any services you select."
+          }
+        ]
+      }
+    },
+    {
+      "id": "az-900-g007",
+      "type": "single",
+      "stem": "By default, how long does Azure keep the events in the Azure Monitor activity log?",
+      "options": [
+        {
+          "id": "a",
+          "text": "7 days"
+        },
+        {
+          "id": "b",
+          "text": "30 days"
+        },
+        {
+          "id": "c",
+          "text": "90 days"
+        },
+        {
+          "id": "d",
+          "text": "365 days"
+        }
+      ],
+      "selectCount": null,
+      "groupId": null,
+      "domainId": "az-900-d3",
+      "objectiveId": "az-900-d3-o4",
+      "difficulty": "medium",
+      "topic": "Activity log retention",
+      "examCode": "AZ-900",
+      "origin": "generated",
+      "source": null,
+      "key": {
+        "type": "choice",
+        "optionIds": [
+          "c"
+        ]
+      },
+      "explanation": "Azure retains activity log events for 90 days and then deletes them. To keep them longer, create a diagnostic setting that sends them elsewhere, such as a Log Analytics workspace or a storage account.",
+      "optionNotes": {
+        "a": "Events are kept considerably longer than a week.",
+        "b": "The default period is longer than one month.",
+        "c": "Events are kept for 90 days and then deleted.",
+        "d": "Keeping events for a year requires collecting them in another location."
+      },
+      "references": [
+        {
+          "title": "Activity log in Azure Monitor",
+          "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log"
+        }
+      ],
+      "validation": {
+        "status": "verified",
+        "note": "The activity log article states the 90 day default retention.",
+        "checkedAt": "2026-12-31",
+        "corrections": [],
+        "evidence": [
+          {
+            "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log",
+            "quote": "By default, the activity log retains events for 90 days."
+          }
+        ]
+      }
+    }
+  ]
+}
