@@ -1,8 +1,9 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { AttemptMode, CertificationDetail, Domain } from '../../../../shared/contract.ts';
 import { StartFailure } from '../../components/StartFailure.tsx';
 import { Notice } from '../../components/States.tsx';
+import { Switch } from '../../components/Switch.tsx';
 import { capitalize, MODE_LABELS, plural } from '../../lib/format.ts';
 import { useStartAttempt } from '../../lib/useStartAttempt.ts';
 import { UnfinishedSessions } from './UnfinishedSessions.tsx';
@@ -15,6 +16,9 @@ export function ConfigForm({ detail }: { detail: CertificationDetail }) {
   const check = checkConfig(draft, detail);
   const empty = detail.eligibleQuestions === 0;
   const emptyReason = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const startPanel = useRef<HTMLDivElement>(null);
+  useStartPanel(heading, startPanel);
 
   const modes: AttemptMode[] = [
     'full',
@@ -63,34 +67,36 @@ export function ConfigForm({ detail }: { detail: CertificationDetail }) {
 
   return (
     <form className="config-form card" onSubmit={submit} noValidate>
-      <h2>Your practice session</h2>
+      <h2 ref={heading}>Your practice session</h2>
       <p className="fine">These are your settings for practice. They are not Microsoft’s exam rules.</p>
 
       <UnfinishedSessions examCode={detail.examCode} />
 
       <fieldset>
         <legend>Exam or study</legend>
-        {[false, true].map((study) => (
-          <label key={String(study)} className="choice">
-            <input
-              type="radio"
-              name="practice"
-              checked={draft.study === study}
-              onChange={() => setDraft((current) => ({ ...current, study }))}
-            />
-            <span>
-              <strong>{study ? 'Study' : 'Exam'}</strong>
-              <span className="fine">
-                {study
-                  ? 'Explanation after each question. No time limit, and no score in your averages.'
-                  : 'Score and explanations after you submit. Can be timed.'}
+        <div className="kinds">
+          {[false, true].map((study) => (
+            <label key={String(study)} className="choice">
+              <input
+                type="radio"
+                name="practice"
+                checked={draft.study === study}
+                onChange={() => setDraft((current) => ({ ...current, study }))}
+              />
+              <span>
+                <strong>{study ? 'Study' : 'Exam'}</strong>
+                <span className="fine">
+                  {study
+                    ? 'Explanation after each question. No time limit, and no score in your averages.'
+                    : 'Score and explanations after you submit. Can be timed.'}
+                </span>
               </span>
-            </span>
-          </label>
-        ))}
+            </label>
+          ))}
+        </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset className="modes">
         <legend>Kind of session</legend>
         {modes.map((mode) => (
           <label key={mode} className="choice">
@@ -183,14 +189,12 @@ export function ConfigForm({ detail }: { detail: CertificationDetail }) {
               aria-describedby="minutes-help"
               onChange={(event) => setDraft((current) => ({ ...current, minutes: event.target.value }))}
             />
-            <label className="choice untimed">
-              <input
-                type="checkbox"
-                checked={!draft.timed}
-                onChange={(event) => setDraft((current) => ({ ...current, timed: !event.target.checked }))}
-              />
-              <span>Untimed</span>
-            </label>
+            <Switch
+              checked={!draft.timed}
+              onChange={(event) => setDraft((current) => ({ ...current, timed: !event.target.checked }))}
+            >
+              Untimed
+            </Switch>
             <span id="minutes-help" className={`helper${check.errors.minutes ? ' is-error' : ''}`}>
               {check.errors.minutes ?? ''}
             </span>
@@ -200,38 +204,90 @@ export function ConfigForm({ detail }: { detail: CertificationDetail }) {
 
       <fieldset className="shuffles">
         <legend>Shuffling</legend>
-        <label className="choice">
-          <input
-            type="checkbox"
+        <div className="choice-row">
+          <Switch
             checked={draft.shuffleQuestions}
             onChange={(event) => setDraft((current) => ({ ...current, shuffleQuestions: event.target.checked }))}
-          />
-          <span>Shuffle questions</span>
-        </label>
-        <label className="choice">
-          <input
-            type="checkbox"
+          >
+            Shuffle questions
+          </Switch>
+          <Switch
             checked={draft.shuffleOptions}
             onChange={(event) => setDraft((current) => ({ ...current, shuffleOptions: event.target.checked }))}
-          />
-          <span>Shuffle options</span>
-        </label>
+          >
+            Shuffle options
+          </Switch>
+        </div>
       </fieldset>
 
-      <p className="matching-count" role="status">
-        <strong>{check.available}</strong> matching {check.available === 1 ? 'question' : 'questions'}
-      </p>
       {check.errors.filters && <Notice tone="error">{check.errors.filters}</Notice>}
       {check.notice && <Notice>{check.notice}</Notice>}
-      {draft.timed && !draft.study && (
-        <p className="fine">The clock starts now and keeps running if you close the page, as it would in a real exam.</p>
-      )}
-      <StartFailure failure={failure} />
-      <button type="submit" className="button button-primary button-large" disabled={busy || !check.config}>
-        {busy ? 'Starting' : draft.study ? 'Start studying' : 'Start exam'}
-      </button>
+      <div className="config-start" ref={startPanel}>
+        <p className="matching-count" role="status">
+          <strong>{check.available}</strong> matching {check.available === 1 ? 'question' : 'questions'}
+        </p>
+        {draft.timed && !draft.study && (
+          <p className="fine">The clock starts now and keeps running if you close the page, as it would in a real exam.</p>
+        )}
+        <StartFailure failure={failure} />
+        <button type="submit" className="button button-primary button-large" disabled={busy || !check.config} aria-busy={busy}>
+          {busy ? 'Starting' : draft.study ? 'Start studying' : 'Start exam'}
+        </button>
+      </div>
     </form>
   );
+}
+
+/**
+ * The start panel against the form it floats over. It is marked once the form's heading is clear above
+ * the place where it would pin, which is what a narrow screen waits for, so that it never lies over the
+ * top of its own form. And the control with the keyboard's focus is scrolled out from under it: a
+ * browser leaves one that is only partly hidden where it is.
+ */
+function useStartPanel(heading: RefObject<HTMLElement | null>, panel: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const [title, bar] = [heading.current, panel.current];
+    const form = bar?.parentElement;
+    if (!title || !bar || !form) return;
+    const update = () =>
+      bar.classList.toggle('can-pin', title.getBoundingClientRect().bottom <= window.innerHeight - bar.offsetHeight);
+    const uncover = () => {
+      const focused = document.activeElement;
+      if (!focused || !form.contains(focused) || bar.contains(focused) || !focused.matches(':focus-visible')) return;
+      if (getComputedStyle(bar).position !== 'sticky') return;
+      // The words of a choice or a switch are part of it; the focus ring takes a little more.
+      const box = (focused.closest('label') ?? focused).getBoundingClientRect();
+      const under = box.bottom + 8 - bar.getBoundingClientRect().top;
+      if (under > 0) window.scrollBy(0, under);
+    };
+    let frame = 0;
+    // After the browser's own scrolling to what was focused.
+    const settle = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        update();
+        uncover();
+      });
+    };
+    update();
+    form.addEventListener('focusin', settle);
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    const observes = typeof ResizeObserver === 'function';
+    // The panel growing can cover what has the focus; the page above it arriving only moves the point.
+    const panelSize = observes ? new ResizeObserver(settle) : null;
+    const pageSize = observes ? new ResizeObserver(update) : null;
+    panelSize?.observe(bar);
+    pageSize?.observe(document.body);
+    return () => {
+      cancelAnimationFrame(frame);
+      form.removeEventListener('focusin', settle);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      panelSize?.disconnect();
+      pageSize?.disconnect();
+    };
+  }, [heading, panel]);
 }
 
 function DomainPicker({ domain, detail, selected, onChange }: {

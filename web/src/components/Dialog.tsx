@@ -8,8 +8,6 @@ interface DialogProps {
   children: ReactNode;
   actions?: ReactNode;
   wide?: boolean;
-  /** Exam dialogs stay opaque. */
-  solid?: boolean;
   /** Nothing may close it for now. */
   locked?: boolean;
   /** Spoken while open: everything outside a modal dialog is inert, live regions included. */
@@ -28,7 +26,7 @@ function Announcer({ message }: { message: string }) {
 }
 
 /** Native modal dialog: traps focus, closes on Escape and returns focus to the opener. */
-export function Dialog({ open, title, onClose, children, actions, wide, solid, locked, announcements }: DialogProps) {
+export function Dialog({ open, title, onClose, children, actions, wide, locked, announcements }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const opener = useRef<Element | null>(null);
   const titleId = useId();
@@ -59,7 +57,7 @@ export function Dialog({ open, title, onClose, children, actions, wide, solid, l
   return (
     <dialog
       ref={ref}
-      className={`dialog${wide ? ' dialog-wide' : ''}${solid ? ' dialog-solid' : ' glass glass-text'}`}
+      className={`dialog${wide ? ' dialog-wide' : ''}`}
       aria-labelledby={titleId}
       {...(locked ? { closedby: 'none' } : {})}
       onKeyDown={(event) => {

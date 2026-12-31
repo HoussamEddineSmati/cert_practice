@@ -56,7 +56,12 @@ export function formatPercent(value: number): string {
 }
 
 export const plural = (count: number, one: string, many = `${one}s`): string =>
-  `${count} ${count === 1 ? one : many}`;
+  `${count.toLocaleString(LOCALE)} ${count === 1 ? one : many}`;
+
+/** Most certification names begin the same way: pages show that once, small, ahead of the name. */
+export const CERT_PREFIX = 'Microsoft Certified: ';
+export const shortTitle = (title: string): string =>
+  title.startsWith(CERT_PREFIX) ? title.slice(CERT_PREFIX.length) : title;
 
 export const MODE_LABELS: Record<AttemptMode, string> = {
   full: 'Full practice exam',
@@ -73,5 +78,20 @@ export const TYPE_LABELS: Record<QuestionType, string> = {
   matching: 'Matching',
   ordering: 'Ordering',
 };
+
+/** Words that end in a period without ending a sentence: initials, "e.g.", short months and the like. */
+const ABBREVIATION = /(?:\b(?:e\.g|i\.e|etc|vs|approx|incl|no|mr|mrs|dr|st|inc|ltd|corp|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)|\.[a-z])\.$/i;
+
+/**
+ * The first sentence of a notice. A sentence ends at a mark followed by a capital, so decimals,
+ * versions and dates such as "Jan. 15" do not end one; a text that offers no such end is kept whole.
+ */
+export function firstSentence(text: string): string {
+  for (const end of text.matchAll(/[.!?](?=\s+["“(]?[A-Z])/g)) {
+    const head = text.slice(0, end.index + 1);
+    if (!ABBREVIATION.test(head)) return head;
+  }
+  return text;
+}
 
 export const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);

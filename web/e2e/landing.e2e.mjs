@@ -56,13 +56,23 @@ export default function landing(scenario, env) {
         const who = `${account === null ? 'signed out' : 'signed in'} at ${width}`;
         const { page } = await env.open({ account, viewport: { width, height: 800 } });
         await page.goto('/');
-        await page.getByText(`${total} questions ready to practice`).waitFor();
+        await page.getByText(`${total.toLocaleString('en-GB')} questions ready to practice`).waitFor();
         assert.equal(await page.locator('.hero-chips a').count(), ready.length);
+        // One line of them: the rest are in the list further down.
+        assert.equal(await page.locator('.hero-chips a:visible').count(), Math.min(ready.length, width <= 640 ? 4 : 7), who);
         await page.evaluate(() => document.fonts.ready);
         await expectNoOverflow(page, `/ ${who}`);
+        if (width > 1152) {
+          const lines = await page.locator('.hero h1').evaluate((h) => Math.round(h.offsetHeight / parseFloat(getComputedStyle(h).lineHeight)));
+          assert.equal(lines, 2, `the headline is two lines beside the picture, ${who}`);
+        }
         assert.deepEqual(await covered(page), [], `the example picture, ${who}`);
         if (width <= 1024) {
+          const logo = page.getByRole('link', { name: 'ChampionCert, home' });
+          const closed = await logo.boundingBox();
+          assert.equal((await page.locator('.nav').boundingBox()).height, 60, `the closed bar, ${who}`);
           await page.getByRole('button', { name: 'Menu' }).click();
+          assert.equal((await logo.boundingBox()).y, closed.y, `the logo stays put as the menu opens, ${who}`);
           await expectNoOverflow(page, `the menu on /, ${who}`);
         } else {
           const bar = await page.locator('.nav').boundingBox();

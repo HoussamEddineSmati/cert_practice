@@ -38,7 +38,7 @@ export function NameForm({ user }: { user: AuthUser }) {
             set('name', event.target.value);
           }}
         />
-        <button type="submit" className="button" disabled={busy}>
+        <button type="submit" className="button" disabled={busy} aria-busy={busy}>
           {busy ? 'Saving' : 'Save name'}
         </button>
       </form>

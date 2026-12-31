@@ -98,7 +98,7 @@ function ResetLink({ token }: { token: string | null }) {
           error={errors.password}
           onChange={(event) => set('password', event.target.value)}
         />
-        <button type="submit" className="button button-primary button-large" disabled={busy}>
+        <button type="submit" className="button button-primary button-large" disabled={busy} aria-busy={busy}>
           {busy ? 'Saving' : 'Set new password'}
         </button>
       </form>

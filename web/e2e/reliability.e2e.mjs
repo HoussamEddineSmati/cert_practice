@@ -256,7 +256,7 @@ export default function reliability(scenario, env) {
 
     // One session is configured by hand, with a one minute limit.
     await online.page.goto('/certifications/AI-200?mode=custom');
-    await online.page.getByRole('checkbox', { name: 'Untimed' }).uncheck();
+    await online.page.getByRole('switch', { name: 'Untimed' }).uncheck();
     await online.page.getByRole('spinbutton', { name: 'Time limit in minutes' }).fill('1');
     await online.page.getByRole('spinbutton', { name: 'Questions' }).fill('5');
     await online.page.getByRole('button', { name: 'Start exam' }).click();

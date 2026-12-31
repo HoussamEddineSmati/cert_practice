@@ -91,7 +91,7 @@ function VerifyLink({ token }: { token: string | null }) {
     <AuthPage title="Verify your email" intro="Press the button to confirm your email address.">
       <form ref={form} className="auth-form" onSubmit={(event) => void submit(event)} noValidate>
         <FormError message={formError} />
-        <button type="submit" className="button button-primary button-large" disabled={busy}>
+        <button type="submit" className="button button-primary button-large" disabled={busy} aria-busy={busy}>
           {busy ? 'Verifying' : 'Verify email'}
         </button>
       </form>

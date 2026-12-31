@@ -232,6 +232,26 @@ describe('facts line and chips', () => {
   });
 });
 
+describe('the exams ready to sit', () => {
+  it('are each listed exactly once as a link, and none without questions', async () => {
+    const at = (examCode: string, level: CertificationSummary['level'], questions: number) => ({ ...exam(examCode, questions), level });
+    const many = [
+      at('AZ-900', 'Fundamentals', 3),
+      at('AI-901', 'Fundamentals', 4),
+      ...['AZ-104', 'AI-200', 'AI-103', 'AI-300', 'AZ-700', 'DP-300', 'DP-420', 'DP-750'].map((code) => at(code, 'Associate', 5)),
+      at('AZ-305', 'Expert', 0),
+      at('AZ-140', 'Specialty', 6),
+    ];
+    server(null, () => ({ body: many }));
+    await open();
+    await main().findByText('53 questions ready to practice');
+    const list = within(screen.getByRole('region', { name: 'Ready to sit now' }));
+    const hrefs = list.getAllByRole('link').map((link) => link.getAttribute('href'));
+    const ready = many.filter((c) => c.eligibleQuestions > 0).map((c) => `/certifications/${c.examCode}`);
+    expect([...hrefs].sort()).toEqual([...ready].sort());
+  });
+});
+
 describe('the example exam', () => {
   it('shows an exam that has questions, under its own title and one of its domains', async () => {
     server(null);
@@ -261,6 +281,6 @@ describe('the example exam', () => {
     await open();
     await main().findByText('335 questions ready to practice');
     const levels = main().getAllByRole('heading').map((heading) => Number(heading.tagName[1]));
-    expect(levels).toEqual([1, 2, 3, 3, 3, 3, 2, 2]);
+    expect(levels).toEqual([1, 2, 3, 3, 3, 3, 2, 3, 2]);
   });
 });

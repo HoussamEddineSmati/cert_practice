@@ -4,14 +4,22 @@
   gap: var(--space-xl);
   align-content: start;
   width: 100%;
-  max-width: var(--container);
+  max-width: calc(var(--container) + 2 * var(--gutter));
   margin-inline: auto;
-  padding: var(--space-xl) var(--gutter) 0;
+  padding: var(--space-lg) var(--gutter) 0;
 }
 .page > section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
+}
+.page > section.card {
+  padding: var(--space-lg);
+}
+@media (max-width: 40rem) {
+  .page > section.card {
+    padding: var(--space-md);
+  }
 }
 .page-head {
   display: grid;
@@ -39,6 +47,7 @@
 }
 .filters .field:has(.segmented) {
   flex: 0 1 auto;
+  max-width: 100%;
 }
 .filters .button {
   min-height: var(--control-touch);
@@ -67,13 +76,15 @@
 .changes .icon {
   margin-block-start: var(--space-3xs);
 }
-
 @media (max-width: 40rem) {
   .filters .field,
   .filters .field:first-child,
   .filters .field:has(.segmented) {
     flex: 1 1 100%;
     max-width: none;
+  }
+  .filters .field:has(.segmented) .segmented {
+    width: 100%;
   }
 }
 
@@ -121,16 +132,39 @@
   text-align: end;
   font-size: var(--text-sm);
 }
+/* Colours, mark and wording as Google's sign-in branding requires, in both themes. */
+.google-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--space-xs) + var(--space-3xs));
+  min-height: var(--control-touch);
+  padding-inline: var(--space-sm);
+  border: var(--rule-hair) solid var(--google-edge);
+  border-radius: var(--radius-mark);
+  background: var(--google-fill);
+  color: var(--google-ink);
+  font-family: var(--font-google);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .google-button:hover {
+    box-shadow: 0 1px 3px var(--color-shadow);
+    text-decoration: none;
+  }
+}
 
 /* account: its own details, and the email not yet verified */
-.page.account {
+.page.account,
+.page.plan {
   gap: var(--space-lg);
   max-width: calc(36rem + 2 * var(--gutter));
 }
 .account-details {
   display: grid;
   gap: var(--space-sm);
-  margin: 0;
 }
 .account-details dt {
   color: var(--color-muted);
@@ -141,10 +175,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs);
-  margin: 0;
   overflow-wrap: anywhere;
 }
-.account .auth-form > .button {
+.account .auth-form > .button,
+.account section > .button {
   justify-self: start;
 }
 .resend {
@@ -156,72 +190,44 @@
 }
 .verify-banner {
   width: calc(100% - 2 * var(--gutter));
-  max-width: calc(var(--container) - 2 * var(--gutter));
+  max-width: var(--container);
   margin: var(--space-md) auto 0;
   overflow-wrap: anywhere;
 }
-/* Colours, mark and wording as Google's sign-in branding requires, in both themes. */
-.google-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: var(--control-touch);
-  padding-inline: 12px;
-  border: 1px solid #747775;
-  border-radius: var(--radius-mark);
-  background: #fff;
-  color: #1f1f1f;
-  font-family: Roboto, var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  text-decoration: none;
-}
-:root[data-theme='dark'] .google-button {
-  border-color: #8e918f;
-  background: #131314;
-  color: #e3e3e3;
-}
-@media (hover: hover) {
-  .google-button:hover {
-    box-shadow: 0 1px 3px var(--color-shadow);
-    text-decoration: none;
-  }
-}
 
-/* catalog */
+/* library: two compact cards abreast. Three leave long gaps above the buttons, where one exam
+   names seven domains and its neighbour three. */
 .level {
   display: grid;
   gap: var(--space-md);
 }
 .cert-list {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-md);
   padding: 0;
   list-style: none;
 }
-.cert {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: var(--space-xl);
-}
+/* Columns, not grids: WebKit takes seconds to size a list of grids nested in grids. */
+.cert,
 .cert-main,
 .cert-side {
-  display: grid;
-  align-content: start;
-  gap: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
 }
-.cert-side .button {
-  justify-self: end;
+.cert {
+  gap: var(--space-md);
 }
-.cert-main .code,
-.cert .code {
+.cert-side {
+  flex: 1;
+  gap: var(--space-md);
+}
+.cert-main .code {
   color: var(--color-muted);
 }
 .cert h3 {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-lg);
 }
 .cert h3 a {
   text-decoration: none;
@@ -231,8 +237,23 @@
     text-decoration: underline;
   }
 }
+/* One box per title link: what is pressed is where it looks, wherever the name wraps. */
+.cert h3 a,
+.progress-card h3 a {
+  display: inline-block;
+}
+/* "Microsoft Certified" as a small first line of the name. */
+.cert-prefix {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+}
 .cert-description {
   max-width: var(--measure);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
 }
 .cert-facts {
   display: flex;
@@ -246,38 +267,85 @@
 .cert-facts dd {
   font-weight: var(--weight-medium);
 }
+.cert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-block-start: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+}
+.cert-soon {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  font-size: var(--text-sm);
+}
 .cert.is-empty {
   background: transparent;
-  box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule);
+  border-color: var(--color-rule);
+  box-shadow: none;
 }
-@media (max-width: 52rem) {
-  .cert {
+/* The odd one out takes the whole row, its two halves side by side, not one half and a hole. */
+.cert-list > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: var(--space-xl);
+}
+.cert-list > li:last-child:nth-child(odd) > div {
+  flex: 1 1 0;
+  min-width: 0;
+}
+@media (max-width: 60rem) {
+  .cert-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .cert-list > li:last-child:nth-child(odd) {
+    flex-direction: column;
     gap: var(--space-md);
   }
-  .cert-side .button {
-    justify-self: stretch;
+  .cert-list > li:last-child:nth-child(odd) > div {
+    flex: none;
+  }
+  .cert-list > li:last-child:nth-child(odd) > .cert-side {
+    flex: 1;
+  }
+}
+/* loading takes the shape of the list it becomes */
+.skeleton-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.skeleton-cards .skeleton-block {
+  align-content: start;
+  min-height: 20rem;
+}
+@media (max-width: 60rem) {
+  .skeleton-cards {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* certification and configuration */
+/* certification: the exam on the left, the session to start on the right from the top of the page */
 .certification-grid {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   grid-template-areas:
+    'head practice'
     'official practice'
     'skills practice';
-  grid-template-rows: auto 1fr;
-  gap: var(--space-xl);
+  grid-template-rows: auto auto 1fr;
+  gap: var(--space-lg) var(--space-xl);
   align-items: start;
+}
+.certification-grid > .page-head {
+  grid-area: head;
 }
 .official {
   grid-area: official;
   display: grid;
-  gap: var(--space-md);
-  padding: var(--space-lg);
-  border-radius: var(--radius-card);
-  border: var(--rule-hair) solid var(--color-edge);
+  gap: var(--space-sm);
+  padding-block: var(--space-md);
+  border-block: var(--rule-hair) solid var(--color-rule);
 }
 .practice {
   grid-area: practice;
@@ -291,12 +359,16 @@
 }
 .official-facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-sm) var(--space-lg);
 }
-.official-facts dt {
+.official-facts dt,
+.fact-note {
   color: var(--color-muted);
   font-size: var(--text-sm);
+}
+.fact-note {
+  display: block;
 }
 .official-links {
   display: flex;
@@ -332,12 +404,96 @@
   color: var(--color-ink-2);
   font-size: var(--text-sm);
 }
+@media (max-width: 60rem) {
+  .certification-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'official' 'practice' 'skills';
+    grid-template-rows: none;
+  }
+}
+
+/* the practice session */
 .config-form {
   display: grid;
-  gap: var(--space-lg);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
 }
 .config-form h2 + .fine {
-  margin-block-start: calc(-1 * var(--space-md));
+  margin-block-start: calc(-1 * var(--space-sm));
+}
+.config-form legend {
+  margin-block-end: var(--space-2xs);
+  font-size: var(--text-sm);
+}
+/* Exam and Study, side by side in one glass container. */
+.kinds {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: var(--space-2xs);
+  border: var(--rule-hair) solid var(--color-edge);
+  border-radius: calc(var(--radius-control) + var(--space-2xs));
+  background: var(--glass-track);
+}
+.kinds::before {
+  content: '';
+  position: absolute;
+  top: var(--space-2xs);
+  bottom: var(--space-2xs);
+  left: var(--space-2xs);
+  width: calc(50% - var(--space-2xs));
+  border: var(--rule-hair) solid var(--color-ink);
+  border-radius: var(--radius-control);
+  background-color: var(--glass-thumb);
+  background-image: var(--glass-gloss);
+  box-shadow: var(--shadow-control);
+  transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.kinds:has(.choice:last-child input:checked)::before {
+  transform: translateX(100%);
+}
+[dir='rtl'] .kinds::before {
+  right: var(--space-2xs);
+  left: auto;
+}
+[dir='rtl'] .kinds:has(.choice:last-child input:checked)::before {
+  transform: translateX(-100%);
+}
+.kinds .choice {
+  position: relative;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-control);
+}
+@media (hover: hover) {
+  .kinds .choice:hover:not(:has(input:checked)) {
+    background: var(--glass-control-hover);
+  }
+}
+.kinds .choice:has(input:checked) .fine {
+  color: var(--color-ink-2);
+}
+@media (forced-colors: active) {
+  .kinds::before {
+    display: none;
+  }
+  .kinds .choice:has(input:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+/* the smallest phones: half a card has to hold "explanations" */
+@media (max-width: 22.5rem) {
+  .kinds .choice {
+    gap: var(--space-2xs);
+    padding-inline: var(--space-2xs);
+  }
+}
+.modes .choice {
+  min-height: 0;
+  padding-block: var(--space-2xs);
+}
+.config-form .fine {
+  line-height: 1.4;
 }
 .domain-picker {
   padding-block: var(--space-2xs);
@@ -347,23 +503,55 @@
   padding-inline-start: var(--space-xl);
   font-size: var(--text-sm);
 }
-.untimed {
-  font-weight: var(--weight-regular);
+.shuffles .choice-row {
+  column-gap: var(--space-md);
 }
-/* A checkbox, not a text field: without this it takes the field input's touch height. */
-.field .untimed input {
-  min-height: 0;
-  padding: 0;
+.config-form .field-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.shuffles legend {
-  font-size: var(--text-sm);
+@media (max-width: 22.5rem) {
+  .config-form .field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The count, what to know and the button: on screen while the form runs past the foot of it. */
+.config-start {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0 calc(-1 * var(--space-lg)) calc(-1 * var(--space-lg));
+  padding: var(--space-sm) var(--space-lg) var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--glass-overlay);
+  box-shadow: inset 0 1px 0 var(--glass-rim-lit);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+@media (min-height: 36rem) {
+  .config-start {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }
+}
+/* One column: not pinned until the form's heading is clear above it. */
+@media (max-width: 60rem) {
+  .config-start:not(.can-pin) {
+    position: static;
+  }
+}
+@media (max-width: 40rem) {
+  .config-start {
+    margin: 0 calc(-1 * var(--space-md)) calc(-1 * var(--space-md));
+    padding-inline: var(--space-md);
+  }
 }
 .unfinished {
   display: grid;
   gap: var(--space-xs);
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-control);
-  background: var(--color-paper-3);
+  background: var(--color-well);
   font-size: var(--text-sm);
 }
 .unfinished h3 {
@@ -382,40 +570,80 @@
   justify-content: space-between;
   gap: var(--space-xs) var(--space-md);
 }
-.matching-count {
-  padding-block-start: var(--space-md);
-  border-top: var(--rule-hair) solid var(--color-rule);
-}
 .matching-count strong {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 60rem) {
-  .certification-grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'official' 'practice' 'skills';
-    grid-template-rows: none;
-  }
+  font-size: var(--text-xl);
+  font-weight: var(--weight-head);
 }
 
-/* result and review */
-.score-card {
-  display: grid !important;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) !important;
-  gap: var(--space-xl) !important;
+/* result: the score in its ring, the verdict beside it, then the counts */
+.page > section.score-card {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 15rem);
+  align-items: center;
+  gap: var(--space-xl);
+}
+.score-ring {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-2xs);
+  width: 13rem;
+  height: 13rem;
+  margin-inline: var(--space-md);
+  text-align: center;
+}
+/* Room for the line's label, on the left of the ring in either direction of text, as its mark is. */
+.score-ring.has-line {
+  margin-left: 5rem;
+  margin-right: var(--space-md);
+}
+.score-ring h2 {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
+}
+.score-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+.score-ring circle {
+  stroke-width: 7;
+}
+/* Ends cut square: a round end would carry 69% onto the 70% line. */
+.score-ring .ring-value {
+  stroke-linecap: butt;
+}
+.ring-mark {
+  stroke: var(--color-ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+/* beside the mark on the ring, which sits at 70% of the way round from the top */
+.ring-label {
+  position: absolute;
+  top: 61%;
+  right: calc(100% + var(--space-xs));
+  white-space: nowrap;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+.score-value {
+  font-size: var(--text-figure);
+  font-weight: var(--weight-head);
+  letter-spacing: var(--tracking-head);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 .score {
   display: grid;
   gap: var(--space-xs);
-  align-content: start;
-}
-.score-value {
-  font-family: var(--font-display);
-  font-size: var(--text-display);
-  font-weight: var(--weight-medium);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
+  align-content: center;
 }
 .verdict {
   display: flex;
@@ -424,7 +652,9 @@
   width: fit-content;
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-control);
+  font-size: var(--text-md);
   font-weight: var(--weight-bold);
+  letter-spacing: 0;
 }
 .verdict.is-pass {
   background: var(--color-success-wash);
@@ -437,46 +667,128 @@
 .score .fine {
   max-width: 52ch;
 }
-.score-stats {
-  display: grid;
-  align-content: center;
-}
 .score-stats > div {
   display: flex;
   justify-content: space-between;
   gap: var(--space-md);
-  padding-block: var(--space-sm);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
+  padding-block: var(--space-xs);
+}
+.score-stats > div + div {
+  border-top: var(--rule-hair) solid var(--color-rule);
 }
 .score-stats dd {
   font-weight: var(--weight-bold);
-  font-variant-numeric: tabular-nums;
 }
-.breakdown {
-  gap: var(--space-xl) !important;
+@media (max-width: 60rem) {
+  .page > section.score-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .score-stats {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 40rem) {
+  .page > section.score-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+  .score-ring,
+  .score-ring.has-line {
+    justify-self: center;
+    margin-inline: 0;
+  }
+  /* each action on its own row, the width of the card above */
+  .page.result > .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  /* two short lines, which fit beside the ring on a phone */
+  .ring-label {
+    top: 57%;
+    right: calc(100% + var(--space-2xs));
+    width: min-content;
+    white-space: normal;
+    text-align: right;
+  }
+}
+/* the smallest phones: the ring draws in to leave its label room */
+@media (max-width: 22.5rem) {
+  .score-ring {
+    width: 10.5rem;
+    height: 10.5rem;
+  }
+  /* and the figure with it: "100%" stays clear of the mark */
+  .score-value {
+    font-size: var(--text-2xl);
+  }
+}
+.page > section.breakdown {
+  gap: var(--space-xl);
+}
+/* The figures' columns are the same in both tables, so their marks line up. */
+.areas thead .num {
+  width: 7rem;
+}
+@media (max-width: 40rem) {
+  .areas thead .num {
+    width: 4rem;
+  }
+}
+/* One label for the mark every bar below carries. */
+.meter-key {
+  display: block;
+  position: relative;
+  height: 1.2em;
+  font-size: var(--text-xs);
+}
+.meter-key span {
+  position: absolute;
+  left: 70%;
+  color: var(--color-ink);
+  transform: translateX(-50%);
 }
 .meter {
   display: block;
   position: relative;
-  height: 6px;
+  height: 8px;
   margin-block-start: var(--space-xs);
-  background: var(--color-paper-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-track);
 }
 .meter span {
   position: absolute;
   inset: 0;
-  background: var(--color-ink-2);
+  border-radius: inherit;
+  background: var(--color-meter);
   transform-origin: left;
+}
+.meter i {
+  position: absolute;
+  inset-block: -3px;
+  inset-inline-start: 70%;
+  width: 2px;
+  background: var(--color-ink);
+}
+@media (forced-colors: active) {
+  .meter {
+    forced-color-adjust: none;
+    background: Canvas;
+    box-shadow: inset 0 0 0 1px CanvasText;
+  }
+  .meter span {
+    background: Highlight;
+  }
+  .meter i {
+    background: CanvasText;
+  }
 }
 [dir='rtl'] .meter span {
   transform-origin: right;
 }
-.meter i {
-  position: absolute;
-  inset-block: -2px;
-  inset-inline-start: 70%;
-  width: 2px;
-  background: var(--color-edge);
+[dir='rtl'] .meter-key span {
+  right: 70%;
+  left: auto;
+  transform: translateX(50%);
 }
 .needs-review ul {
   padding: 0;
@@ -487,7 +799,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs) var(--space-md);
-  padding-block: var(--space-sm);
+  padding-block: var(--space-xs);
   border-bottom: var(--rule-hair) solid var(--color-rule);
 }
 .needs-review li a {
@@ -497,19 +809,45 @@
   min-height: 32px;
   align-items: center;
   min-width: 0;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .needs-review li a:hover {
+    background: var(--glass-control-hover);
+    text-decoration: underline;
+  }
+}
+.needs-review li a {
+  border-radius: var(--radius-control);
+}
+.needs-review li a:active {
+  background: var(--color-wash);
+}
+.needs-review li a > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .needs-number {
   font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.review {
-  max-width: 60rem;
+/* the topics in one column, where there is room for it */
+@media (min-width: 40rem) {
+  .needs-number {
+    min-width: 6.5rem;
+  }
+}
+
+/* review */
+.page.review {
+  max-width: calc(56rem + 2 * var(--gutter));
 }
 .review-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
-  scroll-margin-top: calc(var(--nav-height) + var(--space-md));
+  scroll-margin-top: calc(var(--header-height) + var(--space-lg));
 }
 .review-head {
   display: flex;
@@ -523,7 +861,7 @@
 .review-group {
   padding: var(--space-xs) var(--space-md);
   border-radius: var(--radius-control);
-  background: var(--color-paper-3);
+  background: var(--color-well);
 }
 .review-group > div {
   display: grid;
@@ -564,13 +902,22 @@
   display: grid;
   gap: var(--space-md);
 }
-@media (max-width: 52rem) {
-  .score-card {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-}
 
-/* dashboard */
+/* dashboard: what to do now, then the figures, then the record */
+.page.dashboard {
+  gap: var(--space-xl);
+}
+.now {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: var(--space-xl);
+  align-items: start;
+}
+.now > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
 .totals {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -578,8 +925,8 @@
 }
 .totals > div {
   display: grid;
-  gap: var(--space-2xs);
-  padding: var(--space-md);
+  align-content: space-between;
+  padding: var(--space-sm) var(--space-md);
 }
 .totals > div + div {
   border-inline-start: var(--rule-hair) solid var(--color-rule);
@@ -592,9 +939,9 @@
   font-size: var(--text-sm);
 }
 .totals dd {
-  font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-head);
+  letter-spacing: var(--tracking-head);
 }
 @media (max-width: 40rem) {
   .totals {
@@ -624,7 +971,7 @@
 }
 .progress-card {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
   gap: var(--space-xl);
   align-items: start;
 }
@@ -647,7 +994,6 @@
 .stat-grid dd {
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
-  font-variant-numeric: tabular-nums;
 }
 .progress-links {
   display: flex;
@@ -660,22 +1006,14 @@
   align-items: center;
   min-height: 32px;
 }
-@media (max-width: 52rem) {
+@media (max-width: 60rem) {
   .progress-card {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 .chart {
   min-width: 0;
-}
-.chart figcaption {
-  margin-block-start: var(--space-xs);
-}
-.chart details {
-  font-size: var(--text-sm);
-}
-.chart details:not([open]) > table {
-  display: none;
+  max-width: 26rem;
 }
 .chart svg {
   width: 100%;
@@ -683,8 +1021,15 @@
   direction: ltr;
 }
 .chart figcaption {
+  margin-block-start: var(--space-xs);
   color: var(--color-muted);
   font-size: var(--text-xs);
+}
+.chart details {
+  font-size: var(--text-sm);
+}
+.chart details:not([open]) > table {
+  display: none;
 }
 .chart-grid {
   stroke: var(--color-rule);
@@ -695,19 +1040,24 @@
   stroke-width: 1;
   stroke-dasharray: 4 3;
 }
-.chart-axis {
+.chart-axis,
+.chart-value {
   fill: var(--color-muted);
   font-size: 11px;
 }
+.chart-value {
+  fill: var(--color-ink);
+  font-weight: var(--weight-bold);
+}
 .chart-line {
   fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 2;
+  stroke: var(--color-meter);
+  stroke-width: 2.5;
 }
 .chart-point {
-  fill: var(--color-highlight);
-  stroke: var(--color-ink);
-  stroke-width: 1.5;
+  fill: var(--color-card);
+  stroke: var(--color-meter);
+  stroke-width: 2.5;
 }
 .weak-list {
   gap: 0;
@@ -766,6 +1116,13 @@
   padding-block-start: var(--space-lg);
   border-top: var(--rule-hair) solid var(--color-rule);
 }
+.reset h2 {
+  font-size: var(--text-lg);
+}
+.reset p {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
 
 /* admin */
 .row-stem {
@@ -780,6 +1137,10 @@
     display: block;
     text-align: start;
   }
+}
+.summary th,
+.summary td {
+  vertical-align: middle;
 }
 .summary .text-button {
   min-height: 32px;
@@ -841,6 +1202,27 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-touch);
+  padding-inline: var(--space-md);
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
+}
+.tabs a[aria-current='page'] {
+  border-bottom-color: var(--color-brand);
+  font-weight: var(--weight-bold);
+}
+.log td {
+  overflow-wrap: anywhere;
+}
 
 /* account: devices, and two-step sign-in */
 .session-list {
@@ -864,9 +1246,6 @@
   align-items: center;
   gap: var(--space-xs);
 }
-.account section > .button {
-  justify-self: start;
-}
 .steps {
   display: grid;
   gap: var(--space-2xs);
@@ -888,52 +1267,26 @@
   gap: var(--space-2xs) var(--space-md);
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-control);
-  background: var(--color-paper-3);
+  background: var(--color-well);
   list-style: none;
 }
 
 /* study plans */
-.page.plan {
-  gap: var(--space-lg);
-  max-width: calc(36rem + 2 * var(--gutter));
-}
-.plan-form {
+.plan-form,
+.plan-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
 }
-.plan-reminder .choice input {
-  width: 24px;
-  height: 24px;
-  margin: 0;
+.plan-card {
+  gap: var(--space-sm);
 }
 .plan-link {
   margin-block-start: var(--space-sm);
   font-size: var(--text-sm);
 }
-.plan-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-sm);
-}
 .plan-card .code {
   color: var(--color-muted);
-}
-.plan-card progress {
-  appearance: none;
-  width: 100%;
-  height: 8px;
-  border: 0;
-  background: var(--color-paper-3);
-}
-.plan-card progress::-webkit-progress-bar {
-  background: var(--color-paper-3);
-}
-.plan-card progress::-webkit-progress-value {
-  background: var(--color-accent);
-}
-.plan-card progress::-moz-progress-bar {
-  background: var(--color-accent);
 }
 .week {
   display: grid;
@@ -956,7 +1309,7 @@
 }
 .week li.is-planned {
   border-color: var(--color-edge);
-  background: var(--color-paper-3);
+  background: var(--color-well);
 }
 .week li.is-done {
   border-color: var(--color-success);
@@ -970,27 +1323,4 @@
   place-items: center;
   min-height: 1.3em;
   font-weight: var(--weight-bold);
-}
-
-/* admin: the two sections */
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2xs);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-}
-.tabs a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--control-touch);
-  padding-inline: var(--space-md);
-  border-bottom: 3px solid transparent;
-  text-decoration: none;
-}
-.tabs a[aria-current='page'] {
-  border-bottom-color: var(--color-accent);
-  font-weight: var(--weight-bold);
-}
-.log td {
-  overflow-wrap: anywhere;
 }

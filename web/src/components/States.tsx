@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { isApiError } from '../api/client.ts';
 import { Icon } from './Icon.tsx';
 
-export function Skeleton({ rows = 3, label = 'Loading' }: { rows?: number; label?: string }) {
+export function Skeleton({ rows = 3, label = 'Loading', className }: { rows?: number; label?: string; className?: string }) {
   return (
-    <div className="skeleton" role="status" aria-busy="true">
+    <div className={className ? `skeleton ${className}` : 'skeleton'} role="status" aria-busy="true">
       <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="skeleton-block" aria-hidden="true">

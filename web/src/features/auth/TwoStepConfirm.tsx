@@ -89,7 +89,7 @@ function ConfirmForm({ onConfirmed }: { onConfirmed?: () => void }) {
         hint="From your authenticator app, or one of your recovery codes."
         onChange={(value) => set('code', value)}
       />
-      <button type="submit" className="button button-primary button-large" disabled={busy}>
+      <button type="submit" className="button button-primary button-large" disabled={busy} aria-busy={busy}>
         {busy ? 'Checking' : 'Confirm'}
       </button>
     </form>

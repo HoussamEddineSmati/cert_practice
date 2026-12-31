@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { AttemptResult } from '../../../../shared/contract.ts';
+import { CertName } from '../../components/CertName.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { StartFailure } from '../../components/StartFailure.tsx';
 import { StudyTag } from '../../components/StudyTag.tsx';
@@ -18,6 +19,28 @@ export function ResultPage() {
   return (
     <div className="page result">
       {data ? <Result result={data} /> : loading ? <Skeleton label="Loading your result" /> : <ErrorState error={error} onRetry={reload} />}
+    </div>
+  );
+}
+
+/** The score round its ring, as on the landing page, with the line to reach marked on it. */
+function ScoreRing({ percent, line }: { percent: number; line: number | null }) {
+  return (
+    <div className={line === null ? 'score-ring' : 'score-ring has-line'}>
+      <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <circle className="ring-track" cx="50" cy="50" r="45" />
+        {percent > 0 && (
+          <circle className="ring-value" cx="50" cy="50" r="45" pathLength="100" strokeDasharray={`${percent} 100`} />
+        )}
+        {line !== null && <line className="ring-mark" x1="89" y1="50" x2="103" y2="50" transform={`rotate(${line * 3.6} 50 50)`} />}
+      </svg>
+      <h2 id="score-title">Your score</h2>
+      <p className="score-value">{formatPercent(percent)}</p>
+      {line !== null && (
+        <span className="ring-label" aria-hidden="true">
+          {line}% line
+        </span>
+      )}
     </div>
   );
 }
@@ -54,7 +77,9 @@ function Result({ result }: { result: AttemptResult }) {
   return (
     <>
       <header className="page-head">
-        <h1>{summary.certificationTitle}</h1>
+        <h1>
+          <CertName title={summary.certificationTitle} />
+        </h1>
         <p>
           <span className="code">{summary.examCode}</span> {summary.study && <StudyTag />} {MODE_LABELS[summary.mode]}
           {summary.submittedAt ? `, submitted ${formatDateTime(summary.submittedAt)}` : ''}
@@ -76,9 +101,12 @@ function Result({ result }: { result: AttemptResult }) {
       )}
 
       <section className="score-card card" aria-labelledby="score-title">
+        <ScoreRing
+          percent={result.scorePercent}
+          // A study session has no line to reach.
+          line={summary.study || result.passedBenchmark === null ? null : result.benchmarkPercent}
+        />
         <div className="score">
-          <h2 id="score-title">Your score</h2>
-          <p className="score-value">{formatPercent(result.scorePercent)}</p>
           {summary.study ? (
             <p className="fine">
               A study session: the answers were shown as you went, so it does not count toward your averages, best score,

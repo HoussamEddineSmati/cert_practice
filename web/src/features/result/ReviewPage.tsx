@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import type { AttemptResult, QuestionGroup, ReviewItem } from '../../../../shared/contract.ts';
+import { Segmented } from '../../components/Segmented.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { RichText, SectionBody } from '../../components/RichText.tsx';
 import { EmptyState, ErrorState, Skeleton } from '../../components/States.tsx';
@@ -61,11 +62,13 @@ function Review({ result, attemptId }: { result: AttemptResult; attemptId: strin
         <p>
           <span className="code">{result.summary.examCode}</span> {result.summary.study && <StudyTag />}{' '}
           {result.summary.certificationTitle}.{' '}
-          <Link to={`/exam/${encodeURIComponent(attemptId)}/result`}>Back to the result</Link>
+          <Link to={`/exam/${encodeURIComponent(attemptId)}/result`} className="link-alone">
+            Back to the result
+          </Link>
         </p>
       </header>
 
-      <div className="segmented" role="group" aria-label="Show questions">
+      <Segmented aria-label="Show questions">
         {FILTERS.map((option) => (
           <button
             key={option.value}
@@ -76,7 +79,7 @@ function Review({ result, attemptId }: { result: AttemptResult; attemptId: strin
             {option.label} <span className="count">{result.items.filter((item) => matches(item, option.value)).length}</span>
           </button>
         ))}
-      </div>
+      </Segmented>
 
       {items.length ? (
         items.map(({ item, number }) => (

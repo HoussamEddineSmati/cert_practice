@@ -81,7 +81,7 @@ export function Layout() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="topbar nav glass glass-text" data-refract="0.8">
+      <header className="topbar nav" data-refract="0.8">
         <div className="nav-inner">
           <Link to="/" className="wordmark" aria-label="ChampionCert, home" onClick={backToTop}>
             <CapMark />
@@ -132,7 +132,8 @@ export function Layout() {
                   <NavLink to={authPath('/login', next)} className="nav-signin">
                     Sign In
                   </NavLink>
-                  <NavLink to="/sample" className="nav-cta button-rose">
+                  {/* The page's one primary on the landing page; elsewhere each page has its own. */}
+                  <NavLink to="/sample" className={`nav-cta button${pathname === '/' ? ' button-primary' : ''}`}>
                     Start Free Practice
                   </NavLink>
                 </>

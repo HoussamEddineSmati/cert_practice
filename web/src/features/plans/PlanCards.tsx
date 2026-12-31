@@ -6,7 +6,8 @@ import { ErrorState, Skeleton } from '../../components/States.tsx';
 import type { AsyncState } from '../../lib/useAsync.ts';
 import { dateIn, dayText, daysLeftText, todayText, WEEKDAYS } from './planModel.ts';
 
-export function PlanCards({ plans }: { plans: AsyncState<StudyPlanView[]> }) {
+/** `primary`: whether the first plan holds the page's one primary button. */
+export function PlanCards({ plans, primary = false }: { plans: AsyncState<StudyPlanView[]>; primary?: boolean }) {
   const { data, error, loading, reload } = plans;
   return (
     <section aria-labelledby="plans-title">
@@ -14,8 +15,8 @@ export function PlanCards({ plans }: { plans: AsyncState<StudyPlanView[]> }) {
       {data ? (
         data.length ? (
           <ul className="progress-list">
-            {data.map((plan) => (
-              <PlanCard key={plan.examCode} plan={plan} />
+            {data.map((plan, index) => (
+              <PlanCard key={plan.examCode} plan={plan} primary={primary && !index} />
             ))}
           </ul>
         ) : (
@@ -33,11 +34,12 @@ export function PlanCards({ plans }: { plans: AsyncState<StudyPlanView[]> }) {
   );
 }
 
-function PlanCard({ plan }: { plan: StudyPlanView }) {
+function PlanCard({ plan, primary }: { plan: StudyPlanView; primary: boolean }) {
   const { examCode, title, today, week } = plan;
   const past = plan.daysLeft < 0;
   const editor = `/plans/${encodeURIComponent(examCode)}`;
   const now = dateIn(plan.timeZone);
+  const action = `button${primary ? ' button-primary' : ''}`;
 
   return (
     <li className="card plan-card">
@@ -47,7 +49,7 @@ function PlanCard({ plan }: { plan: StudyPlanView }) {
         <>
           <p>{daysLeftText(plan.daysLeft)} Choose a new date to carry on.</p>
           <div className="actions">
-            <Link to={editor} className="button button-primary">
+            <Link to={editor} className={action}>
               Choose a new date
               <span className="sr-only"> for {examCode}</span>
             </Link>
@@ -85,7 +87,7 @@ function PlanCard({ plan }: { plan: StudyPlanView }) {
           <div className="actions">
             <Link
               to={`/certifications/${encodeURIComponent(examCode)}?study=1&count=${today.goal}`}
-              className="button button-primary"
+              className={action}
             >
               Study now
               <span className="sr-only"> {examCode}</span>

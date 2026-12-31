@@ -240,7 +240,7 @@ function ReviewForm({ question, onReviewed }: { question: BankQuestion; onReview
           {missing ? 'Write what you checked before saving.' : ''}
         </span>
       </label>
-      <button type="submit" className="button button-primary" disabled={busy}>
+      <button type="submit" className="button button-primary" disabled={busy} aria-busy={busy}>
         {busy ? 'Saving' : 'Save decision'}
       </button>
       <div role="status">{result && <Notice tone={result.tone}>{result.text}</Notice>}</div>

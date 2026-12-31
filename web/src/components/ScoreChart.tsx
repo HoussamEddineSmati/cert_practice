@@ -10,13 +10,17 @@ const WIDTH = 320;
 const HEIGHT = 120;
 const LEFT = 34;
 const RIGHT = 8;
+/* keeps the first and last point, and their figures, clear of the edges */
+const INSET = 20;
+/* up to this many attempts each point carries its figure */
+const LABELLED = 6;
 const TOP = 8;
 const BOTTOM = 8;
 
 export function ScoreChart({ points, label }: { points: Point[]; label: string }) {
   if (!points.length) return null;
-  const x = (i: number) =>
-    points.length === 1 ? (LEFT + WIDTH - RIGHT) / 2 : LEFT + (i * (WIDTH - LEFT - RIGHT)) / (points.length - 1);
+  const span = WIDTH - LEFT - RIGHT - 2 * INSET;
+  const x = (i: number) => LEFT + INSET + (points.length === 1 ? span / 2 : (i * span) / (points.length - 1));
   const y = (score: number) => TOP + (1 - score / 100) * (HEIGHT - TOP - BOTTOM);
   const last = points[points.length - 1]!;
   const summary = `${label}: ${points.length} ${points.length === 1 ? 'score' : 'scores'}, latest ${formatPercent(last.scorePercent)}.`;
@@ -40,6 +44,13 @@ export function ScoreChart({ points, label }: { points: Point[]; label: string }
             <title>{`${formatPercent(p.scorePercent)}, ${formatDateTime(p.submittedAt)}`}</title>
           </circle>
         ))}
+        {points.length <= LABELLED &&
+          points.map((p, i) => (
+            // Above the point, or below it near the top.
+            <text key={p.attemptId} x={x(i)} y={y(p.scorePercent) + (p.scorePercent > 85 ? 17 : -9)} textAnchor="middle" className="chart-value">
+              {formatPercent(p.scorePercent)}
+            </text>
+          ))}
       </svg>
       <figcaption>Score by attempt, oldest first. Dashed line: 70% benchmark.</figcaption>
       <details>

@@ -59,9 +59,11 @@ function Content({ data, plans, reload }: { data: Dashboard; plans: AsyncState<S
 
   return (
     <>
-      {inProgress.length > 0 && <InProgress attempts={inProgress} reload={reload} />}
-
-      <PlanCards plans={plans} />
+      {/* What to do now comes first. */}
+      <div className="now">
+        {inProgress.length > 0 && <InProgress attempts={inProgress} reload={reload} />}
+        <PlanCards plans={plans} primary={!inProgress.length} />
+      </div>
 
       <dl className="totals" aria-label="Totals">
         <div>
@@ -78,7 +80,7 @@ function Content({ data, plans, reload }: { data: Dashboard; plans: AsyncState<S
         </div>
         <div>
           <dt>Time in timed exams</dt>
-          <dd>{formatDuration(totals.timeSpentSeconds)}</dd>
+          <dd>{totals.timeSpentSeconds ? formatDuration(totals.timeSpentSeconds) : '0 min'}</dd>
         </div>
       </dl>
 
@@ -217,7 +219,7 @@ function InProgress({ attempts, reload }: { attempts: AttemptSummary[]; reload: 
     <section aria-labelledby="resume-title">
       <h2 id="resume-title">{attempts.some((a) => a.study) ? 'Unfinished sessions' : 'Unfinished exams'}</h2>
       <ul className="resume-list">
-        {attempts.map((a) => (
+        {attempts.map((a, index) => (
           <li key={a.id} className="card">
             <div>
               <p className="code">{a.examCode}</p>
@@ -229,7 +231,7 @@ function InProgress({ attempts, reload }: { attempts: AttemptSummary[]; reload: 
               </p>
             </div>
             <div className="actions">
-              <Link to={`/exam/${encodeURIComponent(a.id)}`} className="button button-primary">
+              <Link to={`/exam/${encodeURIComponent(a.id)}`} className={`button${index ? '' : ' button-primary'}`}>
                 Resume
                 <span className="sr-only"> {a.examCode}</span>
               </Link>

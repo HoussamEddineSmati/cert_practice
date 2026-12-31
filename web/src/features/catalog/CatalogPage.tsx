@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import type { CertificationSummary, Level } from '../../../../shared/contract.ts';
 import { api } from '../../api/index.ts';
+import { Segmented } from '../../components/Segmented.tsx';
+import { CertName } from '../../components/CertName.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { EmptyState, ErrorState, Skeleton } from '../../components/States.tsx';
 import { WeightBar } from '../../components/WeightBar.tsx';
-import { formatDate, plural } from '../../lib/format.ts';
+import { firstSentence, formatDate, plural } from '../../lib/format.ts';
 import { useAsync } from '../../lib/useAsync.ts';
 import { INDEPENDENT, useTitle } from '../../lib/useTitle.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -76,17 +78,17 @@ export function CatalogPage() {
         </label>
         <div className="field">
           <span id="level-label">Level</span>
-          <div className="segmented" role="group" aria-labelledby="level-label">
+          <Segmented aria-labelledby="level-label">
             {(['', ...LEVELS] as const).map((value) => (
               <button key={value || 'all'} type="button" aria-pressed={level === value} onClick={() => show(search, value)}>
                 {value || 'All'}
               </button>
             ))}
-          </div>
+          </Segmented>
         </div>
       </form>
 
-      {!data && loading && <Skeleton rows={4} label="Loading certifications" />}
+      {!data && loading && <Skeleton rows={6} label="Loading certifications" className="skeleton-cards" />}
       {!data && !loading && <ErrorState error={error} onRetry={reload} />}
       {data && (
         <>
@@ -128,14 +130,10 @@ export function CatalogPage() {
   );
 }
 
-export function durationText(c: { durationMinutes: number; durationSource: string }) {
-  return c.durationSource === 'certification-page'
-    ? `${c.durationMinutes} minutes (from the certification page)`
-    : `${c.durationMinutes} minutes (from Microsoft’s exam-type table)`;
-}
-
-export function ChangeNotices({ certification }: {
+export function ChangeNotices({ certification, brief = false }: {
   certification: Pick<CertificationSummary, 'status' | 'retirementDate' | 'upcomingChange'>;
+  /** On a library card: what changes and when. The exam's own page has the whole notice. */
+  brief?: boolean;
 }) {
   const retiring = certification.status === 'retiring' || certification.retirementDate;
   if (!retiring && !certification.upcomingChange) return null;
@@ -150,7 +148,7 @@ export function ChangeNotices({ certification }: {
       {certification.upcomingChange && (
         <li>
           <Icon name="alert" size={16} />
-          {certification.upcomingChange}
+          {brief ? firstSentence(certification.upcomingChange) : certification.upcomingChange}
         </li>
       )}
     </ul>
@@ -165,14 +163,17 @@ function CertificationCard({ certification: c, sample }: { certification: Certif
       <div className="cert-main">
         <p className="code">{c.examCode}</p>
         <h3>
-          <Link to={path}>{c.title}</Link>
+          <Link to={path}>
+            <CertName title={c.title} />
+          </Link>
         </h3>
         <p className="cert-description">{c.description}</p>
-        <ChangeNotices certification={c} />
+        <ChangeNotices certification={c} brief />
         <dl className="cert-facts">
           <div>
             <dt>Official duration</dt>
-            <dd>{durationText(c)}</dd>
+            {/* Where the figure comes from is said on the exam's own page. */}
+            <dd>{c.durationMinutes} minutes</dd>
           </div>
           <div>
             <dt>Practice bank</dt>
@@ -182,23 +183,25 @@ function CertificationCard({ certification: c, sample }: { certification: Certif
       </div>
       <div className="cert-side">
         <WeightBar domains={c.domains} legend />
-        {ready ? (
-          <Link to={path} className="button button-primary">
-            Set up practice
-            <span className="sr-only"> for {c.examCode}</span>
-          </Link>
-        ) : (
-          // Still a link: the certification page has the facts and skills to study from.
-          <Link to={path} className="button" aria-label={`Coming soon: ${c.examCode}, view skills measured`}>
-            Coming soon
-          </Link>
-        )}
-        {sample && c.sampleQuestions > 0 && (
-          <Link to={samplePath(c.examCode)} className="sample-link">
-            Try {plural(c.sampleQuestions, 'free question')}
-            <span className="sr-only"> for {c.examCode}</span>
-          </Link>
-        )}
+        <div className="cert-actions">
+          {ready ? (
+            <Link to={path} className="button">
+              Set up practice
+              <span className="sr-only"> for {c.examCode}</span>
+            </Link>
+          ) : (
+            // Still a link: the certification page has the facts and skills to study from.
+            <Link to={path} className="link-alone cert-soon" aria-label={`Coming soon: ${c.examCode}, view skills measured`}>
+              Coming soon
+            </Link>
+          )}
+          {sample && c.sampleQuestions > 0 && (
+            <Link to={samplePath(c.examCode)} className="sample-link">
+              Try {plural(c.sampleQuestions, 'free question')}
+              <span className="sr-only"> for {c.examCode}</span>
+            </Link>
+          )}
+        </div>
       </div>
     </li>
   );

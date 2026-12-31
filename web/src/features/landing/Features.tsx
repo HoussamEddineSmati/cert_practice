@@ -53,7 +53,7 @@ export function Features() {
       <h2 id="features-title">Engineered for Exam Day Success</h2>
       <ul>
         {FEATURES.map((feature) => (
-          <li key={feature.title} className="frost">
+          <li key={feature.title} className="card">
             <svg className="feature-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
               {feature.icon}
             </svg>

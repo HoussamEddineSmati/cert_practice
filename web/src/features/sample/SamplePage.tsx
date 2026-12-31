@@ -36,11 +36,11 @@ export function SamplePage() {
       {quiz ? (
         <>
           <header className="page-head">
+            <h1>{quiz.examCode} sample questions</h1>
+            <p>{quiz.title}. Free to try: no account, no timer, and nothing is saved.</p>
             <p className="breadcrumb">
               <Link to={`/certifications/${encodeURIComponent(quiz.examCode)}`}>About {quiz.examCode}</Link>
             </p>
-            <h1>{quiz.examCode} sample questions</h1>
-            <p>{quiz.title}. Free to try: no account, no timer, and nothing is saved.</p>
           </header>
           <Quiz key={quiz.examCode} quiz={quiz} />
         </>
@@ -123,7 +123,7 @@ function Quiz({ quiz }: { quiz: SampleQuiz }) {
   const right = isCorrect(question, answer);
 
   return (
-    <section className="sample-card frost" aria-labelledby="sample-question">
+    <section className="sample-card card" aria-labelledby="sample-question">
       <div className="sample-progress">
         {/* Focused on arriving at a question after the first. */}
         <h2 id="sample-question" tabIndex={-1} ref={checked ? undefined : spot}>
@@ -145,7 +145,7 @@ function Quiz({ quiz }: { quiz: SampleQuiz }) {
           )}
           <Answered question={question} answer={answer} />
           <Explanation explanation={question.explanation} references={question.references} />
-          <button type="button" className="cta button-rose" onClick={next}>
+          <button type="button" className="button button-primary button-large" onClick={next}>
             {last ? 'See your score' : 'Next question'}
             <Icon name="arrow" size={20} />
           </button>
@@ -158,7 +158,7 @@ function Quiz({ quiz }: { quiz: SampleQuiz }) {
               {needed(question) > 1 ? `Choose ${plural(needed(question), 'answer')} first.` : 'Choose an answer first.'}
             </p>
           )}
-          <button type="submit" className="cta button-rose">
+          <button type="submit" className="button button-primary button-large">
             Check answer
           </button>
         </form>
@@ -206,7 +206,7 @@ function Score({ quiz, answers, heading, onAgain }: {
 
   return (
     <>
-      <section className="sample-card frost" aria-labelledby="sample-score">
+      <section className="sample-card card" aria-labelledby="sample-score">
         <h2 id="sample-score" tabIndex={-1} ref={heading}>
           You got {correct} of {questions.length} right
         </h2>
@@ -214,7 +214,7 @@ function Score({ quiz, answers, heading, onAgain }: {
         <p className="fine">This is a short sample. It does not predict a result on Microsoft’s exam.</p>
         {user ? (
           <div className="sample-actions">
-            <Link to={certification} className="cta button-rose">
+            <Link to={certification} className="button button-primary button-large">
               Set up practice
             </Link>
           </div>
@@ -222,10 +222,10 @@ function Score({ quiz, answers, heading, onAgain }: {
           <>
             <p>Create a free account to practice all the {examCode} questions and keep your scores.</p>
             <div className="sample-actions">
-              <Link to={authPath('/signup', certification)} className="cta button-rose">
+              <Link to={authPath('/signup', certification)} className="button button-primary button-large">
                 Create a free account
               </Link>
-              <Link to={authPath('/login', certification)} className="cta cta-outline frost">
+              <Link to={authPath('/login', certification)} className="button button-large">
                 Sign in
               </Link>
             </div>
@@ -236,7 +236,7 @@ function Score({ quiz, answers, heading, onAgain }: {
         </button>
       </section>
 
-      <section className="sample-card frost" aria-labelledby="sample-review">
+      <section className="sample-card card" aria-labelledby="sample-review">
         <h2 id="sample-review">Your answers</h2>
         <ol className="sample-review">
           {questions.map((question, i) => {

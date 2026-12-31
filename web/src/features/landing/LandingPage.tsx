@@ -3,11 +3,11 @@ import type { CertificationSummary } from '../../../../shared/contract.ts';
 import { api } from '../../api/index.ts';
 import { Icon } from '../../components/Icon.tsx';
 import { EmptyState, ErrorState, Skeleton } from '../../components/States.tsx';
-import { WeightBar } from '../../components/WeightBar.tsx';
-import { plural } from '../../lib/format.ts';
+import { CERT_PREFIX, plural, shortTitle } from '../../lib/format.ts';
 import { useAsync } from '../../lib/useAsync.ts';
 import { useTitle } from '../../lib/useTitle.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
+import { LEVELS } from '../catalog/CatalogPage.tsx';
 import { ExamIllustration } from './ExamIllustration.tsx';
 import { Features } from './Features.tsx';
 
@@ -42,11 +42,11 @@ export function LandingPage() {
             Built for Microsoft Azure certifications.
           </p>
           <div className="hero-actions">
-            <Link to={user ? '/certifications' : '/sample'} className="cta button-rose">
+            <Link to={user ? '/certifications' : '/sample'} className="button button-primary button-large">
               Start Free Practice Test
               <Icon name="arrow" size={20} />
             </Link>
-            <Link to="/certifications" className="cta cta-outline frost">
+            <Link to="/certifications" className="button button-large">
               Explore Exams
             </Link>
           </div>
@@ -83,27 +83,44 @@ export function LandingPage() {
             No exam has a question bank at the moment.
           </EmptyState>
         )}
-        {ready.length > 0 && (
-          <ul className="frost">
-            {ready.map((c) => (
-              <li key={c.examCode}>
-                <span className="code">{c.examCode}</span>
-                <Link to={examPath(c)}>{c.title}</Link>
-                <WeightBar domains={c.domains} />
-                <span className="ready-count">{plural(c.eligibleQuestions, 'question')}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+        {LEVELS.map((level) => {
+          const exams = ready.filter((c) => c.level === level);
+          if (!exams.length) return null;
+          return (
+            <div key={level}>
+              <h3 className="ready-level">{level}</h3>
+              <ul>
+                {exams.map((c) => (
+                  <li key={c.examCode}>
+                    <Link to={examPath(c)}>
+                      <span className="code">{c.examCode}</span>
+                      <span className="ready-name">
+                        {c.title.startsWith(CERT_PREFIX) && <span className="sr-only">{CERT_PREFIX}</span>}
+                        {shortTitle(c.title)}
+                      </span>
+                      <span className="ready-count">{plural(c.eligibleQuestions, 'question')}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
       </section>
 
       <section className="landing-section" aria-labelledby="scoring-title">
-        <div className="scoring frost">
+        <div className="scoring">
           <h2 id="scoring-title">70% is our line. 700 is Microsoft’s.</h2>
-          <p>
-            You score one point per fully correct question. Microsoft uses a scaled score, so the two numbers are not the
-            same thing.
-          </p>
+          <dl>
+            <div>
+              <dt>70%</dt>
+              <dd>You score one point per fully correct question.</dd>
+            </div>
+            <div>
+              <dt>700</dt>
+              <dd>Microsoft uses a scaled score, so the two numbers are not the same thing.</dd>
+            </div>
+          </dl>
         </div>
       </section>
     </div>

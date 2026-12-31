@@ -9,7 +9,9 @@ body {
 }
 html {
   scrollbar-color: var(--color-muted) var(--color-paper);
-  scroll-padding-top: calc(var(--nav-height) + var(--space-lg));
+  /* The header keeps its width between a page that scrolls and one that does not. */
+  scrollbar-gutter: stable;
+  scroll-padding-top: calc(var(--header-height) + var(--space-lg));
 }
 body {
   margin: 0;
@@ -23,7 +25,7 @@ body {
 }
 ::selection {
   background: var(--color-highlight);
-  color: var(--palette-navy);
+  color: var(--color-highlight-ink);
 }
 :focus-visible {
   outline: 2px solid var(--color-focus);
@@ -38,17 +40,13 @@ h4 {
   overflow-wrap: break-word;
   text-wrap: balance;
   font-synthesis: none;
-}
-h1,
-h2 {
-  font-family: var(--font-display);
-  font-weight: var(--weight-medium);
-  letter-spacing: -0.01em;
-  word-spacing: 0.06em;
-  line-height: 1.15;
+  font-weight: var(--weight-head);
+  letter-spacing: var(--tracking-head);
+  line-height: 1.2;
 }
 h1 {
   font-size: var(--text-3xl);
+  line-height: 1.15;
 }
 h2 {
   font-size: var(--text-xl);
@@ -56,6 +54,7 @@ h2 {
 h3 {
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
+  letter-spacing: -0.012em;
   line-height: 1.3;
 }
 h4 {
@@ -75,7 +74,6 @@ p {
 }
 ul,
 ol {
-  padding-left: var(--space-lg);
   padding-inline-start: var(--space-lg);
 }
 strong,
@@ -103,7 +101,7 @@ textarea {
 input,
 select,
 textarea {
-  accent-color: var(--color-accent);
+  accent-color: var(--color-ink);
 }
 code {
   font-family: var(--font-code);
@@ -128,15 +126,43 @@ legend {
   padding: 0;
   font-weight: var(--weight-bold);
 }
+/* Our chevron in place of the browser's triangle. */
 summary {
+  /* the chevron and its margins: a second line starts under the words, not under the chevron */
+  --summary-indent: calc(0.45em + var(--space-3xs) + var(--space-sm));
   cursor: pointer;
   padding-block: var(--space-xs);
+  padding-inline-start: var(--summary-indent);
+  text-indent: calc(-1 * var(--summary-indent));
+  list-style: none;
+}
+/* a tag or other box in a summary starts its own words where it should */
+summary > * {
+  text-indent: 0;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-inline: var(--space-3xs) var(--space-sm);
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: translateY(-0.12em) rotate(-45deg);
+}
+[dir='rtl'] summary::before {
+  transform: translateY(-0.12em) rotate(135deg);
+}
+details[open] > summary::before {
+  transform: translateY(-0.2em) rotate(45deg);
 }
 blockquote {
   margin: 0;
   padding: var(--space-sm) var(--space-md);
-  background: var(--color-paper-3);
-  color: var(--color-ink);
+  background: var(--color-well);
   border-radius: var(--radius-control);
   overflow-wrap: anywhere;
 }
@@ -155,14 +181,18 @@ blockquote {
   z-index: var(--z-toast);
   padding: var(--space-xs) var(--space-md);
   border-radius: var(--radius-control);
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
   transform: translateY(-200%);
 }
 .skip-link:focus-visible {
   transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
+  button:active,
+  a.button:active {
+    transform: none !important;
+  }
   *,
   *::before,
   *::after {

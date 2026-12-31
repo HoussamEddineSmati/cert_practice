@@ -2,6 +2,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type { CertificationDetail } from '../../../../shared/contract.ts';
 import { api } from '../../api/index.ts';
 import { isApiError } from '../../api/client.ts';
+import { CertName } from '../../components/CertName.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { EmptyState, ErrorState, Skeleton } from '../../components/States.tsx';
 import { WeightBar } from '../../components/WeightBar.tsx';
@@ -9,7 +10,7 @@ import { formatDate, formatWeight, plural } from '../../lib/format.ts';
 import { useAsync } from '../../lib/useAsync.ts';
 import { INDEPENDENT, useTitle } from '../../lib/useTitle.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
-import { ChangeNotices, durationText } from '../catalog/CatalogPage.tsx';
+import { ChangeNotices } from '../catalog/CatalogPage.tsx';
 import { ConfigForm } from './ConfigForm.tsx';
 import { poolCount } from './configModel.ts';
 import { Invitation } from './Invitation.tsx';
@@ -65,25 +66,34 @@ function Detail({ detail }: { detail: CertificationDetail }) {
   const { user } = useAuth();
   return (
     <div className="page certification">
-      <header className="page-head">
-        <p className="breadcrumb">
-          <Link to="/certifications">Exams Library</Link>
-        </p>
-        <h1>{detail.title}</h1>
-        <p>
-          <span className="code">{detail.examCode}</span> {detail.examTitle}. {detail.level} level.
-        </p>
-        <p className="lede">{detail.description}</p>
-        <ChangeNotices certification={detail} />
-      </header>
-
       <div className="certification-grid">
+        <header className="page-head">
+          <p className="breadcrumb">
+            <Link to="/certifications">Exams Library</Link>
+          </p>
+          <h1>
+            <CertName title={detail.title} />
+          </h1>
+          <p>
+            <span className="code">{detail.examCode}</span> {detail.examTitle}. {detail.level} level.
+          </p>
+          <p className="lede">{detail.description}</p>
+          <ChangeNotices certification={detail} />
+        </header>
+
         <section className="official" aria-labelledby="official-title">
           <h2 id="official-title">Microsoft’s exam</h2>
           <dl className="official-facts">
             <div>
               <dt>Duration</dt>
-              <dd>{durationText(detail)}</dd>
+              <dd>
+                {detail.durationMinutes} minutes
+                <span className="fact-note">
+                  {detail.durationSource === 'certification-page'
+                    ? 'From the certification page'
+                    : 'From Microsoft’s exam-type table'}
+                </span>
+              </dd>
             </div>
             <div>
               <dt>Pass mark</dt>

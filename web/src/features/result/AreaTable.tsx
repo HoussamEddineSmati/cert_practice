@@ -7,7 +7,13 @@ export function AreaTable({ caption, areas }: { caption: string; areas: AreaScor
       <caption>{caption}</caption>
       <thead>
         <tr>
-          <th scope="col">Area</th>
+          <th scope="col">
+            Area
+            {/* Names the mark that every bar below carries. */}
+            <span className="meter-key" aria-hidden="true">
+              <span>70%</span>
+            </span>
+          </th>
           <th scope="col" className="num">
             Correct
           </th>

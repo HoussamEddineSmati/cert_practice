@@ -3,6 +3,7 @@
   display: flex;
   min-height: 100dvh;
   flex-direction: column;
+  background: var(--ground) no-repeat;
 }
 .main {
   flex: 1;
@@ -15,62 +16,37 @@
   outline-offset: -2px;
 }
 
-/* glass: navigation, dialogs and the one featured sheet */
-.glass {
-  position: relative;
-  isolation: isolate;
-  background: var(--color-glass);
-  -webkit-backdrop-filter: saturate(170%) blur(24px);
-  backdrop-filter: saturate(170%) blur(24px);
-  box-shadow:
-    inset 0 1px 0 var(--color-rim),
-    inset 0 0 0 1px var(--color-rim-soft),
-    var(--shadow-float);
-}
-.glass::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(135deg, var(--color-rim), transparent 45%, var(--color-rim-soft));
-  -webkit-mask: linear-gradient(currentColor 0 0) content-box, linear-gradient(currentColor 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(currentColor 0 0) content-box exclude,
-    linear-gradient(currentColor 0 0);
-}
-
 /* the one bar stuck to the top: site navigation, or the exam header */
 .topbar.topbar {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky-nav);
 }
+.nav,
+.exam-head {
+  background: var(--color-glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+/* The bending script writes its filter on the element itself, and only heeds reduced transparency. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .nav {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
 
-/* nav: a floating glass bar. The exam screen has its own header, in exam.css. */
+/* nav: a floating glass bar, the same on every page. The exam has its own header, in exam.css. */
 .topbar.nav {
   top: var(--space-sm);
   width: calc(100% - 2 * var(--gutter));
-  max-width: calc(var(--container) - 2 * var(--gutter));
-  margin: var(--space-sm) auto 0;
+  max-width: var(--container);
+  margin: var(--space-md) auto 0;
   border-radius: var(--radius-card);
-  font-family: var(--font-ui);
-}
-.nav.glass {
-  background: var(--header-bg);
-  color: var(--header-ink);
   box-shadow:
-    inset 0 1px 0 var(--header-rim),
-    inset 0 0 0 1px var(--header-border),
-    var(--header-shadow);
-}
-.nav.glass::before {
-  display: none;
-}
-.nav :focus-visible {
-  outline-color: var(--header-ink);
+    inset 0 1px 0 var(--color-glass-rim),
+    inset 0 0 0 1px var(--color-glass-edge),
+    var(--shadow-card);
 }
 .nav-inner {
   display: flex;
@@ -87,15 +63,17 @@
   gap: var(--space-xs);
   min-height: var(--control-touch);
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: var(--weight-head);
   letter-spacing: -0.015em;
   text-decoration: none;
   white-space: nowrap;
 }
 .wordmark-accent {
-  color: var(--header-accent);
+  color: var(--color-brand);
 }
 .cap-mark {
+  --cap: var(--color-ink);
+  --cap-tassel: var(--color-picked-edge);
   width: 34px;
   height: auto;
 }
@@ -126,7 +104,7 @@
 .nav-account {
   display: flex;
   align-items: center;
-  gap: var(--space-2xs);
+  gap: var(--space-xs);
   min-width: 0;
 }
 .nav-account button {
@@ -139,7 +117,7 @@
   cursor: not-allowed;
 }
 .nav-links a.nav-signin {
-  color: var(--header-accent);
+  color: var(--color-brand);
   font-weight: var(--weight-bold);
 }
 .nav-links a.nav-cta {
@@ -156,14 +134,20 @@
   white-space: nowrap;
 }
 .nav-links a[aria-current='page']:not(.nav-cta) {
-  background: var(--header-wash);
-  box-shadow: inset 0 -2px 0 var(--header-accent);
+  background: var(--color-wash);
+  box-shadow: inset 0 -2px 0 var(--color-brand);
 }
 @media (hover: hover) {
   .nav-links a:hover:not(.nav-cta),
-  .nav-account button:hover:not(:disabled),
-  .nav .icon-button:hover:not(:disabled) {
-    background: var(--header-wash);
+  .nav-account button:hover:not(:disabled) {
+    background: var(--color-wash);
+  }
+}
+@media (forced-colors: active) {
+  .nav-links a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.35em;
   }
 }
 .nav .nav-menu {
@@ -173,18 +157,25 @@
   .nav-main {
     gap: var(--space-md);
   }
-  .nav-main a {
-    padding-inline: var(--space-sm);
-  }
 }
 /* Wide enough for every link, a name and Sign out on one line; narrower gets the menu. */
 @media (max-width: 64rem) {
   .nav .nav-menu {
     display: inline-grid;
+    margin-inline-end: calc(-1 * var(--space-2xs) - var(--rule-hair));
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
   }
+  .nav .nav-menu + .nav-links + .icon-button {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  /* The open menu wraps to a second row, where centring in the bar's least height no longer
+     applies: the padding keeps the first row where it was. */
   .nav-inner {
     flex-wrap: wrap;
     gap: var(--space-2xs);
+    padding-block: var(--space-xs);
   }
   .wordmark {
     margin-inline-end: auto;
@@ -199,7 +190,7 @@
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    padding-block-end: var(--space-sm);
+    padding-block-end: var(--space-2xs);
     font-size: var(--text-md);
   }
   .nav-links.is-open {
@@ -209,11 +200,6 @@
   .nav-links :focus-visible {
     outline-offset: -2px;
   }
-  /* inside the rose button: navy, as its text is, with rose showing around it */
-  .nav .nav-links a.button-rose:focus-visible {
-    outline-color: var(--rose-ink);
-    outline-offset: -4px;
-  }
   .nav-main {
     flex: none;
     flex-direction: column;
@@ -222,21 +208,25 @@
   .nav-account button {
     min-height: var(--control-touch);
   }
-  /* the menu scrolls, so a glow would be cut off at its edges */
-  .nav .nav-links a.button-rose {
-    box-shadow: none;
-  }
   .nav-account {
     flex-direction: column;
     align-items: stretch;
     gap: var(--space-2xs);
     margin-block-start: var(--space-2xs);
     padding-block-start: var(--space-2xs);
-    border-top: var(--rule-hair) solid var(--header-border);
+    border-top: var(--rule-hair) solid var(--color-glass-edge);
   }
   .nav-user {
     max-width: 100%;
     padding-block: var(--space-xs);
+  }
+  /* inside the primary button, whose ring would be cut off by the scrolling menu */
+  .nav .nav-links a.button-primary {
+    box-shadow: none;
+  }
+  .nav .nav-links a.button-primary:focus-visible {
+    outline-color: var(--primary-ink);
+    outline-offset: -4px;
   }
 }
 
@@ -257,40 +247,35 @@
   }
 }
 
-/* the one filled rose button, used by the header and the landing page */
-.button-rose,
-.nav-links a.button-rose {
-  border: var(--rule-hair) solid var(--rose-edge);
-  background: var(--rose-fill);
-  color: var(--rose-ink);
-  box-shadow: var(--rose-glow);
-}
-.nav .button-rose:focus-visible {
-  outline-color: var(--header-ink);
-}
-@media (hover: hover) {
-  .button-rose:hover,
-  .nav-links a.button-rose:hover {
-    background: var(--rose-fill-hover);
-  }
-}
-
 .footer {
-  margin-block-start: var(--space-3xl);
+  margin-block-start: var(--space-2xl);
   border-top: var(--rule-hair) solid var(--color-rule);
 }
 .footer-inner {
   display: grid;
   gap: var(--space-2xs);
   width: 100%;
-  max-width: var(--container);
+  max-width: calc(var(--container) + 2 * var(--gutter));
   margin-inline: auto;
   padding: var(--space-lg) var(--gutter) var(--space-xl);
   color: var(--color-muted);
   font-size: var(--text-sm);
 }
 
-/* controls */
+/* controls: one tinted primary, clear glass for everything else */
+.button,
+.icon-button,
+.command,
+.number-link {
+  border: var(--rule-hair) solid var(--color-edge);
+  background-color: var(--glass-control);
+  background-image: var(--glass-gloss);
+  box-shadow: var(--shadow-control);
+  cursor: pointer;
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    filter var(--dur-micro) var(--ease-out);
+}
 .button {
   display: inline-flex;
   align-items: center;
@@ -298,28 +283,34 @@
   gap: var(--space-xs);
   min-height: var(--control);
   padding: var(--space-2xs) var(--space-md);
-  border: var(--rule-hair) solid var(--color-edge);
   border-radius: var(--radius-control);
-  background: var(--color-paper-2);
   color: var(--color-ink);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-bold);
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--dur-micro) var(--ease-out),
-    transform var(--dur-micro) var(--ease-out);
 }
-.button-primary {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
+.button-primary,
+.command.is-primary,
+.nav-links a.button-primary {
+  border: var(--rule-hair) solid var(--primary-edge);
+  background-color: var(--primary-solid);
+  background-image: var(--primary-gloss), var(--primary-fill);
+  color: var(--primary-ink);
+  box-shadow: var(--primary-glow);
 }
 .button-danger {
   border-color: var(--color-error);
   color: var(--color-error);
+}
+/* filled only where it does the deed */
+.dialog-actions .button-danger,
+.button-danger.button-confirm {
+  border-color: var(--color-error-edge);
+  background-color: var(--color-error-fill);
+  background-image: var(--primary-gloss);
+  color: var(--color-error-ink);
 }
 .button-small {
   min-height: 32px;
@@ -329,46 +320,74 @@
 .button-large {
   min-height: 48px;
   padding-inline: var(--space-lg);
+  font-size: 1.0625rem;
 }
+/* hover lifts the light, not the size */
 @media (hover: hover) {
-  .button:hover:not(:disabled) {
-    background: var(--color-highlight-wash);
+  .button:hover:not(:disabled, [aria-disabled='true']),
+  .icon-button:hover:not(:disabled),
+  .number-link:hover:not(:disabled) {
+    background-color: var(--glass-control-hover);
+    background-image: var(--glass-gloss-hover);
+    box-shadow: var(--shadow-raise);
     text-decoration: none;
   }
-  .button-primary:hover:not(:disabled) {
-    background: var(--color-accent-hover);
+  .button-primary:hover:not(:disabled, [aria-disabled='true']),
+  .command.is-primary:hover:not(:disabled),
+  .nav-links a.button-primary:hover {
+    background-color: var(--primary-solid);
+    background-image: var(--primary-gloss-hover), var(--primary-fill-hover);
   }
   .button-danger:hover:not(:disabled) {
-    background: var(--color-error-wash);
+    background-color: var(--color-error-wash);
+  }
+  .dialog-actions .button-danger:hover:not(:disabled),
+  .button-danger.button-confirm:hover:not(:disabled) {
+    background-color: var(--color-error-fill);
+    background-image: var(--primary-gloss-hover);
   }
 }
-.button:active:not(:disabled) {
-  transform: translateY(1px);
+/* press dims and settles */
+.button:active:not(:disabled, [aria-disabled='true']),
+.icon-button:active:not(:disabled),
+.number-link:active:not(:disabled) {
+  transform: scale(0.98);
+  filter: var(--press-light);
 }
-.button:disabled {
+/* the ring is there at once, outside the glass */
+.button:focus-visible,
+.icon-button:focus-visible,
+.command:focus-visible,
+.number-link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.button:disabled,
+.button[aria-disabled='true'] {
+  box-shadow: none;
   opacity: 0.55;
   cursor: not-allowed;
+}
+.button[aria-busy='true'] {
+  cursor: progress;
+}
+/* In the exam room the primary neither glows nor moves. */
+.exam .button-primary,
+.exam .command.is-primary {
+  box-shadow: none;
+  transform: none;
 }
 .icon-button {
   display: inline-grid;
   place-items: center;
+  flex-shrink: 0;
   width: var(--control);
   height: var(--control);
   padding: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  cursor: pointer;
-}
-@media (hover: hover) {
-  .icon-button:hover:not(:disabled) {
-    background: var(--color-highlight-wash);
-  }
-}
-.icon-button:active:not(:disabled) {
-  transform: translateY(1px);
+  border-radius: var(--radius-pill);
 }
 .icon-button:disabled {
+  box-shadow: none;
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -392,12 +411,20 @@
 @media (pointer: coarse) {
   .button,
   .button-small,
-  .segmented button {
+  .choice.switch {
     min-height: var(--control-touch);
   }
   .icon-button {
     width: var(--control-touch);
     height: var(--control-touch);
+  }
+}
+@media (forced-colors: active) {
+  .button,
+  .icon-button,
+  .command,
+  .number-link {
+    background-image: none;
   }
 }
 
@@ -427,9 +454,33 @@
   padding: var(--space-xs) var(--space-sm);
   border: var(--rule-hair) solid var(--color-edge);
   border-radius: var(--radius-control);
-  background: var(--color-paper-2);
+  background: var(--color-card);
   font-size: var(--text-md);
   font-weight: var(--weight-regular);
+}
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--color-placeholder);
+  opacity: 1;
+}
+/* Our chevron, clear of the edge, in place of the browser's arrow. */
+.field select,
+.matching select {
+  appearance: none;
+  padding-inline-end: var(--space-xl);
+  background: var(--color-card) var(--mark-chevron) no-repeat right var(--space-sm) center / 16px;
+}
+[dir='rtl'] .field select,
+[dir='rtl'] .matching select {
+  background-position: left var(--space-sm) center;
+}
+@media (forced-colors: active), print {
+  .field select,
+  .matching select {
+    appearance: auto;
+    padding-inline-end: var(--space-sm);
+    background-image: none;
+  }
 }
 .field input:focus-visible,
 .field select:focus-visible,
@@ -463,6 +514,9 @@
 .helper.is-error {
   color: var(--color-error);
 }
+.field .switch {
+  font-weight: var(--weight-regular);
+}
 .field-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
@@ -475,12 +529,6 @@
   min-height: var(--control);
   padding-block: var(--space-xs);
   cursor: pointer;
-}
-.choice input {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  margin: var(--space-3xs) 0 0;
 }
 .choice > span {
   display: grid;
@@ -496,53 +544,296 @@
   column-gap: var(--space-lg);
 }
 
+/* choosing: checkboxes and radios in the same glass, opaque enough to read at a glance */
+input[type='radio'],
+input[type='checkbox']:not([role='switch']) {
+  appearance: none;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: var(--space-3xs) 0 0;
+  padding: 0;
+  border: var(--rule-hair) solid var(--color-edge);
+  border-radius: calc(var(--radius-mark) + 2px);
+  background: var(--color-card) center / 100% no-repeat;
+  cursor: inherit;
+}
+input[type='radio'] {
+  border-radius: var(--radius-pill);
+}
+input[type='radio']:checked,
+input[type='checkbox']:not([role='switch']):is(:checked, :indeterminate) {
+  border-color: var(--switch-on-edge);
+  background-color: var(--switch-on);
+}
+input[type='radio']:checked {
+  background-image: radial-gradient(circle, var(--color-check) 0 28%, transparent 34%);
+}
+input[type='checkbox']:not([role='switch']):checked {
+  background-image: var(--mark-check);
+}
+input[type='checkbox']:not([role='switch']):indeterminate {
+  background-image: linear-gradient(var(--color-check), var(--color-check));
+  background-size: 10px 2px;
+}
+input[type='radio']:disabled,
+input[type='checkbox']:not([role='switch']):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* A switch: a setting that is on or off at once. Thumb position and a check mark say which. */
+.switch {
+  --switch-travel: 20px;
+}
+.choice > .switch-box {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 24px;
+}
+input.switch-input[type='checkbox'] {
+  appearance: none;
+  display: block;
+  width: 44px;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: var(--rule-hair) solid var(--switch-off-edge);
+  border-radius: var(--radius-pill);
+  background: var(--switch-off);
+  box-shadow: var(--shadow-track);
+  cursor: pointer;
+}
+input.switch-input[type='checkbox']:checked {
+  border-color: var(--switch-on-edge);
+  background: var(--switch-on);
+}
+input.switch-input[type='checkbox']:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  background: var(--switch-thumb) center / 12px no-repeat;
+  box-shadow: var(--shadow-knob);
+  pointer-events: none;
+  transform: translateX(var(--switch-at, 0px)) scaleX(var(--switch-stretch, 1));
+  transform-origin: left;
+  transition: transform 160ms var(--ease-out);
+}
+.switch-input:checked + .switch-thumb {
+  --switch-at: var(--switch-travel);
+  background-color: var(--switch-thumb-on);
+  background-image: var(--mark-thumb);
+  transform-origin: right;
+}
+.switch:active .switch-input:enabled + .switch-thumb {
+  --switch-stretch: 1.22;
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch:active .switch-input:enabled + .switch-thumb {
+    --switch-stretch: 1;
+  }
+}
+.switch-input:disabled + .switch-thumb {
+  background-color: var(--color-well);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.switch:has(:disabled) {
+  cursor: not-allowed;
+}
+[dir='rtl'] .switch-thumb {
+  right: 3px;
+  left: auto;
+  transform-origin: right;
+}
+[dir='rtl'] .switch {
+  --switch-travel: -20px;
+}
+[dir='rtl'] .switch-input:checked + .switch-thumb {
+  transform-origin: left;
+}
+@media (forced-colors: active) {
+  input.switch-input[type='checkbox'] {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+  input.switch-input[type='checkbox']:checked {
+    border-color: Highlight;
+    background: Highlight;
+  }
+  input.switch-input[type='checkbox']:disabled {
+    border-color: GrayText;
+  }
+  .switch-thumb {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+    box-shadow: none;
+  }
+  /* the mark is the thumb's colour cut out of it */
+  .switch-input:checked + .switch-thumb {
+    background-color: HighlightText;
+    background-image: linear-gradient(Highlight, Highlight);
+    background-size: 8px 8px;
+  }
+  input[type='radio'],
+  input[type='checkbox']:not([role='switch']) {
+    appearance: auto;
+  }
+}
+@media print {
+  input[type='radio'],
+  input[type='checkbox']:not([role='switch']) {
+    appearance: auto;
+  }
+}
+
+/* One glass container, one thumb that slides. One row where it fits; where it does not, it wraps,
+   so no choice (least of all the pressed one) is ever out of view. */
 .segmented {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3xs);
   width: fit-content;
   max-width: 100%;
   padding: var(--space-3xs);
+  border: var(--rule-hair) solid var(--glass-card-edge);
+  border-radius: calc(var(--radius-control) + 2px);
+  background: var(--glass-track);
+}
+.segmented-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  border: var(--rule-hair) solid var(--switch-off-edge);
   border-radius: var(--radius-control);
-  background: var(--color-paper-3);
+  background-color: var(--glass-thumb);
+  background-image: var(--glass-gloss);
+  box-shadow: var(--shadow-control);
+  pointer-events: none;
+}
+.segmented.has-thumb .segmented-thumb {
+  display: block;
+}
+.segmented.is-settled .segmented-thumb {
+  transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 .segmented button {
+  position: relative;
+  flex: 1 0 auto;
   min-height: 36px;
   padding-inline: var(--space-sm);
-  border: 0;
-  border-radius: calc(var(--radius-control) - 2px);
+  border: var(--rule-hair) solid transparent;
+  border-radius: var(--radius-control);
   background: transparent;
   font-size: var(--text-sm);
   white-space: nowrap;
   cursor: pointer;
 }
-.segmented button[aria-pressed='true'] {
-  background: var(--color-paper-2);
-  color: var(--color-ink);
-  font-weight: var(--weight-bold);
-  box-shadow: 0 0 0 var(--rule-hair) var(--color-edge);
+.segmented button:focus-visible {
+  outline-offset: -3px;
 }
-.segmented button:active {
-  transform: translateY(1px);
+.segmented button[aria-pressed='true'] {
+  border-color: var(--color-edge);
+  background: var(--glass-thumb);
+  font-weight: var(--weight-bold);
+}
+.segmented.has-thumb button[aria-pressed='true'] {
+  border-color: transparent;
+  background: transparent;
+}
+@media (hover: hover) {
+  .segmented button:hover:not(:disabled, [aria-pressed='true']) {
+    background: var(--glass-control-hover);
+  }
+}
+.segmented button:active:not(:disabled) {
+  transform: scale(0.98);
+  filter: var(--press-light);
 }
 .segmented button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
-.count {
-  font-variant-numeric: tabular-nums;
+@media (max-width: 30rem) {
+  .segmented button {
+    padding-inline: var(--space-2xs);
+    font-size: var(--text-xs);
+  }
+}
+/* Too narrow for one row: three and two levels, or two and two filters, never one left alone. */
+@media (max-width: 23.4rem) {
+  .filters .segmented button {
+    flex-basis: 30%;
+  }
+  .review .segmented button {
+    flex-basis: 40%;
+  }
+}
+@media (pointer: coarse) {
+  .segmented button {
+    min-height: var(--control-touch);
+  }
+}
+@media (forced-colors: active) {
+  .segmented.has-thumb .segmented-thumb {
+    display: none;
+  }
+  .segmented button[aria-pressed='true'],
+  .segmented.has-thumb button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
 
-/* surfaces */
+/* surfaces: one card, never one inside another. Strong tint, uneven rim, no live blur. */
+/* The rim is the second layer, seen only round the face: one edge, unbroken at the corners. */
 .card {
   padding: var(--space-lg);
+  border: var(--rule-hair) solid transparent;
   border-radius: var(--radius-card);
-  background: var(--color-paper-2);
-  color: var(--color-ink);
+  background:
+    var(--card-face) padding-box,
+    var(--card-rim) border-box;
+  background-color: var(--card-fill);
+  box-shadow: var(--shadow-card);
+}
+/* a card that is mostly reading is opaque and calm */
+.card.review-card,
+.card.review-form,
+section.card.sample-card {
+  --card-fill: var(--color-card);
+  --card-face: linear-gradient(var(--color-card), var(--color-card));
 }
 @media (max-width: 40rem) {
   .card {
     padding: var(--space-md);
+  }
+}
+@media (forced-colors: active) {
+  .card {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+}
+/* paper drops backgrounds, and with them the rim */
+@media print {
+  .card {
+    border-color: var(--color-rule);
   }
 }
 .fine {
@@ -552,13 +843,17 @@
 .quiet {
   color: var(--color-muted);
 }
+/* Codes are names, not figures: tabular spacing would set them apart like a mono face. */
 .code {
   font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
-  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  font-variant-numeric: normal;
   white-space: nowrap;
 }
-.num {
+.num,
+.count,
+table,
+dd {
   font-variant-numeric: tabular-nums;
 }
 
@@ -567,8 +862,9 @@
   align-items: center;
   gap: var(--space-2xs);
   padding: var(--space-3xs) var(--space-xs);
+  border: var(--rule-hair) solid var(--color-tag-edge);
   border-radius: var(--radius-mark);
-  background: var(--color-paper-3);
+  background: var(--color-well);
   color: var(--color-ink);
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
@@ -595,7 +891,7 @@
   align-items: flex-start;
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-control);
-  background: var(--color-paper-3);
+  background: var(--color-well);
   font-size: var(--text-sm);
 }
 .notice .icon {
@@ -636,18 +932,17 @@
   gap: var(--space-sm);
   padding: var(--space-lg);
   border-radius: var(--radius-card);
-  background: var(--color-paper-2);
-  color: var(--color-ink);
+  background: var(--color-card);
   animation: breathe 1.6s ease-in-out infinite;
 }
 .skeleton-block span {
+  width: 30%;
   height: 14px;
   border-radius: var(--radius-mark);
-  background: var(--color-paper-3);
-  color: var(--color-ink);
+  background: var(--color-well);
 }
-.skeleton-block span:nth-child(1) {
-  width: 30%;
+.skeleton-block span:nth-child(2) {
+  width: 100%;
 }
 .skeleton-block span:nth-child(3) {
   width: 70%;
@@ -672,19 +967,19 @@
   height: fit-content;
   margin: auto;
   padding: 0;
-  border: 0;
+  border: var(--rule-hair) solid var(--glass-card-edge);
+  border-top-color: var(--glass-rim-lit);
+  border-bottom-color: var(--glass-rim-low);
   border-radius: var(--radius-card);
+  background-color: var(--glass-dialog);
+  background-image: var(--glass-sheen);
+  box-shadow: var(--shadow-float);
   color: var(--color-ink);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 .dialog-wide {
   width: min(46rem, calc(100% - 2 * var(--space-md)));
-}
-.dialog.glass {
-  position: fixed;
-}
-.dialog-solid {
-  background: var(--color-paper-2);
-  box-shadow: var(--shadow-float);
 }
 .dialog::backdrop {
   background: var(--color-backdrop);
@@ -748,9 +1043,11 @@
   display: flex;
   gap: var(--space-3xs);
   height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
 }
 .weights-large .weights-bar {
-  height: 20px;
+  height: 16px;
 }
 .weights-bar .band {
   flex-basis: 0;
@@ -775,6 +1072,7 @@
   flex-shrink: 0;
   width: 10px;
   height: 10px;
+  border-radius: var(--radius-mark);
   background: var(--band);
 }
 .weights-value {
@@ -782,7 +1080,21 @@
   font-size: var(--text-sm);
   font-weight: var(--weight-regular);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
   white-space: nowrap;
+}
+
+/* a score as a ring: the landing page's picture and the result */
+.ring-track,
+.ring-value {
+  fill: none;
+  stroke-linecap: round;
+}
+.ring-track {
+  stroke: var(--color-track);
+}
+.ring-value {
+  stroke: var(--color-meter);
 }
 
 /* question text */
@@ -793,7 +1105,7 @@
 .rich code:not(.code-block) {
   padding: 0 var(--space-2xs);
   border-radius: var(--radius-mark);
-  background: var(--color-paper-3);
+  background: var(--color-well);
   color: var(--color-ink);
 }
 .code-block {
@@ -801,7 +1113,7 @@
   margin-block: var(--space-xs);
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-control);
-  background: var(--color-paper-3);
+  background: var(--color-well);
   color: var(--color-ink);
   white-space: pre-wrap;
   line-height: 1.5;
@@ -811,7 +1123,27 @@
   gap: var(--space-sm);
 }
 
-/* tables */
+/* progress: the plan, the exam and the sample */
+progress {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-track);
+  appearance: none;
+}
+progress::-webkit-progress-bar {
+  background: var(--color-track);
+}
+progress::-webkit-progress-value {
+  background: var(--color-meter);
+}
+progress::-moz-progress-bar {
+  background: var(--color-meter);
+}
+
+/* tables: on the ground, parted by hairlines */
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -819,9 +1151,9 @@
 }
 .table caption {
   padding-block-end: var(--space-xs);
-  font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-head);
+  letter-spacing: var(--tracking-head);
   text-align: start;
 }
 .table th,
@@ -881,24 +1213,11 @@
   }
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass {
-    background: var(--color-glass-solid);
-  }
-  .nav.glass {
-    background: var(--header-bg-solid);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .glass {
-    background: var(--color-glass-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .nav.glass {
-    background: var(--header-bg-solid);
-  }
-  .glass::before {
-    display: none;
+@media print {
+  .topbar.topbar,
+  .config-start,
+  .exam-commands,
+  .case {
+    position: static;
   }
 }

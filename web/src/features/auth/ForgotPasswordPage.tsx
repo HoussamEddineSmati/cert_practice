@@ -50,7 +50,7 @@ export function ForgotPasswordPage() {
             error={errors.email}
             onChange={(event) => set('email', event.target.value)}
           />
-          <button type="submit" className="button button-primary button-large" disabled={busy}>
+          <button type="submit" className="button button-primary button-large" disabled={busy} aria-busy={busy}>
             {busy ? 'Sending' : 'Send the link'}
           </button>
         </form>

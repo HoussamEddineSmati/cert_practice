@@ -77,7 +77,6 @@ export function SubmitDialog({
   return (
     <Dialog
       open={open}
-      solid
       locked={locked}
       announcements={announcements}
       title={study ? 'Finish studying?' : 'Submit exam?'}

@@ -6,6 +6,7 @@ import { isApiError } from '../../api/client.ts';
 import { api } from '../../api/index.ts';
 import { Dialog } from '../../components/Dialog.tsx';
 import { EmptyState, errorMessage, ErrorState, Notice, Skeleton } from '../../components/States.tsx';
+import { Switch } from '../../components/Switch.tsx';
 import { formatDate } from '../../lib/format.ts';
 import { useAsync } from '../../lib/useAsync.ts';
 import { useTitle } from '../../lib/useTitle.ts';
@@ -293,21 +294,18 @@ function PlanForm({ examCode, plan, onEdit, onSaved, onDelete }: {
       />
       <div className="plan-reminder">
         {offered && (
-          <label className="choice">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={reminders}
-              // One that is already on can still be turned off.
-              disabled={unavailable !== null && !reminders}
-              aria-describedby="reminder-help"
-              onChange={(event) => {
-                onEdit();
-                setReminders(event.target.checked);
-              }}
-            />
-            <span>Email me a reminder</span>
-          </label>
+          <Switch
+            checked={reminders}
+            // One that is already on can still be turned off.
+            disabled={unavailable !== null && !reminders}
+            aria-describedby="reminder-help"
+            onChange={(event) => {
+              onEdit();
+              setReminders(event.target.checked);
+            }}
+          >
+            Email me a reminder
+          </Switch>
         )}
         <p id="reminder-help" className="fine">
           {unavailable ?? `On a day you study, if the goal is not reached yet. Sent ${reminderTime()}.`}
@@ -322,7 +320,7 @@ function PlanForm({ examCode, plan, onEdit, onSaved, onDelete }: {
       </div>
       <p className="fine">Days are counted in your time zone, {zone}.</p>
       <div className="actions">
-        <button type="submit" className="button button-primary" disabled={busy}>
+        <button type="submit" className="button button-primary" disabled={busy} aria-busy={busy}>
           {busy ? 'Saving' : plan ? 'Save changes' : 'Save plan'}
         </button>
         {plan && (

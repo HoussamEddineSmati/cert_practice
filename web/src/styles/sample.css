@@ -1,27 +1,9 @@
-/* The free sample: the landing page's glow and glass around the exam's own question styles. */
-.shell:has(.sample) {
-  background: var(--landing-backdrop);
-  background-repeat: no-repeat;
-  background-size: 100% 64rem;
-}
+/* The free sample: the exam's own question styles on one card. */
 .page.sample {
   gap: var(--space-lg);
   max-width: calc(48rem + 2 * var(--gutter));
 }
-.sample h1,
-.sample h2 {
-  font-family: var(--font-ui);
-  font-weight: 700;
-  letter-spacing: -0.022em;
-  word-spacing: normal;
-}
-.sample-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-md);
-  padding: var(--space-lg);
-  border-radius: var(--radius-card);
-}
+.page > section.sample-card,
 .sample-form,
 .sample-feedback,
 .sample-detail {
@@ -37,38 +19,14 @@
 .sample .verdict {
   scroll-margin-block: var(--space-lg);
 }
-.sample-progress progress {
-  width: 100%;
-  height: 8px;
-  overflow: hidden;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-rule);
-  appearance: none;
-}
-.sample-progress progress::-webkit-progress-bar {
-  background: var(--color-rule);
-}
-.sample-progress progress::-webkit-progress-value {
-  background: var(--landing-accent);
-}
-.sample-progress progress::-moz-progress-bar {
-  background: var(--landing-accent);
-}
-.sample .cta {
+.sample-form > .button,
+.sample-feedback > .button,
+.sample-card > .text-button {
   justify-self: start;
-  cursor: pointer;
-}
-.sample .verdict {
-  margin: 0;
 }
 .sample .explanation,
 .sample .references {
   max-width: none;
-}
-.sample .score-value {
-  font-family: var(--font-ui);
-  font-weight: 700;
 }
 .sample-incomplete {
   color: var(--color-error);
@@ -80,16 +38,13 @@
   flex-wrap: wrap;
   gap: var(--space-sm);
 }
-.sample-card > .text-button {
-  justify-self: start;
-}
 .sample .sample-review {
   padding: 0;
   list-style: none;
 }
 /* The rows only: a row holds lists of its own. */
 .sample-review > li + li {
-  border-top: var(--rule-hair) solid var(--landing-line);
+  border-top: var(--rule-hair) solid var(--color-rule);
 }
 .sample-review summary {
   padding-block: var(--space-sm);
@@ -100,15 +55,23 @@
 }
 .sample-list {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   gap: var(--space-md);
   padding: 0;
   list-style: none;
 }
+.sample-list li {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: start;
+  gap: var(--space-sm);
+}
+.sample-list h2 {
+  font-size: var(--text-lg);
+}
 @media (max-width: 40rem) {
-  .sample-card {
-    padding: var(--space-md);
-  }
-  .sample .cta {
+  .sample-form > .button,
+  .sample-feedback > .button {
     justify-self: stretch;
   }
   .sample-actions {
@@ -116,7 +79,7 @@
   }
 }
 
-/* the invitation and question counts on a certification page, and the link to a sample in the library */
+/* the invitation and question counts on a certification page */
 .skill-count {
   /* under the domain's name, past its swatch */
   padding-inline-start: calc(10px + var(--space-xs));
@@ -130,20 +93,15 @@
   flex-wrap: wrap;
   gap: var(--space-xs);
 }
-.cert-side .sample-link {
+.sample-link {
   display: inline-flex;
   align-items: center;
-  justify-self: end;
   min-height: var(--control);
   font-size: var(--text-sm);
 }
-@media (max-width: 52rem) {
-  .cert-side .sample-link {
-    justify-self: center;
-  }
-}
 @media (pointer: coarse) {
-  .cert-side .sample-link {
+  .sample-link,
+  .cert-soon {
     min-height: var(--control-touch);
   }
 }

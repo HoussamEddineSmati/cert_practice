@@ -170,10 +170,10 @@ describe('configuration', () => {
 
   it('keeps the time limit and its switch together, apart from shuffling', async () => {
     config();
-    const untimed = await screen.findByRole('checkbox', { name: 'Untimed' });
+    const untimed = await screen.findByRole('switch', { name: 'Untimed' });
     expect(untimed.closest('.field')).toContainElement(screen.getByRole('spinbutton', { name: 'Time limit in minutes' }));
     const shuffling = screen.getByRole('group', { name: 'Shuffling' });
-    expect(within(shuffling).getAllByRole('checkbox')).toHaveLength(2);
+    expect(within(shuffling).getAllByRole('switch')).toHaveLength(2);
     expect(shuffling).not.toContainElement(untimed);
     expect(screen.getByText(/with a case study when the exam has one that fits the length/)).toBeInTheDocument();
   });

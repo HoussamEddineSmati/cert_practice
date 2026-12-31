@@ -87,7 +87,7 @@ export function LoginPage() {
               <Link to="/forgot-password">Forgot your password?</Link>
             </p>
           )}
-          <button type="submit" className="button button-primary button-large" disabled={busy}>
+          <button type="submit" className="button button-primary button-large" disabled={busy} aria-busy={busy}>
             {busy ? 'Signing in' : 'Sign in'}
           </button>
         </form>

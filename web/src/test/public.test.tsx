@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { AuthUser, CertificationDetail, CertificationSummary } from '../../../shared/contract.ts';
 import { AUTH_KEY } from '../features/auth/account.ts';
+import { firstSentence } from '../lib/format.ts';
 import { detail } from './fixtures.ts';
 import { emptyDashboard, fail, renderApp, router } from './helpers.tsx';
 import { mockApi, signedInUser } from './mockApi.ts';
@@ -226,7 +227,9 @@ describe('a library card', () => {
     const found = await card('AI-200');
     const link = found.getByRole('link', { name: /^Set up practice ?for AI-200$/ });
     expect(link).toHaveAttribute('href', '/certifications/AI-200');
-    expect(link).toHaveClass('button-primary');
+    // A button, and not the primary one: a library of them would have a page of primaries.
+    expect(link).toHaveClass('button');
+    expect(link).not.toHaveClass('button-primary');
     expect(found.getByText('12 questions')).toBeInTheDocument();
     expect(found.queryByText('Coming soon')).not.toBeInTheDocument();
   });
@@ -238,9 +241,37 @@ describe('a library card', () => {
     const link = found.getByRole('link', { name: 'Coming soon: AZ-305, view skills measured' });
     expect(link).toHaveTextContent(/^Coming soon$/);
     expect(link).toHaveAttribute('href', '/certifications/AZ-305');
-    expect(link).not.toHaveClass('button-primary');
+    expect(link).not.toHaveClass('button');
     expect(found.getByText('No questions yet')).toBeInTheDocument();
     expect(found.queryByRole('link', { name: /Set up practice/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('a notice that the skills change', () => {
+  const first = 'Skills measured change on Jan. 14, 2027.';
+  const whole = `${first} The study guide now shows only the new version; its change log reports minor changes, e.g. to RAG.`;
+
+  it('is its first sentence on a library card', async () => {
+    server(false, {}, { 'GET /certifications': () => ({ body: [summary({ upcomingChange: whole })] }) });
+    renderApp('/certifications');
+    const item = (await screen.findByText('AI-200', { selector: '.code' })).closest('li')!;
+    expect(item.querySelector('.changes li')!.textContent).toBe(first);
+  });
+
+  it('is whole on the certification page', async () => {
+    server(false, { upcomingChange: whole });
+    renderApp(PATH);
+    await loaded();
+    expect(document.querySelector('.changes li')!.textContent).toBe(whole);
+  });
+
+  it.each([
+    ['A change is due. More follows.', 'A change is due.'],
+    ['New on 1.2.2027 for version 2.5 of the guide. More follows.', 'New on 1.2.2027 for version 2.5 of the guide.'],
+    ['Changes in the U.S. Government cloud, e.g. Azure Arc, etc. are listed. More follows.', 'Changes in the U.S. Government cloud, e.g. Azure Arc, etc. are listed.'],
+    ['Due Dec. 1, 2027', 'Due Dec. 1, 2027'],
+  ])('ends "%s" at a sentence, not at a date or an abbreviation', (text, sentence) => {
+    expect(firstSentence(text)).toBe(sentence);
   });
 });
 

@@ -1,5 +1,6 @@
 import { Link, Navigate } from 'react-router-dom';
 import { api } from '../../api/index.ts';
+import { CertName } from '../../components/CertName.tsx';
 import { EmptyState, ErrorState, Skeleton } from '../../components/States.tsx';
 import { plural } from '../../lib/format.ts';
 import { useAsync } from '../../lib/useAsync.ts';
@@ -40,10 +41,12 @@ export function SampleIndexPage() {
       {offered.length > 0 && (
         <ul className="sample-list">
           {offered.map((c) => (
-            <li key={c.examCode} className="frost sample-card">
+            <li key={c.examCode} className="card sample-card">
               <p className="code">{c.examCode}</p>
-              <h2>{c.title}</h2>
-              <Link to={samplePath(c.examCode)} className="cta button-rose">
+              <h2>
+                <CertName title={c.title} />
+              </h2>
+              <Link to={samplePath(c.examCode)} className="button">
                 Try {plural(c.sampleQuestions, 'free question')}
                 <span className="sr-only"> for {c.examCode}</span>
               </Link>

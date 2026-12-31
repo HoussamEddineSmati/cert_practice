@@ -59,7 +59,7 @@ function Unsubscribe({ token }: { token: string | null }) {
     <AuthPage title="Reminder emails" intro="Press the button to stop the study reminders.">
       <form ref={form} className="auth-form" onSubmit={(event) => void submit(event)} noValidate>
         <FormError message={formError} />
-        <button type="submit" className="button button-primary button-large" disabled={busy}>
+        <button type="submit" className="button button-primary button-large" disabled={busy} aria-busy={busy}>
           {busy ? 'Stopping' : 'Stop reminder emails'}
         </button>
       </form>

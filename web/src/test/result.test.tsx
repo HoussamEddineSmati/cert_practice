@@ -2,7 +2,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { AttemptResult } from '../../../shared/contract.ts';
-import { session } from './fixtures.ts';
+import { result as sample, session } from './fixtures.ts';
 import { ATTEMPT, choice, renderApp, resultFor } from './helpers.tsx';
 import { mockApi } from './mockApi.ts';
 
@@ -35,6 +35,34 @@ describe('result', () => {
     expect(document.querySelector('.score .fine')!.textContent).toBe(
       'This is the share of questions you answered correctly. It is not Microsoft’s score: real exams pass at 700 on a scaled range up to 1000, and this benchmark does not predict a real result.',
     );
+  });
+});
+
+describe('the score ring', () => {
+  const ring = () => document.querySelector('.score-ring')!;
+  const value = () => ring().querySelector('.ring-value');
+  const shown = () => screen.findByRole('heading', { name: 'Your score' });
+
+  it.each([0, 69, 70, 100])('draws %i%% of the way round, with the 70%% line marked', async (percent) => {
+    show(resultFor({}, { passedBenchmark: percent >= 70, scorePercent: percent }));
+    await shown();
+    expect(ring().querySelector('.score-value')).toHaveTextContent(`${percent}%`);
+    // Nothing answered right draws no arc at all: a zero-length dash can still paint a dot.
+    if (percent === 0) expect(value()).toBeNull();
+    else expect(value()).toHaveAttribute('stroke-dasharray', `${percent} 100`);
+    expect(ring().querySelector('.ring-mark')).toHaveAttribute('transform', 'rotate(252 50 50)');
+    expect(ring().querySelector('.ring-label')).toHaveTextContent('70% line');
+    expect(ring()).toHaveClass('has-line');
+  });
+
+  it('has no line on a study result, and keeps no room for one', async () => {
+    show(resultFor({}, { summary: { ...sample.summary, study: true }, passedBenchmark: false, scorePercent: 40 }));
+    await shown();
+    expect(value()).toHaveAttribute('stroke-dasharray', '40 100');
+    expect(ring().querySelector('.ring-mark')).toBeNull();
+    expect(ring().querySelector('.ring-label')).toBeNull();
+    expect(ring()).not.toHaveClass('has-line');
+    expect(document.querySelector('.verdict')).toBeNull();
   });
 });
 

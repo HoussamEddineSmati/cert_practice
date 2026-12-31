@@ -65,7 +65,7 @@ export function ChangePassword({ user, onChanged }: { user: AuthUser; onChanged:
           error={errors.newPassword}
           onChange={(event) => type('newPassword', event.target.value)}
         />
-        <button type="submit" className="button button-primary" disabled={busy}>
+        <button type="submit" className="button" disabled={busy} aria-busy={busy}>
           {busy ? 'Changing password' : 'Change password'}
         </button>
         {emailEnabled && (

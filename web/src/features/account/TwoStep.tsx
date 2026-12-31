@@ -1,5 +1,5 @@
 /** Two-step sign-in for an administrator: turning it on, new recovery codes, and turning it off. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { AuthUser } from '../../../../shared/contract.ts';
 import { isApiError } from '../../api/client.ts';
 import { api } from '../../api/index.ts';
@@ -191,7 +191,7 @@ function Start({ user, focus, onSetup, onAlready }: {
           onChange={(event) => set('password', event.target.value)}
         />
       )}
-      <button type="submit" className="button" disabled={busy} autoFocus={focus}>
+      <button type="submit" className="button" disabled={busy} aria-busy={busy} autoFocus={focus}>
         {busy ? 'Setting up' : 'Set up two-step sign-in'}
       </button>
     </form>
@@ -211,7 +211,9 @@ function Enrol({ setup, onCancel, onDone, onAlready }: {
   const [leaving, setLeaving] = useState(false);
   // The button that led here is gone. The steps, not the field: a phone would open its keyboard over the code.
   const steps = useRef<HTMLOListElement>(null);
-  useEffect(() => steps.current?.focus(), []);
+  // Before the page can be used: an ordinary effect runs a moment later, and can take the focus back
+  // from someone already typing the code.
+  useLayoutEffect(() => steps.current?.focus(), []);
   const { values, set, errors, formError, busy, form, submit } = useAuthForm({
     initial: { code: '' },
     validate: ({ code }) => ({ code: codeError(code) }),
@@ -273,7 +275,7 @@ function Enrol({ setup, onCancel, onDone, onAlready }: {
         onChange={(value) => set('code', value)}
       />
       <div className="actions">
-        <button type="submit" className="button button-primary" disabled={busy || leaving}>
+        <button type="submit" className="button button-primary" disabled={busy || leaving} aria-busy={busy}>
           {busy ? 'Checking' : 'Turn on'}
         </button>
         <button type="button" className="button" onClick={() => void cancel()} disabled={busy || leaving}>
@@ -381,7 +383,7 @@ function CodeAction({ action, onCancel, onCodes, onDisabled }: {
         onChange={(value) => set('code', value)}
       />
       <div className="actions">
-        <button type="submit" className={`button ${off ? 'button-danger' : 'button-primary'}`} disabled={busy}>
+        <button type="submit" className={`button ${off ? 'button-danger button-confirm' : 'button-primary'}`} disabled={busy} aria-busy={busy}>
           {busy ? 'Checking' : off ? 'Turn off two-step sign-in' : 'Make new codes'}
         </button>
         <button type="button" className="button" onClick={onCancel} disabled={busy}>

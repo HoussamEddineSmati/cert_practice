@@ -121,7 +121,7 @@ export function ExamIllustration() {
                 <Icon name="arrow-back" />
                 Previous
               </span>
-              <span className="mock-button button-rose">
+              <span className="mock-button is-next">
                 Next
                 <Icon name="arrow" />
               </span>

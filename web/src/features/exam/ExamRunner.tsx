@@ -96,6 +96,8 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
   const item = state.items[question.id] ?? { answer: null, flagged: false };
   const low = remaining !== null && remaining <= 5 * 60_000;
   const feedback = studying.checked[question.id];
+  // While studying, checking the answer is the thing to do: until then nothing else is primary.
+  const unchecked = study && !feedback;
   const checking = studying.busy.includes(question.id);
   const checkedCount = Object.keys(studying.checked).length;
   const finishLabel = study ? 'Finish studying' : 'Finish exam';
@@ -285,7 +287,7 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
         </button>
         <button
           type="button"
-          className={`command command-finish${last ? ' is-primary' : ''}`}
+          className={`command command-finish${last && !unchecked ? ' is-primary' : ''}`}
           onClick={() => setPanel('submit')}
           aria-haspopup="dialog"
           aria-label={finishLabel}
@@ -294,7 +296,7 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
           <span className="command-long">{finishLabel}</span>
           <span className="command-short">Finish</span>
         </button>
-        <button type="button" className={`command${last ? '' : ' is-primary'}`} onClick={() => jump(state.index + 1)} disabled={last}>
+        <button type="button" className={`command${last || unchecked ? '' : ' is-primary'}`} onClick={() => jump(state.index + 1)} disabled={last}>
           <span>Next</span>
           <Icon name="next" />
         </button>
@@ -302,7 +304,6 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
 
       <Dialog
         open={panel === 'map'}
-        solid
         wide
         title="Question list"
         announcements={spoken}
@@ -333,7 +334,6 @@ export function ExamRunner({ session, queue, unsaved, offset }: Props) {
 
       <Dialog
         open={panel === 'exit'}
-        solid
         title={study ? 'Leave this study session?' : 'Leave this exam?'}
         announcements={spoken}
         onClose={closeExit}

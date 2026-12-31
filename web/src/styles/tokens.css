@@ -1,14 +1,27 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · job: try · idea: "The official skills weighting, drawn as bands, is the spine of every screen" · vibe: "calm, precise, a quiet exam room"
- * paper: #f2e9e4 · accent: #c9ada7 · display: Piazzolla · body: IBM Plex Sans · hero: the headline beside a drawn example exam behind glass · nav: floating glass bar, set in Inter like the landing page · footer: independence statement · imagery: the product · signature: the domain weight bands
- * axes: light/roman-serif/warm · posture: committed · contrast: pass · fold: pass · modes: light+dark · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, many states per screen; one container recipe and one control height throughout */
-/* Hallmark · answered F7 · controls share one bordered recipe on purpose, so every field and button in the exam reads as operable */
-/* Hallmark · dismissed F4 · the tinted case study tab is a selection state, not a second primary action */
-/* Hallmark · dismissed 49 · both long labels are .button or .text-button, which wrap only between words and were checked at 390 */
-/* Hallmark · waive 65 · the palette was pinned by the brief (soft ivory, dusty rose) · the brief fixes these five colours; the display face is low-contrast Piazzolla to move off the named look */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: restyle · job: try · idea: "One ivory or navy room: the landing page's rose glass, carried to every screen" · vibe: "calm, precise, a quiet exam room"
+ * paper: #f2e9e4 · accent: #c9ada7 · display: Inter · body: Inter · hero: the headline beside a drawn example exam behind glass · nav: floating glass bar · footer: independence statement · imagery: the product · signature: the score ring with the 70% line on it
+ * axes: light/grotesk/warm · posture: restrained · contrast: pass · fold: pass · modes: light+dark · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, one brand on every screen on purpose; the score ring is the one thing that is only ours */
+/* Hallmark · waive 65 · the ivory and dusty rose palette is pinned by the owner's brand pictures · those two pictures fix these five colours and the grotesk */
+/* Hallmark · answered F7 · cards share one card class and controls one bordered recipe, so everything that can be pressed reads the same */
+/* Hallmark · answered F19 · Inter is variable: 400 text, 500 codes and labels, 650 emphasis, 700 headings and figures, all from one file */
+/* Hallmark · answered F24 · the card is the landing page's own, a hairline top light over a soft shadow, as the brief asks */
+/* Hallmark · dismissed 41 · cards, skeletons and quotations take the theme's ink by inheritance, and axe reads them in both themes */
+/* Hallmark · dismissed F4 · the tinted case study tab and the pressed flag are selection states, not second primary actions */
+/* Hallmark · dismissed 49 · the long labels are .button or .text-button, which wrap only between words and were checked at 390 and 320 */
+
+/* What shows while Inter loads takes the same room, so nothing moves when it arrives. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+  size-adjust: 107.06%;
+}
 
 :root {
-  /* palette given in the brief */
+  /* the brand's five */
   --palette-navy: #22223b;
   --palette-slate: #4a4e69;
   --palette-mauve: #9a8c98;
@@ -16,32 +29,36 @@
   --palette-ivory: #f2e9e4;
 
   --color-paper: var(--palette-ivory);
-  --color-paper-2: #fbf8f6;
-  --color-paper-3: #eadfda;
+  --color-card: #faf7f5;
+  --color-card-edge: #fff;
+  --color-well: #eadfda;
+  /* the white glass of the boxes drawn inside the example exam */
+  --color-inset: rgba(255, 255, 255, 0.62);
+  --color-placeholder: #756679;
+  --color-tag-edge: var(--color-rule);
   --color-ink: var(--palette-navy);
   --color-ink-2: var(--palette-slate);
   --color-muted: #66576a;
   --color-rule: #d9cbc7;
   --color-edge: #847483;
-  --color-accent: var(--palette-navy);
-  --color-accent-hover: var(--palette-slate);
-  --color-accent-ink: var(--palette-ivory);
+  --color-brand: #76494f;
+  --color-wash: rgba(74, 78, 105, 0.09);
+  --color-picked: rgba(201, 173, 167, 0.34);
+  --color-picked-edge: #93727a;
   --color-highlight: var(--palette-rose);
-  --color-highlight-wash: #efe2de;
+  --color-highlight-ink: var(--palette-navy);
   --color-focus: var(--palette-slate);
   --color-success: #2f5c3c;
   --color-success-wash: #e2eade;
   --color-error: #8a3232;
   --color-error-wash: #f4e0dc;
-  --color-nav-solid: var(--palette-slate);
-  --color-nav-ink: var(--palette-ivory);
-  --color-nav-wash: rgba(242, 233, 228, 0.16);
-  --color-glass: rgba(251, 248, 246, 0.76);
-  --color-glass-solid: #fbf8f6;
-  --color-rim: rgba(251, 248, 246, 0.95);
-  --color-rim-soft: rgba(251, 248, 246, 0.35);
+  /* the final, destructive button */
+  --color-error-fill: var(--color-error);
+  --color-error-edge: var(--color-error);
+  --color-meter: #8b6468;
+  --color-track: rgba(154, 140, 152, 0.34);
   --color-backdrop: rgba(34, 34, 59, 0.55);
-  --color-shadow: rgba(34, 34, 59, 0.14);
+  --color-shadow: rgba(34, 34, 59, 0.1);
   --band-0: var(--palette-navy);
   --band-1: var(--palette-mauve);
   --band-2: var(--palette-slate);
@@ -49,24 +66,120 @@
   --band-4: #716378;
   --band-5: #ddcdc8;
 
-  --font-display: 'Piazzolla Variable', ui-serif, serif;
-  --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  /* the one primary button: rose glass, navy on it in both themes */
+  --primary-fill: linear-gradient(180deg, #e2cfca, #d1b9b3 46%, #c4a7a2);
+  --primary-fill-hover: linear-gradient(180deg, #ecdeda, #dfcbc6 46%, #d0b7b2);
+  /* under the gradients, for whatever does not paint them */
+  --primary-solid: var(--palette-rose);
+  --primary-ink: var(--palette-navy);
+  --primary-edge: #8f6a70;
+  --primary-glow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 18px rgba(169, 138, 140, 0.38);
+
+  /* glass, for the header and the landing page's first screen only */
+  --glass-blur: saturate(160%) blur(20px);
+
+  /* ---- liquid glass: one material, three strengths ----------------------------
+     card: opaque under reading text. control: clear, for buttons. overlay:
+     what floats over moving content (dialogs, the start panel).
+     The rim is uneven: lit on some sides, faint on others. It is drawn with border colours,
+     gradients and lines in the gloss, not with shadows: every extra shadow layer costs WebKit
+     a repaint it can be seen to take on a long page. One drop shadow each, no more.
+     A card's rim is a gradient under its face, so that it stays one line round the corners,
+     brighter top-left and bottom-right. Face and rim are opaque; the fill lies under both, as the
+     card's colour for whatever reads it or draws no gradient. */
+  --card-fill: #f9f4f2;
+  --card-face: linear-gradient(135deg, #fefdfc, #f9f4f2 38%, #f9f4f2 62%, #f4eae8);
+  --card-rim: linear-gradient(135deg, #fff, #d5cbce 28%, #d5cbce 72%, #fff);
+  --glass-card-edge: rgba(132, 116, 131, 0.3);
+  --glass-control: rgba(255, 255, 255, 0.44);
+  --glass-control-hover: rgba(255, 255, 255, 0.82);
+  --glass-overlay: rgba(251, 248, 246, 0.9);
+  /* a dialog is solid: anything showing through turns the ivory grey over its dark backdrop */
+  --glass-dialog: #fbf8f6;
+  --glass-track: rgba(201, 173, 167, 0.26);
+  --glass-thumb: #fbf8f6;
+  --glass-rim-lit: #fff;
+  --glass-rim-low: rgba(255, 255, 255, 0.85);
+  --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.72), transparent 38%, transparent 62%, rgba(201, 173, 167, 0.24));
+  --glass-gloss:
+    linear-gradient(180deg, var(--glass-rim-lit) 0 1px, transparent 1px calc(100% - 1px), var(--glass-rim-low) calc(100% - 1px)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.12) 48%, transparent 54%, rgba(201, 173, 167, 0.14));
+  --glass-gloss-hover:
+    linear-gradient(180deg, var(--glass-rim-lit) 0 2px, transparent 2px calc(100% - 2px), var(--glass-rim-low) calc(100% - 2px)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.12) 48%, transparent 54%, rgba(201, 173, 167, 0.14));
+  --primary-gloss:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0 1px, transparent 1px calc(100% - 1px), rgba(255, 255, 255, 0.45) calc(100% - 1px)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.2) 30%, rgba(255, 255, 255, 0.07) 62%, transparent);
+  --primary-gloss-hover:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0 2px, transparent 2px calc(100% - 2px), rgba(255, 255, 255, 0.7) calc(100% - 2px)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.2) 30%, rgba(255, 255, 255, 0.07) 62%, transparent);
+  --shadow-control: 0 3px 10px rgba(34, 34, 59, 0.1);
+  --shadow-raise: 0 5px 16px rgba(34, 34, 59, 0.16);
+  --press-light: brightness(0.94);
+  --shadow-track: inset 0 1px 4px rgba(0, 0, 0, 0.28);
+  --shadow-knob: inset 0 -1px 2px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.35);
+
+  /* switches, checkboxes and radios: rose when on, position and mark say it without colour */
+  --switch-off: #847483;
+  --switch-off-edge: #6f6170;
+  --switch-on: #8b5c64;
+  --switch-on-edge: #6f454d;
+  --switch-thumb: #fff;
+  --switch-thumb-on: #fff;
+  --color-check: #fff;
+  --color-error-ink: #fff;
+  --mark-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --mark-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%234a4e69' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --mark-thumb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%236f454d' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --color-glass: rgba(251, 248, 246, 0.82);
+  --color-glass-hero: rgba(253, 251, 250, 0.6);
+  --color-glass-strong: rgba(251, 248, 246, 0.84);
+  --color-glass-solid: #fbf8f6;
+  --color-glass-edge: rgba(154, 140, 152, 0.3);
+  --color-glass-rim: #fff;
+  --color-halo: rgba(201, 173, 167, 0.3);
+  --color-glint: #e6d3cf;
+  --iris-1: #c98aa6;
+  --iris-2: #7fa3d6;
+  --iris-3: #86bfae;
+  --iris-4: #a592c2;
+  --iris-light: #fff;
+  --iris-body: rgba(154, 140, 152, 0.2);
+
+  /* the ground: a faint rose and lilac wash, quiet everywhere but the landing page */
+  --ground-sides: linear-gradient(90deg, var(--color-paper), transparent 12rem, transparent calc(100% - 12rem), var(--color-paper));
+  --ground:
+    var(--ground-sides),
+    radial-gradient(48rem 30rem at 94% 0%, rgba(154, 140, 152, 0.16), transparent 70%),
+    radial-gradient(40rem 28rem at 0% 24%, rgba(201, 173, 167, 0.15), transparent 70%);
+  --ground-landing:
+    var(--ground-sides),
+    radial-gradient(52rem 36rem at 92% 2%, rgba(154, 140, 152, 0.3), transparent 70%),
+    radial-gradient(44rem 34rem at 0% 62%, rgba(201, 173, 167, 0.34), transparent 70%),
+    radial-gradient(40rem 32rem at 68% 24%, rgba(255, 255, 255, 0.75), transparent 70%);
+
+  /* Google's colours, as its sign-in branding requires */
+  --google-fill: #fff;
+  --google-ink: #1f1f1f;
+  --google-edge: #747775;
+
+  --font-body: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-code: 'IBM Plex Mono', ui-monospace, monospace;
-  /* the landing page and the site header only */
-  --font-ui: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-google: Roboto, var(--font-body);
 
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
-  --text-lg: 1.1875rem;
-  --text-xl: 1.4375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
   --text-3xl: 2.125rem;
-  --text-section: clamp(1.75rem, 2vw + 1rem, 2.75rem);
-  --text-display: clamp(2.5rem, 4vw + 1rem, 4.5rem);
+  --text-figure: 3rem;
   --weight-regular: 400;
   --weight-medium: 500;
-  --weight-bold: 600;
+  --weight-bold: 650;
+  --weight-head: 700;
+  --tracking-head: -0.022em;
 
   --space-3xs: 2px;
   --space-2xs: 4px;
@@ -76,7 +189,6 @@
   --space-lg: 24px;
   --space-xl: 40px;
   --space-2xl: 64px;
-  --space-3xl: 96px;
 
   --radius-card: 14px;
   --radius-control: 10px;
@@ -85,144 +197,198 @@
   --rule-hair: 1px;
   --control: 40px;
   --control-touch: 44px;
-  --container: 1180px;
-  --measure: 62ch;
+  --container: 78.75rem;
+  --measure: 66ch;
   --gutter: 32px;
-  --nav-height: 60px;
-  --shadow-float: 0 12px 34px var(--color-shadow);
+  --header-height: 60px;
+  --shadow-card: 0 10px 28px var(--color-shadow);
+  --shadow-float: 0 16px 38px rgba(34, 34, 59, 0.11);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-micro: 120ms;
-  --dur-short: 220ms;
 
-  --z-raised: 10;
   --z-sticky: 200;
   --z-sticky-nav: 300;
   --z-toast: 500;
-
-  /* site header: a floating glass bar */
-  --header-height: 60px;
-  --header-bg: rgba(251, 248, 246, 0.82);
-  --header-bg-solid: #fbf8f6;
-  --header-ink: var(--palette-navy);
-  --header-accent: #76494f;
-  --header-border: rgba(154, 140, 152, 0.3);
-  --header-rim: #fff;
-  --header-wash: rgba(74, 78, 105, 0.11);
-  --header-shadow: 0 10px 30px rgba(34, 34, 59, 0.1);
-  --cap: var(--palette-navy);
-  --cap-tassel: #a57c80;
-
-  /* the rose button: navy on it in both themes, never below 6:1 */
-  --rose-fill: linear-gradient(180deg, #dfc9c4, #c9ada7 55%, #bfa09b);
-  --rose-fill-hover: linear-gradient(180deg, #ead9d5, #d8c0bb 55%, #cbb0ab);
-  --rose-ink: var(--palette-navy);
-  --rose-edge: #a98a8c;
-  --rose-glow: 0 0 0 1px rgba(255, 255, 255, 0.55) inset, 0 8px 22px rgba(169, 138, 140, 0.42);
-
-  /* landing page */
-  --landing-container: 78.75rem;
-  --landing-backdrop:
-    radial-gradient(52rem 36rem at 92% 2%, rgba(154, 140, 152, 0.3), transparent 70%),
-    radial-gradient(44rem 34rem at 0% 62%, rgba(201, 173, 167, 0.34), transparent 70%),
-    radial-gradient(40rem 32rem at 68% 24%, rgba(255, 255, 255, 0.75), transparent 70%);
-  --landing-glass: rgba(253, 251, 250, 0.6);
-  --landing-glass-strong: rgba(251, 248, 246, 0.84);
-  --landing-glass-solid: #fbf8f6;
-  --landing-inset: rgba(255, 255, 255, 0.62);
-  --landing-border: rgba(255, 255, 255, 0.95);
-  --landing-line: rgba(154, 140, 152, 0.34);
-  --landing-rim: #fff;
-  --landing-shadow: 0 16px 38px rgba(34, 34, 59, 0.11);
-  --landing-accent: #805a5f;
-  --landing-track: rgba(154, 140, 152, 0.4);
-  --landing-picked: rgba(201, 173, 167, 0.44);
-  --landing-picked-edge: #98787c;
-  --landing-halo: rgba(201, 173, 167, 0.3);
-  --iris-1: #c98aa6;
-  --iris-2: #7fa3d6;
-  --iris-3: #86bfae;
-  --iris-4: #a592c2;
-  --iris-light: #fff;
-  --iris-body: rgba(154, 140, 152, 0.2);
 
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
   --color-paper: var(--palette-navy);
-  --color-paper-2: #2b2b47;
-  --color-paper-3: #363656;
+  --color-card: #2e2e4a;
+  --color-card-edge: rgba(242, 233, 228, 0.14);
+  --color-well: #383858;
+  --color-inset: rgba(242, 233, 228, 0.07);
+  --color-placeholder: #ab9fb4;
+  --color-tag-edge: rgba(242, 233, 228, 0.3);
   --color-ink: var(--palette-ivory);
+  --mark-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23dcd1d4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --color-ink-2: #dcd1d4;
-  --color-muted: #b9abb7;
+  --color-muted: #bdb0bc;
   --color-rule: #47476a;
-  --color-edge: #8f87a3;
-  --color-accent: var(--palette-rose);
-  --color-accent-hover: #d9c2bd;
-  --color-accent-ink: var(--palette-navy);
-  --color-highlight-wash: #3f3b59;
+  --color-edge: #9b94af;
+  --color-brand: #ead5d0;
+  --color-wash: rgba(242, 233, 228, 0.09);
+  --color-picked: rgba(201, 173, 167, 0.22);
+  --color-picked-edge: #d5b9b3;
   --color-focus: var(--palette-rose);
   --color-success: #a9ceaf;
   --color-success-wash: #2b3d45;
   --color-error: #eeb0aa;
   --color-error-wash: #47304a;
-  --color-glass: rgba(54, 54, 86, 0.78);
-  --color-glass-solid: #30304e;
-  --color-rim: rgba(242, 233, 228, 0.34);
-  --color-rim-soft: rgba(242, 233, 228, 0.1);
+  /* deep red with light words, so that it is never taken for the rose primary */
+  --color-error-fill: #8c2b37;
+  --color-error-edge: #e9958f;
+  --color-meter: #d5b9b3;
+
+  --glass-card-edge: rgba(242, 233, 228, 0.13);
+  --glass-control: rgba(242, 233, 228, 0.05);
+  --glass-control-hover: rgba(242, 233, 228, 0.15);
+  --card-fill: #31314e;
+  --card-face: linear-gradient(135deg, #3c3c58, #31314e 38%, #31314e 62%, #37354f);
+  --card-rim: linear-gradient(135deg, #7e7b8a, #4a4961 28%, #4a4961 72%, #6c5f70);
+  --glass-overlay: rgba(48, 48, 76, 0.92);
+  --glass-dialog: var(--glass-overlay);
+  --glass-track: rgba(18, 18, 34, 0.42);
+  --glass-thumb: #474768;
+  --glass-rim-lit: rgba(242, 233, 228, 0.4);
+  --glass-rim-low: rgba(201, 173, 167, 0.3);
+  --glass-sheen: linear-gradient(135deg, rgba(242, 233, 228, 0.065), transparent 38%, transparent 64%, rgba(201, 173, 167, 0.07));
+  --glass-gloss:
+    linear-gradient(180deg, var(--glass-rim-lit) 0 1px, transparent 1px calc(100% - 1px), var(--glass-rim-low) calc(100% - 1px)),
+    linear-gradient(180deg, rgba(242, 233, 228, 0.085), rgba(242, 233, 228, 0.015) 48%, transparent 54%, rgba(201, 173, 167, 0.05));
+  --glass-gloss-hover:
+    linear-gradient(180deg, var(--glass-rim-lit) 0 2px, transparent 2px calc(100% - 2px), var(--glass-rim-low) calc(100% - 2px)),
+    linear-gradient(180deg, rgba(242, 233, 228, 0.085), rgba(242, 233, 228, 0.015) 48%, transparent 54%, rgba(201, 173, 167, 0.05));
+  --shadow-control: 0 3px 12px rgba(8, 8, 20, 0.34);
+  --shadow-raise: 0 6px 18px rgba(8, 8, 20, 0.46);
+  --press-light: brightness(0.9);
+
+  --switch-off: #1f1f36;
+  --switch-off-edge: #9b94af;
+  --switch-on: #a9747c;
+  --switch-on-edge: #d5b9b3;
+  --switch-thumb: #d9d0d6;
+  --switch-thumb-on: #fff7f4;
+  --color-check: #fff;
+  --color-error-ink: #fff5f2;
+  --color-track: rgba(242, 233, 228, 0.18);
   --color-backdrop: rgba(18, 18, 34, 0.7);
-  --color-shadow: rgba(12, 12, 26, 0.5);
+  --color-shadow: rgba(8, 8, 20, 0.34);
   --band-0: var(--palette-ivory);
-  --band-1: var(--palette-mauve);
   --band-2: var(--palette-rose);
   --band-3: #6d719a;
   --band-4: #d4c9d2;
   --band-5: #56526f;
 
-  --header-bg: rgba(66, 66, 93, 0.88);
-  --header-bg-solid: #42425d;
-  --header-ink: var(--palette-ivory);
-  --header-accent: #e3cac5;
-  --header-border: rgba(242, 233, 228, 0.2);
-  --header-rim: rgba(242, 233, 228, 0.22);
-  --header-wash: rgba(242, 233, 228, 0.09);
-  --header-shadow: 0 12px 32px rgba(8, 8, 20, 0.38);
-  --cap: var(--palette-rose);
-  --cap-tassel: #e8d6d1;
+  --primary-edge: #e2cbc6;
+  --primary-glow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 22px rgba(201, 173, 167, 0.42);
 
-  --rose-edge: #e2cbc6;
-  --rose-glow: 0 0 0 1px rgba(255, 255, 255, 0.4) inset, 0 0 24px rgba(201, 173, 167, 0.5);
-
-  --landing-backdrop:
-    radial-gradient(40rem 32rem at 72% 26%, rgba(201, 173, 167, 0.17), transparent 70%),
-    radial-gradient(56rem 40rem at 22% 4%, rgba(74, 78, 105, 0.16), transparent 70%),
-    radial-gradient(48rem 30rem at 50% 64%, rgba(10, 10, 24, 0.3), transparent 75%);
-  --landing-glass: rgba(242, 233, 228, 0.085);
-  --landing-glass-strong: rgba(70, 70, 96, 0.82);
-  --landing-glass-solid: #3a3a55;
-  --landing-inset: rgba(242, 233, 228, 0.07);
-  --landing-border: rgba(242, 233, 228, 0.24);
-  --landing-line: rgba(242, 233, 228, 0.18);
-  --landing-rim: rgba(242, 233, 228, 0.24);
-  --landing-shadow: 0 18px 42px rgba(8, 8, 20, 0.42);
-  --landing-accent: #ead5d0;
-  --landing-track: rgba(242, 233, 228, 0.2);
-  --landing-picked: rgba(201, 173, 167, 0.24);
-  --landing-picked-edge: #d5b9b3;
-  --landing-halo: rgba(201, 173, 167, 0.16);
+  --color-glass: rgba(66, 66, 93, 0.88);
+  --color-glass-hero: rgba(242, 233, 228, 0.085);
+  --color-glass-strong: rgba(70, 70, 96, 0.82);
+  --color-glass-solid: #3d3d59;
+  --color-glass-edge: rgba(242, 233, 228, 0.22);
+  --color-glass-rim: rgba(242, 233, 228, 0.24);
+  --color-halo: rgba(201, 173, 167, 0.16);
   --iris-1: #f0c2d6;
   --iris-2: #a9c8f4;
   --iris-3: #b8e8d6;
   --iris-4: #cdbbe8;
-  --iris-light: #fff;
   --iris-body: rgba(216, 214, 238, 0.2);
 
+  --ground:
+    var(--ground-sides),
+    radial-gradient(48rem 30rem at 94% 0%, rgba(201, 173, 167, 0.1), transparent 70%),
+    radial-gradient(40rem 28rem at 0% 24%, rgba(74, 78, 105, 0.2), transparent 70%);
+  --ground-landing:
+    var(--ground-sides),
+    radial-gradient(40rem 32rem at 72% 26%, rgba(201, 173, 167, 0.17), transparent 70%),
+    radial-gradient(56rem 40rem at 22% 4%, rgba(74, 78, 105, 0.16), transparent 70%),
+    radial-gradient(48rem 30rem at 50% 64%, rgba(10, 10, 24, 0.3), transparent 75%);
+
+  --google-fill: #131314;
+  --google-ink: #e3e3e3;
+  --google-edge: #8e918f;
+
+  --shadow-float: 0 18px 42px rgba(8, 8, 20, 0.42);
+
   color-scheme: dark;
+}
+
+/* Solid surfaces wherever glass is not wanted or cannot be drawn. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root[data-theme] {
+    --glass-blur: none;
+    --color-glass: var(--color-glass-solid);
+    --color-glass-hero: var(--color-glass-solid);
+    --color-glass-strong: var(--color-glass-solid);
+    --card-fill: var(--color-card);
+    --card-face: linear-gradient(var(--color-card), var(--color-card));
+    --glass-control: var(--color-card);
+    --glass-control-hover: var(--color-well);
+    --glass-overlay: var(--color-glass-solid);
+    --glass-dialog: var(--color-glass-solid);
+    --glass-track: var(--color-well);
+    --glass-sheen: none;
+    --glass-gloss: none;
+    --glass-gloss-hover: none;
+    --primary-gloss: none;
+    --primary-gloss-hover: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  :root[data-theme] {
+    --color-glass: var(--color-glass-solid);
+    --color-glass-hero: var(--color-glass-solid);
+    --color-glass-strong: var(--color-glass-solid);
+    --glass-overlay: var(--color-glass-solid);
+    --glass-dialog: var(--color-glass-solid);
+  }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  :root,
+  :root[data-theme] {
+    --glass-blur: none;
+    --color-glass: var(--color-glass-solid);
+    --color-glass-hero: var(--color-glass-solid);
+    --color-glass-strong: var(--color-glass-solid);
+    --color-glass-edge: var(--color-ink);
+    --card-fill: var(--color-card);
+    --card-face: linear-gradient(var(--color-card), var(--color-card));
+    --card-rim: linear-gradient(var(--color-ink), var(--color-ink));
+    --glass-card-edge: var(--color-ink);
+    --glass-control: var(--color-card);
+    --glass-control-hover: var(--color-well);
+    --glass-overlay: var(--color-glass-solid);
+    --glass-dialog: var(--color-glass-solid);
+    --color-tag-edge: var(--color-ink);
+    --glass-track: var(--color-well);
+    --glass-rim-lit: var(--color-ink);
+    --glass-rim-low: var(--color-ink);
+    --glass-sheen: none;
+    --glass-gloss: none;
+    --glass-gloss-hover: none;
+    --primary-gloss: none;
+    --primary-gloss-hover: none;
+    --color-edge: var(--color-ink);
+    --color-rule: var(--color-edge);
+    --color-muted: var(--color-ink);
+    --color-ink-2: var(--color-ink);
+    --primary-edge: var(--color-ink);
+    --switch-off-edge: var(--color-ink);
+    --switch-on-edge: var(--color-ink);
+    --ground: none;
+    --ground-landing: none;
+  }
 }
 
 @media (max-width: 40rem) {
   :root {
     --gutter: 16px;
+    --text-3xl: 1.75rem;
   }
 }

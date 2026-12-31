@@ -37,7 +37,7 @@ export function SetPassword({ user }: { user: AuthUser }) {
         </p>
       )}
       <FormError message={formError} />
-      <button type="submit" className="button" disabled={busy}>
+      <button type="submit" className="button" disabled={busy} aria-busy={busy}>
         {busy ? 'Sending' : 'Email me a link to set a password'}
       </button>
     </form>
